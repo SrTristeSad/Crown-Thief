@@ -4,6 +4,7 @@ class_name Unit
 
 signal died(unit: Unit)
 
+const CrownArtScript = preload("res://scripts/data/crown_art.gd")
 const HitFxScript: Script = preload("res://scripts/scenes/hit_fx.gd")
 const MotionTrailFxScript: Script = preload("res://scripts/scenes/motion_trail_fx.gd")
 const MuzzleFlashFxScript: Script = preload("res://scripts/scenes/muzzle_flash_fx.gd")
@@ -187,6 +188,9 @@ var _visual_root: Node3D
 # Building._faction_model_cache.
 static var _unit_model_cache: Dictionary = {}
 var _anim_player: AnimationPlayer = null
+var _crown_unit_model: Node3D = null
+var _crown_unit_origin: Vector3 = Vector3.ZERO
+var _crown_attack_tween: Tween = null
 var _anim_names: Dictionary = {}  # logical String -> exposed StringName
 var _anim_locked_until: float = 0.0
 var _mesh: MeshInstance3D
@@ -398,25 +402,31 @@ static func _unit_model_packed(faction_id: StringName, p_unit_id: StringName) ->
 
 
 func _setup_model_visual(mounted: bool) -> bool:
-	var packed: PackedScene = _unit_model_packed(get_faction_id(), unit_id)
-	if packed == null:
-		return false
-	var model: Node3D = packed.instantiate()
+	var model: Node3D = CrownArtScript.unit_model(unit_id, mounted)
+	if model == null:
+		var packed: PackedScene = _unit_model_packed(get_faction_id(), unit_id)
+		if packed == null:
+			return false
+		model = packed.instantiate() as Node3D
+		if model == null:
+			return false
+	else:
+		_crown_unit_model = model
+		_crown_unit_origin = model.position
 	model.name = "FactionModel"
 	_visual_root.add_child(model)
 	_anim_player = _find_animation_player(model)
 	if _anim_player != null:
-		for logical in ["idle", "walk", "attack"]:
-			var resolved: StringName = _resolve_animation_name(logical)
+		for logical in ["idle", "walk", "attack", "work"]:
+			var resolved: StringName = CrownArtScript.resolve_unit_clip(_anim_player, logical) if _crown_unit_model != null else _resolve_animation_name(logical)
 			if resolved == &"":
 				continue
 			_anim_names[logical] = resolved
 			# Plain-named imported actions default to no-loop; locomotion
 			# cycles must loop (attack stays one-shot).
-			if logical != "attack":
-				var anim: Animation = _anim_player.get_animation(resolved)
-				if anim != null:
-					anim.loop_mode = Animation.LOOP_LINEAR
+			var anim: Animation = _anim_player.get_animation(resolved)
+			if anim != null:
+				anim.loop_mode = Animation.LOOP_LINEAR if logical in ["idle", "walk"] else Animation.LOOP_NONE
 		if _anim_names.has("idle") and not _headless():
 			_anim_player.play(_anim_names["idle"])
 	# Keep the side-readability overlay the capsule rig provides.
@@ -455,13 +465,35 @@ static func _headless() -> bool:
 func _play_model_anim(logical: String, lock_seconds: float = 0.0) -> void:
 	# Animations are pure presentation — never burn track processing in
 	# headless runs (probes, soaks at 20x time-scale).
-	if _anim_player == null or not _anim_names.has(logical) or _headless():
+	if _anim_player == null or _headless():
+		return
+	if not _anim_names.has(logical):
+		if logical == "attack" and is_instance_valid(_crown_unit_model):
+			_crown_attack_feedback()
+			_anim_locked_until = GameState.match_time + maxf(lock_seconds, 0.3)
 		return
 	var target: StringName = _anim_names[logical]
-	if _anim_player.current_animation != String(target):
-		_anim_player.play(target)
+	if _anim_player.current_animation != String(target) or not _anim_player.is_playing():
+		_anim_player.play(target, 0.08)
 	if lock_seconds > 0.0:
 		_anim_locked_until = GameState.match_time + lock_seconds
+
+
+func _crown_attack_feedback() -> void:
+	# Cosmetic anticipation/impact only, not a rigged weapon swing. The
+	# FREE asset packs contain no dedicated melee or bow attack actions.
+	# Never displace the CharacterBody3D, alter hit timing, or move the ring.
+	if not is_instance_valid(_crown_unit_model):
+		return
+	if _crown_attack_tween != null and _crown_attack_tween.is_valid():
+		_crown_attack_tween.kill()
+	_crown_unit_model.position = _crown_unit_origin
+	if _anim_names.has("idle"):
+		_play_model_anim("idle")
+	var offset: float = -0.10 if data.archetype == FactionDB.ARCH_RANGED else 0.24
+	_crown_attack_tween = create_tween()
+	_crown_attack_tween.tween_property(_crown_unit_model, "position", _crown_unit_origin + Vector3(0, 0, offset), 0.10)
+	_crown_attack_tween.tween_property(_crown_unit_model, "position", _crown_unit_origin, 0.20)
 
 
 func _tick_model_anim() -> void:
@@ -470,11 +502,9 @@ func _tick_model_anim() -> void:
 		return
 	if GameState.match_time < _anim_locked_until:
 		return
-	if _is_actively_working() and _anim_names.has("attack"):
-		# Replay the strike each time it finishes — reads as the builder
-		# hammering at the site rather than bobbing in place.
-		if _anim_player.current_animation == "":
-			_play_model_anim("attack")
+	if _is_actively_working() and (_anim_names.has("work") or _anim_names.has("attack")):
+		var work_clip: String = "work" if _anim_names.has("work") else "attack"
+		_play_model_anim(work_clip)
 		return
 	if velocity.length() > 0.4:
 		_play_model_anim("walk")
@@ -777,7 +807,7 @@ func _tick_work_anim(delta: float) -> void:
 	# _tick_model_anim), so the bob is skipped for them.
 	if _visual_root == null:
 		return
-	if _anim_player != null:
+	if _anim_player != null and (_anim_names.has("work") or _anim_names.has("attack")):
 		_visual_root.position.y = 0.0
 		return
 	var working: bool = _is_actively_working()

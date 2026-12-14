@@ -44,3 +44,9 @@ jobs:
           timeout 180 /tmp/godot/godot --headless --path . --scene res://scenes/tests/crown_art_probe.tscn 2>&1 | tee /tmp/crown-art.log
           grep -F '[Crown Art] PASS' /tmp/crown-art.log
           if grep -E 'SCRIPT ERROR:|Parse Error:|Failed to load script' /tmp/crown-art.log; then exit 1; fi
+      - name: Test character profiles, animation aliases and hand attachments
+        run: |
+          set -euo pipefail
+          timeout 180 /tmp/godot/godot --headless --path . --scene res://scenes/tests/crown_units_probe.tscn 2>&1 | tee /tmp/crown-units.log
+          grep -F '[Crown Units] PASS' /tmp/crown-units.log
+          if grep -E 'SCRIPT ERROR:|Parse Error:|Failed to load script' /tmp/crown-units.log; then exit 1; fi

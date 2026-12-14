@@ -27,3 +27,13 @@ O adaptador scripts/data/crown_art.gd prefere a arquitetura KayKit para castelo,
 Os dez personagens do pacote contêm dez clipes originais incorporados a cada malha (incluindo idle, caminhada, corrida e morte). Eles ainda não substituem as unidades em partida: faltam validar a montagem das armas, as orientações e as animações específicas de ataque. Os outros modelos Kenney e KayKit estão preparados para a próxima etapa, não ligados a mecânicas novas.
 
 A validação automática está em .github/workflows/validate-crown-thief.yml.
+
+## Personagens e equipamentos — 0.1.2
+
+Seis unidades receberam perfis visuais opcionais: Mason (Rogue + martelo Kenney), Footguard (Knight + espada e escudo), Longbow Marshal (Ranger + arco), Pit Reaver (Barbarian + machado), Thornblade (Rogue Hooded + espada) e Husk Bearer (Skeleton Warrior + lâmina e escudo). As associações são visuais: os IDs, atributos, facções e comportamento continuam originais.
+
+O mesmo pacote Crown_Thief_Art_0.1.1.zip é compatível; não é necessário baixá-lo novamente. Extraia ao lado de project.godot e deixe o Godot importar os recursos. Se uma malha, animação de locomoção, arma ou osso necessário estiver ausente, o jogo recorre integralmente ao modelo anterior, sem deixar a unidade desarmada. Cavalaria, heróis e especialistas ainda não mapeados permanecem originais.
+
+Os modelos usam os clipes Idle_A, Walking_A e, para o Mason, Use_Item (ou Interact) do pacote. As armas acompanham os ossos handslot.r e handslot.l via BoneAttachment3D. O ataque recebe apenas um breve deslocamento cosmético do modelo, não uma animação completa de espada/arco; o pacote FREE não fornece os golpes dedicados. Death_A está disponível no arquivo, mas ainda não há apresentação de cadáver animado ligada à morte.
+
+O teste scenes/tests/crown_units_probe.tscn valida as associações, os aliases, a escala, os encaixes e os fallbacks, além de testar a importação real quando a arte estiver instalada. As poses dos equipamentos precisam de inspeção visual em partida.

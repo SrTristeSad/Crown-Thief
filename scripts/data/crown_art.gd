@@ -92,3 +92,162 @@ static func fit_building(wrapper: Node3D, footprint: Vector2) -> bool:
 	wrapper.scale = Vector3.ONE * factor
 	wrapper.position = Vector3(-center.x * factor, 0.11 - bounds.position.y * factor, -center.z * factor)
 	return true
+
+# Explicit roster assignments: mounted units, heroes and specialist roles
+# retain their original visuals until there are suitable models for them.
+const UNIT_PROFILES := {
+	&"mason": {"model": "adventurers/characters/Rogue.glb", "height": 1.85, "work": true,
+		"gear": [{"slot": "r", "path": "kenney_survival/tool-hammer.glb", "scale": 4.7, "offset": Vector3(0, -0.12, 0)}]},
+	&"footguard": {"model": "adventurers/characters/Knight.glb", "height": 1.90,
+		"gear": [{"slot": "r", "path": "adventurers/equipment/sword_1handed.gltf", "scale": 0.78},
+			{"slot": "l", "path": "adventurers/equipment/shield_badge.gltf", "scale": 0.85}]},
+	&"longbow_marshal": {"model": "adventurers/characters/Ranger.glb", "height": 1.85,
+		"gear": [{"slot": "l", "path": "adventurers/equipment/bow_withString.gltf", "scale": 0.75}]},
+	&"pit_reaver": {"model": "adventurers/characters/Barbarian.glb", "height": 1.90,
+		"gear": [{"slot": "r", "path": "adventurers/equipment/axe_1handed.gltf", "scale": 0.85}]},
+	&"thornblade": {"model": "adventurers/characters/Rogue_Hooded.glb", "height": 1.85,
+		"gear": [{"slot": "r", "path": "adventurers/equipment/sword_1handed.gltf", "scale": 0.75}]},
+	&"husk_bearer": {"model": "skeletons/characters/Skeleton_Warrior.glb", "height": 1.90,
+		"gear": [{"slot": "r", "path": "skeletons/equipment/Skeleton_Blade.gltf", "scale": 0.85},
+			{"slot": "l", "path": "skeletons/equipment/Skeleton_Shield_Small_A.gltf", "scale": 0.90}]},
+}
+
+
+static func unit_profile(unit_id: StringName, mounted: bool = false) -> Dictionary:
+	if mounted:
+		return {}
+	return UNIT_PROFILES.get(unit_id, {})
+
+
+static func _instantiate_art(relative_path: String) -> Node3D:
+	var path: String = ROOT + relative_path
+	if not ResourceLoader.exists(path, "PackedScene"):
+		return null
+	if not _scenes.has(path):
+		var packed := ResourceLoader.load(path, "PackedScene") as PackedScene
+		if packed == null:
+			return null
+		_scenes[path] = packed
+	var scene: PackedScene = _scenes[path]
+	var instance: Node = scene.instantiate()
+	if not instance is Node3D:
+		instance.free()
+		return null
+	return instance as Node3D
+
+
+static func find_skeleton(node: Node) -> Skeleton3D:
+	if node is Skeleton3D:
+		return node as Skeleton3D
+	for child: Node in node.get_children():
+		var found: Skeleton3D = find_skeleton(child)
+		if found != null:
+			return found
+	return null
+
+
+static func find_player(node: Node) -> AnimationPlayer:
+	if node is AnimationPlayer:
+		return node as AnimationPlayer
+	for child: Node in node.get_children():
+		var found: AnimationPlayer = find_player(child)
+		if found != null:
+			return found
+	return null
+
+
+static func resolve_unit_clip(player: AnimationPlayer, logical: String) -> StringName:
+	# KayKit FREE has movement and interaction clips, not weapon attacks.
+	# Never substitute an unrelated action for a sword swing or bow shot.
+	if player == null:
+		return &""
+	var aliases: Dictionary = {
+		"idle": ["idle_a", "idle", "idle_b"],
+		"walk": ["walking_a", "walk", "walking"],
+		"work": ["use_item", "interact"],
+		"death": ["death_a", "death"],
+	}
+	for candidate: String in aliases.get(logical, []):
+		for clip: String in player.get_animation_list():
+			var name_lower: String = clip.to_lower().get_file().get_slice("|", clip.count("|"))
+			if name_lower == candidate:
+				return StringName(clip)
+	return &""
+
+
+static func _normalized_bone_name(value: String) -> String:
+	return value.to_lower().replace(".", "").replace("_", "").replace("-", "").replace(" ", "")
+
+
+static func hand_bone(skeleton: Skeleton3D, side: String) -> int:
+	if skeleton == null or not side in ["r", "l"]:
+		return -1
+	var wanted: String = "handslot" + side
+	for index: int in range(skeleton.get_bone_count()):
+		if _normalized_bone_name(skeleton.get_bone_name(index)) == wanted:
+			return index
+	return -1
+
+
+static func attach_item(skeleton: Skeleton3D, side: String, item: Node3D) -> BoneAttachment3D:
+	var index: int = hand_bone(skeleton, side)
+	if index < 0 or item == null or item.get_parent() != null:
+		return null
+	var attachment := BoneAttachment3D.new()
+	attachment.name = "CrownHand_" + side
+	skeleton.add_child(attachment)
+	attachment.bone_name = skeleton.get_bone_name(index)
+	attachment.bone_idx = index
+	attachment.add_child(item)
+	return attachment
+
+
+static func fit_unit(wrapper: Node3D, target_height: float) -> bool:
+	# KayKit rigs face +Z, matching Unit._face(). Keep the rig's
+	# horizontal origin, rather than shifting it to an asymmetric weapon.
+	var bounds: AABB = mesh_bounds(wrapper)
+	if bounds.size.y <= 0.001 or target_height <= 0.001:
+		return false
+	var factor: float = target_height / bounds.size.y
+	if not is_finite(factor) or factor < 0.01 or factor > 100.0:
+		return false
+	wrapper.scale = Vector3.ONE * factor
+	wrapper.position.y = -bounds.position.y * factor
+	return true
+
+
+static func unit_model(unit_id: StringName, mounted: bool = false) -> Node3D:
+	var profile: Dictionary = unit_profile(unit_id, mounted)
+	if profile.is_empty():
+		return null
+	var model: Node3D = _instantiate_art(String(profile["model"]))
+	if model == null:
+		return null
+	var wrapper := Node3D.new()
+	wrapper.add_child(model)
+	var skeleton: Skeleton3D = find_skeleton(model)
+	var player: AnimationPlayer = find_player(model)
+	if skeleton == null or resolve_unit_clip(player, "idle") == &"" or resolve_unit_clip(player, "walk") == &"":
+		wrapper.free()
+		return null
+	if bool(profile.get("work", false)) and resolve_unit_clip(player, "work") == &"":
+		wrapper.free()
+		return null
+	if not fit_unit(wrapper, float(profile["height"])):
+		wrapper.free()
+		return null
+	# All required equipment must be available. Fall back to the original
+	# armed rig, not an incomplete/unarmed replacement.
+	for gear: Dictionary in profile["gear"]:
+		var item: Node3D = _instantiate_art(String(gear["path"]))
+		if item == null:
+			wrapper.free()
+			return null
+		item.scale *= float(gear.get("scale", 1.0))
+		item.position += Vector3(gear.get("offset", Vector3.ZERO))
+		if attach_item(skeleton, String(gear["slot"]), item) == null:
+			item.free()
+			wrapper.free()
+			return null
+	wrapper.set_meta("crown_unit", true)
+	return wrapper
