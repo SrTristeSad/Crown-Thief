@@ -17,3 +17,13 @@ Abra project.godot no Godot 4.6+ e execute o projeto. A cena original do jogo é
 ## Estado
 
 A recuperação preserva scripts, cenas, mapas e recursos originais. Os adaptadores e a automação da migração 2D não fazem parte desta nova linha. Os pacotes KayKit e Kenney ainda precisam ser integrados e testados. Não há garantia de compilação ou compatibilidade gráfica até a validação no motor.
+
+## Arte 3D — 0.1.1
+
+O pacote complementar Crown_Thief_Art_0.1.1.zip foi preparado a partir dos oito pacotes CC0 enviados por Alex. Extraia na raiz do projeto (ao lado de project.godot), depois abra o Godot para importar os recursos. O pacote contém os avisos de licença originais e um manifesto SHA-256. Os arquivos binários não estão incorporados neste commit.
+
+O adaptador scripts/data/crown_art.gd prefere a arquitetura KayKit para castelo, quartel, campo de arqueiros, mina, torre e plantação em Dardanor, Mirgath, Verdant e Sahanar. As outras quatro facções e o estábulo preservam a aparência original nesta etapa. O ajuste uniforme de escala mantém os modelos dentro da área de construção e sobre a fundação; as colisões e navegação originais permanecem inalteradas. Sem a arte instalada, o jogo usa os modelos originais.
+
+Os dez personagens do pacote contêm dez clipes originais incorporados a cada malha (incluindo idle, caminhada, corrida e morte). Eles ainda não substituem as unidades em partida: faltam validar a montagem das armas, as orientações e as animações específicas de ataque. Os outros modelos Kenney e KayKit estão preparados para a próxima etapa, não ligados a mecânicas novas.
+
+A validação automática está em .github/workflows/validate-crown-thief.yml.

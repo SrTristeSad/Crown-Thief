@@ -11,6 +11,7 @@ signal build_complete
 signal queue_changed
 
 const SquadScript: GDScript = preload("res://scripts/core/squad.gd")
+const CrownArtScript = preload("res://scripts/data/crown_art.gd")
 const BuildCompleteFxScript: Script = preload("res://scripts/scenes/build_complete_fx.gd")
 
 @export var building_id: StringName = &""
@@ -213,11 +214,16 @@ func _setup_visuals() -> void:
 
 	var visual_id: StringName = FactionDB.base_producer_for(building_id)
 	var faction_visual_id: StringName = get_faction_id()
-	var glb_packed: PackedScene = _faction_model_packed(faction_visual_id, visual_id)
-	if glb_packed != null:
-		var glb_instance: Node3D = glb_packed.instantiate()
+	var glb_instance: Node3D = CrownArtScript.building_model(faction_visual_id, visual_id, fp)
+	if glb_instance == null:
+		var glb_packed: PackedScene = _faction_model_packed(faction_visual_id, visual_id)
+		if glb_packed != null:
+			glb_instance = glb_packed.instantiate()
+	if glb_instance != null:
 		_visual_root.add_child(glb_instance)
 		glb_instance.name = "FactionModel"
+		if glb_instance.has_meta("crown_art"):
+			_add_team_overlay(fp)
 		_add_faction_sigil_plate(asset_profile, fp, gold_color)
 		if bool(data.get("producer_upgrade", false)):
 			_add_box_mesh(_visual_root, "UpgradeCrest", gold_color.lightened(0.18), Vector3(0, 3.35, -fp.y * 0.34), Vector3(0.70, 0.42, 0.10))
