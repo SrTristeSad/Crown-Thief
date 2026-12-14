@@ -1,0 +1,76 @@
+name: Import Crown Thief 3D baseline
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/import-crown-thief.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: crown-thief-baseline
+  cancel-in-progress: false
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Recover the exact pre-2D snapshot
+        shell: bash
+        run: |
+          set -euo pipefail
+          if test -f project.godot; then
+            echo 'The project already exists; refusing to overwrite it.'
+            exit 0
+          fi
+          rev=07a01d32817ee7e32a21a86a9a8ec9cca7e15148
+          git fetch --no-tags https://github.com/SrTristeSad/Dead-Harvest-2.git "$rev"
+          test "$(git rev-parse FETCH_HEAD)" = "$rev"
+          git restore --source="$rev" --staged --worktree -- . \
+            ':(exclude).github/**' \
+            ':(exclude)IMPORTAR_BASE.bat' \
+            ':(exclude)PREPARAR_2D.bat' \
+            ':(exclude)docs/ADAPTACAO_2D.md' \
+            ':(exclude)tools/import_tiny_swords.py' \
+            ':(exclude)tools/apply_rts2d_units.py' \
+            ':(exclude)tools/apply_rts2d_world.py'
+          git show "$rev:LICENSE" | cmp - LICENSE
+          git diff --exit-code "$rev" -- scripts scenes maps assets
+          grep -F 'type="Node3D"' scenes/game.tscn
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path("project.godot")
+          s = p.read_text(encoding="utf-8")
+          old = 'config/name="Banners of the Eight"'
+          assert s.count(old) == 1
+          p.write_text(s.replace(old, 'config/name="Crown Thief"'), encoding="utf-8")
+          PY
+          cat > README.md <<'EOF'
+          # Crown Thief — O Ladrão de Coroas
+
+          RTS medieval de fantasia em 3D, desenvolvido em Godot 4.6+ e GDScript.
+
+          ## Origem
+
+          Recuperação da revisão 3D exata que serviu de base ao projeto Dead-Harvest-2 antes da adaptação visual 2D.
+
+          - Snapshot: [Dead-Harvest-2 / 07a01d3](https://github.com/SrTristeSad/Dead-Harvest-2/commit/07a01d32817ee7e32a21a86a9a8ec9cca7e15148).
+          - Projeto original: [Banners of the Eight](https://github.com/base-games/banners-of-the-eight), revisão 6d8e8b4b3d0f7923a950fa81b7c7c4443dec9b78.
+          - Copyright original (c) 2026 Flakerim Ismani. Licença MIT preservada em LICENSE; documentação original em UPSTREAM_README.md.
+
+          ## Executar
+
+          Abra project.godot no Godot 4.6+ e execute o projeto. A cena original do jogo é Node3D.
+
+          ## Estado
+
+          A recuperação preserva scripts, cenas, mapas e recursos originais. Os adaptadores e a automação da migração 2D não fazem parte desta nova linha. Os pacotes KayKit e Kenney ainda precisam ser integrados e testados. Não há garantia de compilação ou compatibilidade gráfica até a validação no motor.
+          EOF
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -A
+          git diff --cached --stat | tail -n 3
+          git commit -m 'Recover original pre-2D RTS snapshot for Crown Thief'
+          git push origin HEAD:main
