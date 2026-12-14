@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Footguard - Unit Details</title>
+<!-- Google Fonts & Material Symbols -->
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Text:ital,wght@0,400;0,700;1,400&amp;family=Work+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+        tailwind.config = {
+          darkMode: "class",
+          theme: {
+            extend: {
+              "colors": {
+                      "secondary": "#d8c49d",
+                      "secondary-container": "#534527",
+                      "on-tertiary-container": "#2a2c29",
+                      "primary": "#eebf7a",
+                      "surface": "#131313",
+                      "tertiary-container": "#92938f",
+                      "tertiary": "#c6c7c2",
+                      "secondary-fixed-dim": "#d8c49d",
+                      "on-error": "#690005",
+                      "inverse-surface": "#e4e2e1",
+                      "surface-variant": "#353535",
+                      "outline-variant": "#4f4539",
+                      "background": "#131313",
+                      "on-primary": "#442b00",
+                      "surface-container": "#1f2020",
+                      "on-surface-variant": "#d3c4b4",
+                      "tertiary-fixed": "#e3e3de",
+                      "on-primary-container": "#3d2700",
+                      "tertiary-fixed-dim": "#c6c7c2",
+                      "secondary-fixed": "#f5e0b7",
+                      "on-secondary-fixed-variant": "#534527",
+                      "surface-bright": "#393939",
+                      "error-container": "#93000a",
+                      "on-tertiary-fixed": "#1a1c19",
+                      "on-primary-fixed": "#291800",
+                      "primary-fixed-dim": "#eebf7a",
+                      "on-secondary": "#3b2f13",
+                      "on-tertiary-fixed-variant": "#454744",
+                      "on-secondary-fixed": "#241a02",
+                      "surface-container-high": "#2a2a2a",
+                      "on-primary-fixed-variant": "#604006",
+                      "on-background": "#e4e2e1",
+                      "on-secondary-container": "#c6b38d",
+                      "primary-fixed": "#ffddb1",
+                      "on-tertiary": "#2f312e",
+                      "inverse-on-surface": "#303030",
+                      "error": "#ffb4ab",
+                      "surface-container-highest": "#353535",
+                      "surface-tint": "#eebf7a",
+                      "primary-container": "#b58b4c",
+                      "outline": "#9b8f80",
+                      "on-error-container": "#ffdad6",
+                      "surface-dim": "#131313",
+                      "on-surface": "#e4e2e1",
+                      "surface-container-low": "#1b1c1c",
+                      "inverse-primary": "#7b581e",
+                      "surface-container-lowest": "#0e0e0e"
+              },
+              "borderRadius": {
+                      "DEFAULT": "0.25rem",
+                      "lg": "0.5rem",
+                      "xl": "0.75rem",
+                      "full": "9999px"
+              },
+              "spacing": {
+                      "stack-md": "16px",
+                      "stack-lg": "32px",
+                      "stack-sm": "8px",
+                      "panel-padding": "16px",
+                      "gutter": "24px",
+                      "margin-edge": "40px",
+                      "unit": "4px"
+              },
+              "fontFamily": {
+                      "headline-md": ["Libre Caslon Text"],
+                      "body-md": ["Work Sans"],
+                      "body-lg": ["Work Sans"],
+                      "headline-lg": ["Libre Caslon Text"],
+                      "label-caps": ["Work Sans"],
+                      "headline-sm": ["Libre Caslon Text"],
+                      "headline-lg-mobile": ["Libre Caslon Text"]
+              },
+              "fontSize": {
+                      "headline-md": ["32px", { "lineHeight": "40px", "fontWeight": "600" }],
+                      "body-md": ["16px", { "lineHeight": "24px", "fontWeight": "400" }],
+                      "body-lg": ["18px", { "lineHeight": "28px", "fontWeight": "400" }],
+                      "headline-lg": ["48px", { "lineHeight": "56px", "letterSpacing": "-0.02em", "fontWeight": "700" }],
+                      "label-caps": ["12px", { "lineHeight": "16px", "letterSpacing": "0.1em", "fontWeight": "700" }],
+                      "headline-sm": ["24px", { "lineHeight": "32px", "fontWeight": "600" }],
+                      "headline-lg-mobile": ["32px", { "lineHeight": "40px", "fontWeight": "700" }]
+              }
+            }
+          }
+        }
+    </script>
+<style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+    </style>
+</head>
+<body class="bg-background text-on-background min-h-screen flex flex-col pb-[140px] selection:bg-primary-container selection:text-on-primary-container">
+<!-- Detail View Header (Task-focused, suppresses global nav) -->
+<header class="w-full flex items-center justify-between px-margin-edge py-stack-md bg-gradient-to-b from-surface-container-high/90 to-transparent sticky top-0 z-40 border-b border-outline-variant/30 backdrop-blur-sm">
+<button class="flex items-center gap-stack-sm text-tertiary hover:text-primary transition-colors group">
+<span class="material-symbols-outlined group-hover:-translate-x-1 transition-transform">arrow_back</span>
+<span class="font-label-caps text-label-caps uppercase tracking-widest">Return to Garrison</span>
+</button>
+<div class="text-right">
+<h2 class="font-headline-sm text-headline-sm text-surface-tint">Dardanor</h2>
+<p class="font-label-caps text-label-caps text-on-surface-variant uppercase tracking-widest">Militia Roster</p>
+</div>
+</header>
+<!-- Main Canvas: Bento Grid Layout -->
+<main class="flex-grow px-margin-edge py-stack-lg max-w-7xl mx-auto w-full">
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter">
+<!-- Hero Portrait Panel (Col 1-5) -->
+<section class="lg:col-span-5 flex flex-col relative group">
+<!-- Decorative Banner Hanging Behind -->
+<div class="absolute -top-4 left-6 w-16 h-32 bg-primary-container border-x border-b border-outline shadow-xl -z-10 before:content-[''] before:absolute before:bottom-0 before:left-0 before:w-full before:h-4 before:bg-surface before:rotate-45 before:translate-y-2"></div>
+<div class="relative w-full aspect-[3/4] bg-surface-container-low border-[3px] border-outline-variant rounded-DEFAULT overflow-hidden shadow-[8px_8px_0px_rgba(0,0,0,0.8)] flex-grow">
+<img alt="Footguard Unit Portrait" class="w-full h-full object-cover opacity-90 group-hover:opacity-100 transition-opacity duration-500 scale-105 mix-blend-luminosity hover:mix-blend-normal" data-alt="A highly detailed, gritty portrait of a medieval fantasy Footguard soldier standing at attention. The soldier wears heavy, battle-scarred silver plate armor over a deep cobalt blue surcoat. He holds a large, iron-rimmed round wood shield. The lighting is dramatic and moody, casting harsh shadows that emphasize the tactile, skeuomorphic textures of hammered metal and woven fabric. Set against a dark, smoky war camp background, conveying a sense of grounded, historical warfare." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCMCzg7gIvhHvP97-fcR8sHpX_vgHr9EQVkJ2zK5CYXwC8RsQwbWnkIejuymbP46jP7NoF6eTm_jzr8fmInVfGTldkAfyiX_50YxBVcyS8q14n12f_l3_Q-3AGjVn-eC7pX3DkGY3kxyIlE89L1-ozD42eY4-58ptimi04JLM9GQhwyJcq9IDnTtiuwFc8BhIh4WcnGFaSlUAj3gsDBITbyPwGOUsE564hZLvohUJkDODwwHFgGM1g54aH3IWgFGLzJXcnZ_CeizDk"/>
+<!-- Inner Vignette for tactile depth -->
+<div class="absolute inset-0 bg-gradient-to-t from-surface-container-lowest via-transparent to-transparent pointer-events-none"></div>
+</div>
+<div class="mt-stack-md bg-surface-container border-2 border-outline rounded-DEFAULT p-panel-padding shadow-lg">
+<h1 class="font-headline-lg text-headline-lg text-primary tracking-tight">Footguard</h1>
+<p class="font-body-md text-body-md text-on-surface-variant flex items-center gap-2 mt-unit">
+<span class="material-symbols-outlined text-secondary" style="font-variation-settings: 'FILL' 1;">security</span>
+                        Tier 1 Melee Infantry
+                    </p>
+</div>
+</section>
+<!-- Data & Lore Panels (Col 6-12) -->
+<section class="lg:col-span-7 flex flex-col gap-gutter">
+<!-- Tactical Briefing (Iron Slab Style) -->
+<div class="bg-surface-container-high border-2 border-outline-variant rounded-DEFAULT p-panel-padding shadow-[inset_0_2px_10px_rgba(0,0,0,0.5),4px_4px_15px_rgba(0,0,0,0.6)]">
+<h3 class="font-headline-sm text-headline-sm text-on-surface border-b border-outline-variant/50 pb-stack-sm mb-stack-md flex items-center gap-2">
+<span class="material-symbols-outlined text-tertiary">analytics</span>
+                        Tactical Briefing
+                    </h3>
+<div class="grid grid-cols-2 md:grid-cols-4 gap-stack-md">
+<div class="flex flex-col items-center bg-surface-container p-stack-sm rounded border border-outline-variant/30">
+<span class="material-symbols-outlined text-error mb-unit" style="font-variation-settings: 'FILL' 1;">favorite</span>
+<span class="font-headline-md text-headline-md text-on-surface">75</span>
+<span class="font-label-caps text-label-caps text-on-surface-variant">Health</span>
+</div>
+<div class="flex flex-col items-center bg-surface-container p-stack-sm rounded border border-outline-variant/30">
+<span class="material-symbols-outlined text-primary mb-unit">swords</span>
+<span class="font-headline-md text-headline-md text-on-surface">10</span>
+<span class="font-label-caps text-label-caps text-on-surface-variant">Damage</span>
+</div>
+<div class="flex flex-col items-center bg-surface-container p-stack-sm rounded border border-outline-variant/30">
+<span class="material-symbols-outlined text-secondary mb-unit">my_location</span>
+<span class="font-headline-md text-headline-md text-on-surface">1.6</span>
+<span class="font-label-caps text-label-caps text-on-surface-variant">Range</span>
+</div>
+<div class="flex flex-col items-center bg-surface-container p-stack-sm rounded border border-outline-variant/30">
+<span class="material-symbols-outlined text-tertiary mb-unit">directions_run</span>
+<span class="font-headline-md text-headline-md text-on-surface">4.5</span>
+<span class="font-label-caps text-label-caps text-on-surface-variant">Speed</span>
+</div>
+</div>
+</div>
+<!-- Matchups (Split Panels) -->
+<div class="grid grid-cols-1 md:grid-cols-2 gap-gutter">
+<!-- Strong Against -->
+<div class="bg-surface-container border border-primary-container/40 border-t-[4px] border-t-primary rounded-DEFAULT p-panel-padding shadow-md">
+<h4 class="font-body-lg text-body-lg text-primary flex items-center gap-2 mb-stack-sm font-bold">
+<span class="material-symbols-outlined">trending_up</span> Strong Against
+                        </h4>
+<p class="font-body-md text-body-md text-on-surface-variant mb-stack-sm">
+                            Excellent counter to <span class="text-on-surface font-semibold">Cavalry</span> due to dense formations and long spears. Melee &gt; Cavalry advantage active.
+                        </p>
+<ul class="font-label-caps text-label-caps text-on-surface space-y-unit border-t border-outline-variant/30 pt-stack-sm">
+<li class="flex items-center gap-2"><span class="w-1.5 h-1.5 bg-primary rounded-full"></span> Mirgath Tusker Riders</li>
+<li class="flex items-center gap-2"><span class="w-1.5 h-1.5 bg-primary rounded-full"></span> Sahanar Dune Lancers</li>
+</ul>
+</div>
+<!-- Weak Against -->
+<div class="bg-surface-container border border-error-container/40 border-t-[4px] border-t-error rounded-DEFAULT p-panel-padding shadow-md">
+<h4 class="font-body-lg text-body-lg text-error flex items-center gap-2 mb-stack-sm font-bold">
+<span class="material-symbols-outlined">trending_down</span> Weak Against
+                        </h4>
+<p class="font-body-md text-body-md text-on-surface-variant mb-stack-sm">
+                            Highly vulnerable to <span class="text-on-surface font-semibold">Ranged</span> units. Slow movement speed makes them susceptible to kiting tactics.
+                        </p>
+<ul class="font-label-caps text-label-caps text-on-surface space-y-unit border-t border-outline-variant/30 pt-stack-sm">
+<li class="flex items-center gap-2"><span class="w-1.5 h-1.5 bg-error rounded-full"></span> Bone Slingers</li>
+<li class="flex items-center gap-2"><span class="w-1.5 h-1.5 bg-error rounded-full"></span> Longbow Marshals</li>
+</ul>
+</div>
+</div>
+<!-- Unit History & Abilities (Parchment Scroll Style) -->
+<div class="bg-secondary-fixed text-on-secondary-fixed rounded-sm p-panel-padding shadow-[2px_4px_12px_rgba(0,0,0,0.4)] relative mt-auto border-y-[3px] border-secondary-container">
+<!-- Torn edge effect simulation top -->
+<div class="absolute top-0 left-0 w-full h-1 bg-[url('data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxMCIgaGVpZ2h0PSI0Ij48cGF0aCBkPSJNMCAwbDEwIDQgMCAwIDAgNHoiIGZpbGw9IiM1MzQ1MjciLz48L3N2Zz4=')] opacity-30"></div>
+<h3 class="font-headline-sm text-headline-sm border-b border-on-secondary-fixed/20 pb-stack-sm mb-stack-md text-on-secondary-fixed-variant">Unit History</h3>
+<p class="font-body-md text-body-md mb-stack-md leading-relaxed text-on-secondary-fixed">
+                        The professional core of Dardanor militias, the Footguard are trained extensively for endurance and the rigorous execution of the shield-wall doctrine. Drawn from the sturdiest laborers and masons of the inner cities, they form an unbreakable line against charging beasts and chaotic hordes alike.
+                    </p>
+<div class="bg-on-secondary-fixed/5 border border-on-secondary-fixed/20 p-stack-sm rounded-sm flex items-start gap-stack-sm">
+<div class="w-10 h-10 rounded-full bg-primary-container flex items-center justify-center shrink-0 border border-outline shadow-sm">
+<span class="material-symbols-outlined text-on-primary-container" style="font-variation-settings: 'FILL' 1;">groups</span>
+</div>
+<div>
+<h5 class="font-body-lg text-body-lg font-bold text-on-secondary-fixed-variant">Banner Discipline (Passive)</h5>
+<p class="font-body-md text-body-md mt-unit text-on-secondary-fixed/80">Receives <span class="font-bold text-on-secondary-fixed">-10% damage</span> when stationed within 2.0 range of any allied unit. The line must hold.</p>
+</div>
+</div>
+</div>
+</section>
+</div>
+</main>
+<!-- Bottom Roster Navigation (Custom for Detail Page) -->
+<div class="fixed bottom-0 left-0 w-full bg-surface-container-high border-t-[3px] border-outline-variant shadow-[0_-10px_20px_rgba(0,0,0,0.6)] z-50">
+<div class="max-w-7xl mx-auto px-margin-edge py-stack-md">
+<h4 class="font-label-caps text-label-caps text-tertiary-container mb-stack-sm tracking-widest uppercase">Dardanor Roster</h4>
+<div class="flex gap-stack-md overflow-x-auto pb-2 scrollbar-thin scrollbar-thumb-outline scrollbar-track-surface">
+<!-- Roster Item 1 -->
+<button class="flex flex-col items-center gap-unit min-w-[80px] group opacity-60 hover:opacity-100 transition-opacity">
+<div class="w-16 h-16 rounded border-2 border-outline-variant overflow-hidden group-hover:border-tertiary transition-colors">
+<img alt="Mason" class="w-full h-full object-cover mix-blend-luminosity" data-alt="A small square portrait of a medieval fantasy Mason unit, wearing a leather apron and holding a heavy hammer, set against a dark, gritty background emphasizing skeuomorphic textures." src="https://lh3.googleusercontent.com/aida-public/AB6AXuD6qoJCfa7fbcpT91shsrBeSEKyIo_uxPxL5W6xgdbeJUL803q0dCJW1kGcpj3HVNkoPpWfeleVcEL-w4YJKSd15cCu_chwnEvRBCBCjhy0OOANnpghFRF6OvEBeA-Ncu86a0PZWkHYooTybiXsC1U2GS1So9GnVzGHqg1b26CzoPX0fd-EloUT_n9pdBrENSfzeI3h0WKyNjh-pZi_RTUSVRnlykXT6u_vXx2C5pkDwbx60IkU2CZcLrn8nB9jmQ8NR6dOI7rvpEw"/>
+</div>
+<span class="font-label-caps text-label-caps text-on-surface-variant text-[10px]">Mason</span>
+</button>
+<!-- Roster Item 2 (Active) -->
+<button class="flex flex-col items-center gap-unit min-w-[80px] relative">
+<div class="absolute -top-2 w-full flex justify-center"><div class="w-2 h-2 rotate-45 bg-primary"></div></div>
+<div class="w-16 h-16 rounded border-2 border-primary overflow-hidden shadow-[0_0_10px_rgba(238,191,122,0.3)]">
+<img alt="Footguard" class="w-full h-full object-cover" data-alt="A small square portrait of a medieval fantasy Footguard unit in silver plate armor, set against a dark, gritty background emphasizing skeuomorphic textures." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDp_myJ6jPcJmemZ6RZVuf_0PmWiomVuNwWC3sdisuRO-9zLiE0VmpstKNLaLZg6pejOEVEFzXsnsB9zCS_j_iAOvqoeYJy09W7SThBT3yWooW4FhzQgrrf9je5zYTUqajsskT2n_2m5Rrs7Avm94mhfvydZ1efpirBam2tk3Q5oyvI8jpp41Am0KNQagmT4R5Wo5zwBM86MTZJNe5ZelHNgXDq7z6sO--tGGR1j1hgVA5OMD3rpKvFXv3VcREtHxSQYEBnTibWj3E"/>
+</div>
+<span class="font-label-caps text-label-caps text-primary text-[10px] font-bold">Footguard</span>
+</button>
+<!-- Roster Item 3 -->
+<button class="flex flex-col items-center gap-unit min-w-[80px] group opacity-60 hover:opacity-100 transition-opacity">
+<div class="w-16 h-16 rounded border-2 border-outline-variant overflow-hidden group-hover:border-tertiary transition-colors">
+<img alt="Longbow Marshal" class="w-full h-full object-cover mix-blend-luminosity" data-alt="A small square portrait of a medieval fantasy Longbow Marshal unit, wearing light leather armor and holding a large yew bow, set against a dark, gritty background emphasizing skeuomorphic textures." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDYtHWK7kJYSPumJmhiYNuj3pn5Apen4kTWUqA9k39HBPSBktY-HdS2oE1Fnw-1EfdS9r7JebqwP3wm0vr00CwnBLkZ6VC81yHx3_38AN0SJcdVnBHoiS7uZOMovv1UEFtM3KWeXcoyARXx5Ipk6iBfPTZkxiWPo-PiHT8pDaR8YOQgwiOUqjQH0rYJdxZodXpYoOvsR8jA2fJTdEXJE-DbHoIACFWGFCW4aBwSxG5a6zIR1Zv3yb4OM0F1rU-tYtstX8npTC-qfhw"/>
+</div>
+<span class="font-label-caps text-label-caps text-on-surface-variant text-[10px] text-center">Longbow<br/>Marshal</span>
+</button>
+<!-- Roster Item 4 -->
+<button class="flex flex-col items-center gap-unit min-w-[80px] group opacity-60 hover:opacity-100 transition-opacity">
+<div class="w-16 h-16 rounded border-2 border-outline-variant overflow-hidden group-hover:border-tertiary transition-colors">
+<img alt="Lance Knight" class="w-full h-full object-cover mix-blend-luminosity" data-alt="A small square portrait of a medieval fantasy Lance Knight unit, mounted on an armored steed with a long lance, set against a dark, gritty background emphasizing skeuomorphic textures." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAYhWhkTkuKOWgzrmNf5Fbyvsh6xd59IFxmPl8Y6kf8tyxSc_VmRDKHoq_Phpm2_mKTGiQ7CMxE_LqMVqdfN7fmwhtpv_UtQE4AzLpCp2CXJcDYZ2yBWhvkaDl9WF7fIr7T4rGR1ll9tkspwQiCsRm0NsPY7_c0wlUs_fEi2MOFbgDy6vTzYtrdSHxmYHL_WUkQqxQM3jnFVuAuXWwEk1ek8QCR3g4y32HGoB8wB7q_YnRawTFT_J2ZXU1m_YhK0PvPR49my6n2vqU"/>
+</div>
+<span class="font-label-caps text-label-caps text-on-surface-variant text-[10px] text-center">Lance<br/>Knight</span>
+</button>
+<!-- Roster Item 5 -->
+<button class="flex flex-col items-center gap-unit min-w-[80px] group opacity-60 hover:opacity-100 transition-opacity">
+<div class="w-16 h-16 rounded border-2 border-outline-variant overflow-hidden group-hover:border-tertiary transition-colors">
+<img alt="Sunward Templar" class="w-full h-full object-cover mix-blend-luminosity" data-alt="A small square portrait of a medieval fantasy Sunward Templar unit, radiating a subtle holy aura in heavy golden armor, set against a dark, gritty background emphasizing skeuomorphic textures." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBPY40fP0Wp4xCuLHCxBiKRWpxC4agofAVbj5OUXXkZokFKK4-wqbt6YJDBVFaH8cRh8sSPa7GNQR9ZpZ2Wg1l5udg6qCm-AxX86Ocafm5PZ6Jlhrj6znSqaa2Takv-4Sg3QNWGzxt-AcOFgmPKsyPXUdKKF58t64Ey896x8D8mit9CthMja9Q77zw2ztemAIde5PDhPWwF6Qmgd-yNIoBGhrXI4n199sKI17HUmO7ZiIY4BFPFk7mRVFfBX0hRI1Vo5SrGxCVdXBk"/>
+</div>
+<span class="font-label-caps text-label-caps text-on-surface-variant text-[10px] text-center">Sunward<br/>Templar</span>
+</button>
+</div>
+</div>
+</div>
+</body></html>

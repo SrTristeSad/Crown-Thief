@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" width="640" height="360" font-family="Georgia, 'Times New Roman', serif">
+  <title>Idrisar Caravan tactical preview</title>
+  <rect width="640" height="360" fill="#c2a46e"/>
+  <rect x="28" y="36" width="584" height="264" rx="8" fill="#94713d" stroke="#3a2b17" stroke-width="4"/>
+  <g fill="none" stroke="#d8b768" stroke-width="4" opacity="0.62">
+    <path d="M52,116 q24,-22 48,0 t48,0 t48,0 t48,0"/>
+    <path d="M348,238 q24,-22 48,0 t48,0 t48,0 t48,0"/>
+    <path d="M180,84 q24,-22 48,0 t48,0 t48,0"/>
+  </g>
+  <path d="M56,256 C140,226 218,210 306,178 C412,138 490,116 584,82" fill="none" stroke="#e8c878" stroke-width="14"/>
+  <ellipse cx="326" cy="180" rx="58" ry="32" fill="#2f6f6a" opacity="0.75" stroke="#1f2a5e" stroke-width="4"/>
+  <circle cx="120" cy="244" r="20" fill="#1f2a5e" stroke="#e8c878" stroke-width="3"/>
+  <circle cx="520" cy="94" r="20" fill="#1f2a5e" stroke="#e8c878" stroke-width="3"/>
+  <path d="M298,180 l28,-46 l28,46 z" fill="#b88a3e" stroke="#1f2a5e" stroke-width="3"/>
+  <text x="320" y="326" text-anchor="middle" font-size="26" font-weight="bold" fill="#fff0c8" letter-spacing="2">IDRISAR CARAVAN</text>
+  <text x="320" y="348" text-anchor="middle" font-size="13" fill="#1f2a5e">Sahanar road and oasis near Idrisar</text>
+</svg>

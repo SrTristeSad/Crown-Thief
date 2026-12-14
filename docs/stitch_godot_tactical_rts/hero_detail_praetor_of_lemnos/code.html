@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Praetor of Lemnos - Ashen</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Text:ital,wght@0,400;0,700;1,400&amp;family=Work+Sans:ital,wght@0,100..900;1,100..900&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "on-secondary-container": "#c6b38d",
+                        "primary-fixed": "#ffddb1",
+                        "surface-dim": "#131313",
+                        "surface": "#131313",
+                        "on-secondary": "#3b2f13",
+                        "primary-container": "#b58b4c",
+                        "error": "#ffb4ab",
+                        "surface-variant": "#353535",
+                        "on-tertiary": "#2f312e",
+                        "error-container": "#93000a",
+                        "on-tertiary-container": "#2a2c29",
+                        "surface-container-highest": "#353535",
+                        "primary": "#eebf7a",
+                        "on-primary-fixed-variant": "#604006",
+                        "on-tertiary-fixed-variant": "#454744",
+                        "on-primary": "#442b00",
+                        "tertiary-fixed": "#e3e3de",
+                        "outline-variant": "#4f4539",
+                        "tertiary-container": "#92938f",
+                        "primary-fixed-dim": "#eebf7a",
+                        "on-background": "#e4e2e1",
+                        "on-secondary-fixed": "#241a02",
+                        "inverse-surface": "#e4e2e1",
+                        "on-primary-container": "#3d2700",
+                        "secondary-fixed-dim": "#d8c49d",
+                        "tertiary": "#c6c7c2",
+                        "surface-bright": "#393939",
+                        "outline": "#9b8f80",
+                        "secondary": "#d8c49d",
+                        "secondary-container": "#534527",
+                        "on-secondary-fixed-variant": "#534527",
+                        "inverse-on-surface": "#303030",
+                        "on-error-container": "#ffdad6",
+                        "inverse-primary": "#7b581e",
+                        "background": "#131313",
+                        "tertiary-fixed-dim": "#c6c7c2",
+                        "surface-container-high": "#2a2a2a",
+                        "on-surface-variant": "#d3c4b4",
+                        "on-primary-fixed": "#291800",
+                        "surface-container-low": "#1b1c1c",
+                        "surface-container-lowest": "#0e0e0e",
+                        "surface-container": "#1f2020",
+                        "on-surface": "#e4e2e1",
+                        "surface-tint": "#eebf7a",
+                        "secondary-fixed": "#f5e0b7",
+                        "on-tertiary-fixed": "#1a1c19",
+                        "on-error": "#690005"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.25rem",
+                        "lg": "0.5rem",
+                        "xl": "0.75rem",
+                        "full": "9999px"
+                    },
+                    "spacing": {
+                        "stack-sm": "8px",
+                        "stack-lg": "32px",
+                        "margin-edge": "40px",
+                        "unit": "4px",
+                        "panel-padding": "16px",
+                        "stack-md": "16px",
+                        "gutter": "24px"
+                    },
+                    "fontFamily": {
+                        "headline-md": ["Libre Caslon Text"],
+                        "headline-lg-mobile": ["Libre Caslon Text"],
+                        "headline-lg": ["Libre Caslon Text"],
+                        "headline-sm": ["Libre Caslon Text"],
+                        "body-lg": ["Work Sans"],
+                        "label-caps": ["Work Sans"],
+                        "body-md": ["Work Sans"]
+                    },
+                    "fontSize": {
+                        "headline-md": ["32px", { "lineHeight": "40px", "fontWeight": "600" }],
+                        "headline-lg-mobile": ["32px", { "lineHeight": "40px", "fontWeight": "700" }],
+                        "headline-lg": ["48px", { "lineHeight": "56px", "letterSpacing": "-0.02em", "fontWeight": "700" }],
+                        "headline-sm": ["24px", { "lineHeight": "32px", "fontWeight": "600" }],
+                        "body-lg": ["18px", { "lineHeight": "28px", "fontWeight": "400" }],
+                        "label-caps": ["12px", { "lineHeight": "16px", "letterSpacing": "0.1em", "fontWeight": "700" }],
+                        "body-md": ["16px", { "lineHeight": "24px", "fontWeight": "400" }]
+                    }
+                }
+            }
+        }
+    </script>
+<style>.texture-wood {
+    background-image: url(https://lh3.googleusercontent.com/aida-public/AB6AXuBlml6aiaGAvr-cTWzHcU9mUf8-25kNupzP3r6FUBWNbV-by61jxd2XG8ZvfCRsB7IYuozI91d_elzW8UyadUvaKhkvntcnaCjTIUz1Q02HOe7f5jpKSzJStbf7wJ3r72I_4J0CVgqmSOu8F5mp5l8nWX5YJI7vf7izh56QpwfQV5xebLgkZNFpRgkr-BEAC8dK1aFeceDA91Nl7lrU71xtaVZUr4q6tsMcEzlvPwTgKn5R9euWv0Cn5f4nUngb8256BkGlGgAY190);
+    background-size: cover;
+    background-blend-mode: multiply
+    }
+.texture-parchment {
+    background-image: url(https://lh3.googleusercontent.com/aida-public/AB6AXuBe5LmyZIYhQOloWOflvcowIwbG3_fraZvqvebmCu3SE16JtFCpFxNE4C8VS7L1MXvDSuMR5zfdl2NZw9sasemR-ZCuJ4N63HoHA8wkdy4ExgZtVt9_B716pUkCr1akTB3jLNeg57gfXPNc_wunARNXBVsJhfsSf5ygEnPRf20s_EGFLU-sdh_KS7ADO9hacXWiSj6HhZuw0Em1Zp4lHAvqTic2Gr-45EKmidIroTKL0jQkJMe9O_z3wfM37UJDsY9P5LCnszPyNAs);
+    background-size: cover;
+    background-blend-mode: overlay
+    }
+.hammered-iron {
+    border: 2px solid #353535;
+    box-shadow: inset 0 0 10px rgba(0, 0, 0, 0.8)
+    }
+.carved-slot {
+    box-shadow: inset 2px 2px 5px rgba(0, 0, 0, 0.9), inset -1px -1px 2px rgba(255, 255, 255, 0.05)
+    }
+.bone-card {
+    background-color: #d3c4b4;
+    color: #131313
+    }</style>
+</head>
+<body class="bg-background text-on-background min-h-screen font-body-md bg-[url('https://images.unsplash.com/photo-1505909182942-e2f09aee3e89?ixlib=rb-4.0.3&amp;auto=format&amp;fit=crop&amp;w=2000&amp;q=80')] bg-cover bg-fixed bg-no-repeat bg-blend-overlay">
+<!-- TopAppBar -->
+<header class="docked full-width top-0 bg-surface-container-highest border-b-2 border-surface-variant shadow-md">
+<div class="flex justify-between items-center w-full px-margin-edge py-stack-sm">
+<div class="font-headline-sm text-headline-sm text-primary uppercase tracking-wider">
+                Banners of the Eight
+            </div>
+<nav class="hidden md:flex space-x-gutter">
+<a class="font-headline-md text-headline-md text-on-surface-variant hover:text-primary transition-colors hover:bg-surface-bright/10 px-unit" href="#">Factions</a>
+<a class="font-headline-md text-headline-md text-on-surface-variant hover:text-primary transition-colors hover:bg-surface-bright/10 px-unit" href="#">Atlas</a>
+<a class="font-headline-md text-headline-md text-primary border-b-2 border-primary pb-1 translate-y-0.5 transition-transform duration-100 px-unit" href="#">Armory</a>
+</nav>
+<div class="flex space-x-stack-sm text-primary">
+<button class="hover:bg-surface-bright/10 p-2 rounded-full"><span class="material-symbols-outlined">settings</span></button>
+<button class="hover:bg-surface-bright/10 p-2 rounded-full"><span class="material-symbols-outlined">help</span></button>
+</div>
+</div>
+</header>
+<div class="flex h-[calc(100vh-64px)] overflow-hidden">
+<!-- SideNavBar -->
+<aside class="docked left-0 h-full w-64 border-r-4 border-surface-variant bg-surface-container shadow-lg hidden md:flex flex-col py-panel-padding">
+<div class="px-panel-padding mb-stack-lg">
+<img alt="Faction Banner Icon" class="w-16 h-16 rounded mb-stack-sm object-cover hammered-iron" data-alt="A dark, somber medieval banner hanging in a dimly lit hall, featuring a stylized emblem of an ashen cult. The fabric is weathered and slightly torn, reflecting a tactile, skeuomorphic design style. Colors are muted with charcoal, bone white, and subtle hints of faded violet. High-resolution textures highlight the rough weave of the cloth." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAflEJ2dL66JCZkdgKIEp-y37bKTSH4rVM0aMNce5bWoEIvy3EEHdxe9l-KJkkTCVvE5nAc70_90b6Bqk0hYDCW5UcDWg7Z-KL69r4D1Yk_Le9Aly8YeKV4MjNo_ATfLvQtm9h3Dtdbcvm_MbUe-osb9ZrfnkLrDfPKk7_rIimvdBevgu1vC6SAVkD9I-VepT5rwrmXzAEug_-AF9YP_BghIiRHKj0ty3cfB7OFsNEXc1cr8GbZpjgKlL20uITT79Ouv8vObStHMeU"/>
+<h2 class="font-headline-sm text-headline-sm text-on-surface">Faction Details</h2>
+<p class="font-body-md text-body-md text-on-surface-variant">Ashen</p>
+</div>
+<nav class="flex-1 flex flex-col space-y-unit px-unit">
+<a class="flex items-center space-x-stack-sm text-on-surface-variant hover:bg-surface-variant m-2 p-3 rounded-lg font-label-caps text-label-caps" href="#">
+<span class="material-symbols-outlined">book</span>
+<span>Lore</span>
+</a>
+<a class="flex items-center space-x-stack-sm bg-primary-container text-on-primary-container font-bold rounded-lg m-2 p-3 shadow-inner scale-95 transition-all duration-150 font-label-caps text-label-caps" href="#">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">group</span>
+<span>Units</span>
+</a>
+<a class="flex items-center space-x-stack-sm text-on-surface-variant hover:bg-surface-variant m-2 p-3 rounded-lg font-label-caps text-label-caps" href="#">
+<span class="material-symbols-outlined">fort</span>
+<span>Structures</span>
+</a>
+<a class="flex items-center space-x-stack-sm text-on-surface-variant hover:bg-surface-variant m-2 p-3 rounded-lg font-label-caps text-label-caps" href="#">
+<span class="material-symbols-outlined">strategy</span>
+<span>Tactics</span>
+</a>
+<a class="flex items-center space-x-stack-sm text-on-surface-variant hover:bg-surface-variant m-2 p-3 rounded-lg font-label-caps text-label-caps" href="#">
+<span class="material-symbols-outlined">history</span>
+<span>History</span>
+</a>
+</nav>
+<div class="px-panel-padding mt-auto">
+<button class="w-full bg-surface-variant text-primary hammered-iron py-stack-sm font-label-caps text-label-caps hover:translate-y-[1px] transition-transform">Deploy Forces</button>
+</div>
+</aside>
+<!-- Main Content -->
+<main class="flex-1 overflow-y-auto p-margin-edge">
+<div class="max-w-6xl mx-auto space-y-stack-lg">
+<!-- Hero Section (Bento Grid) -->
+<div class="grid grid-cols-1 md:grid-cols-12 gap-stack-md">
+<!-- Portrait Profile -->
+<div class="md:col-span-5 bg-surface-container-high rounded-lg overflow-hidden hammered-iron relative min-h-[500px]">
+<img alt="Praetor of Lemnos" class="absolute inset-0 w-full h-full object-cover opacity-80 mix-blend-luminosity" data-alt="A portrait of a weathered female high commander of the Ashen. She has dark hair styled in a tight coil and ember-coal paint triangles beneath her eyes. She wears full bone-and-iron violet plate armor and holds a ceremonial spear. The aesthetic is dark, somber, and tactile, resembling a high-resolution painting on textured canvas with dramatic, moody lighting." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAlT77fE6J1rxlRRZmE-3285RzpxWhdmzSvPtN_9T55ipXVLPxw1SngTSvpLi6QxI_auGK4_Mzy7IkCBvhRWAND7T9ohiVWHyhvEwdh2mvxC84eHhR0jwijC5PNuoBnZqQij8dJAj1cOzZ42mfSh8uu5VQIWBUZWCFuUd32hpmTsEHplDjRvI3b3z-zGK0wAQrrCqFFRH2J-7-7XzupHkORtkR6jS3PlSF-Ouokxshu_VHhUNfFyZFNRCr8Sf5rRoh0F93L-2qgkYQ"/>
+<div class="absolute inset-0 bg-gradient-to-t from-surface-dim via-surface-dim/50 to-transparent"></div>
+<div class="absolute bottom-0 left-0 p-panel-padding w-full">
+<div class="flex items-center space-x-stack-sm mb-unit">
+<span class="bg-surface-variant text-primary px-2 py-1 rounded font-label-caps text-label-caps border border-outline-variant">Tier 3 Commander</span>
+<span class="bg-error-container text-on-error-container px-2 py-1 rounded font-label-caps text-label-caps border border-error/30">Ashen</span>
+</div>
+<h1 class="font-headline-lg text-headline-lg text-primary mb-unit">Praetor of Lemnos</h1>
+<p class="font-body-lg text-body-lg text-on-surface-variant italic">Funeral-house leadership. The embodiment of somber duty.</p>
+</div>
+</div>
+<!-- Stats & Abilities -->
+<div class="md:col-span-7 space-y-stack-md flex flex-col">
+<!-- Main Ability Card -->
+<div class="bg-surface-container texture-wood p-panel-padding rounded-lg hammered-iron flex-1 flex flex-col justify-center">
+<div class="flex items-start space-x-stack-md mb-stack-sm">
+<div class="w-16 h-16 rounded-full bg-primary-container border-2 border-primary flex items-center justify-center flex-shrink-0 shadow-[0_4px_10px_rgba(0,0,0,0.8)]">
+<span class="material-symbols-outlined text-[32px] text-on-primary-container">favorite</span>
+</div>
+<div>
+<h3 class="font-headline-sm text-headline-sm text-primary">Heal-on-Kill</h3>
+<p class="font-body-md text-body-md text-on-surface-variant mt-unit">Passive Ability. Siphons vitality from fallen foes. Restores 15% maximum health upon delivering a lethal blow, reflecting the cult's grim mastery over death.</p>
+</div>
+</div>
+</div>
+<!-- Secondary Ability Card -->
+<div class="bone-card texture-parchment p-panel-padding rounded-sm relative shadow-[4px_4px_15px_rgba(0,0,0,0.6)] flex-1 flex flex-col justify-center">
+<!-- Torn edge effect via pseudo element in a real implementation, simplified here -->
+<div class="absolute top-0 left-0 w-full h-1 bg-[url('data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxMDAlIiBoZWlnaHQ9IjEwMCUiPjxwb2x5Z29uIHBvaW50cz0iMCwwIDEwMCwwIDEwMCwxMDAgMCwxMDAiIGZpbGw9IiNkM2M0YjQiIC8+PC9zdmc+')] opacity-50"></div>
+<div class="flex items-start space-x-stack-md">
+<div class="w-12 h-12 rounded bg-surface-variant border border-outline flex items-center justify-center flex-shrink-0">
+<span class="material-symbols-outlined text-primary">join_inner</span>
+</div>
+<div>
+<h3 class="font-headline-md text-headline-md text-surface-dim">Bound-Pact</h3>
+<p class="font-body-md text-body-md text-surface-variant mt-unit">Active Ability. Empowers the fallen. Significantly buffs Husk respawns, granting them increased movement speed and damage resistance for 10 seconds post-resurrection.</p>
+</div>
+</div>
+</div>
+</div>
+</div>
+<!-- Equipment Details (Glassmorphism / Tonal Layers) -->
+<div class="bg-surface-container/80 backdrop-blur-sm border border-outline-variant p-panel-padding rounded-lg shadow-lg">
+<h2 class="font-headline-sm text-headline-sm text-on-surface mb-stack-md border-b border-surface-variant pb-unit">Ceremonial Armaments</h2>
+<div class="grid grid-cols-1 sm:grid-cols-2 gap-stack-md">
+<div class="flex items-center space-x-stack-sm carved-slot bg-surface-dim p-stack-sm rounded">
+<span class="material-symbols-outlined text-primary text-[40px]">security</span>
+<div>
+<h4 class="font-label-caps text-label-caps text-on-surface">Armor</h4>
+<p class="font-body-md text-body-md text-on-surface-variant">Bone-and-Iron Violet Plate</p>
+</div>
+</div>
+<div class="flex items-center space-x-stack-sm carved-slot bg-surface-dim p-stack-sm rounded">
+<span class="material-symbols-outlined text-primary text-[40px]">swords</span>
+<div>
+<h4 class="font-label-caps text-label-caps text-on-surface">Weapon</h4>
+<p class="font-body-md text-body-md text-on-surface-variant">Ceremonial Ashen Spear</p>
+</div>
+</div>
+</div>
+</div>
+</div>
+</main>
+</div>
+<!-- BottomNavBar -->
+<nav class="fixed bottom-0 left-0 w-full flex justify-around items-center px-gutter pb-4 md:hidden bg-surface-container-highest border-t-4 border-surface-variant shadow-[0_-4px_10px_rgba(0,0,0,0.5)] z-50 h-20">
+<a class="flex flex-col items-center justify-center text-on-surface-variant px-4 py-2 hover:text-primary" href="#">
+<span class="material-symbols-outlined mb-1">arrow_back</span>
+<span class="font-label-caps text-label-caps">Back to Menu</span>
+</a>
+<a class="flex flex-col items-center justify-center text-on-surface-variant px-4 py-2 hover:text-primary" href="#">
+<span class="material-symbols-outlined mb-1">dashboard</span>
+<span class="font-label-caps text-label-caps">Overview</span>
+</a>
+<a class="flex flex-col items-center justify-center bg-primary text-on-primary rounded-xl px-6 py-2 shadow-sm scale-90 duration-75" href="#">
+<span class="material-symbols-outlined mb-1" style="font-variation-settings: 'FILL' 1;">military_tech</span>
+<span class="font-label-caps text-label-caps">Units</span>
+</a>
+<a class="flex flex-col items-center justify-center text-on-surface-variant px-4 py-2 hover:text-primary" href="#">
+<span class="material-symbols-outlined mb-1">swords</span>
+<span class="font-label-caps text-label-caps">Deploy</span>
+</a>
+</nav>
+</body></html>

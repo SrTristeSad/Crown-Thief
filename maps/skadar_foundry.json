@@ -1,0 +1,40 @@
+{
+	"schema_version": 1,
+	"id": "skadar_foundry",
+	"display_name": "Skadar, Foundry-City of Pirust",
+	"size": [168.0, 168.0],
+	"seed": 21409,
+	"ground": {
+		"base_color": "#6a6258",
+		"patches": [
+			{"color": "#4a4742", "pos": [0.0, 0.02, 0.0], "size": [58.0, 44.0], "rot_y": 0.0},
+			{"color": "#8a6a3a", "pos": [-30.0, 0.02, -24.0], "size": [20.0, 14.0], "rot_y": 18.0},
+			{"color": "#8a6a3a", "pos": [32.0, 0.02, 24.0], "size": [20.0, 14.0], "rot_y": -18.0},
+			{"color": "#504a44", "pos": [0.0, 0.02, -52.0], "size": [86.0, 18.0], "rot_y": 0.0}
+		]
+	},
+	"players": [
+		{"team": 1, "kind": "human", "faction": "pirust", "starting_gold": 600, "start": [-60.0, 0.0, 60.0]},
+		{"team": 2, "kind": "ai", "faction": "granmar", "starting_gold": 600, "start": [60.0, 0.0, -60.0]}
+	],
+	"objects": [
+		{"type": "prop", "id": "brass_pipe", "pos": [0.0, 0.0, 0.0], "rot_y": 0.0, "scale": 2.4},
+		{"type": "prop", "id": "rock", "pos": [-8.0, 0.0, 8.0], "rot_y": 18.0, "scale": 1.8},
+		{"type": "prop", "id": "rock", "pos": [10.0, 0.0, -8.0], "rot_y": -18.0, "scale": 1.6},
+		{"type": "objective", "id": "skadar_brass_ruin", "kind": "income", "owner_team": 0, "pos": [-28.0, 0.0, -20.0], "rot_y": 0.0, "capture_radius": 8.0, "capture_time": 9.0, "income_per_tick": 10, "income_interval": 25.0},
+
+		{"type": "building", "id": "keep", "team": 1, "pos": [-60.0, 0.0, 60.0], "rot_y": 0.0, "instant": true},
+		{"type": "building", "id": "farm", "team": 1, "pos": [-52.0, 0.0, 55.0], "rot_y": 0.0, "instant": true},
+		{"type": "unit", "id": "cog_tinker", "team": 1, "pos": [-56.0, 0.0, 55.0], "rot_y": 0.0},
+
+		{"type": "building", "id": "keep", "team": 2, "pos": [60.0, 0.0, -60.0], "rot_y": 180.0, "instant": true},
+		{"type": "building", "id": "farm", "team": 2, "pos": [52.0, 0.0, -55.0], "rot_y": 0.0, "instant": true},
+		{"type": "unit", "id": "hearthward", "team": 2, "pos": [56.0, 0.0, -55.0], "rot_y": 180.0},
+
+		{"type": "prop", "id": "brass_pipe", "pos": [-28.0, 0.0, -20.0], "rot_y": 30.0, "scale": 1.5},
+		{"type": "prop", "id": "brass_pipe", "pos": [30.0, 0.0, 22.0], "rot_y": -30.0, "scale": 1.4},
+		{"type": "prop", "id": "pine_tree", "pos": [-36.0, 0.0, 24.0], "rot_y": 0.0, "scale": 0.9},
+		{"type": "prop", "id": "pine_tree", "pos": [36.0, 0.0, -24.0], "rot_y": 0.0, "scale": 0.9},
+		{"type": "prop", "id": "ground_patch", "pos": [0.0, 0.0, 34.0], "rot_y": 0.0, "scale": 1.0}
+	]
+}

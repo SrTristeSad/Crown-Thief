@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Hero Profile: Mira the Lampbearer</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Text:ital,wght@0,400;0,700;1,400&amp;family=Work+Sans:ital,wght@0,100..900;1,100..900&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+          darkMode: "class",
+          theme: {
+            extend: {
+              "colors": {
+                      "on-secondary-container": "#c6b38d",
+                      "primary-fixed": "#ffddb1",
+                      "surface-dim": "#131313",
+                      "surface": "#131313",
+                      "on-secondary": "#3b2f13",
+                      "primary-container": "#b58b4c",
+                      "error": "#ffb4ab",
+                      "surface-variant": "#353535",
+                      "on-tertiary": "#2f312e",
+                      "error-container": "#93000a",
+                      "on-tertiary-container": "#2a2c29",
+                      "surface-container-highest": "#353535",
+                      "primary": "#eebf7a",
+                      "on-primary-fixed-variant": "#604006",
+                      "on-tertiary-fixed-variant": "#454744",
+                      "on-primary": "#442b00",
+                      "tertiary-fixed": "#e3e3de",
+                      "outline-variant": "#4f4539",
+                      "tertiary-container": "#92938f",
+                      "primary-fixed-dim": "#eebf7a",
+                      "on-background": "#e4e2e1",
+                      "on-secondary-fixed": "#241a02",
+                      "inverse-surface": "#e4e2e1",
+                      "on-primary-container": "#3d2700",
+                      "secondary-fixed-dim": "#d8c49d",
+                      "tertiary": "#c6c7c2",
+                      "surface-bright": "#393939",
+                      "outline": "#9b8f80",
+                      "secondary": "#d8c49d",
+                      "secondary-container": "#534527",
+                      "on-secondary-fixed-variant": "#534527",
+                      "inverse-on-surface": "#303030",
+                      "on-error-container": "#ffdad6",
+                      "inverse-primary": "#7b581e",
+                      "background": "#131313",
+                      "tertiary-fixed-dim": "#c6c7c2",
+                      "surface-container-high": "#2a2a2a",
+                      "on-surface-variant": "#d3c4b4",
+                      "on-primary-fixed": "#291800",
+                      "surface-container-low": "#1b1c1c",
+                      "surface-container-lowest": "#0e0e0e",
+                      "surface-container": "#1f2020",
+                      "on-surface": "#e4e2e1",
+                      "surface-tint": "#eebf7a",
+                      "secondary-fixed": "#f5e0b7",
+                      "on-tertiary-fixed": "#1a1c19",
+                      "on-error": "#690005"
+              },
+              "borderRadius": {
+                      "DEFAULT": "0.25rem",
+                      "lg": "0.5rem",
+                      "xl": "0.75rem",
+                      "full": "9999px"
+              },
+              "spacing": {
+                      "stack-sm": "8px",
+                      "stack-lg": "32px",
+                      "margin-edge": "40px",
+                      "unit": "4px",
+                      "panel-padding": "16px",
+                      "stack-md": "16px",
+                      "gutter": "24px"
+              },
+              "fontFamily": {
+                      "headline-md": [
+                              "Libre Caslon Text"
+                      ],
+                      "headline-lg-mobile": [
+                              "Libre Caslon Text"
+                      ],
+                      "headline-lg": [
+                              "Libre Caslon Text"
+                      ],
+                      "headline-sm": [
+                              "Libre Caslon Text"
+                      ],
+                      "body-lg": [
+                              "Work Sans"
+                      ],
+                      "label-caps": [
+                              "Work Sans"
+                      ],
+                      "body-md": [
+                              "Work Sans"
+                      ]
+              },
+              "fontSize": {
+                      "headline-md": [
+                              "32px",
+                              {
+                                      "lineHeight": "40px",
+                                      "fontWeight": "600"
+                              }
+                      ],
+                      "headline-lg-mobile": [
+                              "32px",
+                              {
+                                      "lineHeight": "40px",
+                                      "fontWeight": "700"
+                              }
+                      ],
+                      "headline-lg": [
+                              "48px",
+                              {
+                                      "lineHeight": "56px",
+                                      "letterSpacing": "-0.02em",
+                                      "fontWeight": "700"
+                              }
+                      ],
+                      "headline-sm": [
+                              "24px",
+                              {
+                                      "lineHeight": "32px",
+                                      "fontWeight": "600"
+                              }
+                      ],
+                      "body-lg": [
+                              "18px",
+                              {
+                                      "lineHeight": "28px",
+                                      "fontWeight": "400"
+                              }
+                      ],
+                      "label-caps": [
+                              "12px",
+                              {
+                                      "lineHeight": "16px",
+                                      "letterSpacing": "0.1em",
+                                      "fontWeight": "700"
+                              }
+                      ],
+                      "body-md": [
+                              "16px",
+                              {
+                                      "lineHeight": "24px",
+                                      "fontWeight": "400"
+                              }
+                      ]
+              }
+      },
+          },
+        }
+      </script>
+</head>
+<body class="bg-background text-on-background min-h-screen flex flex-col md:flex-row overflow-x-hidden selection:bg-primary selection:text-on-primary">
+<nav class="bg-surface-container dark:bg-surface-container text-primary dark:text-primary docked left-0 h-full w-64 border-r-4 border-surface-variant shadow-lg hidden md:flex flex-col py-panel-padding fixed z-40">
+<div class="px-panel-padding mb-stack-lg">
+<div class="flex items-center gap-3 mb-2">
+<span class="material-symbols-outlined text-4xl" data-icon="fort" data-weight="fill" style="font-variation-settings: 'FILL' 1;">fort</span>
+<h1 class="font-headline-sm text-headline-sm text-on-surface">Faction Details</h1>
+</div>
+<p class="font-body-md text-body-md text-on-surface-variant">Ashen</p>
+</div>
+<div class="flex-1 flex flex-col gap-unit px-unit">
+<a class="text-on-surface-variant hover:bg-surface-variant m-2 p-3 rounded-lg flex items-center gap-3 transition-colors" href="#">
+<span class="material-symbols-outlined" data-icon="book" data-weight="fill" style="font-variation-settings: 'FILL' 1;">book</span>
+<span class="font-label-caps text-label-caps">Lore</span>
+</a>
+<a class="bg-primary-container text-on-primary-container font-bold rounded-lg m-2 p-3 shadow-inner flex items-center gap-3 scale-95 transition-all duration-150" href="#">
+<span class="material-symbols-outlined" data-icon="group" data-weight="fill" style="font-variation-settings: 'FILL' 1;">group</span>
+<span class="font-label-caps text-label-caps">Units</span>
+</a>
+<a class="text-on-surface-variant hover:bg-surface-variant m-2 p-3 rounded-lg flex items-center gap-3 transition-colors" href="#">
+<span class="material-symbols-outlined" data-icon="fort" data-weight="fill" style="font-variation-settings: 'FILL' 1;">fort</span>
+<span class="font-label-caps text-label-caps">Structures</span>
+</a>
+<a class="text-on-surface-variant hover:bg-surface-variant m-2 p-3 rounded-lg flex items-center gap-3 transition-colors" href="#">
+<span class="material-symbols-outlined" data-icon="strategy" data-weight="fill" style="font-variation-settings: 'FILL' 1;">strategy</span>
+<span class="font-label-caps text-label-caps">Tactics</span>
+</a>
+<a class="text-on-surface-variant hover:bg-surface-variant m-2 p-3 rounded-lg flex items-center gap-3 transition-colors" href="#">
+<span class="material-symbols-outlined" data-icon="history" data-weight="fill" style="font-variation-settings: 'FILL' 1;">history</span>
+<span class="font-label-caps text-label-caps">History</span>
+</a>
+</div>
+<div class="px-panel-padding mt-auto">
+<button class="w-full bg-surface-variant border-2 border-outline text-on-surface font-label-caps text-label-caps py-3 rounded uppercase tracking-wider hover:bg-surface-bright/10 active:translate-y-0.5 transition-all shadow-md">
+                Deploy Forces
+            </button>
+</div>
+</nav>
+<main class="flex-1 md:ml-64 relative min-h-screen">
+<header class="bg-surface-container-highest dark:bg-surface-container-highest text-primary dark:text-primary border-b-2 border-surface-variant shadow-md flex justify-between items-center w-full px-margin-edge py-stack-sm sticky top-0 z-30">
+<div class="font-headline-sm text-headline-sm text-primary dark:text-primary uppercase tracking-wider">
+                Banners of the Eight
+            </div>
+<div class="hidden md:flex gap-stack-md">
+<a class="text-on-surface-variant hover:text-primary transition-colors font-headline-md text-headline-md text-sm hover:bg-surface-bright/10 px-2 py-1 rounded" href="#">Factions</a>
+<a class="text-on-surface-variant hover:text-primary transition-colors font-headline-md text-headline-md text-sm hover:bg-surface-bright/10 px-2 py-1 rounded" href="#">Atlas</a>
+<a class="text-primary border-b-2 border-primary pb-1 font-headline-md text-headline-md text-sm hover:bg-surface-bright/10 px-2 py-1 rounded" href="#">Armory</a>
+</div>
+<div class="flex gap-4">
+<button class="text-on-surface-variant hover:text-primary transition-colors hover:bg-surface-bright/10 p-2 rounded-full">
+<span class="material-symbols-outlined" data-icon="settings">settings</span>
+</button>
+<button class="text-on-surface-variant hover:text-primary transition-colors hover:bg-surface-bright/10 p-2 rounded-full">
+<span class="material-symbols-outlined" data-icon="help">help</span>
+</button>
+</div>
+</header>
+<div class="p-gutter md:p-margin-edge max-w-7xl mx-auto pb-32 md:pb-margin-edge">
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter mb-gutter">
+<div class="lg:col-span-5 relative group h-[500px] lg:h-auto rounded-lg border-2 border-outline-variant overflow-hidden shadow-xl bg-surface-container-high">
+<img alt="Hero Portrait" class="absolute inset-0 w-full h-full object-cover object-top opacity-80 mix-blend-luminosity group-hover:mix-blend-normal transition-all duration-700" data-alt="A cinematic portrait of a young adult woman with medium-olive skin and jet-black hair, wearing a heavily weathered violet hooded mantle. She is holding an eerie bone-fetter lantern that casts a sickly, ember-coal glow. The setting is a dark, gothic fantasy battlefield shrouded in fog, designed with a tactile, dark medieval aesthetic using deep blacks, muted purples, and bone-cream accents. High-resolution texture details show the rough fabric of her cloak and the worn iron of the lantern." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDFPlm3Ywihn9kA6iRRWj60bo855BXMe9N9369BCR8el9rFmHgKYdVTEIUU9-VGUzgQci1ozwdySZCGhqQomG7fKLYJjMyt64Cg_w0KSs5ANrEP0Br5ZaDe1NOl0PqGw2zW2UVVIppHU_AnnURg3YRQpZrQuHc4xrKHAGcGOCHO-72CEt0syts1Jc0z84i3sjhRv4SY5-ePRAZuL60E5xa35_l1Ga1GQabY08fjT2OM5KzRWbSkGF0EIeJtJTK8nX3AteSDA8wAx5o"/>
+<div class="absolute inset-0 bg-gradient-to-t from-surface-dim via-surface-dim/50 to-transparent"></div>
+<div class="absolute bottom-0 left-0 right-0 p-panel-padding z-10">
+<div class="flex items-center gap-3 mb-2">
+<span class="inline-block px-3 py-1 bg-surface-variant border border-outline font-label-caps text-label-caps text-on-surface-variant uppercase tracking-widest rounded-sm">Ashen</span>
+<span class="inline-block px-3 py-1 bg-primary/20 border border-primary/30 font-label-caps text-label-caps text-primary uppercase tracking-widest rounded-sm flex items-center gap-1">
+<span class="material-symbols-outlined text-[14px]" data-icon="visibility">visibility</span> Scout
+                            </span>
+</div>
+<h2 class="font-headline-lg text-headline-lg-mobile md:text-headline-lg text-primary drop-shadow-[0_2px_4px_rgba(0,0,0,0.8)] mb-1">Mira the Lampbearer</h2>
+<p class="font-body-lg text-body-lg text-on-surface-variant italic border-l-2 border-primary/50 pl-3 py-1 bg-surface-container-lowest/40 backdrop-blur-sm">"The fog hides much, but the bone-light reveals all."</p>
+</div>
+</div>
+<div class="lg:col-span-7 flex flex-col gap-gutter">
+<div class="bg-surface-container border-2 border-outline-variant rounded-lg p-panel-padding shadow-[0_8px_16px_rgba(0,0,0,0.6)] relative overflow-hidden">
+<div class="absolute top-0 right-0 p-4 opacity-10 pointer-events-none">
+<span class="material-symbols-outlined text-8xl" data-icon="local_fire_department">local_fire_department</span>
+</div>
+<h3 class="font-headline-sm text-headline-sm text-on-surface mb-stack-sm flex items-center gap-2 border-b border-surface-variant pb-2">
+<span class="material-symbols-outlined text-primary" data-icon="auto_awesome">auto_awesome</span>
+                            Hero Ability
+                        </h3>
+<div class="bg-surface-container-highest p-4 rounded border border-surface-variant mt-4">
+<div class="flex items-start gap-4">
+<div class="w-16 h-16 rounded-full bg-surface-variant border-2 border-primary flex items-center justify-center shrink-0 shadow-[0_0_15px_rgba(238,191,122,0.15)] relative overflow-hidden">
+<div class="absolute inset-0 bg-primary/10 rounded-full animate-pulse"></div>
+<span class="material-symbols-outlined text-primary text-3xl z-10" data-icon="highlight" data-weight="fill" style="font-variation-settings: 'FILL' 1;">highlight</span>
+</div>
+<div>
+<h4 class="font-headline-md text-headline-md text-lg text-primary mb-1">Light Vigil</h4>
+<p class="font-body-md text-body-md text-on-surface-variant leading-relaxed">
+                                        Mira ignites the bone-fetter lantern, aggressively burning through the fog of war in a large radius. While active, allied units within the glow benefit from 15% faster respawn rates and reduced stealth detection delay. The lantern consumes vital energy and leaves Mira temporarily vulnerable upon extinguishing.
+                                    </p>
+</div>
+</div>
+</div>
+</div>
+<div class="grid grid-cols-1 md:grid-cols-2 gap-gutter">
+<div class="bg-secondary-fixed/5 border-2 border-secondary/20 rounded-lg p-panel-padding shadow-md relative">
+<h3 class="font-headline-sm text-headline-sm text-secondary mb-stack-sm flex items-center gap-2">
+<span class="material-symbols-outlined" data-icon="menu_book">menu_book</span>
+                                Lore: The Path of Light
+                            </h3>
+<div class="h-px w-full bg-gradient-to-r from-secondary/50 to-transparent mb-4"></div>
+<p class="font-body-md text-body-md text-on-surface-variant leading-relaxed opacity-90">
+                                Born to the outer rings of the Ashen Citadels, Mira was chosen not for her martial prowess, but for her unusual tolerance to the bone-fetter artifacts. The Cult tasked her with carrying the sacred embers into the unmapped wastes. Where the grand armies stumble blindly in the perpetual gloom, her lantern cuts a vital path, marking the way for reinforcements and exposing those who lurk in shadows.
+                            </p>
+</div>
+<div class="bg-surface-container border border-surface-variant rounded-lg p-panel-padding shadow-md">
+<h3 class="font-headline-sm text-headline-sm text-on-surface mb-stack-sm flex items-center gap-2">
+<span class="material-symbols-outlined text-tertiary" data-icon="target">target</span>
+                                Tactical Role: Battlefield Eyes
+                            </h3>
+<div class="h-px w-full bg-gradient-to-r from-surface-variant to-transparent mb-4"></div>
+<ul class="space-y-3">
+<li class="flex gap-3">
+<span class="material-symbols-outlined text-primary text-sm mt-1" data-icon="arrow_right_alt">arrow_right_alt</span>
+<span class="font-body-md text-body-md text-on-surface-variant">Exceptional vision range; ideal for leading flanking maneuvers.</span>
+</li>
+<li class="flex gap-3">
+<span class="material-symbols-outlined text-primary text-sm mt-1" data-icon="arrow_right_alt">arrow_right_alt</span>
+<span class="font-body-md text-body-md text-on-surface-variant">Low physical durability; must be kept behind front-line infantry.</span>
+</li>
+<li class="flex gap-3">
+<span class="material-symbols-outlined text-primary text-sm mt-1" data-icon="arrow_right_alt">arrow_right_alt</span>
+<span class="font-body-md text-body-md text-on-surface-variant">Synergizes strongly with glass-cannon melee units needing rapid redeployment.</span>
+</li>
+</ul>
+</div>
+</div>
+</div>
+</div>
+<div class="mt-stack-lg border-t-2 border-surface-variant pt-stack-lg flex justify-end gap-4">
+<button class="bg-surface-container border-2 border-outline-variant text-on-surface font-label-caps text-label-caps px-6 py-3 rounded uppercase tracking-wider hover:bg-surface-variant active:translate-y-[1px] transition-all shadow-sm">
+                    Back to Roster
+                </button>
+<button class="bg-primary/10 border-2 border-primary text-primary font-label-caps text-label-caps px-6 py-3 rounded uppercase tracking-wider hover:bg-primary/20 active:translate-y-[1px] transition-all shadow-[0_2px_10px_rgba(238,191,122,0.2)] flex items-center gap-2">
+<span class="material-symbols-outlined text-lg" data-icon="swords" data-weight="fill" style="font-variation-settings: 'FILL' 1;">swords</span>
+                    Assign to Army
+                </button>
+</div>
+</div>
+</main>
+<nav class="bg-surface-container-highest dark:bg-surface-container-highest text-primary dark:text-primary fixed bottom-0 w-full z-50 h-20 border-t-4 border-surface-variant shadow-[0_-4px_10px_rgba(0,0,0,0.5)] fixed bottom-0 left-0 w-full flex justify-around items-center px-gutter pb-4 md:hidden">
+<a class="flex flex-col items-center justify-center text-on-surface-variant px-4 py-2 hover:text-primary transition-colors" href="#">
+<span class="material-symbols-outlined mb-1" data-icon="arrow_back">arrow_back</span>
+<span class="font-label-caps text-label-caps text-[10px]">Back to Menu</span>
+</a>
+<a class="flex flex-col items-center justify-center text-on-surface-variant px-4 py-2 hover:text-primary transition-colors" href="#">
+<span class="material-symbols-outlined mb-1" data-icon="dashboard">dashboard</span>
+<span class="font-label-caps text-label-caps text-[10px]">Overview</span>
+</a>
+<a class="flex flex-col items-center justify-center bg-primary text-on-primary rounded-xl px-6 py-2 shadow-sm scale-90 duration-75" href="#">
+<span class="material-symbols-outlined mb-1" data-icon="military_tech" data-weight="fill" style="font-variation-settings: 'FILL' 1;">military_tech</span>
+<span class="font-label-caps text-label-caps text-[10px]">Units</span>
+</a>
+<a class="flex flex-col items-center justify-center text-on-surface-variant px-4 py-2 hover:text-primary transition-colors" href="#">
+<span class="material-symbols-outlined mb-1" data-icon="swords">swords</span>
+<span class="font-label-caps text-label-caps text-[10px]">Deploy</span>
+</a>
+</nav>
+</body></html>

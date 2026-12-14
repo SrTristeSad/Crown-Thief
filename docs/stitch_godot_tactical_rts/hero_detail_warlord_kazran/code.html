@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Warlord Kazran - Hero Detail</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@600;700&amp;family=Work+Sans:wght@400&amp;family=JetBrains+Mono:wght@500&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "on-primary-fixed": "#2c1700",
+                        "foundry-bronze": "#9a6b35",
+                        "on-tertiary": "#00344d",
+                        "surface-tint": "#f5bb7e",
+                        "on-secondary-container": "#c1b3a8",
+                        "on-error": "#690005",
+                        "on-background": "#ebe1d9",
+                        "outline-variant": "#50453a",
+                        "surface-container-low": "#1f1b16",
+                        "tertiary-fixed-dim": "#9cccf0",
+                        "secondary-fixed-dim": "#d2c4b9",
+                        "on-surface": "#ebe1d9",
+                        "on-primary-container": "#fffcff",
+                        "surface-container-high": "#2e2924",
+                        "tertiary-container": "#4a7a9a",
+                        "basalt": "#1a1a1c",
+                        "hammered-iron": "#5a5a5e",
+                        "surface-bright": "#3e3833",
+                        "surface-dim": "#17130e",
+                        "on-error-container": "#ffdad6",
+                        "sandstone": "#c2a679",
+                        "on-tertiary-container": "#fdfdff",
+                        "inverse-on-surface": "#352f2b",
+                        "secondary": "#d2c4b9",
+                        "background": "#17130e",
+                        "forge-glow": "#d68f3a",
+                        "primary-fixed-dim": "#f5bb7e",
+                        "on-primary-fixed-variant": "#653e0a",
+                        "surface-container": "#241f1a",
+                        "surface-variant": "#39342f",
+                        "primary-fixed": "#ffdcbb",
+                        "on-secondary-fixed": "#221a13",
+                        "surface-container-highest": "#39342f",
+                        "error": "#ffb4ab",
+                        "surface": "#17130e",
+                        "surface-container-lowest": "#120d09",
+                        "tertiary": "#9cccf0",
+                        "primary-container": "#9a6b35",
+                        "secondary-fixed": "#efe0d4",
+                        "on-secondary-fixed-variant": "#4f453d",
+                        "on-secondary": "#372f27",
+                        "soot-black": "#2a221b",
+                        "primary": "#f5bb7e",
+                        "inverse-primary": "#805521",
+                        "on-tertiary-fixed-variant": "#144b69",
+                        "secondary-container": "#4f453d",
+                        "on-primary": "#482900",
+                        "inverse-surface": "#ebe1d9",
+                        "tertiary-fixed": "#c8e6ff",
+                        "outline": "#9d8e81",
+                        "on-tertiary-fixed": "#001e2e",
+                        "on-surface-variant": "#d4c4b5",
+                        "error-container": "#93000a"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.25rem",
+                        "lg": "0.5rem",
+                        "xl": "0.75rem",
+                        "full": "9999px"
+                    },
+                    "spacing": {
+                        "rivet-offset": "4px",
+                        "gutter": "24px",
+                        "margin": "32px",
+                        "base": "8px"
+                    },
+                    "fontFamily": {
+                        "headline-lg": ["Space Grotesk"],
+                        "headline-md": ["Space Grotesk"],
+                        "body-lg": ["Work Sans"],
+                        "label-sm": ["JetBrains Mono"],
+                        "headline-xl": ["Space Grotesk"],
+                        "label-technical": ["JetBrains Mono"],
+                        "body-md": ["Work Sans"]
+                    },
+                    "fontSize": {
+                        "headline-lg": ["32px", { "lineHeight": "1.2", "fontWeight": "600" }],
+                        "headline-md": ["24px", { "lineHeight": "1.3", "fontWeight": "600" }],
+                        "body-lg": ["18px", { "lineHeight": "1.6", "fontWeight": "400" }],
+                        "label-sm": ["12px", { "lineHeight": "1.2", "fontWeight": "500" }],
+                        "headline-xl": ["48px", { "lineHeight": "1.1", "letterSpacing": "-0.02em", "fontWeight": "700" }],
+                        "label-technical": ["14px", { "lineHeight": "1.4", "letterSpacing": "0.05em", "fontWeight": "500" }],
+                        "body-md": ["16px", { "lineHeight": "1.5", "fontWeight": "400" }]
+                    }
+                }
+            }
+        }
+    </script>
+<style>
+        .rivet-border {
+            border: 2px solid theme('colors.soot-black');
+            position: relative;
+        }
+        .rivet-border::before, .rivet-border::after {
+            content: '';
+            position: absolute;
+            width: 4px;
+            height: 4px;
+            background-color: theme('colors.foundry-bronze');
+            border-radius: 50%;
+        }
+        .rivet-border::before { top: 4px; left: 4px; box-shadow: calc(100% - 8px) 0 0 theme('colors.foundry-bronze'); }
+        .rivet-border::after { bottom: 4px; left: 4px; box-shadow: calc(100% - 8px) 0 0 theme('colors.foundry-bronze'); }
+
+        .brass-banding {
+            box-shadow: inset 0 0 0 1px theme('colors.foundry-bronze');
+        }
+    </style>
+</head>
+<body class="bg-background text-on-background min-h-screen font-body-md selection:bg-forge-glow selection:text-basalt">
+<!-- Top Navigation (Canvas focus - hidden due to transactional/detail nature, but keeping for structural completeness if requested) -->
+<!-- Removed TopAppBar and BottomNavBar as this is a specific Detail screen ("Task-Focused" rule). -->
+<main class="w-full max-w-7xl mx-auto px-4 md:px-margin py-8 space-y-8 pb-32 md:pb-8">
+<!-- Header Actions -->
+<div class="flex items-center justify-between mb-6">
+<button class="flex items-center space-x-2 text-primary hover:text-forge-glow transition-colors px-4 py-2 border-2 border-soot-black bg-surface-container-high rounded-none rivet-border hover:translate-y-[2px] active:translate-y-[4px] shadow-[0_4px_0_theme('colors.soot-black')] hover:shadow-[0_2px_0_theme('colors.soot-black')] active:shadow-none">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 0;">arrow_back</span>
+<span class="font-label-technical text-label-technical uppercase">Roster</span>
+</button>
+<div class="flex space-x-4">
+<button class="flex items-center justify-center w-12 h-12 text-outline hover:text-primary transition-colors border-2 border-soot-black bg-surface-container-high rounded-none rivet-border hover:translate-y-[2px] active:translate-y-[4px] shadow-[0_4px_0_theme('colors.soot-black')] hover:shadow-[0_2px_0_theme('colors.soot-black')] active:shadow-none">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 0;">bookmark_add</span>
+</button>
+</div>
+</div>
+<!-- Bento Grid Layout -->
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+<!-- Hero Image & Identity Plate (Left Column, Span 5) -->
+<div class="lg:col-span-5 flex flex-col space-y-6">
+<!-- Portrait Frame -->
+<div class="relative w-full aspect-[3/4] bg-basalt border-2 border-hammered-iron p-2 shadow-2xl">
+<div class="absolute inset-2 brass-banding z-10 pointer-events-none"></div>
+<img alt="Warlord Kazran Portrait" class="w-full h-full object-cover filter contrast-125 saturate-50 brightness-75" data-alt="A highly detailed portrait of a massive, rust-painted brutalist warrior in a dark fantasy industrial setting. He wields twin jagged bog-iron axes and wears a heavy crown forged from rusted bone and blackened steel. The lighting is harsh, glowing from below like an open forge, casting deep shadows against a soot-black background. The aesthetic is industrial brutalist, gritty, and imposing, with emphasis on heavy metal textures and glowing embers." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBjNgbL1tdoe7kg9Ohu_ZGuKydIrQrjDF56j1I7C3jPwt0N-B0mCeen9eF0mFRsod0r9I6pDtGl2_9iUZbZjr_In_44OmE8WiyfFFqu_rsn21UPoHwpluJUIi1SZkCCu3t5PsPCCcrqWJr8SkYTT0mgxVbgFNLjO6v_tjGfSw4SavUopuM4u_tbgg6_S3duyCt_bJ4gAFQnHsn9V9DGQefCkw_8eOjOdyW5AWZj8b_ye1ZFrk_F1eZzwOBaTIuweXlfUKoijc5Ho-Y"/>
+<!-- Tier Overlay -->
+<div class="absolute top-4 left-4 z-20 bg-soot-black border-2 border-foundry-bronze px-3 py-1 flex items-center space-x-2">
+<span class="material-symbols-outlined text-foundry-bronze" style="font-variation-settings: 'FILL' 1;">star</span>
+<span class="material-symbols-outlined text-foundry-bronze" style="font-variation-settings: 'FILL' 1;">star</span>
+<span class="font-label-technical text-label-technical text-sandstone ml-2">TIER II</span>
+</div>
+</div>
+<!-- Identity Plate -->
+<div class="bg-surface-container-high border-2 border-soot-black p-6 rivet-border brass-banding relative">
+<!-- Patent Seal -->
+<div class="absolute -top-4 left-1/2 transform -translate-x-1/2 w-8 h-8 bg-soot-black border border-foundry-bronze rounded-full flex items-center justify-center shadow-lg">
+<span class="material-symbols-outlined text-foundry-bronze text-sm" style="font-variation-settings: 'FILL' 1;">settings</span>
+</div>
+<h1 class="font-headline-xl text-headline-xl text-primary uppercase tracking-widest text-center mt-2">Warlord Kazran</h1>
+<p class="font-label-technical text-label-technical text-forge-glow text-center mt-2 tracking-widest">Ironblood Vanguard</p>
+<div class="mt-6 flex justify-between items-center px-4 border-t border-hammered-iron pt-4">
+<div class="flex flex-col items-center">
+<span class="material-symbols-outlined text-outline mb-1" style="font-variation-settings: 'FILL' 1;">swords</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant">Vanguard</span>
+</div>
+<div class="flex flex-col items-center">
+<span class="material-symbols-outlined text-outline mb-1" style="font-variation-settings: 'FILL' 1;">local_fire_department</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant">Fire</span>
+</div>
+<div class="flex flex-col items-center">
+<span class="material-symbols-outlined text-outline mb-1" style="font-variation-settings: 'FILL' 1;">shield</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant">Heavy</span>
+</div>
+</div>
+</div>
+</div>
+<!-- Stats & Abilities (Right Column, Span 7) -->
+<div class="lg:col-span-7 flex flex-col space-y-8">
+<!-- Core Stats Panel -->
+<div class="bg-sandstone text-basalt border-2 border-soot-black flex flex-col">
+<div class="bg-basalt text-sandstone px-4 py-3 border-b-2 border-hammered-iron flex items-center">
+<span class="material-symbols-outlined mr-2" style="font-variation-settings: 'FILL' 1;">monitoring</span>
+<h2 class="font-headline-md text-headline-md uppercase tracking-wider">Operational Metrics</h2>
+</div>
+<div class="p-6 grid grid-cols-3 gap-6 relative brass-banding">
+<!-- HP Gauge -->
+<div class="flex flex-col items-center space-y-4">
+<div class="font-label-technical text-label-technical font-bold">HULL INTEGRITY</div>
+<!-- Steam Pressure Regulator -->
+<div class="w-12 h-32 bg-basalt border-2 border-soot-black relative overflow-hidden flex items-end justify-center rounded-sm">
+<div class="w-full bg-foundry-bronze h-[80%] relative">
+<div class="absolute top-0 w-full h-1 bg-forge-glow"></div>
+</div>
+<!-- Tick marks -->
+<div class="absolute inset-0 pointer-events-none flex flex-col justify-between py-2">
+<div class="w-2 h-px bg-hammered-iron"></div>
+<div class="w-2 h-px bg-hammered-iron"></div>
+<div class="w-2 h-px bg-hammered-iron"></div>
+</div>
+</div>
+<div class="font-headline-lg text-headline-lg font-bold">400</div>
+</div>
+<!-- DMG Gauge -->
+<div class="flex flex-col items-center space-y-4">
+<div class="font-label-technical text-label-technical font-bold">OUTPUT FORCE</div>
+<div class="w-12 h-32 bg-basalt border-2 border-soot-black relative overflow-hidden flex items-end justify-center rounded-sm">
+<div class="w-full bg-forge-glow h-[45%] relative">
+<div class="absolute top-0 w-full h-1 bg-white opacity-50"></div>
+</div>
+<div class="absolute inset-0 pointer-events-none flex flex-col justify-between py-2">
+<div class="w-2 h-px bg-hammered-iron"></div>
+<div class="w-2 h-px bg-hammered-iron"></div>
+<div class="w-2 h-px bg-hammered-iron"></div>
+</div>
+</div>
+<div class="font-headline-lg text-headline-lg font-bold">30</div>
+</div>
+<!-- SPD Gauge -->
+<div class="flex flex-col items-center space-y-4">
+<div class="font-label-technical text-label-technical font-bold">DRIVE SPEED</div>
+<div class="w-12 h-32 bg-basalt border-2 border-soot-black relative overflow-hidden flex items-end justify-center rounded-sm">
+<div class="w-full bg-sandstone h-[25%] relative filter brightness-75">
+<div class="absolute top-0 w-full h-1 bg-foundry-bronze"></div>
+</div>
+<div class="absolute inset-0 pointer-events-none flex flex-col justify-between py-2">
+<div class="w-2 h-px bg-hammered-iron"></div>
+<div class="w-2 h-px bg-hammered-iron"></div>
+<div class="w-2 h-px bg-hammered-iron"></div>
+</div>
+</div>
+<div class="font-headline-lg text-headline-lg font-bold">5.0</div>
+</div>
+</div>
+</div>
+<!-- Energy Cost Bar -->
+<div class="bg-surface-container-high border-2 border-soot-black p-4">
+<div class="flex justify-between items-center mb-2">
+<span class="font-label-technical text-label-technical text-outline uppercase tracking-wider">Deployment Cost</span>
+<span class="font-label-technical text-label-technical text-forge-glow">85 / 100</span>
+</div>
+<!-- Recessed Input Style for Bar -->
+<div class="w-full h-6 bg-[#0a0a0c] border border-hammered-iron relative overflow-hidden shadow-[inset_0_2px_4px_rgba(0,0,0,0.8)]">
+<div class="absolute top-0 left-0 h-full bg-gradient-to-r from-error-container via-error to-forge-glow w-[85%] border-r-2 border-white shadow-[0_0_10px_theme('colors.forge-glow')]">
+<!-- Heat waves effect via repeating linear gradient -->
+<div class="absolute inset-0 opacity-30" style="background-image: repeating-linear-gradient(45deg, transparent, transparent 10px, rgba(0,0,0,0.2) 10px, rgba(0,0,0,0.2) 20px);"></div>
+</div>
+</div>
+</div>
+<!-- Abilities Manifest -->
+<div class="flex flex-col space-y-4">
+<h2 class="font-headline-md text-headline-md text-sandstone uppercase tracking-wider border-b-2 border-hammered-iron pb-2">Combat Directives</h2>
+<!-- Ability 1: Bloodlust -->
+<div class="bg-surface-container-low border border-soot-black p-4 flex items-start space-x-4 hover:bg-surface-container transition-colors relative brass-banding">
+<div class="w-16 h-16 bg-basalt border-2 border-error flex-shrink-0 flex items-center justify-center shadow-[0_0_15px_theme('colors.error-container')]">
+<span class="material-symbols-outlined text-error text-3xl" style="font-variation-settings: 'FILL' 1;">bloodtype</span>
+</div>
+<div class="flex-1">
+<div class="flex justify-between items-baseline">
+<h3 class="font-headline-md text-headline-md text-error tracking-wide uppercase">Bloodlust Aura</h3>
+<span class="font-label-sm text-label-sm text-outline px-2 py-1 bg-surface-dim border border-hammered-iron">PASSIVE</span>
+</div>
+<p class="font-body-md text-body-md text-on-surface-variant mt-2">Projects an inspiring field of carnage. Allied units within visual range gain a <span class="text-forge-glow font-bold">+50% output force</span> modifier to all melee strikes.</p>
+</div>
+</div>
+<!-- Ability 2: Hellfire -->
+<div class="bg-surface-container-low border border-soot-black p-4 flex items-start space-x-4 hover:bg-surface-container transition-colors relative brass-banding">
+<div class="w-16 h-16 bg-basalt border-2 border-forge-glow flex-shrink-0 flex items-center justify-center">
+<span class="material-symbols-outlined text-forge-glow text-3xl" style="font-variation-settings: 'FILL' 1;">local_fire_department</span>
+</div>
+<div class="flex-1">
+<div class="flex justify-between items-baseline">
+<h3 class="font-headline-md text-headline-md text-forge-glow tracking-wide uppercase">Hellfire Protocol</h3>
+<span class="font-label-sm text-label-sm text-outline px-2 py-1 bg-surface-dim border border-hammered-iron">ACTIVE [COOLDOWN: 12s]</span>
+</div>
+<p class="font-body-md text-body-md text-on-surface-variant mt-2">Vents superheated slag from exhaust ports in a <span class="text-sandstone font-bold">6m radius</span>. Inflicts heavy thermal damage and causes persistent structural melting over 4 seconds.</p>
+</div>
+</div>
+</div>
+</div>
+</div>
+</main>
+</body></html>

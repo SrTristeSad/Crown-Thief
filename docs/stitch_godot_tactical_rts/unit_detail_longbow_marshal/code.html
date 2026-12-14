@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Longbow Marshal - Banners of the Eight</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "secondary": "#d8c49d",
+                        "surface-tint": "#eebf7a",
+                        "surface-container-low": "#1b1c1c",
+                        "inverse-surface": "#e4e2e1",
+                        "surface-container-lowest": "#0e0e0e",
+                        "secondary-container": "#534527",
+                        "tertiary-fixed-dim": "#c6c7c2",
+                        "on-surface": "#e4e2e1",
+                        "on-secondary-container": "#c6b38d",
+                        "primary": "#eebf7a",
+                        "on-tertiary": "#2f312e",
+                        "on-primary-fixed-variant": "#604006",
+                        "on-error": "#690005",
+                        "surface-bright": "#393939",
+                        "tertiary-fixed": "#e3e3de",
+                        "on-surface-variant": "#d3c4b4",
+                        "on-primary": "#442b00",
+                        "primary-container": "#b58b4c",
+                        "error-container": "#93000a",
+                        "tertiary-container": "#92938f",
+                        "on-secondary-fixed-variant": "#534527",
+                        "secondary-fixed-dim": "#d8c49d",
+                        "background": "#131313",
+                        "on-secondary-fixed": "#241a02",
+                        "on-tertiary-container": "#2a2c29",
+                        "outline-variant": "#4f4539",
+                        "on-secondary": "#3b2f13",
+                        "tertiary": "#c6c7c2",
+                        "surface-container-highest": "#353535",
+                        "on-primary-container": "#3d2700",
+                        "surface-container": "#1f2020",
+                        "secondary-fixed": "#f5e0b7",
+                        "surface-dim": "#131313",
+                        "on-tertiary-fixed": "#1a1c19",
+                        "primary-fixed-dim": "#eebf7a",
+                        "primary-fixed": "#ffddb1",
+                        "inverse-on-surface": "#303030",
+                        "on-tertiary-fixed-variant": "#454744",
+                        "on-error-container": "#ffdad6",
+                        "surface-container-high": "#2a2a2a",
+                        "surface": "#131313",
+                        "on-primary-fixed": "#291800",
+                        "on-background": "#e4e2e1",
+                        "error": "#ffb4ab",
+                        "surface-variant": "#353535",
+                        "inverse-primary": "#7b581e",
+                        "outline": "#9b8f80"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.25rem",
+                        "lg": "0.5rem",
+                        "xl": "0.75rem",
+                        "full": "9999px"
+                    },
+                    "spacing": {
+                        "stack-sm": "8px",
+                        "panel-padding": "16px",
+                        "margin-edge": "40px",
+                        "stack-md": "16px",
+                        "unit": "4px",
+                        "stack-lg": "32px",
+                        "gutter": "24px"
+                    },
+                    "fontFamily": {
+                        "body-lg": ["Work Sans", "sans-serif"],
+                        "body-md": ["Work Sans", "sans-serif"],
+                        "headline-sm": ["Libre Caslon Text", "serif"],
+                        "headline-lg-mobile": ["Libre Caslon Text", "serif"],
+                        "headline-lg": ["Libre Caslon Text", "serif"],
+                        "headline-md": ["Libre Caslon Text", "serif"],
+                        "label-caps": ["Work Sans", "sans-serif"]
+                    },
+                    "fontSize": {
+                        "body-lg": ["18px", { "lineHeight": "28px", "fontWeight": "400" }],
+                        "body-md": ["16px", { "lineHeight": "24px", "fontWeight": "400" }],
+                        "headline-sm": ["24px", { "lineHeight": "32px", "fontWeight": "600" }],
+                        "headline-lg-mobile": ["32px", { "lineHeight": "40px", "fontWeight": "700" }],
+                        "headline-lg": ["48px", { "lineHeight": "56px", "letterSpacing": "-0.02em", "fontWeight": "700" }],
+                        "headline-md": ["32px", { "lineHeight": "40px", "fontWeight": "600" }],
+                        "label-caps": ["12px", { "lineHeight": "16px", "letterSpacing": "0.1em", "fontWeight": "700" }]
+                    }
+                }
+            }
+        }
+    </script>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Text:ital,wght@0,400;0,700;1,400&amp;family=Work+Sans:wght@400;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<style>
+        body { font-family: 'Work Sans', sans-serif; }
+        .material-symbols-outlined { font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24; }
+        .fill-icon { font-variation-settings: 'FILL' 1; }
+    </style>
+</head>
+<body class="bg-background text-on-background min-h-screen flex flex-col antialiased selection:bg-primary-container selection:text-on-primary-container">
+<!-- TopAppBar -->
+<header class="fixed top-0 w-full z-50 flex justify-between items-center px-margin-edge py-stack-md bg-transparent bg-gradient-to-b from-surface/80 to-transparent">
+<div class="font-headline-lg text-headline-lg text-primary uppercase tracking-widest">
+            Banners of the Eight
+        </div>
+<div class="flex items-center gap-stack-md">
+<button class="text-on-surface-variant hover:text-primary-fixed-dim transition-colors active:scale-95 duration-100">
+<span class="material-symbols-outlined text-[28px]">history_edu</span>
+</button>
+</div>
+</header>
+<!-- SideNavBar -->
+<nav class="fixed left-0 top-0 h-full z-40 flex flex-col p-panel-padding gap-stack-lg bg-surface-container-low/90 h-screen w-80 border-r-2 border-outline-variant shadow-[10px_0_15px_rgba(0,0,0,0.5)] pt-[120px]">
+<!-- Faction Header inside Nav -->
+<div class="flex flex-col gap-stack-sm mb-stack-lg border-b-2 border-outline-variant pb-stack-lg">
+<div class="flex items-center gap-stack-md">
+<img alt="Faction Banner" class="w-16 h-16 object-cover border-2 border-outline rounded" data-alt="A highly detailed crest or banner depicting a stylized eagle or hawk in vibrant cobalt blue and ivory white, stitched onto heavy linen. The aesthetic is tactile medieval-fantasy, resembling a physical prop from a grand strategy game. The background is dark and moody." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCDW7lw2ZJ97xcXLUUwP1rVb6NF4dYSowcgWTqqCROO-20Wk9gWKsafpX_dDkJxUfnMGj3MMLMlqSk9RqqXsr5A1sOnWytziqjrVv-O1M2UOmnVNS972KWZsmg7hOBu7VYA0Eo47deeemIJoR5c03agd3PeaudeWZSZ78BZCYopStRGO9vzkyGQ23L4V4vtCkpsxRdAM21Hw1SpoSwGz3eBXd-76AvIs5ou5Om2BfICwtHx3Zi4RUmNgOeez808XQz8Gj2d5W3nrMw"/>
+<div>
+<h2 class="font-headline-md text-headline-md text-primary">Year 214 of the Compact</h2>
+<p class="font-body-md text-body-md text-on-surface-variant">The Continent of Calenmark</p>
+</div>
+</div>
+</div>
+<ul class="flex flex-col gap-stack-sm flex-grow">
+<li>
+<a class="flex items-center gap-stack-md p-panel-padding bg-primary-container text-on-primary-container border-2 border-outline rounded-lg translate-x-2 shadow-md active:translate-y-0.5 active:brightness-90 transition-all duration-200" href="#">
+<span class="material-symbols-outlined text-[24px]">fort</span>
+<span class="font-headline-sm text-headline-sm">Campaign</span>
+</a>
+</li>
+<li>
+<a class="flex items-center gap-stack-md p-panel-padding text-on-surface-variant hover:text-on-surface hover:bg-surface-variant/50 rounded-lg hover:bg-secondary-container/30 transition-all duration-200 active:translate-y-0.5 active:brightness-90" href="#">
+<span class="material-symbols-outlined text-[24px]">swords</span>
+<span class="font-headline-sm text-headline-sm">Skirmish</span>
+</a>
+</li>
+<li>
+<a class="flex items-center gap-stack-md p-panel-padding text-on-surface-variant hover:text-on-surface hover:bg-surface-variant/50 rounded-lg hover:bg-secondary-container/30 transition-all duration-200 active:translate-y-0.5 active:brightness-90" href="#">
+<span class="material-symbols-outlined text-[24px]">map</span>
+<span class="font-headline-sm text-headline-sm">Map Editor</span>
+</a>
+</li>
+<li>
+<a class="flex items-center gap-stack-md p-panel-padding text-on-surface-variant hover:text-on-surface hover:bg-surface-variant/50 rounded-lg hover:bg-secondary-container/30 transition-all duration-200 active:translate-y-0.5 active:brightness-90" href="#">
+<span class="material-symbols-outlined text-[24px]">settings</span>
+<span class="font-headline-sm text-headline-sm">Settings</span>
+</a>
+</li>
+</ul>
+</nav>
+<!-- Main Content Canvas -->
+<main class="ml-80 pt-[120px] px-margin-edge pb-[100px] flex-grow flex flex-col">
+<div class="flex-grow grid grid-cols-1 xl:grid-cols-12 gap-gutter max-w-[1600px] mx-auto w-full">
+<!-- Left Column: Portrait -->
+<div class="xl:col-span-4 flex flex-col gap-stack-md h-full">
+<div class="relative w-full h-[600px] border-2 border-outline rounded-lg overflow-hidden shadow-[10px_10px_20px_rgba(0,0,0,0.6)] bg-surface-container-highest">
+<img alt="Longbow Marshal Portrait" class="w-full h-full object-cover" data-alt="A rugged human longbowman in a medieval fantasy setting, wearing a thick padded gambeson colored in deep cobalt blue and ivory. He holds a massive yew longbow. The lighting is cinematic and moody, highlighting the coarse textures of the fabric, the polished wood of the bow, and the grim determination on his face. The style is highly detailed, tactile, and grounded in reality, akin to high-end RTS game art." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCs5i_iTZbEdB3otKJ_cpteeYMcvgsD6boDOe25J26IgHGOtunL7TaTlO_jB25gOtPKRzK7lRKj5acVng75UdrBm5gE7InCwWGFHuvd769q9oleBp392oubX6vYVb5Xi1P1TwLD7hAWGVymkVelY-_aVo7_R-ictXIS_cOxtGhsgJZwyqRi8b31ozEYuqpfljkKHFKYEGNIVrPoePNZmkKi7aBMeDPovX2M31wNMVQnc8r3T6mWr8-1e7giKQV5PTb1DsPZBs3adHg"/>
+<!-- Faction overlay seal -->
+<div class="absolute top-4 left-4 bg-surface-container-lowest/80 border border-outline rounded-full p-2 backdrop-blur-sm">
+<span class="material-symbols-outlined text-primary text-[32px] fill-icon">shield</span>
+</div>
+<!-- Unit Name Banner -->
+<div class="absolute bottom-0 w-full bg-surface-container-highest/90 border-t-2 border-outline backdrop-blur-md p-panel-padding">
+<h1 class="font-headline-lg text-headline-lg text-secondary tracking-tight">Longbow Marshal</h1>
+<p class="font-label-caps text-label-caps text-on-surface-variant mt-1">Dardanor • Tier II Ranged Infantry</p>
+</div>
+</div>
+</div>
+<!-- Right Column: Stats & Lore -->
+<div class="xl:col-span-8 flex flex-col gap-gutter">
+<!-- Tactical Briefing Card -->
+<div class="bg-surface-container border-2 border-outline-variant rounded-lg shadow-[5px_5px_15px_rgba(0,0,0,0.4)] p-panel-padding relative">
+<div class="absolute -top-4 left-8 bg-surface border border-outline px-4 py-1">
+<h3 class="font-label-caps text-label-caps text-primary tracking-widest uppercase">Tactical Briefing</h3>
+</div>
+<div class="grid grid-cols-2 md:grid-cols-4 gap-stack-md mt-stack-sm">
+<!-- Stat Item -->
+<div class="flex flex-col items-center justify-center p-stack-sm bg-surface-container-highest border border-outline-variant rounded">
+<span class="material-symbols-outlined text-error text-[28px] mb-2">favorite</span>
+<span class="font-headline-md text-headline-md text-on-surface">55</span>
+<span class="font-label-caps text-label-caps text-on-surface-variant">Health</span>
+</div>
+<!-- Stat Item -->
+<div class="flex flex-col items-center justify-center p-stack-sm bg-surface-container-highest border border-outline-variant rounded">
+<span class="material-symbols-outlined text-secondary text-[28px] mb-2">swords</span>
+<span class="font-headline-md text-headline-md text-on-surface">14</span>
+<span class="font-label-caps text-label-caps text-on-surface-variant">Damage</span>
+</div>
+<!-- Stat Item -->
+<div class="flex flex-col items-center justify-center p-stack-sm bg-surface-container-highest border border-outline-variant rounded">
+<span class="material-symbols-outlined text-primary text-[28px] mb-2">my_location</span>
+<span class="font-headline-md text-headline-md text-on-surface">11.5</span>
+<span class="font-label-caps text-label-caps text-on-surface-variant">Range</span>
+</div>
+<!-- Stat Item -->
+<div class="flex flex-col items-center justify-center p-stack-sm bg-surface-container-highest border border-outline-variant rounded">
+<span class="material-symbols-outlined text-tertiary text-[28px] mb-2">directions_run</span>
+<span class="font-headline-md text-headline-md text-on-surface">4.0</span>
+<span class="font-label-caps text-label-caps text-on-surface-variant">Speed</span>
+</div>
+</div>
+</div>
+<!-- Matchups -->
+<div class="grid grid-cols-1 md:grid-cols-2 gap-gutter">
+<!-- Strong Against -->
+<div class="bg-surface-container-low border border-outline-variant rounded p-panel-padding">
+<div class="flex items-center gap-2 mb-stack-md border-b border-outline-variant pb-2">
+<span class="material-symbols-outlined text-primary">arrow_upward</span>
+<h4 class="font-headline-sm text-headline-sm text-on-surface">Strong Against</h4>
+</div>
+<ul class="flex flex-col gap-2">
+<li class="flex items-center gap-3 p-2 hover:bg-surface-variant/50 rounded transition-colors">
+<span class="w-8 h-8 rounded-full bg-surface-bright flex items-center justify-center text-on-surface">
+<span class="material-symbols-outlined text-[16px]">shield</span>
+</span>
+<span class="font-body-md text-body-md text-on-surface-variant">Footguard</span>
+</li>
+<li class="flex items-center gap-3 p-2 hover:bg-surface-variant/50 rounded transition-colors">
+<span class="w-8 h-8 rounded-full bg-surface-bright flex items-center justify-center text-on-surface">
+<span class="material-symbols-outlined text-[16px]">hardware</span>
+</span>
+<span class="font-body-md text-body-md text-on-surface-variant">Pit Reavers</span>
+</li>
+<li class="flex items-center gap-3 p-2 hover:bg-surface-variant/50 rounded transition-colors">
+<span class="w-8 h-8 rounded-full bg-surface-bright flex items-center justify-center text-on-surface">
+<span class="material-symbols-outlined text-[16px]">straight</span>
+</span>
+<span class="font-body-md text-body-md text-on-surface-variant">Pikemen</span>
+</li>
+</ul>
+</div>
+<!-- Weak Against -->
+<div class="bg-surface-container-low border border-outline-variant rounded p-panel-padding">
+<div class="flex items-center gap-2 mb-stack-md border-b border-outline-variant pb-2">
+<span class="material-symbols-outlined text-error">arrow_downward</span>
+<h4 class="font-headline-sm text-headline-sm text-on-surface">Weak Against</h4>
+</div>
+<ul class="flex flex-col gap-2">
+<li class="flex items-center gap-3 p-2 hover:bg-surface-variant/50 rounded transition-colors">
+<span class="w-8 h-8 rounded-full bg-surface-bright flex items-center justify-center text-on-surface">
+<span class="material-symbols-outlined text-[16px]">bedroom_baby</span> <!-- Placeholder for horse/cavalry -->
+</span>
+<span class="font-body-md text-body-md text-on-surface-variant">Lance Knights</span>
+</li>
+<li class="flex items-center gap-3 p-2 hover:bg-surface-variant/50 rounded transition-colors">
+<span class="w-8 h-8 rounded-full bg-surface-bright flex items-center justify-center text-on-surface">
+<span class="material-symbols-outlined text-[16px]">pets</span>
+</span>
+<span class="font-body-md text-body-md text-on-surface-variant">Tusker Riders</span>
+</li>
+<li class="flex items-center gap-3 p-2 hover:bg-surface-variant/50 rounded transition-colors">
+<span class="w-8 h-8 rounded-full bg-surface-bright flex items-center justify-center text-on-surface">
+<span class="material-symbols-outlined text-[16px]">flight</span>
+</span>
+<span class="font-body-md text-body-md text-on-surface-variant">Falcon Riders</span>
+</li>
+</ul>
+</div>
+</div>
+<!-- Unit History / Lore -->
+<div class="bg-secondary-container/20 border-l-4 border-primary p-panel-padding relative overflow-hidden">
+<!-- Decorative background icon -->
+<span class="material-symbols-outlined absolute -right-4 -bottom-8 text-[120px] text-surface-variant/30 rotate-12 select-none">auto_stories</span>
+<h4 class="font-headline-md text-headline-md text-secondary mb-stack-sm relative z-10">Unit History</h4>
+<div class="font-body-md text-body-md text-on-surface-variant space-y-4 relative z-10">
+<p>Serving as the eyes and ears of Dardanor, the Longbow Marshals are chosen from the finest huntsmen of the northern reaches. Armed with yew-heart bows and goose-fletched quivers, they prefer the silent strike from the treeline over the clash of the shield wall.</p>
+<div class="bg-surface-container-highest border border-outline-variant p-3 rounded inline-flex items-center gap-3 mt-2 shadow-inner">
+<span class="material-symbols-outlined text-primary text-[20px]">star</span>
+<span class="text-on-surface"><strong class="text-primary">+20% Accuracy Bonus</strong> on their first volley from concealment.</span>
+</div>
+</div>
+</div>
+</div>
+</div>
+<!-- Bottom Unit Navigation Roster -->
+<div class="mt-stack-lg bg-surface-container-high border-2 border-outline-variant rounded-lg p-unit shadow-[0_5px_15px_rgba(0,0,0,0.5)] max-w-4xl mx-auto w-full mb-stack-lg">
+<div class="flex overflow-x-auto hide-scrollbar gap-unit">
+<!-- Roster Item -->
+<button class="flex-shrink-0 w-24 h-24 bg-surface-container border border-outline-variant hover:border-primary/50 flex items-center justify-center transition-colors rounded">
+<div class="text-center">
+<span class="material-symbols-outlined text-on-surface-variant mb-1">construction</span>
+<div class="font-label-caps text-label-caps text-on-surface-variant">Mason</div>
+</div>
+</button>
+<!-- Roster Item -->
+<button class="flex-shrink-0 w-24 h-24 bg-surface-container border border-outline-variant hover:border-primary/50 flex items-center justify-center transition-colors rounded">
+<div class="text-center">
+<span class="material-symbols-outlined text-on-surface-variant mb-1">shield</span>
+<div class="font-label-caps text-label-caps text-on-surface-variant">Footguard</div>
+</div>
+</button>
+<!-- Active Roster Item -->
+<button class="flex-shrink-0 w-24 h-24 bg-primary-container border-2 border-primary shadow-inner flex items-center justify-center rounded">
+<div class="text-center">
+<span class="material-symbols-outlined text-on-primary-container mb-1 fill-icon">my_location</span>
+<div class="font-label-caps text-label-caps text-on-primary-container font-bold">Marshal</div>
+</div>
+</button>
+<!-- Roster Item -->
+<button class="flex-shrink-0 w-24 h-24 bg-surface-container border border-outline-variant hover:border-primary/50 flex items-center justify-center transition-colors rounded">
+<div class="text-center">
+<span class="material-symbols-outlined text-on-surface-variant mb-1">bedroom_baby</span>
+<div class="font-label-caps text-label-caps text-on-surface-variant">Knight</div>
+</div>
+</button>
+<!-- Roster Item -->
+<button class="flex-shrink-0 w-24 h-24 bg-surface-container border border-outline-variant hover:border-primary/50 flex items-center justify-center transition-colors rounded">
+<div class="text-center">
+<span class="material-symbols-outlined text-on-surface-variant mb-1">wb_sunny</span>
+<div class="font-label-caps text-label-caps text-on-surface-variant">Templar</div>
+</div>
+</button>
+</div>
+</div>
+</main>
+<!-- Footer -->
+<footer class="fixed bottom-0 w-full z-50 flex justify-between items-end px-margin-edge pb-stack-sm bg-transparent bg-gradient-to-t from-surface/90 to-transparent pointer-events-none pl-80">
+<div class="font-label-caps text-label-caps text-tertiary-container pointer-events-auto">
+            © 214 Compact Era - Calenmark Cartography Guild
+        </div>
+<div class="flex gap-stack-md pointer-events-auto">
+<a class="font-label-caps text-label-caps text-tertiary-container hover:text-on-tertiary-fixed transition-colors" href="#">Terms of War</a>
+<a class="font-label-caps text-label-caps text-tertiary-container hover:text-on-tertiary-fixed transition-colors" href="#">Empire Privacy</a>
+</div>
+</footer>
+<style>
+        /* Utility to hide scrollbar for roster but keep functionality */
+        .hide-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .hide-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+    </style>
+</body></html>

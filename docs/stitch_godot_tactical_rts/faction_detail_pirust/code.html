@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Pirust Overview</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500&amp;family=Space+Grotesk:wght@600;700&amp;family=Work+Sans:wght@400&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "on-secondary-fixed": "#221a13",
+                        "soot-black": "#2a221b",
+                        "background": "#17130e",
+                        "error-container": "#93000a",
+                        "on-error": "#690005",
+                        "on-surface": "#ebe1d9",
+                        "outline-variant": "#50453a",
+                        "on-background": "#ebe1d9",
+                        "surface": "#17130e",
+                        "surface-bright": "#3e3833",
+                        "on-tertiary-fixed": "#001e2e",
+                        "foundry-bronze": "#9a6b35",
+                        "error": "#ffb4ab",
+                        "outline": "#9d8e81",
+                        "on-tertiary-fixed-variant": "#144b69",
+                        "primary": "#f5bb7e",
+                        "secondary-fixed-dim": "#d2c4b9",
+                        "surface-container-lowest": "#120d09",
+                        "hammered-iron": "#5a5a5e",
+                        "tertiary-fixed-dim": "#9cccf0",
+                        "inverse-surface": "#ebe1d9",
+                        "surface-container-highest": "#39342f",
+                        "surface-tint": "#f5bb7e",
+                        "surface-variant": "#39342f",
+                        "tertiary-fixed": "#c8e6ff",
+                        "primary-fixed-dim": "#f5bb7e",
+                        "secondary-fixed": "#efe0d4",
+                        "tertiary": "#9cccf0",
+                        "secondary-container": "#4f453d",
+                        "surface-dim": "#17130e",
+                        "tertiary-container": "#4a7a9a",
+                        "inverse-primary": "#805521",
+                        "on-secondary-container": "#c1b3a8",
+                        "surface-container-high": "#2e2924",
+                        "primary-container": "#9a6b35",
+                        "sandstone": "#c2a679",
+                        "basalt": "#1a1a1c",
+                        "secondary": "#d2c4b9",
+                        "surface-container-low": "#1f1b16",
+                        "on-secondary": "#372f27",
+                        "on-primary": "#482900",
+                        "on-primary-fixed": "#2c1700",
+                        "on-primary-container": "#fffcff",
+                        "on-tertiary-container": "#fdfdff",
+                        "primary-fixed": "#ffdcbb",
+                        "inverse-on-surface": "#352f2b",
+                        "on-primary-fixed-variant": "#653e0a",
+                        "on-surface-variant": "#d4c4b5",
+                        "on-tertiary": "#00344d",
+                        "forge-glow": "#d68f3a",
+                        "on-error-container": "#ffdad6",
+                        "surface-container": "#241f1a",
+                        "on-secondary-fixed-variant": "#4f453d"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.25rem",
+                        "lg": "0.5rem",
+                        "xl": "0.75rem",
+                        "full": "9999px"
+                    },
+                    "spacing": {
+                        "gutter": "24px",
+                        "base": "8px",
+                        "margin": "32px",
+                        "rivet-offset": "4px"
+                    },
+                    "fontFamily": {
+                        "headline-xl": ["Space Grotesk"],
+                        "label-technical": ["JetBrains Mono"],
+                        "headline-lg": ["Space Grotesk"],
+                        "label-sm": ["JetBrains Mono"],
+                        "headline-md": ["Space Grotesk"],
+                        "body-lg": ["Work Sans"],
+                        "body-md": ["Work Sans"]
+                    },
+                    "fontSize": {
+                        "headline-xl": ["48px", { "lineHeight": "1.1", "letterSpacing": "-0.02em", "fontWeight": "700" }],
+                        "label-technical": ["14px", { "lineHeight": "1.4", "letterSpacing": "0.05em", "fontWeight": "500" }],
+                        "headline-lg": ["32px", { "lineHeight": "1.2", "fontWeight": "600" }],
+                        "label-sm": ["12px", { "lineHeight": "1.2", "fontWeight": "500" }],
+                        "headline-md": ["24px", { "lineHeight": "1.3", "fontWeight": "600" }],
+                        "body-lg": ["18px", { "lineHeight": "1.6", "fontWeight": "400" }],
+                        "body-md": ["16px", { "lineHeight": "1.5", "fontWeight": "400" }]
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-surface text-on-surface min-h-screen flex flex-col font-body-md text-body-md">
+<!-- TopAppBar -->
+<header class="fixed top-0 w-full z-50 bg-surface-container-high shadow-[0_4px_0_0_rgba(0,0,0,0.5)] flex justify-between items-center px-margin h-20 w-full shadow-md">
+<div class="font-headline-md text-headline-md text-primary tracking-tighter uppercase">
+            Banners of the Eight
+        </div>
+<nav class="hidden md:flex gap-gutter h-full">
+<a class="h-full flex items-center text-primary border-b-2 border-primary pb-1" href="#">Factions</a>
+<a class="h-full flex items-center text-on-surface-variant font-label-technical uppercase hover:text-primary-fixed-dim transition-colors active:translate-y-[1px]" href="#">Atlas</a>
+<a class="h-full flex items-center text-on-surface-variant font-label-technical uppercase hover:text-primary-fixed-dim transition-colors active:translate-y-[1px]" href="#">Armory</a>
+</nav>
+<div class="flex items-center gap-base">
+<button class="p-2 text-on-surface-variant hover:text-primary-fixed-dim transition-colors active:translate-y-[1px]">
+<span class="material-symbols-outlined">settings</span>
+</button>
+<button class="p-2 text-on-surface-variant hover:text-primary-fixed-dim transition-colors active:translate-y-[1px]">
+<span class="material-symbols-outlined">help</span>
+</button>
+</div>
+</header>
+<div class="flex flex-1 pt-20">
+<!-- SideNavBar -->
+<aside class="hidden md:flex fixed left-0 top-20 h-[calc(100vh-80px)] w-64 bg-surface-container shadow-[4px_0_0_0_rgba(0,0,0,0.4)] shadow-lg flex-col border-r border-outline-variant">
+<div class="p-gutter border-b border-hammered-iron/30">
+<div class="flex items-center gap-base mb-4">
+<div class="w-10 h-10 bg-basalt border-2 border-hammered-iron flex items-center justify-center relative">
+<div class="absolute inset-[2px] border border-foundry-bronze/50"></div>
+<span class="material-symbols-outlined text-primary text-[20px]" style="font-variation-settings: 'FILL' 1;">shield</span>
+</div>
+<div>
+<h2 class="font-headline-sm text-headline-sm text-on-surface leading-tight">Briefing Room</h2>
+<p class="font-label-sm text-label-sm text-on-surface-variant">Strategist Command</p>
+</div>
+</div>
+<button class="w-full bg-foundry-bronze text-soot-black border-2 border-soot-black py-2 font-label-technical uppercase relative overflow-hidden group active:translate-y-[2px] transition-transform">
+<div class="absolute w-1 h-1 bg-soot-black top-1 left-1"></div>
+<div class="absolute w-1 h-1 bg-soot-black top-1 right-1"></div>
+<div class="absolute w-1 h-1 bg-soot-black bottom-1 left-1"></div>
+<div class="absolute w-1 h-1 bg-soot-black bottom-1 right-1"></div>
+<span class="relative z-10 group-hover:drop-shadow-[0_0_4px_rgba(214,143,58,0.8)] transition-all">Deploy Forces</span>
+</button>
+</div>
+<nav class="flex-1 py-base flex flex-col gap-[2px]">
+<a class="bg-secondary-container text-on-secondary-container rounded-none border-l-4 border-primary p-4 flex items-center gap-4 hover:bg-surface-bright hover:text-on-surface active:scale-[0.98] transition-all" href="#">
+<span class="material-symbols-outlined">book</span>
+<span class="font-label-technical">Lore</span>
+</a>
+<a class="text-on-surface-variant p-4 flex items-center gap-4 hover:bg-surface-bright hover:text-on-surface active:scale-[0.98] transition-all" href="#">
+<span class="material-symbols-outlined">group</span>
+<span class="font-label-technical">Units</span>
+</a>
+<a class="text-on-surface-variant p-4 flex items-center gap-4 hover:bg-surface-bright hover:text-on-surface active:scale-[0.98] transition-all" href="#">
+<span class="material-symbols-outlined">fort</span>
+<span class="font-label-technical">Structures</span>
+</a>
+<a class="text-on-surface-variant p-4 flex items-center gap-4 hover:bg-surface-bright hover:text-on-surface active:scale-[0.98] transition-all" href="#">
+<span class="material-symbols-outlined">strategy</span>
+<span class="font-label-technical">Tactics</span>
+</a>
+<a class="text-on-surface-variant p-4 flex items-center gap-4 hover:bg-surface-bright hover:text-on-surface active:scale-[0.98] transition-all" href="#">
+<span class="material-symbols-outlined">history</span>
+<span class="font-label-technical">History</span>
+</a>
+</nav>
+</aside>
+<!-- Main Content -->
+<main class="flex-1 md:ml-64 p-margin bg-[url('https://images.unsplash.com/photo-1601662528567-526cd06f6582?auto=format&amp;fit=crop&amp;q=80')] bg-cover bg-fixed relative bg-blend-multiply bg-basalt min-h-[calc(100vh-80px)]" data-alt="A dark, industrial texture resembling rough-hewn basalt stone and layered sandstone cliff faces. The surface is scored with rigid, mechanical grid lines and structural joins, lit by dim, warm ambient lighting that suggests distant forge fires. The aesthetic is heavy, immovable, and brutalist, dominated by deep greys, blacks, and subtle bronze undertones. The overall mood is oppressive yet structurally magnificent, fitting an ancient engineering guild's stronghold.">
+<div class="absolute inset-0 bg-surface/90 backdrop-blur-[2px]"></div>
+<div class="relative z-10 max-w-6xl mx-auto space-y-margin">
+<!-- Hero Section -->
+<div class="border-2 border-soot-black bg-sandstone relative p-1">
+<div class="absolute inset-0 border border-hammered-iron m-1 pointer-events-none"></div>
+<div class="bg-basalt border border-hammered-iron p-8 relative overflow-hidden">
+<!-- Patent Seal Overlay -->
+<div class="absolute -top-4 -right-4 w-32 h-32 border-2 border-foundry-bronze rotate-12 opacity-20 flex items-center justify-center">
+<span class="material-symbols-outlined text-[64px]" style="font-variation-settings: 'FILL' 1;">settings</span>
+</div>
+<div class="relative z-10 grid md:grid-cols-2 gap-gutter items-center">
+<div>
+<h1 class="font-headline-xl text-headline-xl text-primary mb-2">Pirust</h1>
+<p class="font-label-technical text-label-technical text-forge-glow mb-6 tracking-widest uppercase border-b border-outline-variant pb-4 inline-block">Stone, brass, and patience</p>
+<p class="font-body-lg text-body-lg text-on-surface-variant mb-6">
+                                    Forged in the deep geothermal vents of Skadar, the Guild operates on a timeline measured in centuries. They do not fight with fervor; they fight with calculated, overwhelming industrial might. Their armies are slow, inexorable siege engines that reshape the battlefield into a fortified kill-zone.
+                                </p>
+<div class="bg-surface-container-high border border-hammered-iron p-4 flex items-start gap-4">
+<div class="text-forge-glow mt-1"><span class="material-symbols-outlined">precision_manufacturing</span></div>
+<div>
+<h3 class="font-headline-md text-headline-md text-secondary mb-1">Mechanical Frame</h3>
+<p class="font-label-technical text-label-technical text-on-surface-variant">Base Armor +4 per adjacent structure. Speed fixed at 2. Critical strikes reduced to flat values.</p>
+</div>
+</div>
+</div>
+<div class="relative h-64 md:h-full border-2 border-soot-black">
+<div class="absolute inset-[2px] border border-foundry-bronze z-10 pointer-events-none"></div>
+<img alt="Brassguard Sentinel" class="w-full h-full object-cover grayscale mix-blend-luminosity opacity-60" data-alt="A massive, blocky automaton constructed from riveted bronze and iron plating. It stands motionless in a dimly lit, industrial forge environment, surrounded by heavy machinery and venting steam. The design is strictly utilitarian and brutalist, with no organic curves—only rigid geometry, thick armor panels, and glowing orange energy core visible through heavy grating. The lighting is stark, highlighting the metallic textures and mechanical weight." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDPwJaino4BvH08uEi0Z3ACl0qAuI6ZLpOvEXxx9CvzjBwUpJo9c9lgaxDdKfLsVb1ZairhZoMBUOYnXMPgIQxMnxULBbRoumJuGBUZ92-T7COQ5o9xq5cqpyzQS57zkqI51qLaN3qbjWCGOYJlhGEhRTAxuYtCCFtfSHQwsM7H3TFKeeozs-atR0iWAdTIM9oMoOXT4CoHgvGM7Z2sR-KrW9eDGtFaLksz8jBbm6PmNDV-RQWRJlwZSc79FgBEFHYrQzXi4mhZMTY"/>
+<div class="absolute bottom-0 left-0 right-0 bg-basalt/90 border-t border-hammered-iron p-3">
+<p class="font-label-technical text-label-technical text-primary text-center">Signature Unit: Brassguard Sentinel</p>
+</div>
+</div>
+</div>
+</div>
+</div>
+<!-- Bento Grid Layout for Heroes and Stats -->
+<div class="grid md:grid-cols-3 gap-gutter">
+<!-- Stats Panel (Left Column) -->
+<div class="md:col-span-1 space-y-gutter">
+<div class="bg-surface-container border-2 border-soot-black p-[2px] relative">
+<div class="absolute inset-[2px] border border-hammered-iron pointer-events-none"></div>
+<div class="bg-basalt p-6 h-full flex flex-col gap-6 relative z-10">
+<h2 class="font-headline-lg text-headline-lg text-secondary border-b-2 border-outline-variant pb-2">Guild Metrics</h2>
+<!-- Progress/Gauges -->
+<div class="space-y-4">
+<div>
+<div class="flex justify-between font-label-technical text-label-technical mb-1">
+<span class="text-on-surface">Industrial Output</span>
+<span class="text-forge-glow">94%</span>
+</div>
+<div class="h-8 bg-surface-container-lowest border border-hammered-iron relative overflow-hidden flex items-end">
+<div class="w-full bg-foundry-bronze transition-all duration-1000 border-t border-forge-glow" style="height: 94%;"></div>
+</div>
+</div>
+<div>
+<div class="flex justify-between font-label-technical text-label-technical mb-1">
+<span class="text-on-surface">Structural Integrity</span>
+<span class="text-secondary">82%</span>
+</div>
+<div class="h-8 bg-surface-container-lowest border border-hammered-iron relative overflow-hidden flex items-end">
+<div class="w-full bg-sandstone transition-all duration-1000 border-t border-primary" style="height: 82%;"></div>
+</div>
+</div>
+<div>
+<div class="flex justify-between font-label-technical text-label-technical mb-1">
+<span class="text-on-surface">Mobility Matrix</span>
+<span class="text-hammered-iron">18%</span>
+</div>
+<div class="h-8 bg-surface-container-lowest border border-hammered-iron relative overflow-hidden flex items-end">
+<div class="w-full bg-outline transition-all duration-1000 border-t border-hammered-iron" style="height: 18%;"></div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<!-- Roster Grid (Right 2 Columns) -->
+<div class="md:col-span-2 grid sm:grid-cols-2 gap-base relative">
+<!-- Reinforced Grid Pattern Overlay -->
+<div class="absolute inset-0 pointer-events-none flex opacity-10">
+<div class="w-full h-full bg-[linear-gradient(to_right,#9a6b35_1px,transparent_1px),linear-gradient(to_bottom,#9a6b35_1px,transparent_1px)] bg-[size:24px_24px]"></div>
+</div>
+<!-- Hero 1 -->
+<div class="bg-surface-container border-2 border-soot-black relative p-1 group hover:bg-surface-container-highest transition-colors">
+<div class="absolute inset-1 border border-foundry-bronze pointer-events-none opacity-50"></div>
+<div class="flex gap-4 p-4 relative z-10">
+<div class="w-16 h-16 bg-basalt border border-hammered-iron shrink-0 flex items-center justify-center">
+<span class="material-symbols-outlined text-primary text-[32px]">architecture</span>
+</div>
+<div>
+<h3 class="font-headline-md text-headline-md text-on-surface leading-tight">Foundress Ilta</h3>
+<p class="font-label-sm text-label-sm text-on-surface-variant uppercase mt-1">Chief Architect</p>
+</div>
+</div>
+</div>
+<!-- Hero 2 -->
+<div class="bg-surface-container border-2 border-soot-black relative p-1 group hover:bg-surface-container-highest transition-colors">
+<div class="absolute inset-1 border border-foundry-bronze pointer-events-none opacity-50"></div>
+<div class="flex gap-4 p-4 relative z-10">
+<div class="w-16 h-16 bg-basalt border border-hammered-iron shrink-0 flex items-center justify-center">
+<span class="material-symbols-outlined text-secondary text-[32px]">gavel</span>
+</div>
+<div>
+<h3 class="font-headline-md text-headline-md text-on-surface leading-tight">Master Korrin</h3>
+<p class="font-label-sm text-label-sm text-on-surface-variant uppercase mt-1">Forge Lord</p>
+</div>
+</div>
+</div>
+<!-- Hero 3 -->
+<div class="bg-surface-container border-2 border-soot-black relative p-1 sm:col-span-2 group hover:bg-surface-container-highest transition-colors">
+<div class="absolute inset-1 border border-foundry-bronze pointer-events-none opacity-50"></div>
+<div class="flex gap-4 p-4 relative z-10 items-center">
+<div class="w-20 h-20 bg-basalt border border-forge-glow shrink-0 flex items-center justify-center relative overflow-hidden">
+<div class="absolute inset-0 bg-forge-glow/10"></div>
+<span class="material-symbols-outlined text-forge-glow text-[40px] relative z-10">balance</span>
+</div>
+<div class="flex-1">
+<h3 class="font-headline-md text-headline-md text-forge-glow leading-tight">The Brass Judge</h3>
+<p class="font-label-sm text-label-sm text-on-surface-variant uppercase mt-1">Execution Protocol</p>
+</div>
+<button class="hidden sm:block px-6 py-2 border border-hammered-iron text-on-surface-variant font-label-technical uppercase hover:border-primary hover:text-primary transition-colors">
+                                    View Dossier
+                                </button>
+</div>
+</div>
+</div>
+</div>
+</div>
+</main>
+</div>
+</body></html>

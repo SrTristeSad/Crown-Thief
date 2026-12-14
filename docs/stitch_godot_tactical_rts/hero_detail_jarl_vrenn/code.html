@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Jarl Vrenn - Hero Profile</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Text:wght@400;700&amp;family=Work+Sans:wght@400;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "surface-tint": "#eebf7a",
+                        "error-container": "#93000a",
+                        "on-secondary": "#3b2f13",
+                        "on-tertiary": "#2f312e",
+                        "on-surface-variant": "#d3c4b4",
+                        "on-tertiary-container": "#2a2c29",
+                        "surface-container-lowest": "#0e0e0e",
+                        "background": "#131313",
+                        "tertiary-container": "#92938f",
+                        "primary-container": "#b58b4c",
+                        "on-tertiary-fixed": "#1a1c19",
+                        "on-error-container": "#ffdad6",
+                        "surface": "#131313",
+                        "primary-fixed": "#ffddb1",
+                        "primary": "#eebf7a",
+                        "surface-variant": "#353535",
+                        "surface-container-low": "#1b1c1c",
+                        "on-surface": "#e4e2e1",
+                        "on-secondary-container": "#c6b38d",
+                        "inverse-on-surface": "#303030",
+                        "outline": "#9b8f80",
+                        "error": "#ffb4ab",
+                        "surface-container": "#1f2020",
+                        "on-tertiary-fixed-variant": "#454744",
+                        "inverse-primary": "#7b581e",
+                        "surface-bright": "#393939",
+                        "primary-fixed-dim": "#eebf7a",
+                        "on-error": "#690005",
+                        "inverse-surface": "#e4e2e1",
+                        "outline-variant": "#4f4539",
+                        "on-secondary-fixed-variant": "#534527",
+                        "secondary-fixed-dim": "#d8c49d",
+                        "on-primary-container": "#3d2700",
+                        "on-secondary-fixed": "#241a02",
+                        "on-background": "#e4e2e1",
+                        "tertiary-fixed-dim": "#c6c7c2",
+                        "tertiary": "#c6c7c2",
+                        "surface-dim": "#131313",
+                        "secondary-container": "#534527",
+                        "on-primary": "#442b00",
+                        "surface-container-high": "#2a2a2a",
+                        "secondary": "#d8c49d",
+                        "surface-container-highest": "#353535",
+                        "on-primary-fixed-variant": "#604006",
+                        "on-primary-fixed": "#291800",
+                        "secondary-fixed": "#f5e0b7",
+                        "tertiary-fixed": "#e3e3de"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.25rem",
+                        "lg": "0.5rem",
+                        "xl": "0.75rem",
+                        "full": "9999px"
+                    },
+                    "spacing": {
+                        "unit": "4px",
+                        "stack-sm": "8px",
+                        "stack-md": "16px",
+                        "gutter": "24px",
+                        "stack-lg": "32px",
+                        "panel-padding": "16px",
+                        "margin-edge": "40px"
+                    },
+                    "fontFamily": {
+                        "headline-lg-mobile": ["Libre Caslon Text"],
+                        "headline-sm": ["Libre Caslon Text"],
+                        "body-lg": ["Work Sans"],
+                        "body-md": ["Work Sans"],
+                        "label-caps": ["Work Sans"],
+                        "headline-md": ["Libre Caslon Text"],
+                        "headline-lg": ["Libre Caslon Text"]
+                    },
+                    "fontSize": {
+                        "headline-lg-mobile": ["32px", {"lineHeight": "40px", "fontWeight": "700"}],
+                        "headline-sm": ["24px", {"lineHeight": "32px", "fontWeight": "600"}],
+                        "body-lg": ["18px", {"lineHeight": "28px", "fontWeight": "400"}],
+                        "body-md": ["16px", {"lineHeight": "24px", "fontWeight": "400"}],
+                        "label-caps": ["12px", {"lineHeight": "16px", "letterSpacing": "0.1em", "fontWeight": "700"}],
+                        "headline-md": ["32px", {"lineHeight": "40px", "fontWeight": "600"}],
+                        "headline-lg": ["48px", {"lineHeight": "56px", "letterSpacing": "-0.02em", "fontWeight": "700"}]
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-background text-on-background min-h-screen font-body-md">
+<!-- TopAppBar -->
+<nav class="fixed top-0 w-full z-50 bg-surface-container-high shadow-md shadow-[0_4px_0_0_rgba(0,0,0,0.5)] flex justify-between items-center px-margin-edge h-20">
+<div class="flex items-center gap-gutter">
+<h1 class="font-headline-md text-headline-md text-primary tracking-tighter uppercase">Banners of the Eight</h1>
+<div class="hidden md:flex gap-stack-md ml-stack-lg">
+<a class="font-label-caps text-on-surface-variant hover:text-primary-fixed-dim transition-colors active:translate-y-[1px]" href="#">Factions</a>
+<a class="font-label-caps text-on-surface-variant hover:text-primary-fixed-dim transition-colors active:translate-y-[1px]" href="#">Atlas</a>
+<a class="font-label-caps text-primary border-b-2 border-primary pb-1 active:translate-y-[1px]" href="#">Armory</a>
+</div>
+</div>
+<div class="flex items-center gap-stack-md">
+<button class="text-primary hover:text-primary-fixed-dim transition-colors active:translate-y-[1px]">
+<span class="material-symbols-outlined">settings</span>
+</button>
+<button class="text-primary hover:text-primary-fixed-dim transition-colors active:translate-y-[1px]">
+<span class="material-symbols-outlined">help</span>
+</button>
+</div>
+</nav>
+<!-- SideNavBar -->
+<aside class="fixed left-0 top-20 h-[calc(100vh-80px)] w-64 bg-surface-container shadow-lg shadow-[4px_0_0_0_rgba(0,0,0,0.4)] flex flex-col border-r border-outline-variant z-40 hidden md:flex">
+<div class="p-gutter border-b border-outline-variant">
+<img alt="Faction Crest" class="w-16 h-16 rounded-full border-2 border-outline mb-stack-sm object-cover" data-alt="A stylized heraldic crest depicting a stylized wolf head in icy blue and silver tones, painted on a distressed wooden shield. The style is medieval fantasy, with deep shadows and weathered textures, set against a dark parchment background." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDwq6BjbT1siXTkTzTH4HjQq8UiBgxliIJ-wNWmsfhhonRWx-2MwV6NZDYt3PJ3z4AKGpamO5enq7ZOcfNJQ_SMqVSw-Y0kP-AwYt94EN64nl4SQxrc-OKwsvVPxnaTUZadRYO8N30OWNUefBWti1IsxlYX9jGz-BMNpWiNgMqVCk9LHXdIGgbyOQkkKpyBWM5NkW5GhjNjQ_AbyQNwN1dcfdo1Vj0B9Uk9G0CbG-nixi8Iynfz6WELQFAdfTjQCAuduO60nNMIIPw"/>
+<h2 class="font-headline-sm text-headline-sm text-on-surface">Briefing Room</h2>
+<p class="font-body-md text-body-md text-on-surface-variant">Strategist Command</p>
+</div>
+<nav class="flex-1 py-stack-md flex flex-col gap-unit">
+<a class="text-on-surface-variant p-panel-padding flex items-center gap-stack-sm hover:bg-surface-bright hover:text-on-surface active:scale-[0.98] transition-all" href="#">
+<span class="material-symbols-outlined">book</span>
+<span class="font-body-md text-body-md">Lore</span>
+</a>
+<a class="bg-secondary-container text-on-secondary-container rounded-none border-l-4 border-primary p-panel-padding flex items-center gap-stack-sm hover:bg-surface-bright hover:text-on-surface active:scale-[0.98] transition-all" href="#">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">group</span>
+<span class="font-body-md text-body-md">Units</span>
+</a>
+<a class="text-on-surface-variant p-panel-padding flex items-center gap-stack-sm hover:bg-surface-bright hover:text-on-surface active:scale-[0.98] transition-all" href="#">
+<span class="material-symbols-outlined">fort</span>
+<span class="font-body-md text-body-md">Structures</span>
+</a>
+<a class="text-on-surface-variant p-panel-padding flex items-center gap-stack-sm hover:bg-surface-bright hover:text-on-surface active:scale-[0.98] transition-all" href="#">
+<span class="material-symbols-outlined">strategy</span>
+<span class="font-body-md text-body-md">Tactics</span>
+</a>
+<a class="text-on-surface-variant p-panel-padding flex items-center gap-stack-sm hover:bg-surface-bright hover:text-on-surface active:scale-[0.98] transition-all" href="#">
+<span class="material-symbols-outlined">history</span>
+<span class="font-body-md text-body-md">History</span>
+</a>
+</nav>
+<div class="p-panel-padding border-t border-outline-variant">
+<button class="w-full bg-primary-container text-on-primary-container font-label-caps py-stack-sm border-2 border-outline rounded flex items-center justify-center gap-stack-sm shadow-[0_4px_0_0_#9b8f80] active:translate-y-[4px] active:shadow-none transition-all">
+                Deploy Forces
+            </button>
+</div>
+</aside>
+<!-- Main Content -->
+<main class="pt-20 md:pl-64 min-h-screen bg-[url('https://images.unsplash.com/photo-1518709268805-4e9042af9f23?q=80&amp;w=2000&amp;auto=format&amp;fit=crop')] bg-cover bg-fixed bg-center relative" data-alt="A dark, atmospheric fantasy landscape featuring a frozen tundra under a heavy, overcast sky. Jagged, dark rocks protrude from the snow. The lighting is cold and diffused, emphasizing the harsh, unforgiving environment. The overall aesthetic is medieval fantasy realism, serving as a moody backdrop.">
+<!-- Atmospheric Overlay -->
+<div class="absolute inset-0 bg-background/80 backdrop-blur-sm z-0"></div>
+<div class="relative z-10 p-gutter md:p-margin-edge max-w-[1400px] mx-auto">
+<!-- Hero Header -->
+<div class="mb-stack-lg border-b-2 border-outline-variant pb-stack-sm flex items-end justify-between">
+<div>
+<span class="font-label-caps text-secondary tracking-widest uppercase mb-unit block">Tier 2 Hero Commander</span>
+<h1 class="font-headline-lg text-headline-lg text-primary">Jarl Vrenn</h1>
+</div>
+<div class="text-right">
+<span class="font-label-caps text-on-surface-variant uppercase block">Faction</span>
+<span class="font-headline-sm text-headline-sm text-on-surface">Granmar</span>
+</div>
+</div>
+<!-- Bento Grid Layout -->
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter">
+<!-- Portrait Card (Left Col) -->
+<div class="col-span-1 lg:col-span-4 flex flex-col gap-gutter">
+<div class="bg-surface-container border border-outline shadow-xl relative overflow-hidden">
+<!-- Iron Brackets -->
+<div class="absolute top-0 left-0 w-4 h-4 border-t-2 border-l-2 border-outline-variant m-1"></div>
+<div class="absolute top-0 right-0 w-4 h-4 border-t-2 border-r-2 border-outline-variant m-1"></div>
+<div class="absolute bottom-0 left-0 w-4 h-4 border-b-2 border-l-2 border-outline-variant m-1"></div>
+<div class="absolute bottom-0 right-0 w-4 h-4 border-b-2 border-r-2 border-outline-variant m-1"></div>
+<div class="aspect-[3/4] w-full bg-surface-container-highest relative">
+<img alt="Jarl Vrenn Portrait" class="w-full h-full object-cover grayscale opacity-80 mix-blend-luminosity" data-alt="A rugged, imposing warrior with a thick, frost-covered beard and scarred face, clad in heavy furs and battered iron armor. He is holding a massive, brutal-looking warhammer. The lighting is dramatic and directional, casting deep shadows over his features, evoking a dark, medieval fantasy aesthetic." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCLmvXtHrrlpajxzM20Uz4138m4ZDhVrGLraX9y8_m6bK2kx8S7vJc6SnwFLXQsHVTOBBDZPrw7gGvRBa_V-Fc0skLDINKZKF_ichUMa0McQpMdoX-lB_ZAJwptmAWzh9ZCFwbo49_bw7NcwG2wSlGyOFelBvtSdeQo4i5HRfEoAmpcfylAeLG87FVDVDx_0HCUbwsSHsE74bBRvK9_1bJnIRVyIeAgH2miMMjxfKsk5oL0rpBzcciffjiy53eb9D7z-gYejBwi60w"/>
+<div class="absolute inset-0 bg-gradient-to-t from-surface-container via-transparent to-transparent"></div>
+</div>
+<div class="p-panel-padding bg-surface-container border-t border-outline-variant">
+<div class="flex items-center justify-between mb-stack-sm">
+<span class="font-label-caps text-on-surface-variant">Origin</span>
+<span class="font-body-md text-on-surface font-semibold">Edorath</span>
+</div>
+<div class="flex items-center justify-between">
+<span class="font-label-caps text-on-surface-variant">Role</span>
+<span class="font-body-md text-on-surface font-semibold flex items-center gap-unit">
+<span class="material-symbols-outlined text-secondary" style="font-size: 18px;">gavel</span>
+                                    Vanguard
+                                </span>
+</div>
+</div>
+</div>
+<!-- Stats Scroll -->
+<div class="bg-[#e4e2e1] text-[#2a2c29] p-panel-padding shadow-[8px_8px_0_0_rgba(0,0,0,0.8)] relative">
+<!-- Ragged edges effect via border -->
+<div class="absolute inset-0 border-y-[3px] border-dashed border-[#c6c7c2] pointer-events-none"></div>
+<h3 class="font-headline-sm text-headline-sm mb-stack-md text-center border-b border-[#92938f] pb-unit">Combat Efficacy</h3>
+<div class="space-y-stack-sm">
+<div>
+<div class="flex justify-between font-label-caps mb-unit">
+<span>Might</span>
+<span>85/100</span>
+</div>
+<div class="h-2 bg-[#92938f] w-full">
+<div class="h-full bg-[#93000a] w-[85%]"></div>
+</div>
+</div>
+<div>
+<div class="flex justify-between font-label-caps mb-unit">
+<span>Endurance</span>
+<span>92/100</span>
+</div>
+<div class="h-2 bg-[#92938f] w-full">
+<div class="h-full bg-[#7b581e] w-[92%]"></div>
+</div>
+</div>
+<div>
+<div class="flex justify-between font-label-caps mb-unit">
+<span>Speed</span>
+<span>30/100</span>
+</div>
+<div class="h-2 bg-[#92938f] w-full">
+<div class="h-full bg-[#3b2f13] w-[30%]"></div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<!-- Abilities & Details (Right Col) -->
+<div class="col-span-1 lg:col-span-8 flex flex-col gap-gutter">
+<!-- Biography Slab -->
+<div class="bg-surface-container-low border border-outline-variant p-gutter shadow-md">
+<h2 class="font-headline-md text-headline-md text-secondary mb-stack-sm flex items-center gap-stack-sm">
+<span class="material-symbols-outlined">menu_book</span>
+                            Chronicle
+                        </h2>
+<p class="font-body-lg text-body-lg text-on-surface leading-relaxed">
+                            Forged in the biting winds of Edorath, Jarl Vrenn commands the front lines with unyielding resolve. Wielding his ancestral warhammer, 'Frostbreaker,' he is a bulwark against the tide, crushing enemy lines and bringing the chilling grip of the north to the battlefield. He leads not from the rear, but from where the blood is thickest.
+                        </p>
+</div>
+<!-- Abilities Grid -->
+<div class="grid grid-cols-1 md:grid-cols-2 gap-gutter">
+<!-- Hammerfall -->
+<div class="bg-surface-container border border-outline p-panel-padding hover:border-primary transition-colors group">
+<div class="flex items-start gap-stack-md mb-stack-sm">
+<!-- Action Seal -->
+<div class="w-12 h-12 rounded-full bg-gradient-to-br from-primary-container to-secondary-container border-2 border-primary flex items-center justify-center shadow-lg group-hover:scale-105 transition-transform">
+<span class="material-symbols-outlined text-on-primary-container" style="font-variation-settings: 'FILL' 1;">hardware</span>
+</div>
+<div>
+<h3 class="font-headline-sm text-headline-sm text-primary">Hammerfall</h3>
+<span class="font-label-caps text-error-container bg-error/20 px-2 py-1 inline-block mt-unit rounded-sm">Active Ability</span>
+</div>
+</div>
+<div class="border-t border-outline-variant pt-stack-sm mt-stack-sm">
+<p class="font-body-md text-on-surface-variant mb-stack-sm">
+                                    Vrenn strikes the earth with immense force, sending out a shockwave that knocks back all enemies within a medium radius and deals heavy blunt damage.
+                                </p>
+<ul class="font-label-caps text-secondary-fixed-dim space-y-unit">
+<li>• Radius: 4.5m</li>
+<li>• Knockback: 3m</li>
+<li>• Cooldown: 45s</li>
+</ul>
+</div>
+</div>
+<!-- Ice-Aura -->
+<div class="bg-surface-container border border-outline p-panel-padding hover:border-primary transition-colors group">
+<div class="flex items-start gap-stack-md mb-stack-sm">
+<!-- Action Seal -->
+<div class="w-12 h-12 rounded-full bg-gradient-to-br from-surface-variant to-surface-container-high border-2 border-outline-variant flex items-center justify-center shadow-lg group-hover:scale-105 transition-transform">
+<span class="material-symbols-outlined text-on-surface" style="font-variation-settings: 'FILL' 1;">ac_unit</span>
+</div>
+<div>
+<h3 class="font-headline-sm text-headline-sm text-primary">Ice-Aura</h3>
+<span class="font-label-caps text-secondary bg-secondary-container/30 px-2 py-1 inline-block mt-unit rounded-sm">Passive</span>
+</div>
+</div>
+<div class="border-t border-outline-variant pt-stack-sm mt-stack-sm">
+<p class="font-body-md text-on-surface-variant mb-stack-sm">
+                                    The freezing air surrounding Vrenn saps the vitality of those who approach. Enemies entering his presence suffer reduced movement and attack speed.
+                                </p>
+<ul class="font-label-caps text-secondary-fixed-dim space-y-unit">
+<li>• Area of Effect: 6m</li>
+<li>• Move Slow: 20%</li>
+<li>• Atk Slow: 15%</li>
+</ul>
+</div>
+</div>
+</div>
+<!-- Equipment / Resource Bar Style -->
+<div class="mt-auto bg-surface-container-lowest border-y-4 border-outline p-stack-md flex items-center justify-between">
+<div class="flex items-center gap-stack-md">
+<span class="font-headline-sm text-headline-sm text-on-surface-variant border-r border-outline-variant pr-stack-md">Armament</span>
+<div class="flex items-center gap-stack-sm">
+<div class="w-10 h-10 bg-surface border border-outline flex items-center justify-center" title="Frostbreaker (Warhammer)">
+<span class="material-symbols-outlined text-secondary">gavel</span>
+</div>
+<div class="w-10 h-10 bg-surface border border-outline flex items-center justify-center" title="Heavy Furs">
+<span class="material-symbols-outlined text-secondary">checkroom</span>
+</div>
+</div>
+</div>
+<button class="bg-surface-variant border-2 border-outline text-on-surface font-label-caps px-stack-md py-stack-sm hover:bg-surface-bright active:translate-y-[1px] transition-all flex items-center gap-unit">
+<span class="material-symbols-outlined" style="font-size: 16px;">upgrade</span>
+                            Promote Hero
+                        </button>
+</div>
+</div>
+</div>
+</div>
+</main>
+</body></html>

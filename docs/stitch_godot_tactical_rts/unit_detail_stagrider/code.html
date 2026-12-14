@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Stagrider - Unit Details</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Text:ital,wght@0,400;0,700;1,400&amp;family=Work+Sans:ital,wght@0,100..900;1,100..900&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "secondary-fixed": "#f5e0b7",
+                        "primary-fixed-dim": "#eebf7a",
+                        "on-secondary-fixed": "#241a02",
+                        "tertiary": "#c6c7c2",
+                        "error-container": "#93000a",
+                        "background": "#131313",
+                        "tertiary-container": "#92938f",
+                        "surface-dim": "#131313",
+                        "secondary-container": "#534527",
+                        "outline-variant": "#4f4539",
+                        "on-surface": "#e4e2e1",
+                        "on-error": "#690005",
+                        "inverse-primary": "#7b581e",
+                        "on-background": "#e4e2e1",
+                        "surface-bright": "#393939",
+                        "surface": "#131313",
+                        "on-tertiary-fixed": "#1a1c19",
+                        "surface-container-high": "#2a2a2a",
+                        "on-secondary-container": "#c6b38d",
+                        "error": "#ffb4ab",
+                        "primary-container": "#b58b4c",
+                        "outline": "#9b8f80",
+                        "on-tertiary-fixed-variant": "#454744",
+                        "surface-container-low": "#1b1c1c",
+                        "secondary": "#d8c49d",
+                        "secondary-fixed-dim": "#d8c49d",
+                        "on-secondary": "#3b2f13",
+                        "primary": "#eebf7a",
+                        "on-primary": "#442b00",
+                        "surface-container-lowest": "#0e0e0e",
+                        "on-primary-fixed": "#291800",
+                        "tertiary-fixed-dim": "#c6c7c2",
+                        "on-primary-container": "#3d2700",
+                        "on-tertiary-container": "#2a2c29",
+                        "primary-fixed": "#ffddb1",
+                        "surface-container-highest": "#353535",
+                        "inverse-surface": "#e4e2e1",
+                        "inverse-on-surface": "#303030",
+                        "surface-tint": "#eebf7a",
+                        "on-primary-fixed-variant": "#604006",
+                        "surface-variant": "#353535",
+                        "on-surface-variant": "#d3c4b4",
+                        "surface-container": "#1f2020",
+                        "on-error-container": "#ffdad6",
+                        "on-tertiary": "#2f312e",
+                        "on-secondary-fixed-variant": "#534527",
+                        "tertiary-fixed": "#e3e3de"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.25rem",
+                        "lg": "0.5rem",
+                        "xl": "0.75rem",
+                        "full": "9999px"
+                    },
+                    "spacing": {
+                        "unit": "4px",
+                        "stack-sm": "8px",
+                        "panel-padding": "16px",
+                        "margin-edge": "40px",
+                        "gutter": "24px",
+                        "stack-lg": "32px",
+                        "stack-md": "16px"
+                    },
+                    "fontFamily": {
+                        "headline-sm": ["Libre Caslon Text"],
+                        "headline-lg": ["Libre Caslon Text"],
+                        "headline-md": ["Libre Caslon Text"],
+                        "label-caps": ["Work Sans"],
+                        "headline-lg-mobile": ["Libre Caslon Text"],
+                        "body-md": ["Work Sans"],
+                        "body-lg": ["Work Sans"]
+                    },
+                    "fontSize": {
+                        "headline-sm": ["24px", { "lineHeight": "32px", "fontWeight": "600" }],
+                        "headline-lg": ["48px", { "lineHeight": "56px", "letterSpacing": "-0.02em", "fontWeight": "700" }],
+                        "headline-md": ["32px", { "lineHeight": "40px", "fontWeight": "600" }],
+                        "label-caps": ["12px", { "lineHeight": "16px", "letterSpacing": "0.1em", "fontWeight": "700" }],
+                        "headline-lg-mobile": ["32px", { "lineHeight": "40px", "fontWeight": "700" }],
+                        "body-md": ["16px", { "lineHeight": "24px", "fontWeight": "400" }],
+                        "body-lg": ["18px", { "lineHeight": "28px", "fontWeight": "400" }]
+                    }
+                }
+            }
+        }
+    </script>
+<style>
+        body {
+            background-color: theme('colors.background');
+            color: theme('colors.on-background');
+            background-image: radial-gradient(circle at center, theme('colors.surface-container-low') 0%, theme('colors.background') 100%);
+            background-attachment: fixed;
+        }
+
+        /* Tactical/Skeuomorphic touches */
+        .wood-panel {
+            background-color: theme('colors.surface-container');
+            border: 2px solid theme('colors.outline-variant');
+            box-shadow: inset 0 0 20px rgba(0,0,0,0.5), 0 10px 25px rgba(0,0,0,0.8);
+            position: relative;
+        }
+        .wood-panel::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background-image: url('data:image/svg+xml;utf8,<svg width="100" height="100" xmlns="http://www.w3.org/2000/svg"><filter id="n"><feTurbulence type="fractalNoise" baseFrequency="0.05" numOctaves="3" stitchTiles="stitch"/></filter><rect width="100" height="100" filter="url(%23n)" opacity="0.05"/></svg>');
+            pointer-events: none;
+            mix-blend-mode: overlay;
+        }
+
+        .parchment-card {
+            background-color: theme('colors.surface-variant');
+            border: 1px solid theme('colors.outline');
+            box-shadow: 2px 4px 10px rgba(0,0,0,0.6);
+            color: theme('colors.on-surface');
+        }
+
+        .iron-border {
+            border: 2px solid theme('colors.surface-bright');
+            box-shadow: inset 0 1px 0 rgba(255,255,255,0.1), 0 2px 4px rgba(0,0,0,0.8);
+        }
+
+        .stat-value {
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.8);
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col font-body-md overflow-x-hidden">
+<!-- TopAppBar -->
+<header class="fixed top-0 w-full z-50 flex justify-between items-center px-margin-edge py-stack-md bg-transparent bg-gradient-to-b from-surface/80 to-transparent flat no shadows">
+<div class="font-headline-lg text-headline-lg text-primary uppercase tracking-widest text-shadow-md">
+            Banners of the Eight
+        </div>
+<div class="flex gap-4">
+<button class="text-on-surface-variant hover:text-primary-fixed-dim transition-colors Active: scale-95 duration-100 flex items-center justify-center p-2">
+<span class="material-symbols-outlined text-[32px]" data-weight="fill" style="font-variation-settings: 'FILL' 1;">history_edu</span>
+</button>
+</div>
+</header>
+<!-- SideNavBar (Suppressed due to Task-Focused/Detail nature, but included for structure if needed, usually details hide global nav) -->
+<!-- Proceeding without SideNav to focus on the modal/detail canvas as requested in 'Shell Visibility & Relevance' -->
+<!-- Main Content Canvas -->
+<main class="flex-grow pt-32 pb-24 px-margin-edge flex justify-center items-start">
+<!-- Detail Modal Container -->
+<div class="w-full max-w-6xl wood-panel rounded-lg p-gutter grid grid-cols-1 lg:grid-cols-12 gap-stack-lg">
+<!-- Left Column: Portrait & Actions -->
+<div class="lg:col-span-5 flex flex-col gap-stack-md">
+<!-- Unit Portrait Frame -->
+<div class="relative w-full aspect-[3/4] iron-border rounded bg-surface-container-lowest overflow-hidden group">
+<img alt="Stagrider Unit Portrait" class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDBPuS6bxZ81FFTk3Zf6f3x6t1idjoZ8BEqkROSCv9M0BIwy_7iTF2BV-6NK8HBLKttj_BAs5cfUummw_fUjbkDd_1TTd2xq9cE6U1i6tXRNLuYo-rYsYTYtlib_rUNuBu7ofkYPhCPB51n-RCe4ArTrWGJpaCZdd5jvoTRVhzwj0C33KFVM8kfQYQttdQzxrLpvKJoB2Qa9xPuHmxQzo2meV0mRMMV4tSuSoRY53rByJNenP1fXvvAfkEyVBBe24ao77j2YBLcxEQ"/>
+<!-- Faction/Tier Banner Overlay -->
+<div class="absolute top-0 left-4 bg-primary text-on-primary font-label-caps text-label-caps px-3 py-4 flex flex-col items-center justify-end h-16 clip-banner shadow-md">
+<span>T2</span>
+</div>
+<!-- Unit Name Banner Overlay -->
+<div class="absolute bottom-0 left-0 w-full bg-surface-container-high/90 backdrop-blur-sm p-stack-sm border-t border-outline">
+<h1 class="font-headline-md text-headline-md text-primary m-0">Stagrider</h1>
+<p class="font-label-caps text-label-caps text-on-surface-variant tracking-widest m-0">Light Cavalry</p>
+</div>
+</div>
+<!-- Action Buttons (The Slabs) -->
+<div class="flex flex-col gap-unit">
+<button class="w-full bg-surface-container-high hover:bg-surface-bright text-on-surface border-2 border-outline-variant rounded py-3 font-headline-sm text-headline-sm transition-all active:translate-y-[1px] shadow-md flex justify-center items-center gap-2">
+<span class="material-symbols-outlined">add_circle</span>
+                        Train Unit
+                    </button>
+<button class="w-full bg-transparent hover:bg-surface-variant text-tertiary border border-outline rounded py-2 font-label-caps text-label-caps transition-all flex justify-center items-center gap-2">
+<span class="material-symbols-outlined text-[18px]">menu_book</span>
+                        View Lore
+                    </button>
+</div>
+</div>
+<!-- Right Column: Stats, Description, Mechanics -->
+<div class="lg:col-span-7 flex flex-col gap-stack-lg">
+<!-- Header / Brief -->
+<div>
+<h2 class="font-headline-sm text-headline-sm text-secondary-fixed mb-2 flex items-center gap-2 border-b border-outline-variant pb-2">
+<span class="material-symbols-outlined text-primary">eco</span>
+                        Forest Skirmishers
+                    </h2>
+<p class="font-body-lg text-body-lg text-on-surface-variant leading-relaxed">
+                        Masters of hit-and-run tactics, Stagriders navigate old-growth forests with unparalleled speed. They excel at harassing enemy resource lines and retreating before heavier units can respond. Their unique mounts afford them a natural evasion that makes them frustratingly difficult to pin down in early engagements.
+                    </p>
+</div>
+<!-- Stats Grid (Bento Style) -->
+<div class="grid grid-cols-2 md:grid-cols-3 gap-stack-sm">
+<!-- Health -->
+<div class="parchment-card rounded p-stack-md flex flex-col items-center justify-center gap-1">
+<span class="material-symbols-outlined text-error text-[32px]">favorite</span>
+<span class="font-label-caps text-label-caps text-on-surface-variant uppercase">Health</span>
+<span class="font-headline-md text-headline-md text-on-surface stat-value">150</span>
+</div>
+<!-- Damage -->
+<div class="parchment-card rounded p-stack-md flex flex-col items-center justify-center gap-1">
+<span class="material-symbols-outlined text-primary-fixed-dim text-[32px]">swords</span>
+<span class="font-label-caps text-label-caps text-on-surface-variant uppercase">Damage</span>
+<span class="font-headline-md text-headline-md text-on-surface stat-value">14</span>
+</div>
+<!-- Speed -->
+<div class="parchment-card rounded p-stack-md flex flex-col items-center justify-center gap-1">
+<span class="material-symbols-outlined text-secondary-fixed text-[32px]">speed</span>
+<span class="font-label-caps text-label-caps text-on-surface-variant uppercase">Speed</span>
+<span class="font-headline-md text-headline-md text-on-surface stat-value">7.5</span>
+</div>
+</div>
+<!-- Special Mechanic (Glassmorphism / Emphasized Card) -->
+<div class="bg-primary-container/10 border border-primary-container/30 rounded-lg p-panel-padding relative overflow-hidden group">
+<!-- Subtle background glow -->
+<div class="absolute -top-10 -right-10 w-32 h-32 bg-primary/20 rounded-full blur-2xl group-hover:bg-primary/30 transition-colors"></div>
+<div class="relative z-10 flex items-start gap-stack-md">
+<div class="w-12 h-12 rounded-full bg-surface-container border-2 border-primary flex items-center justify-center shrink-0 shadow-lg">
+<span class="material-symbols-outlined text-primary">speed</span>
+</div>
+<div>
+<h3 class="font-headline-sm text-headline-sm text-primary mb-1">Mechanic: Elusive Dodge</h3>
+<p class="font-body-md text-body-md text-on-surface leading-snug">
+                                The Stagrider automatically evades the <strong>first source of physical damage</strong> taken in any combat encounter. This ability resets after 10 seconds out of combat, making them ideal for poking enemy formations without sustaining immediate casualties.
+                            </p>
+</div>
+</div>
+</div>
+<!-- Costs & Requirements -->
+<div class="mt-auto border-t border-outline-variant pt-stack-md flex flex-col gap-2">
+<span class="font-label-caps text-label-caps text-tertiary">Training Requirements</span>
+<div class="flex gap-4">
+<div class="flex items-center gap-1 bg-surface-container-high rounded px-3 py-1 border border-outline">
+<span class="material-symbols-outlined text-primary text-[16px]">monetization_on</span>
+<span class="font-body-md text-body-md text-on-surface">60</span>
+</div>
+<div class="flex items-center gap-1 bg-surface-container-high rounded px-3 py-1 border border-outline">
+<span class="material-symbols-outlined text-tertiary-fixed-dim text-[16px]">park</span>
+<span class="font-body-md text-body-md text-on-surface">40</span>
+</div>
+<div class="flex items-center gap-1 bg-surface-container-high rounded px-3 py-1 border border-outline ml-auto">
+<span class="material-symbols-outlined text-secondary-fixed text-[16px]">timer</span>
+<span class="font-body-md text-body-md text-on-surface">18s</span>
+</div>
+</div>
+</div>
+</div>
+</div>
+</main>
+<!-- Footer -->
+<footer class="fixed bottom-0 w-full z-50 flex justify-between items-end px-margin-edge pb-stack-sm bg-transparent bg-gradient-to-t from-surface/90 to-transparent flat no shadows">
+<div class="font-label-caps text-label-caps text-tertiary-container">
+            © 214 Compact Era - Calenmark Cartography Guild
+        </div>
+<div class="flex gap-4">
+<a class="font-label-caps text-label-caps text-tertiary-container hover:text-on-tertiary-fixed transition-colors" href="#">Terms of War</a>
+<a class="font-label-caps text-label-caps text-tertiary-container hover:text-on-tertiary-fixed transition-colors" href="#">Empire Privacy</a>
+</div>
+</footer>
+<style>
+        /* Clip path for the banner ribbon effect */
+        .clip-banner {
+            clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 85%, 0 100%);
+        }
+    </style>
+</body></html>

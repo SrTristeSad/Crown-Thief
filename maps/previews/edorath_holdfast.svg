@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" width="640" height="360" font-family="Georgia, 'Times New Roman', serif">
+  <title>Edorath Holdfast tactical preview</title>
+  <rect width="640" height="360" fill="#b7c5d1"/>
+  <rect x="28" y="36" width="584" height="264" rx="8" fill="#a7b1ba" stroke="#33404a" stroke-width="4"/>
+  <g fill="#d9e2e8" opacity="0.88">
+    <ellipse cx="172" cy="116" rx="90" ry="34"/>
+    <ellipse cx="462" cy="240" rx="110" ry="34"/>
+    <ellipse cx="322" cy="184" rx="126" ry="44"/>
+  </g>
+  <path d="M62,258 C150,216 232,206 318,184 C412,158 496,112 584,78" fill="none" stroke="#7f8b92" stroke-width="20"/>
+  <g fill="#6f7d86" stroke="#f0f5f7" stroke-width="4">
+    <path d="M270,224 L320,88 L370,224 Z"/>
+    <rect x="238" y="206" width="164" height="34"/>
+    <rect x="284" y="154" width="72" height="58"/>
+  </g>
+  <g fill="#0d3a2e">
+    <path d="M118,238 l18,-52 l18,52 z"/>
+    <rect x="132" y="238" width="8" height="22"/>
+    <path d="M518,96 l16,-46 l16,46 z"/>
+    <rect x="530" y="96" width="8" height="20"/>
+  </g>
+  <g stroke="#e8f2f8" stroke-width="4" opacity="0.9">
+    <path d="M90,86 l90,24"/>
+    <path d="M462,276 l92,-20"/>
+  </g>
+  <text x="320" y="326" text-anchor="middle" font-size="26" font-weight="bold" fill="#f6fbff" letter-spacing="2">EDORATH HOLDFAST</text>
+  <text x="320" y="348" text-anchor="middle" font-size="13" fill="#edf5f8">Granmar mountain capital, ice shelves, and runic stone hold</text>
+</svg>

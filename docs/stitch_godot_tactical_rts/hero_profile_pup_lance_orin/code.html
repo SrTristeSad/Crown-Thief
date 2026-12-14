@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Pup-Lance Orin - Unit Detail</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Text:ital,wght@0,400;0,700;1,400&amp;family=Work+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+          darkMode: "class",
+          theme: {
+            extend: {
+              "colors": {
+                      "on-secondary-fixed-variant": "#534527",
+                      "tertiary": "#c6c7c2",
+                      "secondary-fixed-dim": "#d8c49d",
+                      "error": "#ffb4ab",
+                      "tertiary-container": "#92938f",
+                      "on-tertiary-fixed": "#1a1c19",
+                      "background": "#131313",
+                      "on-tertiary-container": "#2a2c29",
+                      "on-secondary-container": "#c6b38d",
+                      "primary-fixed": "#ffddb1",
+                      "outline": "#9b8f80",
+                      "on-tertiary-fixed-variant": "#454744",
+                      "on-primary-fixed-variant": "#604006",
+                      "surface-container-highest": "#353535",
+                      "surface": "#131313",
+                      "surface-variant": "#353535",
+                      "surface-container-high": "#2a2a2a",
+                      "surface-container-lowest": "#0e0e0e",
+                      "outline-variant": "#4f4539",
+                      "on-tertiary": "#2f312e",
+                      "on-surface-variant": "#d3c4b4",
+                      "secondary-fixed": "#f5e0b7",
+                      "on-primary-container": "#3d2700",
+                      "tertiary-fixed-dim": "#c6c7c2",
+                      "inverse-primary": "#7b581e",
+                      "surface-tint": "#eebf7a",
+                      "primary-fixed-dim": "#eebf7a",
+                      "on-error": "#690005",
+                      "inverse-surface": "#e4e2e1",
+                      "on-secondary-fixed": "#241a02",
+                      "surface-bright": "#393939",
+                      "on-surface": "#e4e2e1",
+                      "primary": "#eebf7a",
+                      "inverse-on-surface": "#303030",
+                      "primary-container": "#b58b4c",
+                      "on-error-container": "#ffdad6",
+                      "surface-container": "#1f2020",
+                      "on-primary-fixed": "#291800",
+                      "surface-dim": "#131313",
+                      "tertiary-fixed": "#e3e3de",
+                      "surface-container-low": "#1b1c1c",
+                      "secondary-container": "#534527",
+                      "secondary": "#d8c49d",
+                      "on-secondary": "#3b2f13",
+                      "on-background": "#e4e2e1",
+                      "on-primary": "#442b00",
+                      "error-container": "#93000a"
+              },
+              "borderRadius": {
+                      "DEFAULT": "0.25rem",
+                      "lg": "0.5rem",
+                      "xl": "0.75rem",
+                      "full": "9999px"
+              },
+              "spacing": {
+                      "stack-lg": "32px",
+                      "margin-edge": "40px",
+                      "unit": "4px",
+                      "gutter": "24px",
+                      "panel-padding": "16px",
+                      "stack-md": "16px",
+                      "stack-sm": "8px"
+              },
+              "fontFamily": {
+                      "label-caps": [
+                              "Work Sans"
+                      ],
+                      "headline-lg": [
+                              "Libre Caslon Text"
+                      ],
+                      "body-md": [
+                              "Work Sans"
+                      ],
+                      "headline-md": [
+                              "Libre Caslon Text"
+                      ],
+                      "headline-lg-mobile": [
+                              "Libre Caslon Text"
+                      ],
+                      "headline-sm": [
+                              "Libre Caslon Text"
+                      ],
+                      "body-lg": [
+                              "Work Sans"
+                      ]
+              },
+              "fontSize": {
+                      "label-caps": [
+                              "12px",
+                              {
+                                      "lineHeight": "16px",
+                                      "letterSpacing": "0.1em",
+                                      "fontWeight": "700"
+                              }
+                      ],
+                      "headline-lg": [
+                              "48px",
+                              {
+                                      "lineHeight": "56px",
+                                      "letterSpacing": "-0.02em",
+                                      "fontWeight": "700"
+                              }
+                      ],
+                      "body-md": [
+                              "16px",
+                              {
+                                      "lineHeight": "24px",
+                                      "fontWeight": "400"
+                              }
+                      ],
+                      "headline-md": [
+                              "32px",
+                              {
+                                      "lineHeight": "40px",
+                                      "fontWeight": "600"
+                              }
+                      ],
+                      "headline-lg-mobile": [
+                              "32px",
+                              {
+                                      "lineHeight": "40px",
+                                      "fontWeight": "700"
+                              }
+                      ],
+                      "headline-sm": [
+                              "24px",
+                              {
+                                      "lineHeight": "32px",
+                                      "fontWeight": "600"
+                              }
+                      ],
+                      "body-lg": [
+                              "18px",
+                              {
+                                      "lineHeight": "28px",
+                                      "fontWeight": "400"
+                              }
+                      ]
+              }
+      },
+          },
+        }
+    </script>
+</head>
+<body class="bg-background text-on-background min-h-screen flex flex-col font-body-md overflow-x-hidden">
+<!-- TopAppBar -->
+<header class="fixed top-0 w-full z-50 flex justify-between items-center px-margin-edge py-stack-md bg-transparent text-primary font-headline-md text-headline-md bg-gradient-to-b from-surface/80 to-transparent flat no shadows hidden md:flex">
+<div class="font-headline-lg text-headline-lg text-primary uppercase tracking-widest flex items-center gap-stack-sm">
+<span>Banners of the Eight</span>
+</div>
+<div class="flex items-center gap-stack-md">
+<button class="hover:text-primary-fixed-dim transition-colors Active: scale-95 duration-100 flex items-center justify-center w-10 h-10 rounded-full text-on-surface-variant">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 0;">history_edu</span>
+</button>
+</div>
+</header>
+<!-- SideNavBar (Web) -->
+<nav class="fixed left-0 top-0 h-full z-40 flex flex-col p-panel-padding gap-stack-lg bg-surface-container-low/90 text-primary font-headline-sm text-headline-sm h-screen w-80 border-r-2 border-outline-variant shadow-[10px_0_15px_rgba(0,0,0,0.5)] hidden md:flex">
+<div class="flex flex-col gap-unit mt-margin-edge">
+<div class="font-headline-md text-headline-md text-primary">Faction Banner</div>
+<div class="text-on-surface-variant font-label-caps text-label-caps">Year 214 of the Compact</div>
+<div class="text-on-surface-variant font-body-md text-body-md">The Continent of Calenmark</div>
+</div>
+<div class="flex flex-col gap-stack-sm mt-stack-lg">
+<a class="flex items-center gap-stack-sm p-stack-sm rounded-lg hover:bg-secondary-container/30 transition-all duration-200 Active: translate-y-0.5 brightness-90 bg-primary-container text-on-primary-container border-2 border-outline translate-x-2 shadow-md" href="#">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 0;">fort</span>
+<span>Campaign</span>
+</a>
+<a class="flex items-center gap-stack-sm p-stack-sm rounded-lg hover:bg-secondary-container/30 transition-all duration-200 Active: translate-y-0.5 brightness-90 text-on-surface-variant hover:text-on-surface hover:bg-surface-variant/50" href="#">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 0;">swords</span>
+<span>Skirmish</span>
+</a>
+<a class="flex items-center gap-stack-sm p-stack-sm rounded-lg hover:bg-secondary-container/30 transition-all duration-200 Active: translate-y-0.5 brightness-90 text-on-surface-variant hover:text-on-surface hover:bg-surface-variant/50" href="#">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 0;">map</span>
+<span>Map Editor</span>
+</a>
+<a class="flex items-center gap-stack-sm p-stack-sm rounded-lg hover:bg-secondary-container/30 transition-all duration-200 Active: translate-y-0.5 brightness-90 text-on-surface-variant hover:text-on-surface hover:bg-surface-variant/50" href="#">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 0;">settings</span>
+<span>Settings</span>
+</a>
+</div>
+</nav>
+<!-- Main Canvas -->
+<main class="flex-1 flex flex-col md:ml-80 pt-20 md:pt-margin-edge pb-32 md:pb-margin-edge px-gutter md:px-margin-edge relative">
+<!-- War Table Background Overlay -->
+<div class="absolute inset-0 bg-[radial-gradient(ellipse_at_center,_var(--tw-gradient-stops))] from-surface-variant/20 via-background to-background z-[-1] pointer-events-none"></div>
+<div class="max-w-6xl w-full mx-auto grid grid-cols-1 lg:grid-cols-12 gap-gutter">
+<!-- Hero Portrait & Primary Info (Left Column) -->
+<div class="lg:col-span-5 flex flex-col gap-stack-md">
+<!-- Portrait Card -->
+<div class="bg-surface-container rounded-xl border-2 border-outline-variant overflow-hidden shadow-[0_10px_20px_rgba(0,0,0,0.6)] relative group">
+<img alt="Cinematic character portrait" class="w-full h-[500px] object-cover object-center grayscale-[0.2] contrast-125" data-alt="A highly detailed, cinematic portrait of a late-teens human scout knight in a medieval-fantasy war room setting. The young knight has light-olive skin, an unhelmed visage with a determined expression, and wears a distinctive cobalt blue scarf. He is mounted on a muscular chestnut courser horse. The lighting is dramatic and tactile, highlighting the hammered iron armor pieces and heavy woven fabrics against a dark, atmospheric background." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCW21h2_-snr6Y8oxLj3ak5m30LyjqlBQXnwIEfhevJYUWRO6uGtZEHt6-IpzCsrh0qcejkagQJP4KHaH1CGVKSIfjjw1ctBcidk4wk1JdPVNwyWWWpxLdzWq2xcB7Lt7ELLt5pB0GsXIfkK_HccA9fcGkbQdz8NpOj2CWj59LWOzRvFwC-TFDgWdziFEetzdzZut3fUVofRzHqrxjR5VDxHFAUTW5C75JKKmYt26zkTVcrhQSQNkviASr4aX4vMQtbDYkFTwY1tys"/>
+<!-- Gradient overlay for text -->
+<div class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-surface-container-highest/90 to-transparent p-panel-padding pt-20">
+<div class="font-headline-lg text-headline-lg text-primary tracking-tight">Pup-Lance Orin</div>
+<div class="font-label-caps text-label-caps text-on-surface-variant tracking-widest mt-unit">Dardanor · Scout</div>
+</div>
+</div>
+<!-- Stats Grid (Bento Style) -->
+<div class="grid grid-cols-2 gap-unit">
+<div class="bg-surface-container-high border border-outline-variant rounded-lg p-panel-padding flex items-center gap-stack-sm shadow-md">
+<span class="material-symbols-outlined text-error text-[32px]" style="font-variation-settings: 'FILL' 1;">favorite</span>
+<div class="flex flex-col">
+<span class="font-label-caps text-label-caps text-on-surface-variant">Health</span>
+<span class="font-headline-sm text-headline-sm text-on-surface">220</span>
+</div>
+</div>
+<div class="bg-surface-container-high border border-outline-variant rounded-lg p-panel-padding flex items-center gap-stack-sm shadow-md">
+<span class="material-symbols-outlined text-primary text-[32px]" style="font-variation-settings: 'FILL' 1;">swords</span>
+<div class="flex flex-col">
+<span class="font-label-caps text-label-caps text-on-surface-variant">Damage</span>
+<span class="font-headline-sm text-headline-sm text-on-surface">14</span>
+</div>
+</div>
+<div class="bg-surface-container-high border border-outline-variant rounded-lg p-panel-padding flex items-center gap-stack-sm shadow-md">
+<span class="material-symbols-outlined text-tertiary text-[32px]" style="font-variation-settings: 'FILL' 1;">my_location</span>
+<div class="flex flex-col">
+<span class="font-label-caps text-label-caps text-on-surface-variant">Range</span>
+<span class="font-headline-sm text-headline-sm text-on-surface">1.5</span>
+</div>
+</div>
+<div class="bg-surface-container-high border border-outline-variant rounded-lg p-panel-padding flex items-center gap-stack-sm shadow-md">
+<span class="material-symbols-outlined text-secondary text-[32px]" style="font-variation-settings: 'FILL' 1;">speed</span>
+<div class="flex flex-col">
+<span class="font-label-caps text-label-caps text-on-surface-variant">Speed</span>
+<span class="font-headline-sm text-headline-sm text-on-surface">8.0</span>
+</div>
+</div>
+</div>
+</div>
+<!-- Details & Lore (Right Column) -->
+<div class="lg:col-span-7 flex flex-col gap-stack-md">
+<!-- Signature Ability -->
+<div class="bg-surface-container border border-outline-variant rounded-xl p-stack-md shadow-[0_5px_15px_rgba(0,0,0,0.5)] relative overflow-hidden">
+<div class="absolute top-0 right-0 w-32 h-32 bg-primary/5 rounded-bl-full pointer-events-none"></div>
+<h2 class="font-headline-sm text-headline-sm text-primary mb-stack-sm flex items-center gap-unit border-b border-outline-variant/30 pb-unit">
+<span class="material-symbols-outlined text-[28px]">visibility</span>
+                        Signature Ability
+                    </h2>
+<div class="flex gap-stack-md items-start mt-stack-sm">
+<div class="w-16 h-16 rounded-full border-2 border-primary bg-surface-container-highest flex items-center justify-center shadow-[inset_0_2px_4px_rgba(0,0,0,0.6)] shrink-0">
+<span class="material-symbols-outlined text-primary text-[32px]" style="font-variation-settings: 'FILL' 1;">flare</span>
+</div>
+<div>
+<h3 class="font-headline-sm text-headline-sm text-on-surface">Far-Sight Mirror</h3>
+<p class="font-body-md text-body-md text-on-surface-variant mt-unit">A utility scout ability that reveals a patch of fog from a distance. The brass mirror reflects ambient light to pierce through tactical obscurity.</p>
+</div>
+</div>
+</div>
+<!-- Unit History (Parchment Style) -->
+<div class="bg-[#e4e2e1] text-[#131313] border-l-4 border-primary rounded-r-lg p-stack-md shadow-[5px_5px_10px_rgba(0,0,0,0.8)] relative isolate">
+<!-- Subtle parchment texture overlay -->
+<div class="absolute inset-0 opacity-10 mix-blend-multiply pointer-events-none" style="background-image: url('data:image/svg+xml,%3Csvg width=\'100\' height=\'100\' xmlns=\'http://www.w3.org/2000/svg\'%3E%3Cfilter id=\'noise\'%3E%3CfeTurbulence type=\'fractalNoise\' baseFrequency=\'0.8\' numOctaves=\'4\' stitchTiles=\'stitch\'/%3E%3C/filter%3E%3Crect width=\'100%25\' height=\'100%25\' filter=\'url(%23noise)\'/%3E%3C/svg%3E');"></div>
+<h2 class="font-headline-sm text-headline-sm text-[#3d2700] mb-stack-sm flex items-center gap-unit">
+<span class="material-symbols-outlined">menu_book</span>
+                        Unit History
+                    </h2>
+<div class="font-body-lg text-body-lg text-[#2a2c29] leading-relaxed space-y-unit relative z-10">
+<p>A promising young messenger-knight hailing from the outer marches. Orin distinguishes himself not through brute force, but through unparalleled battlefield awareness.</p>
+<p>He utilizes a series of highly polished brass mirrors to signal across the front lines, ensuring the Dardanor's forces remain coordinated even when separated by dense fog or enemy formations.</p>
+</div>
+</div>
+<!-- Combat Matchups -->
+<div class="grid grid-cols-1 md:grid-cols-2 gap-stack-md mt-auto">
+<!-- Strong Against -->
+<div class="bg-surface-container-high border-t-2 border-t-tertiary-fixed rounded-b-lg p-panel-padding">
+<h3 class="font-label-caps text-label-caps text-tertiary-fixed mb-stack-sm flex items-center gap-unit">
+<span class="material-symbols-outlined text-tertiary-fixed text-[18px]">trending_up</span>
+                            Strong Against
+                        </h3>
+<ul class="space-y-2">
+<li class="flex items-center gap-stack-sm font-body-md text-on-surface-variant">
+<div class="w-1.5 h-1.5 rounded-full bg-tertiary-fixed"></div>
+                                Scouts
+                            </li>
+<li class="flex items-center gap-stack-sm font-body-md text-on-surface-variant">
+<div class="w-1.5 h-1.5 rounded-full bg-tertiary-fixed"></div>
+                                Stragglers
+                            </li>
+<li class="flex items-center gap-stack-sm font-body-md text-on-surface-variant">
+<div class="w-1.5 h-1.5 rounded-full bg-tertiary-fixed"></div>
+                                Isolated Builders
+                            </li>
+</ul>
+</div>
+<!-- Weak Against -->
+<div class="bg-surface-container-high border-t-2 border-t-error rounded-b-lg p-panel-padding">
+<h3 class="font-label-caps text-label-caps text-error mb-stack-sm flex items-center gap-unit">
+<span class="material-symbols-outlined text-error text-[18px]">trending_down</span>
+                            Weak Against
+                        </h3>
+<ul class="space-y-2">
+<li class="flex items-center gap-stack-sm font-body-md text-on-surface-variant">
+<div class="w-1.5 h-1.5 rounded-full bg-error"></div>
+                                Heavy Plate Units
+                            </li>
+<li class="flex items-center gap-stack-sm font-body-md text-on-surface-variant">
+<div class="w-1.5 h-1.5 rounded-full bg-error"></div>
+                                Massed Ranged Fire
+                            </li>
+</ul>
+</div>
+</div>
+</div>
+</div>
+</main>
+<!-- Bottom Roster Navigation -->
+<div class="fixed bottom-0 left-0 md:left-80 right-0 z-40 bg-surface-container-highest border-t-2 border-outline-variant shadow-[0_-10px_20px_rgba(0,0,0,0.5)] px-margin-edge py-stack-sm flex justify-center gap-stack-md overflow-x-auto">
+<!-- Mason -->
+<button class="flex flex-col items-center gap-unit opacity-50 hover:opacity-100 transition-opacity min-w-[80px]">
+<div class="w-12 h-12 rounded-lg border border-outline bg-surface flex items-center justify-center">
+<span class="material-symbols-outlined text-on-surface-variant" style="font-variation-settings: 'FILL' 1;">construction</span>
+</div>
+<span class="font-label-caps text-label-caps text-[10px] text-on-surface-variant text-center leading-tight">Mason</span>
+</button>
+<!-- Footguard -->
+<button class="flex flex-col items-center gap-unit opacity-50 hover:opacity-100 transition-opacity min-w-[80px]">
+<div class="w-12 h-12 rounded-lg border border-outline bg-surface flex items-center justify-center">
+<span class="material-symbols-outlined text-on-surface-variant" style="font-variation-settings: 'FILL' 1;">shield</span>
+</div>
+<span class="font-label-caps text-label-caps text-[10px] text-on-surface-variant text-center leading-tight">Footguard</span>
+</button>
+<!-- Longbow Marshal -->
+<button class="flex flex-col items-center gap-unit opacity-50 hover:opacity-100 transition-opacity min-w-[80px]">
+<div class="w-12 h-12 rounded-lg border border-outline bg-surface flex items-center justify-center">
+<span class="material-symbols-outlined text-on-surface-variant" style="font-variation-settings: 'FILL' 1;">track_changes</span>
+</div>
+<span class="font-label-caps text-label-caps text-[10px] text-on-surface-variant text-center leading-tight">Longbow<br/>Marshal</span>
+</button>
+<!-- Lance Knight -->
+<button class="flex flex-col items-center gap-unit opacity-50 hover:opacity-100 transition-opacity min-w-[80px]">
+<div class="w-12 h-12 rounded-lg border border-outline bg-surface flex items-center justify-center">
+<span class="material-symbols-outlined text-on-surface-variant" style="font-variation-settings: 'FILL' 1;">sports_martial_arts</span>
+</div>
+<span class="font-label-caps text-label-caps text-[10px] text-on-surface-variant text-center leading-tight">Lance<br/>Knight</span>
+</button>
+<!-- Sunward Templar -->
+<button class="flex flex-col items-center gap-unit opacity-50 hover:opacity-100 transition-opacity min-w-[80px]">
+<div class="w-12 h-12 rounded-lg border border-outline bg-surface flex items-center justify-center">
+<span class="material-symbols-outlined text-on-surface-variant" style="font-variation-settings: 'FILL' 1;">wb_sunny</span>
+</div>
+<span class="font-label-caps text-label-caps text-[10px] text-on-surface-variant text-center leading-tight">Sunward<br/>Templar</span>
+</button>
+<!-- Orin (Active) -->
+<button class="flex flex-col items-center gap-unit min-w-[80px] -translate-y-2">
+<div class="w-14 h-14 rounded-lg border-2 border-primary bg-primary-container flex items-center justify-center shadow-[0_0_15px_rgba(238,191,122,0.3)]">
+<span class="material-symbols-outlined text-on-primary-container text-[28px]" style="font-variation-settings: 'FILL' 1;">visibility</span>
+</div>
+<span class="font-label-caps text-label-caps text-[10px] text-primary text-center font-bold">Orin</span>
+<div class="w-1 h-1 rounded-full bg-primary mt-1"></div>
+</button>
+</div>
+</body></html>

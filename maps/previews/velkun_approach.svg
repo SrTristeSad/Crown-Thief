@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" width="640" height="360" font-family="Georgia, 'Times New Roman', serif">
+  <title>Velkun Approach tactical preview</title>
+  <rect width="640" height="360" fill="#8a7782"/>
+  <rect x="28" y="36" width="584" height="264" rx="8" fill="#51434a" stroke="#241d26" stroke-width="4"/>
+  <path d="M56,244 C128,188 198,190 272,164 C382,124 478,132 584,84" fill="none" stroke="#b8a9a0" stroke-width="12" opacity="0.65"/>
+  <g fill="#3a2f36" opacity="0.85">
+    <circle cx="308" cy="174" r="78"/>
+    <circle cx="308" cy="174" r="48" fill="#4a2f5a"/>
+    <circle cx="308" cy="174" r="18" fill="#2a1830"/>
+  </g>
+  <g stroke="#e8e0cf" stroke-width="4" opacity="0.72">
+    <path d="M142,92 v42"/>
+    <path d="M498,218 v42"/>
+    <path d="M424,84 v36"/>
+  </g>
+  <circle cx="120" cy="242" r="20" fill="#4a2f5a" stroke="#e8e0cf" stroke-width="3"/>
+  <circle cx="520" cy="96" r="20" fill="#4a2f5a" stroke="#e8e0cf" stroke-width="3"/>
+  <text x="320" y="326" text-anchor="middle" font-size="26" font-weight="bold" fill="#eee6d6" letter-spacing="2">VELKUN APPROACH</text>
+  <text x="320" y="348" text-anchor="middle" font-size="13" fill="#e8e0cf">Ashen ash plain outside Velkun</text>
+</svg>

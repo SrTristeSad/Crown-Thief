@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Banners of the Eight - Faction Selection</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Text:ital,wght@0,400;0,700;1,400&amp;family=Work+Sans:wght@400;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+          darkMode: "class",
+          theme: {
+            extend: {
+              "colors": {
+                      "inverse-surface": "#e4e2e1",
+                      "on-secondary-fixed": "#241a02",
+                      "primary-fixed-dim": "#eebf7a",
+                      "on-background": "#e4e2e1",
+                      "tertiary-container": "#92938f",
+                      "outline-variant": "#4f4539",
+                      "tertiary-fixed": "#e3e3de",
+                      "on-tertiary-fixed-variant": "#454744",
+                      "on-primary": "#442b00",
+                      "primary": "#eebf7a",
+                      "on-primary-fixed-variant": "#604006",
+                      "surface-container-highest": "#353535",
+                      "on-tertiary-container": "#2a2c29",
+                      "on-tertiary": "#2f312e",
+                      "error-container": "#93000a",
+                      "surface-variant": "#353535",
+                      "primary-container": "#b58b4c",
+                      "error": "#ffb4ab",
+                      "surface": "#131313",
+                      "on-secondary": "#3b2f13",
+                      "surface-dim": "#131313",
+                      "primary-fixed": "#ffddb1",
+                      "on-secondary-container": "#c6b38d",
+                      "on-tertiary-fixed": "#1a1c19",
+                      "on-error": "#690005",
+                      "secondary-fixed": "#f5e0b7",
+                      "surface-tint": "#eebf7a",
+                      "surface-container": "#1f2020",
+                      "on-surface": "#e4e2e1",
+                      "surface-container-lowest": "#0e0e0e",
+                      "surface-container-low": "#1b1c1c",
+                      "on-primary-fixed": "#291800",
+                      "on-surface-variant": "#d3c4b4",
+                      "tertiary-fixed-dim": "#c6c7c2",
+                      "surface-container-high": "#2a2a2a",
+                      "background": "#131313",
+                      "on-error-container": "#ffdad6",
+                      "inverse-primary": "#7b581e",
+                      "secondary-container": "#534527",
+                      "on-secondary-fixed-variant": "#534527",
+                      "inverse-on-surface": "#303030",
+                      "secondary": "#d8c49d",
+                      "outline": "#9b8f80",
+                      "tertiary": "#c6c7c2",
+                      "surface-bright": "#393939",
+                      "secondary-fixed-dim": "#d8c49d",
+                      "on-primary-container": "#3d2700"
+              },
+              "borderRadius": {
+                      "DEFAULT": "0.25rem",
+                      "lg": "0.5rem",
+                      "xl": "0.75rem",
+                      "full": "9999px"
+              },
+              "spacing": {
+                      "stack-md": "16px",
+                      "gutter": "24px",
+                      "unit": "4px",
+                      "panel-padding": "16px",
+                      "margin-edge": "40px",
+                      "stack-sm": "8px",
+                      "stack-lg": "32px"
+              },
+              "fontFamily": {
+                      "label-caps": [
+                              "Work Sans"
+                      ],
+                      "body-md": [
+                              "Work Sans"
+                      ],
+                      "body-lg": [
+                              "Work Sans"
+                      ],
+                      "headline-sm": [
+                              "Libre Caslon Text"
+                      ],
+                      "headline-lg-mobile": [
+                              "Libre Caslon Text"
+                      ],
+                      "headline-lg": [
+                              "Libre Caslon Text"
+                      ],
+                      "headline-md": [
+                              "Libre Caslon Text"
+                      ]
+              },
+              "fontSize": {
+                      "label-caps": [
+                              "12px",
+                              {
+                                      "lineHeight": "16px",
+                                      "letterSpacing": "0.1em",
+                                      "fontWeight": "700"
+                              }
+                      ],
+                      "body-md": [
+                              "16px",
+                              {
+                                      "lineHeight": "24px",
+                                      "fontWeight": "400"
+                              }
+                      ],
+                      "body-lg": [
+                              "18px",
+                              {
+                                      "lineHeight": "28px",
+                                      "fontWeight": "400"
+                              }
+                      ],
+                      "headline-sm": [
+                              "24px",
+                              {
+                                      "lineHeight": "32px",
+                                      "fontWeight": "600"
+                              }
+                      ],
+                      "headline-lg-mobile": [
+                              "32px",
+                              {
+                                      "lineHeight": "40px",
+                                      "fontWeight": "700"
+                              }
+                      ],
+                      "headline-lg": [
+                              "48px",
+                              {
+                                      "lineHeight": "56px",
+                                      "letterSpacing": "-0.02em",
+                                      "fontWeight": "700"
+                              }
+                      ],
+                      "headline-md": [
+                              "32px",
+                              {
+                                      "lineHeight": "40px",
+                                      "fontWeight": "600"
+                              }
+                      ]
+              }
+      },
+          },
+        }
+    </script>
+<style>
+.texture-wood {
+    background-image: url(https://lh3.googleusercontent.com/aida-public/AB6AXuBvEE_UoqdVxsbWXTLORMg2NC7v4gL0TaMJGvdhGta-tTu0JbQu6cGYy1G7t_NNfA-kRip99egeRilDCS0vQt5S7pIAWJq8E4ctvkhwKlbdf9eKaFy8rOo8zrJqJwCqwaWdVA0NBgTN3v3YAFeGqRTh2CSrSzJKcWoxRKNSzqUtNG7JTMJXna4mgKLdJZQO6cInmk5h6IqIvX5G4kzzfIA8CncUgaEALDXZjGRC2fXu4LaqDMb4MsuaMBarFkdWfWyEl_KN3_Yx9Ko);
+    background-blend-mode: overlay
+}
+.texture-parchment {
+    background-image: url(https://lh3.googleusercontent.com/aida-public/AB6AXuB-kZoE386t4-qe47b2yLJLbSR--QHE76DCn4fgWNcBj8KSTClap8srPRHRgwDRb0OVJdg4z56SooqXdxkFylL9QRXKfXs9irMqUHsW0Pl1173LzeBEPFRJfHdtNjcdHPJrbI6TTpgbdBAkfqDr_dkTUUBy3SJp0JNvjvrQOK89opXTlRMmr5Z3PIoknTkwVE2NJ_wc1gKNIc_vWdg8PNUQI09JOgBM6kzUO9wCDsa1AnT5f_OsuqEXEHHfkio6pH14OBubbuaanWA);
+    background-blend-mode: multiply
+}
+.hide-scrollbar::-webkit-scrollbar { display: none; }
+.hide-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+</style>
+</head>
+<body class="bg-background text-on-background min-h-screen relative overflow-x-hidden selection:bg-primary-container selection:text-on-primary-container flex flex-col">
+<div class="fixed inset-0 z-[-1] opacity-20 pointer-events-none" data-alt="A dark, heavily weathered wooden table surface covered in scratches, burn marks, and spilled ink, serving as a tactical war map base in a gritty, low-fantasy medieval setting. Deep shadows and ambient warm tavern lighting emphasize the tactile, skeuomorphic texture of the wood grain. The scene evokes a mood of impending warfare and ancient strategy." style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuAjnguwXRVIWW6uCFk-ns8foAHn9byR7ENrj4GpVSjZbmm1vwIqNIto1WcvCUyNGPKEb-B_rHcaRKdpsuOnqJN_Zgja5V6i0tSDG03Px0j-doQYJUW9TiVoLdHRNh8vMZKPM9yThCtTwLMhJ5bvnqLa19BYevmZPOEk8TbkHvtxw1ZAp7bbaElZ1nIHaCLj3bY2DX8h8ktrOyOq2A-Pc4G5rrMckOltrKjHsazzlP4VrxNwArDB9i1c6lQEF6aT56ygpmbyiT4hDIU'); background-size: cover; background-position: center;">
+</div>
+<!-- TopAppBar (Web Only) -->
+<header class="hidden md:flex bg-surface-container-high dark:bg-surface-container-high border-b-4 border-double border-outline-variant shadow-[0_4px_10px_rgba(0,0,0,0.5)] shadow-2xl z-50 sticky top-0 w-full flex justify-between items-center px-margin-edge py-stack-md">
+<div class="font-headline-lg text-primary uppercase tracking-wider drop-shadow-[0_2px_0_rgba(0,0,0,0.8)]">
+            Banners of the Eight
+        </div>
+<nav class="flex gap-gutter items-center font-label-caps text-label-caps">
+<a class="text-on-surface-variant hover:text-primary transition-colors hover:bg-primary-container/20 px-4 py-2 rounded-DEFAULT active:translate-y-0.5 transition-all duration-150 ease-in-out" href="#">
+                Campaign
+            </a>
+<a class="text-primary border-b-2 border-primary pb-1 px-4 py-2 hover:bg-primary-container/20 hover:text-primary transition-colors active:translate-y-0.5 transition-all duration-150 ease-in-out" href="#">
+                Skirmish
+            </a>
+<a class="text-on-surface-variant hover:text-primary transition-colors hover:bg-primary-container/20 px-4 py-2 rounded-DEFAULT active:translate-y-0.5 transition-all duration-150 ease-in-out" href="#">
+                Chronicles
+            </a>
+</nav>
+<div class="flex gap-stack-sm text-primary dark:text-primary-fixed-dim">
+<button class="p-2 rounded-full hover:bg-primary-container/20 hover:text-primary transition-colors active:translate-y-0.5 transition-all duration-150 ease-in-out">
+<span class="material-symbols-outlined">settings</span>
+</button>
+<button class="p-2 rounded-full hover:bg-primary-container/20 hover:text-primary transition-colors active:translate-y-0.5 transition-all duration-150 ease-in-out">
+<span class="material-symbols-outlined">help</span>
+</button>
+</div>
+</header>
+<!-- Main Content Canvas -->
+<main class="flex-1 flex flex-col justify-center py-12 lg:py-24 overflow-hidden relative">
+<div class="w-full text-center mb-12 px-margin-edge">
+<h1 class="font-headline-lg text-headline-lg text-primary drop-shadow-[0_2px_4px_rgba(0,0,0,0.8)]">Select Your Faction</h1>
+<p class="font-body-lg text-body-lg text-on-surface-variant mt-2 max-w-2xl mx-auto">Choose your banner to view detailed lore and tactical advantages on the campaign map.</p>
+</div>
+<!-- Factions Horizontal Scroll -->
+<section class="w-full overflow-x-auto pb-8 snap-x snap-mandatory flex gap-stack-lg px-margin-edge hide-scrollbar items-center">
+<!-- Spacer for centering first item if desired -->
+<div class="w-4 shrink-0 lg:w-[calc(50vw-14rem)] hidden lg:block"></div>
+<!-- Card: Dardanor -->
+<a class="group relative bg-surface border-2 border-outline-variant rounded shadow-xl text-left hover:border-primary-fixed hover:shadow-2xl transition-all duration-300 active:translate-y-1 overflow-hidden w-64 h-96 shrink-0 snap-center flex flex-col focus:outline-none focus:ring-4 focus:ring-primary-fixed" href="#">
+<div class="absolute inset-0 bg-primary opacity-0 group-hover:opacity-10 transition-opacity z-0"></div>
+<div class="flex-1 bg-secondary-fixed text-on-secondary-fixed texture-parchment shadow-[inset_0_4px_10px_rgba(0,0,0,0.4)] flex flex-col items-center justify-center z-10 relative border-b border-outline-variant/50">
+<div class="absolute top-4 left-4 font-label-caps text-label-caps text-on-secondary-fixed/50">Banner</div>
+<span class="material-symbols-outlined text-primary-container text-[80px] drop-shadow-md group-hover:scale-110 transition-transform duration-300" style="font-variation-settings: 'FILL' 1;">flag</span>
+</div>
+<div class="bg-surface-container p-5 border-t border-outline-variant flex flex-col items-center justify-center z-10 text-center relative h-32">
+<span class="font-headline-sm text-headline-sm text-on-surface group-hover:text-primary-fixed-dim transition-colors w-full truncate mb-1">Dardanor</span>
+<div class="flex items-center gap-2 text-outline-variant group-hover:text-primary-fixed-dim transition-colors">
+<span class="material-symbols-outlined text-sm">shield</span>
+<span class="font-body-md text-sm italic">'Banner Discipline'</span>
+</div>
+</div>
+</a>
+<!-- Card: Mirgath -->
+<a class="group relative bg-surface border-2 border-outline-variant rounded shadow-xl text-left hover:border-primary-fixed hover:shadow-2xl transition-all duration-300 active:translate-y-1 overflow-hidden w-64 h-96 shrink-0 snap-center flex flex-col focus:outline-none focus:ring-4 focus:ring-primary-fixed" href="#">
+<div class="absolute inset-0 bg-primary opacity-0 group-hover:opacity-10 transition-opacity z-0"></div>
+<div class="flex-1 bg-secondary text-on-secondary texture-parchment shadow-[inset_0_4px_10px_rgba(0,0,0,0.4)] flex flex-col items-center justify-center z-10 relative border-b border-outline-variant/50">
+<div class="absolute top-4 left-4 font-label-caps text-label-caps text-on-secondary/50">Banner</div>
+<span class="material-symbols-outlined text-outline-variant text-[80px] drop-shadow-md group-hover:scale-110 transition-transform duration-300">swords</span>
+</div>
+<div class="bg-surface-container p-5 border-t border-outline-variant flex flex-col items-center justify-center z-10 text-center relative h-32">
+<span class="font-headline-sm text-headline-sm text-on-surface group-hover:text-primary-fixed-dim transition-colors w-full truncate mb-1">Mirgath</span>
+<div class="flex items-center gap-2 text-outline-variant group-hover:text-primary-fixed-dim transition-colors">
+<span class="material-symbols-outlined text-sm">payments</span>
+<span class="font-body-md text-sm italic">'Throng Wages'</span>
+</div>
+</div>
+</a>
+<!-- Card: Verdant -->
+<a class="group relative bg-surface border-2 border-outline-variant rounded shadow-xl text-left hover:border-primary-fixed hover:shadow-2xl transition-all duration-300 active:translate-y-1 overflow-hidden w-64 h-96 shrink-0 snap-center flex flex-col focus:outline-none focus:ring-4 focus:ring-primary-fixed" href="#">
+<div class="absolute inset-0 bg-primary opacity-0 group-hover:opacity-10 transition-opacity z-0"></div>
+<div class="flex-1 bg-secondary text-on-secondary texture-parchment shadow-[inset_0_4px_10px_rgba(0,0,0,0.4)] flex flex-col items-center justify-center z-10 relative border-b border-outline-variant/50">
+<div class="absolute top-4 left-4 font-label-caps text-label-caps text-on-secondary/50">Banner</div>
+<span class="material-symbols-outlined text-outline-variant text-[80px] drop-shadow-md group-hover:scale-110 transition-transform duration-300">forest</span>
+</div>
+<div class="bg-surface-container p-5 border-t border-outline-variant flex flex-col items-center justify-center z-10 text-center relative h-32">
+<span class="font-headline-sm text-headline-sm text-on-surface group-hover:text-primary-fixed-dim transition-colors w-full truncate mb-1">Verdant</span>
+<div class="flex items-center gap-2 text-outline-variant group-hover:text-primary-fixed-dim transition-colors">
+<span class="material-symbols-outlined text-sm">directions_run</span>
+<span class="font-body-md text-sm italic">'Forest Walk'</span>
+</div>
+</div>
+</a>
+<!-- Card: Ashen -->
+<a class="group relative bg-surface border-2 border-outline-variant rounded shadow-xl text-left hover:border-primary-fixed hover:shadow-2xl transition-all duration-300 active:translate-y-1 overflow-hidden w-64 h-96 shrink-0 snap-center flex flex-col focus:outline-none focus:ring-4 focus:ring-primary-fixed" href="#">
+<div class="absolute inset-0 bg-primary opacity-0 group-hover:opacity-10 transition-opacity z-0"></div>
+<div class="flex-1 bg-secondary text-on-secondary texture-parchment shadow-[inset_0_4px_10px_rgba(0,0,0,0.4)] flex flex-col items-center justify-center z-10 relative border-b border-outline-variant/50">
+<div class="absolute top-4 left-4 font-label-caps text-label-caps text-on-secondary/50">Banner</div>
+<span class="material-symbols-outlined text-outline-variant text-[80px] drop-shadow-md group-hover:scale-110 transition-transform duration-300">skull</span>
+</div>
+<div class="bg-surface-container p-5 border-t border-outline-variant flex flex-col items-center justify-center z-10 text-center relative h-32">
+<span class="font-headline-sm text-headline-sm text-on-surface group-hover:text-primary-fixed-dim transition-colors w-full truncate mb-1">Ashen</span>
+<div class="flex items-center gap-2 text-outline-variant group-hover:text-primary-fixed-dim transition-colors">
+<span class="material-symbols-outlined text-sm">favorite</span>
+<span class="font-body-md text-sm italic">'Reaping Tithe'</span>
+</div>
+</div>
+</a>
+<!-- Card: Sahanar -->
+<a class="group relative bg-surface border-2 border-outline-variant rounded shadow-xl text-left hover:border-primary-fixed hover:shadow-2xl transition-all duration-300 active:translate-y-1 overflow-hidden w-64 h-96 shrink-0 snap-center flex flex-col focus:outline-none focus:ring-4 focus:ring-primary-fixed" href="#">
+<div class="absolute inset-0 bg-primary opacity-0 group-hover:opacity-10 transition-opacity z-0"></div>
+<div class="flex-1 bg-secondary text-on-secondary texture-parchment shadow-[inset_0_4px_10px_rgba(0,0,0,0.4)] flex flex-col items-center justify-center z-10 relative border-b border-outline-variant/50">
+<div class="absolute top-4 left-4 font-label-caps text-label-caps text-on-secondary/50">Banner</div>
+<span class="material-symbols-outlined text-outline-variant text-[80px] drop-shadow-md group-hover:scale-110 transition-transform duration-300">wb_sunny</span>
+</div>
+<div class="bg-surface-container p-5 border-t border-outline-variant flex flex-col items-center justify-center z-10 text-center relative h-32">
+<span class="font-headline-sm text-headline-sm text-on-surface group-hover:text-primary-fixed-dim transition-colors w-full truncate mb-1">Sahanar</span>
+<div class="flex items-center gap-2 text-outline-variant group-hover:text-primary-fixed-dim transition-colors">
+<span class="material-symbols-outlined text-sm">storefront</span>
+<span class="font-body-md text-sm italic">'Caravan Routes'</span>
+</div>
+</div>
+</a>
+<!-- Card: Granmar -->
+<a class="group relative bg-surface border-2 border-outline-variant rounded shadow-xl text-left hover:border-primary-fixed hover:shadow-2xl transition-all duration-300 active:translate-y-1 overflow-hidden w-64 h-96 shrink-0 snap-center flex flex-col focus:outline-none focus:ring-4 focus:ring-primary-fixed" href="#">
+<div class="absolute inset-0 bg-primary opacity-0 group-hover:opacity-10 transition-opacity z-0"></div>
+<div class="flex-1 bg-secondary text-on-secondary texture-parchment shadow-[inset_0_4px_10px_rgba(0,0,0,0.4)] flex flex-col items-center justify-center z-10 relative border-b border-outline-variant/50">
+<div class="absolute top-4 left-4 font-label-caps text-label-caps text-on-secondary/50">Banner</div>
+<span class="material-symbols-outlined text-outline-variant text-[80px] drop-shadow-md group-hover:scale-110 transition-transform duration-300">ac_unit</span>
+</div>
+<div class="bg-surface-container p-5 border-t border-outline-variant flex flex-col items-center justify-center z-10 text-center relative h-32">
+<span class="font-headline-sm text-headline-sm text-on-surface group-hover:text-primary-fixed-dim transition-colors w-full truncate mb-1">Granmar</span>
+<div class="flex items-center gap-2 text-outline-variant group-hover:text-primary-fixed-dim transition-colors">
+<span class="material-symbols-outlined text-sm">health_and_safety</span>
+<span class="font-body-md text-sm italic">'Cold Endurance'</span>
+</div>
+</div>
+</a>
+<!-- Card: Pirust -->
+<a class="group relative bg-surface border-2 border-outline-variant rounded shadow-xl text-left hover:border-primary-fixed hover:shadow-2xl transition-all duration-300 active:translate-y-1 overflow-hidden w-64 h-96 shrink-0 snap-center flex flex-col focus:outline-none focus:ring-4 focus:ring-primary-fixed" href="#">
+<div class="absolute inset-0 bg-primary opacity-0 group-hover:opacity-10 transition-opacity z-0"></div>
+<div class="flex-1 bg-secondary text-on-secondary texture-parchment shadow-[inset_0_4px_10px_rgba(0,0,0,0.4)] flex flex-col items-center justify-center z-10 relative border-b border-outline-variant/50">
+<div class="absolute top-4 left-4 font-label-caps text-label-caps text-on-secondary/50">Banner</div>
+<span class="material-symbols-outlined text-outline-variant text-[80px] drop-shadow-md group-hover:scale-110 transition-transform duration-300">settings</span>
+</div>
+<div class="bg-surface-container p-5 border-t border-outline-variant flex flex-col items-center justify-center z-10 text-center relative h-32">
+<span class="font-headline-sm text-headline-sm text-on-surface group-hover:text-primary-fixed-dim transition-colors w-full truncate mb-1">Pirust</span>
+<div class="flex items-center gap-2 text-outline-variant group-hover:text-primary-fixed-dim transition-colors">
+<span class="material-symbols-outlined text-sm">architecture</span>
+<span class="font-body-md text-sm italic">'Mechanical Frame'</span>
+</div>
+</div>
+</a>
+<!-- Card: Houndar -->
+<a class="group relative bg-surface border-2 border-outline-variant rounded shadow-xl text-left hover:border-primary-fixed hover:shadow-2xl transition-all duration-300 active:translate-y-1 overflow-hidden w-64 h-96 shrink-0 snap-center flex flex-col focus:outline-none focus:ring-4 focus:ring-primary-fixed" href="#">
+<div class="absolute inset-0 bg-primary opacity-0 group-hover:opacity-10 transition-opacity z-0"></div>
+<div class="flex-1 bg-secondary text-on-secondary texture-parchment shadow-[inset_0_4px_10px_rgba(0,0,0,0.4)] flex flex-col items-center justify-center z-10 relative border-b border-outline-variant/50">
+<div class="absolute top-4 left-4 font-label-caps text-label-caps text-on-secondary/50">Banner</div>
+<span class="material-symbols-outlined text-outline-variant text-[80px] drop-shadow-md group-hover:scale-110 transition-transform duration-300">pets</span>
+</div>
+<div class="bg-surface-container p-5 border-t border-outline-variant flex flex-col items-center justify-center z-10 text-center relative h-32">
+<span class="font-headline-sm text-headline-sm text-on-surface group-hover:text-primary-fixed-dim transition-colors w-full truncate mb-1">Houndar</span>
+<div class="flex items-center gap-2 text-outline-variant group-hover:text-primary-fixed-dim transition-colors">
+<span class="material-symbols-outlined text-sm">diversity_3</span>
+<span class="font-body-md text-sm italic">'Pack Bonus'</span>
+</div>
+</div>
+</a>
+<!-- Spacer for centering last item if desired -->
+<div class="w-4 shrink-0 lg:w-[calc(50vw-14rem)] hidden lg:block"></div>
+</section>
+</main>
+<!-- BottomNavBar (Mobile Only) -->
+<nav class="md:hidden bg-surface-container-lowest dark:bg-surface-container-lowest border-t-4 border-outline shadow-[0_-8px_20px_rgba(0,0,0,0.6)] shadow-inner shadow-black/50 fixed bottom-0 left-0 w-full z-50 flex justify-around items-center px-gutter pb-4 h-24 docked full-width font-label-caps text-label-caps">
+<button class="flex flex-col items-center justify-center text-outline hover:text-primary-fixed-dim px-6 py-2 hover:bg-surface-container-highest transition-colors active:scale-95 transform transition-transform duration-100">
+<span class="material-symbols-outlined mb-1">menu</span>
+            Main Menu
+        </button>
+<button class="flex flex-col items-center justify-center bg-primary text-on-primary rounded-lg px-6 py-2 shadow-[inset_0_2px_4px_rgba(0,0,0,0.5)] hover:bg-surface-container-highest transition-colors active:scale-95 transform transition-transform duration-100">
+<span class="material-symbols-outlined mb-1 text-on-primary">groups</span>
+            Factions
+        </button>
+<button class="flex flex-col items-center justify-center text-outline hover:text-primary-fixed-dim px-6 py-2 hover:bg-surface-container-highest transition-colors active:scale-95 transform transition-transform duration-100">
+<span class="material-symbols-outlined mb-1">shield</span>
+            Army
+        </button>
+<button class="flex flex-col items-center justify-center text-outline hover:text-primary-fixed-dim px-6 py-2 hover:bg-surface-container-highest transition-colors active:scale-95 transform transition-transform duration-100">
+<span class="material-symbols-outlined mb-1">swords</span>
+            Deploy
+        </button>
+</nav>
+</body></html>

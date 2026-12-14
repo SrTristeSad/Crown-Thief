@@ -1,0 +1,42 @@
+{
+	"schema_version": 1,
+	"id": "lothenor_groveheart",
+	"display_name": "Lothenor, Groveheart of the Verdant",
+	"size": [168.0, 168.0],
+	"seed": 21405,
+	"ground": {
+		"base_color": "#49643d",
+		"patches": [
+			{"color": "#2f4f32", "pos": [0.0, 0.02, 0.0], "size": [52.0, 52.0], "rot_y": 0.0},
+			{"color": "#3a5538", "pos": [-34.0, 0.02, 24.0], "size": [26.0, 18.0], "rot_y": 24.0},
+			{"color": "#3a5538", "pos": [34.0, 0.02, -24.0], "size": [26.0, 18.0], "rot_y": -24.0},
+			{"color": "#58643c", "pos": [0.0, 0.02, -52.0], "size": [76.0, 16.0], "rot_y": 0.0}
+		]
+	},
+	"players": [
+		{"team": 1, "kind": "human", "faction": "verdant", "starting_gold": 600, "start": [-60.0, 0.0, 60.0]},
+		{"team": 2, "kind": "ai", "faction": "houndar", "starting_gold": 600, "start": [60.0, 0.0, -60.0]}
+	],
+	"objects": [
+		{"type": "prop", "id": "tree", "pos": [0.0, 0.0, 0.0], "rot_y": 0.0, "scale": 2.2},
+		{"type": "prop", "id": "tree", "pos": [-8.0, 0.0, 6.0], "rot_y": 20.0, "scale": 1.6},
+		{"type": "prop", "id": "tree", "pos": [9.0, 0.0, -5.0], "rot_y": -18.0, "scale": 1.5},
+		{"type": "objective", "id": "lothenor_moss_ruin", "kind": "vision", "owner_team": 0, "pos": [0.0, 0.0, 30.0], "rot_y": 0.0, "capture_radius": 8.0, "capture_time": 8.0, "vision_range": 26.0},
+
+		{"type": "building", "id": "keep", "team": 1, "pos": [-60.0, 0.0, 60.0], "rot_y": 0.0, "instant": true},
+		{"type": "building", "id": "farm", "team": 1, "pos": [-52.0, 0.0, 55.0], "rot_y": 0.0, "instant": true},
+		{"type": "unit", "id": "grovekeeper", "team": 1, "pos": [-56.0, 0.0, 55.0], "rot_y": 0.0},
+
+		{"type": "building", "id": "keep", "team": 2, "pos": [60.0, 0.0, -60.0], "rot_y": 180.0, "instant": true},
+		{"type": "building", "id": "farm", "team": 2, "pos": [52.0, 0.0, -55.0], "rot_y": 0.0, "instant": true},
+		{"type": "unit", "id": "pup_handler", "team": 2, "pos": [56.0, 0.0, -55.0], "rot_y": 180.0},
+
+		{"type": "prop", "id": "water_pool", "pos": [-28.0, 0.0, -38.0], "rot_y": 18.0, "scale": 2.6},
+		{"type": "prop", "id": "water_pool", "pos": [26.0, 0.0, 38.0], "rot_y": -18.0, "scale": 2.2},
+		{"type": "prop", "id": "bush", "pos": [-24.0, 0.0, 26.0], "rot_y": 12.0, "scale": 1.2},
+		{"type": "prop", "id": "bush", "pos": [24.0, 0.0, -26.0], "rot_y": -12.0, "scale": 1.2},
+		{"type": "prop", "id": "rock", "pos": [-36.0, 0.0, -10.0], "rot_y": 22.0, "scale": 1.0},
+		{"type": "prop", "id": "rock", "pos": [38.0, 0.0, 12.0], "rot_y": -16.0, "scale": 1.1},
+		{"type": "prop", "id": "ground_patch", "pos": [0.0, 0.0, 30.0], "rot_y": 0.0, "scale": 1.0}
+	]
+}

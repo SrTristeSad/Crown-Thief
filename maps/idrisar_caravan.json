@@ -1,0 +1,52 @@
+{
+	"schema_version": 1,
+	"id": "idrisar_caravan",
+	"display_name": "Idrisar Caravan",
+	"size": [176.0, 152.0],
+	"seed": 21404,
+	"ground": {
+		"base_color": "#9c8055",
+		"patches": [
+			{"color": "#c2a572", "pos": [0.0, 0.02, 0.0], "size": [40.0, 18.0], "rot_y": 18.0},
+			{"color": "#7f6b48", "pos": [-34.0, 0.02, 20.0], "size": [22.0, 12.0], "rot_y": -12.0},
+			{"color": "#ad8d56", "pos": [36.0, 0.02, -22.0], "size": [22.0, 12.0], "rot_y": 20.0},
+			{"color": "#6e5c40", "pos": [-2.0, 0.02, -32.0], "size": [26.0, 14.0], "rot_y": 4.0}
+		]
+	},
+	"players": [
+		{"team": 1, "kind": "human", "faction": "sahanar", "starting_gold": 500, "start": [-56.0, 0.0, 46.0]},
+		{"team": 2, "kind": "ai", "faction": "mirgath", "starting_gold": 500, "start": [56.0, 0.0, -46.0]}
+	],
+	"objects": [
+		{"type": "building", "id": "keep", "team": 1, "pos": [-56.0, 0.0, 46.0], "rot_y": 0.0, "instant": true},
+		{"type": "building", "id": "farm", "team": 1, "pos": [-48.0, 0.0, 40.0], "rot_y": 0.0, "instant": true},
+		{"type": "unit", "id": "wayfarer", "team": 1, "pos": [-52.0, 0.0, 40.0], "rot_y": 0.0},
+
+		{"type": "building", "id": "keep", "team": 2, "pos": [56.0, 0.0, -46.0], "rot_y": 180.0, "instant": true},
+		{"type": "building", "id": "farm", "team": 2, "pos": [48.0, 0.0, -40.0], "rot_y": 0.0, "instant": true},
+		{"type": "unit", "id": "drudge", "team": 2, "pos": [52.0, 0.0, -40.0], "rot_y": 180.0},
+
+		{"type": "prop", "id": "water_pool", "pos": [0.0, 0.0, 0.0], "rot_y": 0.0, "scale": 1.6},
+		{"type": "prop", "id": "palm_tree", "pos": [-5.0, 0.0, 4.0], "rot_y": 14.0, "scale": 1.0},
+		{"type": "prop", "id": "palm_tree", "pos": [5.0, 0.0, -4.0], "rot_y": -22.0, "scale": 1.1},
+		{"type": "prop", "id": "palm_tree", "pos": [4.0, 0.0, 5.0], "rot_y": 8.0, "scale": 0.9},
+		{"type": "prop", "id": "palm_tree", "pos": [-4.0, 0.0, -5.0], "rot_y": 30.0, "scale": 1.0},
+
+		{"type": "prop", "id": "dune", "pos": [-22.0, 0.0, -18.0], "rot_y": 12.0, "scale": 1.4},
+		{"type": "prop", "id": "dune", "pos": [26.0, 0.0, 16.0], "rot_y": -20.0, "scale": 1.6},
+		{"type": "prop", "id": "dune", "pos": [-32.0, 0.0, 30.0], "rot_y": 22.0, "scale": 1.0},
+		{"type": "prop", "id": "dune", "pos": [30.0, 0.0, -28.0], "rot_y": -8.0, "scale": 1.2},
+		{"type": "prop", "id": "dune", "pos": [-12.0, 0.0, 38.0], "rot_y": 0.0, "scale": 1.0},
+
+		{"type": "prop", "id": "cactus", "pos": [-18.0, 0.0, 16.0], "rot_y": 0.0, "scale": 1.0},
+		{"type": "prop", "id": "cactus", "pos": [18.0, 0.0, -16.0], "rot_y": 22.0, "scale": 0.9},
+		{"type": "prop", "id": "cactus", "pos": [-24.0, 0.0, -8.0], "rot_y": -14.0, "scale": 1.1},
+		{"type": "prop", "id": "cactus", "pos": [24.0, 0.0, 8.0], "rot_y": 18.0, "scale": 1.0},
+
+		{"type": "prop", "id": "ruins_column", "pos": [-14.0, 0.0, -26.0], "rot_y": 18.0, "scale": 1.0},
+		{"type": "prop", "id": "ruins_column", "pos": [16.0, 0.0, 28.0], "rot_y": -22.0, "scale": 1.1},
+
+		{"type": "prop", "id": "rock", "pos": [10.0, 0.0, 22.0], "rot_y": 20.0, "scale": 1.0},
+		{"type": "prop", "id": "rock", "pos": [-10.0, 0.0, -22.0], "rot_y": -20.0, "scale": 1.1}
+	]
+}

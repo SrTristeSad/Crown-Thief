@@ -1,0 +1,40 @@
+extends SceneTree
+
+var _failures: PackedStringArray = []
+
+
+func _init() -> void:
+	call_deferred("_run")
+
+
+func _run() -> void:
+	var source: String = _read_source("res://scripts/scenes/main_menu.gd")
+	_expect(not source.is_empty(), "Main menu source opens")
+	_expect(source.contains("_make_panel_style"), "Main menu owns explicit panel frame styling")
+	_expect(source.contains("border_width_left = border_width"), "Main menu applies explicit frame borders")
+	_expect(not source.contains("corner_radius"), "Main menu chrome keeps hard 90-degree corners")
+	_finish()
+
+
+func _read_source(path: String) -> String:
+	var file := FileAccess.open(path, FileAccess.READ)
+	if file == null:
+		return ""
+	var source: String = file.get_as_text()
+	file.close()
+	return source
+
+
+func _finish() -> void:
+	if not _failures.is_empty():
+		for failure: String in _failures:
+			push_error(failure)
+		quit(1)
+		return
+	print("[PASS] main menu design chrome probe")
+	quit(0)
+
+
+func _expect(condition: bool, message: String) -> void:
+	if not condition:
+		_failures.append(message)

@@ -1,0 +1,48 @@
+{
+	"schema_version": 1,
+	"id": "velkun_approach",
+	"display_name": "Velkun Approach",
+	"size": [152.0, 136.0],
+	"seed": 21403,
+	"ground": {
+		"base_color": "#4d4145",
+		"patches": [
+			{"color": "#2a2227", "pos": [0.0, 0.02, 0.0], "size": [28.0, 18.0], "rot_y": 28.0},
+			{"color": "#5a463f", "pos": [-22.0, 0.02, 26.0], "size": [16.0, 12.0], "rot_y": -16.0},
+			{"color": "#3a3038", "pos": [28.0, 0.02, -20.0], "size": [16.0, 14.0], "rot_y": 12.0},
+			{"color": "#1e1a1c", "pos": [-4.0, 0.02, -28.0], "size": [22.0, 14.0], "rot_y": 0.0}
+		]
+	},
+	"players": [
+		{"team": 1, "kind": "human", "faction": "ashen", "starting_gold": 500, "start": [-48.0, 0.0, 42.0]},
+		{"team": 2, "kind": "ai", "faction": "mirgath", "starting_gold": 500, "start": [48.0, 0.0, -42.0]}
+	],
+	"objects": [
+		{"type": "building", "id": "keep", "team": 1, "pos": [-48.0, 0.0, 42.0], "rot_y": 0.0, "instant": true},
+		{"type": "building", "id": "farm", "team": 1, "pos": [-40.0, 0.0, 36.0], "rot_y": 0.0, "instant": true},
+		{"type": "unit", "id": "censurer", "team": 1, "pos": [-44.0, 0.0, 37.0], "rot_y": 0.0},
+
+		{"type": "building", "id": "keep", "team": 2, "pos": [48.0, 0.0, -42.0], "rot_y": 180.0, "instant": true},
+		{"type": "building", "id": "farm", "team": 2, "pos": [40.0, 0.0, -36.0], "rot_y": 0.0, "instant": true},
+		{"type": "unit", "id": "drudge", "team": 2, "pos": [44.0, 0.0, -37.0], "rot_y": 180.0},
+
+		{"type": "prop", "id": "lava_pool", "pos": [0.0, 0.0, 0.0], "rot_y": 0.0, "scale": 1.6},
+		{"type": "prop", "id": "lava_pool", "pos": [-10.0, 0.0, -18.0], "rot_y": 22.0, "scale": 1.1},
+		{"type": "prop", "id": "lava_pool", "pos": [14.0, 0.0, 20.0], "rot_y": -14.0, "scale": 1.3},
+		{"type": "prop", "id": "lava_pool", "pos": [-22.0, 0.0, 8.0], "rot_y": 10.0, "scale": 0.9},
+		{"type": "prop", "id": "lava_pool", "pos": [20.0, 0.0, -8.0], "rot_y": -22.0, "scale": 1.0},
+
+		{"type": "prop", "id": "ruins_column", "pos": [-6.0, 0.0, 22.0], "rot_y": 14.0, "scale": 1.1},
+		{"type": "prop", "id": "ruins_column", "pos": [12.0, 0.0, -20.0], "rot_y": -8.0, "scale": 0.9},
+		{"type": "prop", "id": "ruins_column", "pos": [-26.0, 0.0, -10.0], "rot_y": 22.0, "scale": 1.0},
+		{"type": "prop", "id": "ruins_column", "pos": [28.0, 0.0, 12.0], "rot_y": -22.0, "scale": 1.0},
+
+		{"type": "prop", "id": "dead_tree", "pos": [-16.0, 0.0, 20.0], "rot_y": 30.0, "scale": 1.0},
+		{"type": "prop", "id": "dead_tree", "pos": [18.0, 0.0, -24.0], "rot_y": -18.0, "scale": 0.9},
+		{"type": "prop", "id": "dead_tree", "pos": [-30.0, 0.0, 30.0], "rot_y": 8.0, "scale": 1.0},
+
+		{"type": "prop", "id": "rock", "pos": [8.0, 0.0, 28.0], "rot_y": 18.0, "scale": 1.2},
+		{"type": "prop", "id": "rock", "pos": [-22.0, 0.0, -26.0], "rot_y": 24.0, "scale": 1.0},
+		{"type": "prop", "id": "rock", "pos": [32.0, 0.0, 30.0], "rot_y": -14.0, "scale": 1.1}
+	]
+}

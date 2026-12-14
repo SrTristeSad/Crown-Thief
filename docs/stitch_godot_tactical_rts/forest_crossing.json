@@ -1,0 +1,56 @@
+{
+	"schema_version": 1,
+	"id": "forest_crossing",
+	"display_name": "Forest Crossing",
+	"size": [140.0, 140.0],
+	"seed": 1337,
+	"ground": {
+		"base_color": "#526b47",
+		"patches": [
+			{"color": "#435c38", "pos": [0.0, 0.02, 30.0], "size": [12.0, 12.0], "rot_y": 25.0},
+			{"color": "#5d4f30", "pos": [0.0, 0.02, -30.0], "size": [10.0, 10.0], "rot_y": 0.0},
+			{"color": "#5b6f48", "pos": [-25.0, 0.02, 0.0], "size": [9.0, 9.0], "rot_y": 60.0},
+			{"color": "#5b6f48", "pos": [25.0, 0.02, 0.0], "size": [9.0, 9.0], "rot_y": -45.0},
+			{"color": "#435c38", "pos": [-15.0, 0.02, 15.0], "size": [8.0, 8.0], "rot_y": 0.0},
+			{"color": "#5d4f30", "pos": [15.0, 0.02, -15.0], "size": [8.0, 8.0], "rot_y": 30.0}
+		]
+	},
+	"players": [
+		{"team": 1, "kind": "human", "faction": "verdant", "starting_gold": 500, "start": [-46.0, 0.0, 46.0]},
+		{"team": 2, "kind": "ai", "faction": "mirgath", "starting_gold": 500, "start": [46.0, 0.0, -46.0]}
+	],
+	"objects": [
+		{"type": "building", "id": "keep", "team": 1, "pos": [-46.0, 0.0, 46.0], "rot_y": 0.0, "instant": true},
+		{"type": "building", "id": "farm", "team": 1, "pos": [-38.0, 0.0, 44.0], "rot_y": 0.0, "instant": true},
+		{"type": "building", "id": "farm", "team": 1, "pos": [-38.0, 0.0, 50.0], "rot_y": 0.0, "instant": true},
+		{"type": "unit", "id": "stagrider", "team": 1, "count": 8, "group": 1, "squad": true, "pos": [-30.0, 0.0, 36.0], "rot_y": 0.0},
+		{"type": "unit", "id": "grovekeeper", "team": 1, "count": 2, "pos": [-42.0, 0.0, 42.0], "rot_y": 0.0},
+
+		{"type": "building", "id": "keep", "team": 2, "pos": [46.0, 0.0, -46.0], "rot_y": 180.0, "instant": true},
+		{"type": "building", "id": "farm", "team": 2, "pos": [38.0, 0.0, -44.0], "rot_y": 0.0, "instant": true},
+		{"type": "unit", "id": "drudge", "team": 2, "pos": [42.0, 0.0, -42.0], "rot_y": 180.0},
+
+		{"type": "prop", "id": "tree", "pos": [-22.0, 0.0, 28.0], "rot_y": 14.0, "scale": 1.0},
+		{"type": "prop", "id": "tree", "pos": [-30.0, 0.0, 18.0], "rot_y": 50.0, "scale": 1.1},
+		{"type": "prop", "id": "tree", "pos": [-12.0, 0.0, 30.0], "rot_y": -22.0, "scale": 0.95},
+		{"type": "prop", "id": "tree", "pos": [-8.0, 0.0, 18.0], "rot_y": 8.0, "scale": 1.0},
+		{"type": "prop", "id": "tree", "pos": [12.0, 0.0, 22.0], "rot_y": 40.0, "scale": 0.9},
+		{"type": "prop", "id": "tree", "pos": [22.0, 0.0, 12.0], "rot_y": -8.0, "scale": 1.05},
+		{"type": "prop", "id": "tree", "pos": [-18.0, 0.0, -10.0], "rot_y": 22.0, "scale": 1.0},
+		{"type": "prop", "id": "tree", "pos": [-10.0, 0.0, -22.0], "rot_y": 60.0, "scale": 0.95},
+		{"type": "prop", "id": "tree", "pos": [14.0, 0.0, -20.0], "rot_y": -34.0, "scale": 1.0},
+		{"type": "prop", "id": "tree", "pos": [26.0, 0.0, -10.0], "rot_y": 18.0, "scale": 0.9},
+		{"type": "prop", "id": "tree", "pos": [-32.0, 0.0, -28.0], "rot_y": 0.0, "scale": 1.0},
+		{"type": "prop", "id": "tree", "pos": [30.0, 0.0, 32.0], "rot_y": 0.0, "scale": 0.9},
+
+		{"type": "prop", "id": "bush", "pos": [-8.0, 0.0, 8.0], "rot_y": 12.0, "scale": 1.0},
+		{"type": "prop", "id": "bush", "pos": [9.0, 0.0, 6.0], "rot_y": -12.0, "scale": 0.9},
+		{"type": "prop", "id": "bush", "pos": [-4.0, 0.0, -6.0], "rot_y": 30.0, "scale": 1.1},
+		{"type": "prop", "id": "bush", "pos": [18.0, 0.0, -4.0], "rot_y": 0.0, "scale": 1.0},
+
+		{"type": "prop", "id": "water_pool", "pos": [0.0, 0.0, 0.0], "rot_y": 0.0, "scale": 1.4},
+
+		{"type": "prop", "id": "rock", "pos": [-6.0, 0.0, 4.0], "rot_y": 14.0, "scale": 1.0},
+		{"type": "prop", "id": "rock", "pos": [4.0, 0.0, -4.0], "rot_y": -22.0, "scale": 1.2}
+	]
+}

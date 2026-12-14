@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Houndar - Factions | Banners of the Eight</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Text:ital,wght@0,400;0,700;1,400&amp;family=Work+Sans:wght@400;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "on-surface-variant": "#d3c4b4",
+                        "on-error": "#690005",
+                        "on-tertiary-container": "#2a2c29",
+                        "background": "#131313",
+                        "error": "#ffb4ab",
+                        "on-tertiary-fixed": "#1a1c19",
+                        "primary-fixed-dim": "#eebf7a",
+                        "on-primary": "#442b00",
+                        "inverse-primary": "#7b581e",
+                        "secondary-fixed": "#f5e0b7",
+                        "on-secondary-fixed": "#241a02",
+                        "inverse-surface": "#e4e2e1",
+                        "surface-container-highest": "#353535",
+                        "outline": "#9b8f80",
+                        "surface-container": "#1f2020",
+                        "primary-fixed": "#ffddb1",
+                        "primary-container": "#b58b4c",
+                        "primary": "#eebf7a",
+                        "outline-variant": "#4f4539",
+                        "on-secondary-container": "#c6b38d",
+                        "error-container": "#93000a",
+                        "tertiary-fixed": "#e3e3de",
+                        "surface-bright": "#393939",
+                        "on-primary-fixed": "#291800",
+                        "on-background": "#e4e2e1",
+                        "surface-container-lowest": "#0e0e0e",
+                        "secondary-fixed-dim": "#d8c49d",
+                        "on-tertiary": "#2f312e",
+                        "tertiary": "#c6c7c2",
+                        "surface": "#131313",
+                        "secondary-container": "#534527",
+                        "secondary": "#d8c49d",
+                        "on-secondary": "#3b2f13",
+                        "on-secondary-fixed-variant": "#534527",
+                        "on-error-container": "#ffdad6",
+                        "surface-container-low": "#1b1c1c",
+                        "tertiary-fixed-dim": "#c6c7c2",
+                        "surface-dim": "#131313",
+                        "on-primary-fixed-variant": "#604006",
+                        "inverse-on-surface": "#303030",
+                        "tertiary-container": "#92938f",
+                        "on-surface": "#e4e2e1",
+                        "surface-container-high": "#2a2a2a",
+                        "surface-variant": "#353535",
+                        "on-tertiary-fixed-variant": "#454744",
+                        "on-primary-container": "#3d2700",
+                        "surface-tint": "#eebf7a"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.25rem",
+                        "lg": "0.5rem",
+                        "xl": "0.75rem",
+                        "full": "9999px"
+                    },
+                    "spacing": {
+                        "unit": "4px",
+                        "stack-sm": "8px",
+                        "gutter": "24px",
+                        "stack-md": "16px",
+                        "panel-padding": "16px",
+                        "stack-lg": "32px",
+                        "margin-edge": "40px"
+                    },
+                    "fontFamily": {
+                        "body-lg": ["Work Sans"],
+                        "headline-sm": ["Libre Caslon Text"],
+                        "headline-lg-mobile": ["Libre Caslon Text"],
+                        "headline-lg": ["Libre Caslon Text"],
+                        "body-md": ["Work Sans"],
+                        "label-caps": ["Work Sans"],
+                        "headline-md": ["Libre Caslon Text"]
+                    },
+                    "fontSize": {
+                        "body-lg": ["18px", {"lineHeight": "28px", "fontWeight": "400"}],
+                        "headline-sm": ["24px", {"lineHeight": "32px", "fontWeight": "600"}],
+                        "headline-lg-mobile": ["32px", {"lineHeight": "40px", "fontWeight": "700"}],
+                        "headline-lg": ["48px", {"lineHeight": "56px", "letterSpacing": "-0.02em", "fontWeight": "700"}],
+                        "body-md": ["16px", {"lineHeight": "24px", "fontWeight": "400"}],
+                        "label-caps": ["12px", {"lineHeight": "16px", "letterSpacing": "0.1em", "fontWeight": "700"}],
+                        "headline-md": ["32px", {"lineHeight": "40px", "fontWeight": "600"}]
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-background text-on-background min-h-screen flex flex-col font-body-md overflow-x-hidden selection:bg-primary selection:text-on-primary">
+<!-- TopAppBar -->
+<header class="hidden md:flex justify-between items-center w-full px-margin-edge py-stack-md bg-surface-container-high border-b-4 border-double border-outline-variant shadow-[0_4px_10px_rgba(0,0,0,0.5)] z-40 sticky top-0">
+<div class="flex items-center gap-gutter">
+<h1 class="font-headline-lg text-primary uppercase tracking-wider drop-shadow-[0_2px_0_rgba(0,0,0,0.8)]">Banners of the Eight</h1>
+<nav class="flex items-center gap-stack-md ml-stack-lg">
+<a class="font-label-caps text-label-caps text-on-surface-variant hover:text-primary transition-colors hover:bg-primary-container/20 px-3 py-2 rounded-DEFAULT active:translate-y-0.5 transition-all duration-150 ease-in-out" href="#">Campaign</a>
+<a class="font-label-caps text-label-caps text-on-surface-variant hover:text-primary transition-colors hover:bg-primary-container/20 px-3 py-2 rounded-DEFAULT active:translate-y-0.5 transition-all duration-150 ease-in-out" href="#">Skirmish</a>
+<a class="font-label-caps text-label-caps text-on-surface-variant hover:text-primary transition-colors hover:bg-primary-container/20 px-3 py-2 rounded-DEFAULT active:translate-y-0.5 transition-all duration-150 ease-in-out" href="#">Chronicles</a>
+</nav>
+</div>
+<div class="flex items-center gap-stack-sm">
+<button aria-label="settings" class="text-on-surface-variant hover:text-primary transition-colors hover:bg-primary-container/20 p-2 rounded-full active:translate-y-0.5 transition-all duration-150 ease-in-out">
+<span class="material-symbols-outlined" data-icon="settings">settings</span>
+</button>
+<button aria-label="help" class="text-on-surface-variant hover:text-primary transition-colors hover:bg-primary-container/20 p-2 rounded-full active:translate-y-0.5 transition-all duration-150 ease-in-out">
+<span class="material-symbols-outlined" data-icon="help">help</span>
+</button>
+</div>
+</header>
+<!-- Main Content Canvas -->
+<main class="flex-grow w-full max-w-7xl mx-auto px-gutter md:px-margin-edge py-stack-lg pb-32 md:pb-stack-lg flex flex-col gap-stack-lg">
+<!-- Hero Banner / Faction Header -->
+<section class="relative w-full overflow-hidden rounded-xl border-2 border-outline-variant shadow-2xl bg-surface-container-low min-h-[400px] flex flex-col justify-end">
+<!-- Background Image -->
+<div class="absolute inset-0 z-0">
+<img alt="Umber earth and ochre sun landscape" class="w-full h-full object-cover opacity-60 mix-blend-luminosity" data-alt="A sweeping, rugged landscape bathed in the light of an ochre sun setting over umber earth. The terrain is harsh and weathered, reflecting a dark fantasy, medieval aesthetic. The lighting is dramatic, casting deep physical shadows across cracked ground and sparse, twisted flora, utilizing a color palette of deep browns, rich oranges, and rusted reds." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAKFE4oGNCjnclw5O2-gXIV8vmqJv13B76dI_UF_O0M6H2PYiRZEwEPflpT87nIrIIGgZuSY0zKG6HjE6TLYjWZNz6VszXI22EsTX9Y0ed6nlcCyaDQ1IV1qh9XnJnJsKt5YTyQ-PXG7_Q1GBbSFLW-ObWXV7H65ixrh_wjesSPpxqL47bKTr0UQDM4UERdaewMqzhVB7EmyQfSpP2xNMHh7qrHYpMybuf6Ot3RrG1F8-poEmPFrEyJOCQ2xftdDJiAvIZClx2nPVM"/>
+<div class="absolute inset-0 bg-gradient-to-t from-background via-background/80 to-transparent"></div>
+<div class="absolute inset-0 bg-[radial-gradient(ellipse_at_center,_var(--tw-gradient-stops))] from-transparent via-background/20 to-background opacity-80"></div>
+</div>
+<!-- Content -->
+<div class="relative z-10 p-stack-lg flex flex-col gap-stack-sm md:w-2/3">
+<div class="flex items-center gap-stack-sm mb-2">
+<span class="material-symbols-outlined text-primary text-4xl drop-shadow-[0_2px_2px_rgba(0,0,0,1)]" data-icon="pets" data-weight="fill" style="font-variation-settings: 'FILL' 1;">pets</span>
+<h2 class="font-headline-sm text-headline-sm text-secondary-fixed tracking-widest uppercase opacity-80">Faction Overview</h2>
+</div>
+<h1 class="font-headline-lg-mobile md:font-headline-lg text-headline-lg-mobile md:text-headline-lg text-primary drop-shadow-[0_4px_4px_rgba(0,0,0,0.8)]">Houndar</h1>
+<p class="font-headline-sm text-headline-sm text-tertiary-fixed italic mt-2 border-l-4 border-primary pl-4 py-1 bg-surface/40 backdrop-blur-sm w-fit">"Alone is dead. Together is everything."</p>
+</div>
+<!-- Faction Emblem Decoration -->
+<div class="absolute top-8 right-8 z-10 opacity-20 pointer-events-none hidden md:block">
+<span class="material-symbols-outlined text-9xl text-primary drop-shadow-[0_0_30px_rgba(238,191,122,0.5)]" data-icon="cruelty_free" data-weight="fill" style="font-variation-settings: 'FILL' 1; font-size: 200px;">cruelty_free</span>
+</div>
+</section>
+<!-- Two Column Layout: Description & Metrics -->
+<div class="grid grid-cols-1 lg:grid-cols-3 gap-stack-lg">
+<!-- Playstyle Description (Parchment Style) -->
+<section class="lg:col-span-2 bg-secondary-fixed text-on-secondary-fixed p-stack-lg rounded-DEFAULT shadow-[0_8px_16px_rgba(0,0,0,0.8)] relative border border-secondary/50">
+<!-- Top/Bottom Torn Edge Effect simulation via borders and shadow -->
+<div class="absolute inset-x-0 top-0 h-1 bg-secondary opacity-50"></div>
+<div class="absolute inset-x-0 bottom-0 h-1 bg-secondary opacity-50"></div>
+<h3 class="font-headline-sm text-headline-sm mb-stack-md flex items-center gap-2 border-b border-on-secondary-fixed/20 pb-2">
+<span class="material-symbols-outlined" data-icon="history_edu">history_edu</span>
+                    The Swarm Pack Playstyle
+                </h3>
+<div class="font-body-lg text-body-lg space-y-4">
+<p>The Houndar rely on overwhelming numbers, ferocious speed, and pack tactics to dismantle their foes. They eschew heavy fortifications in favor of sprawling, interconnected war-camps that can be rapidly relocated. Their economy is driven by relentless scavenging and aggressive territorial expansion.</p>
+<p>Commanders playing the Houndar must embrace chaos. Formations are fluid; units gain significant combat bonuses when attacking an enemy already engaged by an ally. Isolation is a death sentence, but a coordinated swarm can drag down even the most heavily armored paladins of the opposing factions.</p>
+</div>
+</section>
+<!-- Key Metrics (Iron & Wood Panel) -->
+<section class="bg-surface-container border-2 border-outline-variant p-stack-md rounded-lg shadow-[inset_0_0_20px_rgba(0,0,0,0.8),_0_4px_10px_rgba(0,0,0,0.5)] flex flex-col gap-stack-md">
+<h3 class="font-headline-sm text-headline-sm text-primary mb-2 text-center uppercase tracking-wider border-b border-outline-variant pb-2">Combat Metrics</h3>
+<!-- Metric 1 -->
+<div class="flex flex-col gap-1">
+<div class="flex justify-between items-center font-label-caps text-label-caps text-secondary">
+<span class="flex items-center gap-1"><span class="material-symbols-outlined text-sm" data-icon="group_work">group_work</span> Pack Density</span>
+<span>High</span>
+</div>
+<div class="h-3 w-full bg-surface-lowest border border-outline-variant rounded-sm overflow-hidden flex shadow-[inset_0_2px_4px_rgba(0,0,0,0.8)]">
+<div class="h-full bg-primary w-[85%] border-r border-background shadow-[0_0_10px_rgba(238,191,122,0.5)]"></div>
+</div>
+</div>
+<!-- Metric 2 -->
+<div class="flex flex-col gap-1">
+<div class="flex justify-between items-center font-label-caps text-label-caps text-secondary">
+<span class="flex items-center gap-1"><span class="material-symbols-outlined text-sm" data-icon="star_rate">star_rate</span> Alpha Presence</span>
+<span>Moderate</span>
+</div>
+<div class="h-3 w-full bg-surface-lowest border border-outline-variant rounded-sm overflow-hidden flex shadow-[inset_0_2px_4px_rgba(0,0,0,0.8)]">
+<div class="h-full bg-primary w-[60%] border-r border-background shadow-[0_0_10px_rgba(238,191,122,0.5)]"></div>
+</div>
+</div>
+<!-- Metric 3 -->
+<div class="flex flex-col gap-1">
+<div class="flex justify-between items-center font-label-caps text-label-caps text-secondary">
+<span class="flex items-center gap-1"><span class="material-symbols-outlined text-sm" data-icon="speed">speed</span> Mobility</span>
+<span>Extreme</span>
+</div>
+<div class="h-3 w-full bg-surface-lowest border border-outline-variant rounded-sm overflow-hidden flex shadow-[inset_0_2px_4px_rgba(0,0,0,0.8)]">
+<div class="h-full bg-primary w-[95%] border-r border-background shadow-[0_0_10px_rgba(238,191,122,0.5)]"></div>
+</div>
+</div>
+</section>
+</div>
+<!-- Heroes / Commanders Section -->
+<section class="mt-stack-md flex flex-col gap-stack-md">
+<h2 class="font-headline-md text-headline-md text-primary-fixed flex items-center gap-2 border-b border-outline-variant pb-2">
+<span class="material-symbols-outlined" data-icon="military_tech" data-weight="fill" style="font-variation-settings: 'FILL' 1;">military_tech</span>
+                Clan Alphas
+            </h2>
+<div class="grid grid-cols-1 md:grid-cols-2 gap-gutter">
+<!-- Hero 1 -->
+<article class="bg-surface-container-high border-2 border-outline-variant rounded-DEFAULT shadow-[0_8px_20px_rgba(0,0,0,0.6)] overflow-hidden flex flex-col md:flex-row group cursor-pointer hover:border-primary transition-colors duration-200">
+<div class="md:w-2/5 h-48 md:h-auto relative border-b md:border-b-0 md:border-r border-outline-variant overflow-hidden">
+<img alt="Wolf pack mother" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 opacity-80 mix-blend-luminosity" data-alt="A fierce, matriarchal figure clad in layered wolf pelts and intricate bone armor, standing against a dark, earthy background. The lighting is dramatic, casting deep shadows that highlight the textures of fur, worn leather, and hammered iron clasps. The overall aesthetic is dark medieval fantasy with umber and russet tones." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBw_McdDy3gTmxubcTSP7uNR9hB6gy2lKKIttCIqCTJ78ochFsuct5hATvJeeIvqAsQjQtcsiXm0_RMZMglxIxLQ_T_hs_8S_fK2AZLewW-5vF2T-MjKpE72hjNkmr9m8Y-1_ho4BksxLp1ycVcG0bLgsXhDCrkZUua9GUtwhIilALk9yMolaKtz63JC_AaMRvgQ5Icb04kIyLFgptfRmD3-QAZ5aYkjIounC0r2Ls9s-vU5SoNSHnZGFomLDSRjOC6u9zeRTc5LG8"/>
+<div class="absolute inset-0 bg-gradient-to-t md:bg-gradient-to-r from-background/80 to-transparent"></div>
+</div>
+<div class="p-panel-padding md:w-3/5 flex flex-col justify-between">
+<div>
+<div class="font-label-caps text-label-caps text-secondary mb-1 uppercase tracking-widest">Pack-mother</div>
+<h3 class="font-headline-sm text-headline-sm text-primary mb-2">Vona</h3>
+<p class="font-body-md text-body-md text-on-surface-variant line-clamp-3">A pragmatic leader who prioritizes the survival of the pups and the health of the pack above all else. In battle, she buffs nearby melee infantry and can summon temporary wolf companions to harass archers.</p>
+</div>
+<div class="mt-4 flex gap-2">
+<span class="inline-flex items-center gap-1 bg-surface-container-lowest border border-outline px-2 py-1 rounded text-xs text-secondary"><span class="material-symbols-outlined text-[14px]" data-icon="healing">healing</span> Support</span>
+<span class="inline-flex items-center gap-1 bg-surface-container-lowest border border-outline px-2 py-1 rounded text-xs text-secondary"><span class="material-symbols-outlined text-[14px]" data-icon="pets">pets</span> Summoner</span>
+</div>
+</div>
+</article>
+<!-- Hero 2 -->
+<article class="bg-surface-container-high border-2 border-outline-variant rounded-DEFAULT shadow-[0_8px_20px_rgba(0,0,0,0.6)] overflow-hidden flex flex-col md:flex-row group cursor-pointer hover:border-primary transition-colors duration-200">
+<div class="md:w-2/5 h-48 md:h-auto relative border-b md:border-b-0 md:border-r border-outline-variant overflow-hidden">
+<img alt="Fierce warrior" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 opacity-80 mix-blend-luminosity" data-alt="A hulking, brutal warrior bathed in the dim light of an ochre sun, wielding a massive weapon crafted from scavenged iron and giant beast bone. The figure is covered in war paint and jagged leather armor. The image has a gritty, dark fantasy style focusing on raw physical strength and weathered textures." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBOf-ZXN36kJeZxyd25jogN6d7KhEppcfsRjschSfhgI-A_XAhpAQ5t4M0SQWVN1nhZbjTmONNV3_kT0bKOiGA_pcKZmCGe0iRAEtoq50w9VZBNdwwgKe7-s2hpRas9INyKUxs3qIKkV2wOjnA8RUB5WdsorWUa6TRMYqGvggL8p3YQAy9dayU7bJUrVTec90RHG3ug-lXL9X1--Qg4WbEhiVz9QaXfpuZCKm3H5SuJCP0IgeuyR4mmOmgY_QOBnxilIHjqaxuyn7c"/>
+<div class="absolute inset-0 bg-gradient-to-t md:bg-gradient-to-r from-background/80 to-transparent"></div>
+</div>
+<div class="p-panel-padding md:w-3/5 flex flex-col justify-between">
+<div>
+<div class="font-label-caps text-label-caps text-secondary mb-1 uppercase tracking-widest">Warlord</div>
+<h3 class="font-headline-sm text-headline-sm text-primary mb-2">The First Alpha</h3>
+<p class="font-body-md text-body-md text-on-surface-variant line-clamp-3">A massive, scarred brute who leads from the front lines. The First Alpha terrifies enemies and inspires bloodlust in allies, specializing in breaking heavy defensive lines through sheer overwhelming force.</p>
+</div>
+<div class="mt-4 flex gap-2">
+<span class="inline-flex items-center gap-1 bg-surface-container-lowest border border-outline px-2 py-1 rounded text-xs text-secondary"><span class="material-symbols-outlined text-[14px]" data-icon="swords" data-weight="fill" style="font-variation-settings: 'FILL' 1;">swords</span> Vanguard</span>
+<span class="inline-flex items-center gap-1 bg-surface-container-lowest border border-outline px-2 py-1 rounded text-xs text-secondary"><span class="material-symbols-outlined text-[14px]" data-icon="warning">warning</span> Intimidation</span>
+</div>
+</div>
+</article>
+</div>
+</section>
+</main>
+<!-- BottomNavBar (Mobile Only) -->
+<nav class="md:hidden fixed bottom-0 left-0 w-full z-50 flex justify-around items-center px-gutter pb-4 bg-surface-container-lowest border-t-4 border-outline shadow-[0_-8px_20px_rgba(0,0,0,0.6)] h-24">
+<!-- Inactive -->
+<a class="flex flex-col items-center justify-center text-outline hover:text-primary-fixed-dim px-6 py-2 hover:bg-surface-container-highest transition-colors active:scale-95 transform duration-100 rounded-lg" href="#">
+<span class="material-symbols-outlined" data-icon="menu">menu</span>
+<span class="font-label-caps text-label-caps mt-1">Main Menu</span>
+</a>
+<!-- Active -->
+<a class="flex flex-col items-center justify-center bg-primary text-on-primary rounded-lg px-6 py-2 shadow-[inset_0_2px_4px_rgba(0,0,0,0.5)] active:scale-95 transform transition-transform duration-100" href="#">
+<span class="material-symbols-outlined" data-icon="groups" data-weight="fill" style="font-variation-settings: 'FILL' 1;">groups</span>
+<span class="font-label-caps text-label-caps mt-1">Factions</span>
+</a>
+<!-- Inactive -->
+<a class="flex flex-col items-center justify-center text-outline hover:text-primary-fixed-dim px-6 py-2 hover:bg-surface-container-highest transition-colors active:scale-95 transform duration-100 rounded-lg" href="#">
+<span class="material-symbols-outlined" data-icon="shield">shield</span>
+<span class="font-label-caps text-label-caps mt-1">Army</span>
+</a>
+<!-- Inactive -->
+<a class="flex flex-col items-center justify-center text-outline hover:text-primary-fixed-dim px-6 py-2 hover:bg-surface-container-highest transition-colors active:scale-95 transform duration-100 rounded-lg" href="#">
+<span class="material-symbols-outlined" data-icon="swords">swords</span>
+<span class="font-label-caps text-label-caps mt-1">Deploy</span>
+</a>
+</nav>
+</body></html>

@@ -1,0 +1,41 @@
+{
+	"schema_version": 1,
+	"id": "maugrad_waystone",
+	"display_name": "Maugrad, Waystone of the Houndar",
+	"size": [168.0, 168.0],
+	"seed": 21410,
+	"ground": {
+		"base_color": "#5a4a32",
+		"patches": [
+			{"color": "#4c3d29", "pos": [0.0, 0.02, 0.0], "size": [52.0, 52.0], "rot_y": 0.0},
+			{"color": "#6d5936", "pos": [-30.0, 0.02, -24.0], "size": [24.0, 16.0], "rot_y": 20.0},
+			{"color": "#6d5936", "pos": [32.0, 0.02, 24.0], "size": [24.0, 16.0], "rot_y": -20.0},
+			{"color": "#3f4f32", "pos": [0.0, 0.02, -52.0], "size": [90.0, 18.0], "rot_y": 0.0}
+		]
+	},
+	"players": [
+		{"team": 1, "kind": "human", "faction": "houndar", "starting_gold": 600, "start": [-60.0, 0.0, 60.0]},
+		{"team": 2, "kind": "ai", "faction": "verdant", "starting_gold": 600, "start": [60.0, 0.0, -60.0]}
+	],
+	"objects": [
+		{"type": "prop", "id": "totem_post", "pos": [0.0, 0.0, 0.0], "rot_y": 0.0, "scale": 2.0},
+		{"type": "prop", "id": "bone_pile", "pos": [-9.0, 0.0, 7.0], "rot_y": 18.0, "scale": 1.4},
+		{"type": "prop", "id": "bone_pile", "pos": [9.0, 0.0, -7.0], "rot_y": -18.0, "scale": 1.2},
+		{"type": "objective", "id": "maugrad_clan_cairn", "kind": "vision", "owner_team": 0, "pos": [0.0, 0.0, 0.0], "rot_y": 0.0, "capture_radius": 8.0, "capture_time": 8.0, "vision_range": 26.0},
+
+		{"type": "building", "id": "keep", "team": 1, "pos": [-60.0, 0.0, 60.0], "rot_y": 0.0, "instant": true},
+		{"type": "building", "id": "farm", "team": 1, "pos": [-52.0, 0.0, 55.0], "rot_y": 0.0, "instant": true},
+		{"type": "unit", "id": "pup_handler", "team": 1, "pos": [-56.0, 0.0, 55.0], "rot_y": 0.0},
+
+		{"type": "building", "id": "keep", "team": 2, "pos": [60.0, 0.0, -60.0], "rot_y": 180.0, "instant": true},
+		{"type": "building", "id": "farm", "team": 2, "pos": [52.0, 0.0, -55.0], "rot_y": 0.0, "instant": true},
+		{"type": "unit", "id": "grovekeeper", "team": 2, "pos": [56.0, 0.0, -55.0], "rot_y": 180.0},
+
+		{"type": "prop", "id": "bush", "pos": [-26.0, 0.0, 24.0], "rot_y": 16.0, "scale": 1.3},
+		{"type": "prop", "id": "bush", "pos": [28.0, 0.0, -24.0], "rot_y": -16.0, "scale": 1.2},
+		{"type": "prop", "id": "tree", "pos": [-36.0, 0.0, -16.0], "rot_y": 0.0, "scale": 1.0},
+		{"type": "prop", "id": "tree", "pos": [38.0, 0.0, 16.0], "rot_y": 0.0, "scale": 1.0},
+		{"type": "prop", "id": "rock", "pos": [-20.0, 0.0, 36.0], "rot_y": 18.0, "scale": 1.1},
+		{"type": "prop", "id": "ground_patch", "pos": [0.0, 0.0, -36.0], "rot_y": 0.0, "scale": 1.0}
+	]
+}

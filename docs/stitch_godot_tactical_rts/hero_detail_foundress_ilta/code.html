@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Hero Details - Foundress Ilta</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@600;700&amp;family=Work+Sans:wght@400&amp;family=JetBrains+Mono:wght@500&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "on-error-container": "#ffdad6",
+                        "on-tertiary-container": "#fdfdff",
+                        "on-background": "#ebe1d9",
+                        "tertiary": "#9cccf0",
+                        "on-secondary": "#372f27",
+                        "outline-variant": "#50453a",
+                        "on-primary-fixed-variant": "#653e0a",
+                        "secondary-fixed": "#efe0d4",
+                        "primary-fixed-dim": "#f5bb7e",
+                        "basalt": "#1a1a1c",
+                        "soot-black": "#2a221b",
+                        "secondary-fixed-dim": "#d2c4b9",
+                        "surface-container-highest": "#39342f",
+                        "on-tertiary-fixed": "#001e2e",
+                        "inverse-surface": "#ebe1d9",
+                        "hammered-iron": "#5a5a5e",
+                        "inverse-on-surface": "#352f2b",
+                        "secondary-container": "#4f453d",
+                        "background": "#17130e",
+                        "on-tertiary": "#00344d",
+                        "on-primary": "#482900",
+                        "on-primary-container": "#fffcff",
+                        "primary-fixed": "#ffdcbb",
+                        "error": "#ffb4ab",
+                        "surface": "#17130e",
+                        "on-secondary-fixed-variant": "#4f453d",
+                        "forge-glow": "#d68f3a",
+                        "surface-variant": "#39342f",
+                        "surface-container": "#241f1a",
+                        "surface-container-low": "#1f1b16",
+                        "on-secondary-fixed": "#221a13",
+                        "sandstone": "#c2a679",
+                        "on-surface-variant": "#d4c4b5",
+                        "on-surface": "#ebe1d9",
+                        "tertiary-fixed": "#c8e6ff",
+                        "primary": "#f5bb7e",
+                        "error-container": "#93000a",
+                        "on-primary-fixed": "#2c1700",
+                        "on-tertiary-fixed-variant": "#144b69",
+                        "tertiary-fixed-dim": "#9cccf0",
+                        "on-secondary-container": "#c1b3a8",
+                        "primary-container": "#9a6b35",
+                        "surface-container-lowest": "#120d09",
+                        "on-error": "#690005",
+                        "tertiary-container": "#4a7a9a",
+                        "surface-dim": "#17130e",
+                        "inverse-primary": "#805521",
+                        "surface-container-high": "#2e2924",
+                        "secondary": "#d2c4b9",
+                        "outline": "#9d8e81",
+                        "foundry-bronze": "#9a6b35",
+                        "surface-bright": "#3e3833",
+                        "surface-tint": "#f5bb7e"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.25rem",
+                        "lg": "0.5rem",
+                        "xl": "0.75rem",
+                        "full": "9999px"
+                    },
+                    "spacing": {
+                        "rivet-offset": "4px",
+                        "margin": "32px",
+                        "gutter": "24px",
+                        "base": "8px"
+                    },
+                    "fontFamily": {
+                        "headline-lg": ["Space Grotesk"],
+                        "body-md": ["Work Sans"],
+                        "label-sm": ["JetBrains Mono"],
+                        "label-technical": ["JetBrains Mono"],
+                        "headline-md": ["Space Grotesk"],
+                        "headline-xl": ["Space Grotesk"],
+                        "body-lg": ["Work Sans"]
+                    },
+                    "fontSize": {
+                        "headline-lg": ["32px", {"lineHeight": "1.2", "fontWeight": "600"}],
+                        "body-md": ["16px", {"lineHeight": "1.5", "fontWeight": "400"}],
+                        "label-sm": ["12px", {"lineHeight": "1.2", "fontWeight": "500"}],
+                        "label-technical": ["14px", {"lineHeight": "1.4", "letterSpacing": "0.05em", "fontWeight": "500"}],
+                        "headline-md": ["24px", {"lineHeight": "1.3", "fontWeight": "600"}],
+                        "headline-xl": ["48px", {"lineHeight": "1.1", "letterSpacing": "-0.02em", "fontWeight": "700"}],
+                        "body-lg": ["18px", {"lineHeight": "1.6", "fontWeight": "400"}]
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-background text-on-surface antialiased flex h-screen overflow-hidden">
+<!-- TopAppBar -->
+<header class="bg-surface-container-high dark:bg-surface-container-high fixed top-0 w-full z-50 shadow-[0_4px_0_0_rgba(0,0,0,0.5)] shadow-md flex justify-between items-center px-margin h-20 border-b-2 border-soot-black">
+<div class="flex items-center gap-4">
+<span class="material-symbols-outlined text-primary text-3xl">precision_manufacturing</span>
+<span class="font-headline-md text-headline-md text-primary tracking-tighter uppercase">Banners of the Eight</span>
+</div>
+<nav class="hidden md:flex gap-8">
+<a class="text-on-surface-variant font-label-caps hover:text-primary-fixed-dim transition-colors" href="#">Factions</a>
+<a class="text-primary border-b-2 border-primary pb-1 font-label-caps hover:text-primary-fixed-dim transition-colors" href="#">Atlas</a>
+<a class="text-on-surface-variant font-label-caps hover:text-primary-fixed-dim transition-colors" href="#">Armory</a>
+</nav>
+<div class="flex items-center gap-4">
+<button class="p-2 text-on-surface-variant hover:text-primary-fixed-dim transition-colors active:translate-y-[1px]">
+<span class="material-symbols-outlined">settings</span>
+</button>
+<button class="p-2 text-on-surface-variant hover:text-primary-fixed-dim transition-colors active:translate-y-[1px]">
+<span class="material-symbols-outlined">help</span>
+</button>
+</div>
+</header>
+<!-- SideNavBar -->
+<aside class="hidden md:flex flex-col bg-surface-container dark:bg-surface-container fixed left-0 top-20 h-[calc(100vh-80px)] w-64 shadow-[4px_0_0_0_rgba(0,0,0,0.4)] shadow-lg border-r border-soot-black pt-4">
+<div class="px-6 mb-8 text-center border-b-2 border-hammered-iron pb-6">
+<div class="w-16 h-16 bg-soot-black border-2 border-foundry-bronze mx-auto mb-4 flex items-center justify-center relative">
+<div class="absolute inset-1 border border-foundry-bronze/30"></div>
+<span class="material-symbols-outlined text-foundry-bronze text-3xl">shield</span>
+</div>
+<h2 class="font-headline-sm text-headline-sm text-on-surface">Briefing Room</h2>
+<p class="font-label-technical text-label-technical text-on-surface-variant mt-1 text-xs">Strategist Command</p>
+</div>
+<nav class="flex-1 flex flex-col gap-1 px-4">
+<a class="text-on-surface-variant p-3 flex items-center gap-3 hover:bg-surface-bright hover:text-on-surface active:scale-[0.98] transition-all border-l-4 border-transparent" href="#">
+<span class="material-symbols-outlined">book</span>
+<span class="font-body-md text-body-md text-secondary dark:text-secondary">Lore</span>
+</a>
+<a class="bg-secondary-container text-on-secondary-container rounded-none border-l-4 border-primary p-3 flex items-center gap-3 active:scale-[0.98] transition-all" href="#">
+<span class="material-symbols-outlined">group</span>
+<span class="font-body-md text-body-md text-secondary dark:text-secondary font-bold">Units</span>
+</a>
+<a class="text-on-surface-variant p-3 flex items-center gap-3 hover:bg-surface-bright hover:text-on-surface active:scale-[0.98] transition-all border-l-4 border-transparent" href="#">
+<span class="material-symbols-outlined">fort</span>
+<span class="font-body-md text-body-md text-secondary dark:text-secondary">Structures</span>
+</a>
+<a class="text-on-surface-variant p-3 flex items-center gap-3 hover:bg-surface-bright hover:text-on-surface active:scale-[0.98] transition-all border-l-4 border-transparent" href="#">
+<span class="material-symbols-outlined">strategy</span>
+<span class="font-body-md text-body-md text-secondary dark:text-secondary">Tactics</span>
+</a>
+<a class="text-on-surface-variant p-3 flex items-center gap-3 hover:bg-surface-bright hover:text-on-surface active:scale-[0.98] transition-all border-l-4 border-transparent" href="#">
+<span class="material-symbols-outlined">history</span>
+<span class="font-body-md text-body-md text-secondary dark:text-secondary">History</span>
+</a>
+</nav>
+<div class="p-4 mt-auto">
+<button class="w-full bg-foundry-bronze text-basalt font-headline-md text-base py-3 border-2 border-soot-black relative hover:bg-primary transition-colors active:translate-y-[2px]">
+<div class="absolute inset-0 border border-soot-black/20 m-1"></div>
+<div class="absolute top-1 left-1 w-1 h-1 bg-soot-black rounded-full"></div>
+<div class="absolute top-1 right-1 w-1 h-1 bg-soot-black rounded-full"></div>
+<div class="absolute bottom-1 left-1 w-1 h-1 bg-soot-black rounded-full"></div>
+<div class="absolute bottom-1 right-1 w-1 h-1 bg-soot-black rounded-full"></div>
+                 Deploy Forces
+             </button>
+</div>
+</aside>
+<!-- Main Content Canvas -->
+<main class="flex-1 mt-20 md:ml-64 p-margin overflow-y-auto bg-surface relative">
+<!-- Mechanical Overlay Background Effect -->
+<div class="absolute inset-0 opacity-5 pointer-events-none" style="background-image: radial-gradient(circle at 2px 2px, #5a5a5e 1px, transparent 0); background-size: 24px 24px;"></div>
+<div class="max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-gutter relative z-10">
+<!-- Left Column: Portrait & Vitals -->
+<div class="lg:col-span-4 flex flex-col gap-6">
+<!-- Portrait Card -->
+<div class="bg-sandstone border-2 border-soot-black relative">
+<!-- Brass Banding -->
+<div class="absolute inset-[2px] border border-foundry-bronze pointer-events-none z-10"></div>
+<!-- Header -->
+<div class="bg-basalt border-b-2 border-hammered-iron p-3 flex justify-between items-center relative z-20">
+<span class="font-label-technical text-label-technical text-foundry-bronze">ID: BGW-774</span>
+<div class="flex items-center gap-1">
+<span class="material-symbols-outlined text-forge-glow text-sm" style="font-variation-settings: 'FILL' 1;">star</span>
+<span class="material-symbols-outlined text-forge-glow text-sm" style="font-variation-settings: 'FILL' 1;">star</span>
+<span class="material-symbols-outlined text-hammered-iron text-sm">star</span>
+</div>
+</div>
+<!-- Image Area -->
+<div class="aspect-[3/4] relative bg-soot-black overflow-hidden z-0">
+<img alt="Foundress Ilta" class="w-full h-full object-cover mix-blend-luminosity opacity-80" data-alt="A portrait of Foundress Ilta, a mid-forties woman with medium-olive skin and dark hair tied back in a utilitarian style. She wears a brass-fitted, heavy leather apron over a forge-grey tunic. In her hands, she firmly grips a massive, battle-worn forge-hammer. The background is a dimly lit, brutalist industrial workshop with sparks flying, illuminated by a warm, intense forge glow (#d68f3a) against deep soot blacks (#2a221b). The overall mood is intense, mechanical, and resolute." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBH-XyhjG5TeaU3mirMKCf29sFkRzoCtJdmNLjZlr6e7Urt3XMFFKGEm5hBs7Nsx71D4jt1RI4dnVtAHMh1WmS0wUCp0NxSM1KzfZlUwwfDl2xd9nAia7nYeu0L87WJ5hW8QTnpgK49INcdHG_-cWh12vMb0iAnxfZVzEgJ2xWxtmSkO9bft-qh9XVqj_Q7FwxYP0NU67lo1e1Jtf75a2K9S60kFVEBL3-No07YU2rMH8iX6dvlhrRA6qgkgIYnasUBGXiOtwl84fQ"/>
+<!-- Overlay Gradient for mood -->
+<div class="absolute inset-0 bg-gradient-to-t from-basalt via-transparent to-transparent"></div>
+<!-- Tier Badge -->
+<div class="absolute bottom-4 left-4 bg-soot-black border-2 border-foundry-bronze px-3 py-1 flex items-center gap-2">
+<div class="w-2 h-2 bg-forge-glow rounded-full animate-pulse"></div>
+<span class="font-label-technical text-label-technical text-foundry-bronze uppercase">Tier 2</span>
+</div>
+</div>
+</div>
+<!-- Vitals Panel (Patent Style) -->
+<div class="bg-surface-container border-2 border-foundry-bronze relative p-6 mt-4">
+<!-- Mechanical Clamp -->
+<div class="absolute -top-3 left-1/2 -translate-x-1/2 w-8 h-6 bg-soot-black border-2 border-foundry-bronze flex items-center justify-center">
+<span class="material-symbols-outlined text-foundry-bronze text-[16px]">settings</span>
+</div>
+<h3 class="font-headline-md text-headline-md text-on-surface border-b border-hammered-iron pb-2 mb-4 mt-2">Vitals</h3>
+<!-- Pressure Gauge Style Progress -->
+<div class="space-y-4">
+<div>
+<div class="flex justify-between mb-1">
+<span class="font-label-technical text-label-technical text-on-surface-variant">Hull Integrity (HP)</span>
+<span class="font-label-technical text-label-technical text-forge-glow">2400 / 2400</span>
+</div>
+<div class="h-4 bg-soot-black border border-hammered-iron relative overflow-hidden">
+<div class="absolute top-0 left-0 h-full bg-foundry-bronze w-full border-r-2 border-forge-glow"></div>
+</div>
+</div>
+<div>
+<div class="flex justify-between mb-1">
+<span class="font-label-technical text-label-technical text-on-surface-variant">Steam Pressure (Mana)</span>
+<span class="font-label-technical text-label-technical text-tertiary">150 / 300</span>
+</div>
+<div class="h-4 bg-soot-black border border-hammered-iron relative overflow-hidden">
+<div class="absolute top-0 left-0 h-full bg-tertiary-container w-1/2 border-r-2 border-tertiary"></div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<!-- Right Column: Details & Abilities -->
+<div class="lg:col-span-8 flex flex-col gap-6">
+<!-- Header Info -->
+<div class="bg-basalt border-2 border-soot-black p-8 relative">
+<div class="absolute inset-[2px] border border-hammered-iron pointer-events-none"></div>
+<h1 class="font-headline-xl text-headline-xl text-on-surface mb-2">Foundress Ilta</h1>
+<h2 class="font-headline-lg text-headline-lg text-foundry-bronze mb-4">Pirust</h2>
+<p class="font-body-lg text-body-lg text-on-surface-variant max-w-2xl leading-relaxed">
+                        Master architect of the lower furnaces. Ilta approaches warfare as an engineering problem,
+                        utilizing concussive force and rapid mechanical mending to sustain the front lines.
+                    </p>
+</div>
+<!-- Abilities Grid -->
+<div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+<!-- Ability 1 -->
+<div class="bg-surface-container-high border-2 border-soot-black relative p-6">
+<div class="absolute inset-[1px] border border-foundry-bronze/20 pointer-events-none"></div>
+<div class="flex items-start gap-4 mb-4 border-b border-hammered-iron pb-4">
+<div class="w-12 h-12 bg-soot-black border border-foundry-bronze flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-foundry-bronze text-3xl">build_circle</span>
+</div>
+<div>
+<h3 class="font-headline-md text-headline-md text-on-surface">Repair-Burst</h3>
+<span class="font-label-technical text-label-technical text-secondary px-2 py-1 bg-surface-container mt-1 inline-block border border-hammered-iron">Active</span>
+</div>
+</div>
+<p class="font-body-md text-body-md text-on-surface-variant mb-4">
+                            Releases a pressurized cloud of nano-slag that rapidly restores HP to allied buildings and mechanical units within a 15m radius.
+                        </p>
+<!-- Tech Stats -->
+<div class="bg-soot-black border border-hammered-iron p-3 grid grid-cols-2 gap-2">
+<div class="flex flex-col">
+<span class="font-label-technical text-[10px] text-on-surface-variant uppercase">Cost</span>
+<span class="font-label-technical text-label-technical text-tertiary">50 Steam</span>
+</div>
+<div class="flex flex-col">
+<span class="font-label-technical text-[10px] text-on-surface-variant uppercase">Cooldown</span>
+<span class="font-label-technical text-label-technical text-on-surface">12 Seconds</span>
+</div>
+</div>
+</div>
+<!-- Ability 2 -->
+<div class="bg-surface-container-high border-2 border-soot-black relative p-6">
+<div class="absolute inset-[1px] border border-foundry-bronze/20 pointer-events-none"></div>
+<div class="flex items-start gap-4 mb-4 border-b border-hammered-iron pb-4">
+<div class="w-12 h-12 bg-soot-black border border-foundry-bronze flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-forge-glow text-3xl">speed</span>
+</div>
+<div>
+<h3 class="font-headline-md text-headline-md text-on-surface">Overdrive</h3>
+<span class="font-label-technical text-label-technical text-secondary px-2 py-1 bg-surface-container mt-1 inline-block border border-hammered-iron">Passive Aura</span>
+</div>
+</div>
+<p class="font-body-md text-body-md text-on-surface-variant mb-4">
+                            Emits a rhythmic concussive wave from her forge-hammer, boosting the attack speed of nearby allied units by calibrating their servos.
+                        </p>
+<!-- Tech Stats -->
+<div class="bg-soot-black border border-hammered-iron p-3 grid grid-cols-2 gap-2">
+<div class="flex flex-col">
+<span class="font-label-technical text-[10px] text-on-surface-variant uppercase">Radius</span>
+<span class="font-label-technical text-label-technical text-on-surface">20 Meters</span>
+</div>
+<div class="flex flex-col">
+<span class="font-label-technical text-[10px] text-on-surface-variant uppercase">Effect</span>
+<span class="font-label-technical text-label-technical text-forge-glow">+15% Atk Spd</span>
+</div>
+</div>
+</div>
+</div>
+<!-- Deployment Input Area (Forge-Glass Effect) -->
+<div class="mt-4 bg-[#1a1a1c80] border border-hammered-iron p-6 relative">
+<h4 class="font-label-technical text-label-technical text-on-surface uppercase mb-3">Tactical Assignment</h4>
+<div class="flex gap-4">
+<select class="bg-soot-black border border-hammered-iron text-on-surface font-body-md p-3 flex-1 focus:border-forge-glow focus:ring-1 focus:ring-forge-glow outline-none appearance-none">
+<option>Frontline Vanguard</option>
+<option>Rearguard Support</option>
+<option>Siege Operation</option>
+</select>
+<button class="bg-foundry-bronze text-basalt font-headline-md text-base px-8 border-2 border-soot-black relative hover:bg-primary transition-colors active:translate-y-[2px]">
+<div class="absolute top-1 left-1 w-1 h-1 bg-soot-black rounded-full"></div>
+<div class="absolute top-1 right-1 w-1 h-1 bg-soot-black rounded-full"></div>
+<div class="absolute bottom-1 left-1 w-1 h-1 bg-soot-black rounded-full"></div>
+<div class="absolute bottom-1 right-1 w-1 h-1 bg-soot-black rounded-full"></div>
+                            Assign
+                        </button>
+</div>
+</div>
+</div>
+</div>
+</main>
+</body></html>

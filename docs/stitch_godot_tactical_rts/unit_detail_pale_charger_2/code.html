@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Pale Charger - Unit Detail</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Text:ital,wght@0,400;0,700;1,400&amp;family=Work+Sans:wght@400;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "background": "#131313",
+                        "error-container": "#93000a",
+                        "surface-container-lowest": "#0e0e0e",
+                        "on-primary-container": "#3d2700",
+                        "on-primary": "#442b00",
+                        "surface-container": "#1f2020",
+                        "surface": "#131313",
+                        "primary-fixed": "#ffddb1",
+                        "tertiary": "#c6c7c2",
+                        "on-tertiary-fixed-variant": "#454744",
+                        "tertiary-container": "#92938f",
+                        "surface-variant": "#353535",
+                        "surface-dim": "#131313",
+                        "on-surface-variant": "#d3c4b4",
+                        "on-tertiary-container": "#2a2c29",
+                        "primary-fixed-dim": "#eebf7a",
+                        "surface-container-highest": "#353535",
+                        "on-secondary-container": "#c6b38d",
+                        "on-primary-fixed-variant": "#604006",
+                        "on-error-container": "#ffdad6",
+                        "surface-container-high": "#2a2a2a",
+                        "on-secondary-fixed-variant": "#534527",
+                        "surface-container-low": "#1b1c1c",
+                        "outline": "#9b8f80",
+                        "tertiary-fixed-dim": "#c6c7c2",
+                        "on-tertiary-fixed": "#1a1c19",
+                        "inverse-surface": "#e4e2e1",
+                        "primary": "#eebf7a",
+                        "surface-tint": "#eebf7a",
+                        "on-error": "#690005",
+                        "secondary-fixed": "#f5e0b7",
+                        "on-primary-fixed": "#291800",
+                        "secondary-fixed-dim": "#d8c49d",
+                        "primary-container": "#b58b4c",
+                        "on-secondary": "#3b2f13",
+                        "error": "#ffb4ab",
+                        "tertiary-fixed": "#e3e3de",
+                        "on-tertiary": "#2f312e",
+                        "surface-bright": "#393939",
+                        "inverse-on-surface": "#303030",
+                        "secondary": "#d8c49d",
+                        "on-background": "#e4e2e1",
+                        "on-secondary-fixed": "#241a02",
+                        "inverse-primary": "#7b581e",
+                        "secondary-container": "#534527",
+                        "outline-variant": "#4f4539",
+                        "on-surface": "#e4e2e1"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.25rem",
+                        "lg": "0.5rem",
+                        "xl": "0.75rem",
+                        "full": "9999px"
+                    },
+                    "spacing": {
+                        "unit": "4px",
+                        "panel-padding": "16px",
+                        "margin-edge": "40px",
+                        "gutter": "24px",
+                        "stack-sm": "8px",
+                        "stack-md": "16px",
+                        "stack-lg": "32px"
+                    },
+                    "fontFamily": {
+                        "headline-lg-mobile": ["Libre Caslon Text"],
+                        "body-md": ["Work Sans"],
+                        "headline-sm": ["Libre Caslon Text"],
+                        "headline-md": ["Libre Caslon Text"],
+                        "headline-lg": ["Libre Caslon Text"],
+                        "label-caps": ["Work Sans"],
+                        "body-lg": ["Work Sans"]
+                    },
+                    "fontSize": {
+                        "headline-lg-mobile": ["32px", { "lineHeight": "40px", "fontWeight": "700" }],
+                        "body-md": ["16px", { "lineHeight": "24px", "fontWeight": "400" }],
+                        "headline-sm": ["24px", { "lineHeight": "32px", "fontWeight": "600" }],
+                        "headline-md": ["32px", { "lineHeight": "40px", "fontWeight": "600" }],
+                        "headline-lg": ["48px", { "lineHeight": "56px", "letterSpacing": "-0.02em", "fontWeight": "700" }],
+                        "label-caps": ["12px", { "lineHeight": "16px", "letterSpacing": "0.1em", "fontWeight": "700" }],
+                        "body-lg": ["18px", { "lineHeight": "28px", "fontWeight": "400" }]
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-background text-on-surface font-body-md min-h-screen flex flex-col md:flex-row">
+<!-- TopAppBar -->
+<header class="bg-surface-container-highest dark:bg-surface-container-highest border-b-2 border-surface-variant shadow-md flex justify-between items-center w-full px-margin-edge py-stack-sm docked full-width top-0 z-40 fixed md:hidden">
+<div class="flex items-center gap-stack-md">
+<span class="font-headline-sm text-headline-sm text-primary dark:text-primary uppercase tracking-wider">Banners of the Eight</span>
+</div>
+<nav class="hidden md:flex gap-stack-lg">
+<a class="text-on-surface-variant hover:text-primary transition-colors font-headline-md text-headline-md" href="#">Factions</a>
+<a class="text-on-surface-variant hover:text-primary transition-colors font-headline-md text-headline-md" href="#">Atlas</a>
+<a class="text-on-surface-variant hover:text-primary transition-colors font-headline-md text-headline-md" href="#">Armory</a>
+</nav>
+<div class="flex items-center gap-stack-md text-primary dark:text-primary">
+<button class="hover:bg-surface-bright/10 p-2 rounded-full"><span class="material-symbols-outlined">settings</span></button>
+<button class="hover:bg-surface-bright/10 p-2 rounded-full"><span class="material-symbols-outlined">help</span></button>
+</div>
+</header>
+<!-- SideNavBar (Web) -->
+<aside class="bg-surface-container dark:bg-surface-container border-r-4 border-surface-variant shadow-lg docked left-0 h-full w-64 hidden md:flex flex-col py-panel-padding z-30 fixed">
+<div class="px-panel-padding mb-stack-lg">
+<div class="flex items-center gap-stack-sm mb-stack-sm">
+<img alt="Faction Banner Icon" class="w-12 h-12 rounded-full border-2 border-outline-variant object-cover" data-alt="A grim, weathered medieval banner displaying a faded violet sigil on tattered, bone-white canvas. The fabric is heavily stained and frayed at the edges, hanging limply from a dark iron rod. The lighting is dim and atmospheric, emphasizing the coarse texture of the material. The overall tone is dark fantasy and foreboding." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBg6C9sXZV4YQ-4Wi7xmYg2P5LbOn3AlfVh2hBmeWujHqdfd-tOMwn_3EdJ8_h5EbE__tEtt6DRYgfYPHD_WgMuRRuZ8PW2fgc6OZQlCo3nq4TjKUCer0nwL6c1bWKxjdjAYWF1Mz8lGr7CfDPTfmCnyNAdLYs0mRdD9UApkKVF-i5p6BvWHPuAR0EnW5tJ4WPHAu4sknezbAWP7HR88IlBwHO8I5qkX3B2gJZvyQ2JtKQk-OXVw9E-1o4-7IOlyc3rh3HynrHlRKo"/>
+<div>
+<h2 class="font-headline-sm text-headline-sm text-on-surface">Faction Details</h2>
+<p class="font-body-md text-body-md text-on-surface-variant">Ashen</p>
+</div>
+</div>
+<button class="w-full bg-primary text-on-primary py-2 px-4 rounded font-label-caps text-label-caps font-bold hover:brightness-110 transition-all border-b-2 border-on-primary-container shadow-[0_2px_4px_rgba(0,0,0,0.5)]">Deploy Forces</button>
+</div>
+<nav class="flex-1 flex flex-col gap-unit">
+<a class="text-on-surface-variant hover:bg-surface-variant m-2 p-3 rounded-lg flex items-center gap-stack-md font-label-caps text-label-caps transition-colors" href="#">
+<span class="material-symbols-outlined">book</span>Lore
+            </a>
+<a class="bg-primary-container text-on-primary-container font-bold rounded-lg m-2 p-3 shadow-inner flex items-center gap-stack-md font-label-caps text-label-caps scale-95 transition-all duration-150 border-2 border-primary-fixed-dim" href="#">
+<span class="material-symbols-outlined">group</span>Units
+            </a>
+<a class="text-on-surface-variant hover:bg-surface-variant m-2 p-3 rounded-lg flex items-center gap-stack-md font-label-caps text-label-caps transition-colors" href="#">
+<span class="material-symbols-outlined">fort</span>Structures
+            </a>
+<a class="text-on-surface-variant hover:bg-surface-variant m-2 p-3 rounded-lg flex items-center gap-stack-md font-label-caps text-label-caps transition-colors" href="#">
+<span class="material-symbols-outlined">strategy</span>Tactics
+            </a>
+<a class="text-on-surface-variant hover:bg-surface-variant m-2 p-3 rounded-lg flex items-center gap-stack-md font-label-caps text-label-caps transition-colors" href="#">
+<span class="material-symbols-outlined">history</span>History
+            </a>
+</nav>
+</aside>
+<!-- Main Content Canvas -->
+<main class="flex-1 pt-24 md:pt-8 md:pl-[280px] px-margin-edge pb-32 md:pb-12 max-w-[1600px] mx-auto w-full">
+<!-- Unit Header -->
+<div class="mb-stack-lg border-b-2 border-surface-variant pb-stack-sm flex justify-between items-end">
+<div>
+<span class="font-label-caps text-label-caps text-secondary uppercase tracking-widest block mb-unit">Tier 2 Cavalry • The Ashen</span>
+<h1 class="font-headline-lg-mobile md:font-headline-lg text-headline-lg-mobile md:text-headline-lg text-primary-fixed">Pale Charger</h1>
+</div>
+<div class="text-right hidden sm:block">
+<span class="font-body-md text-body-md text-on-surface-variant block">Tactical Role</span>
+<span class="font-headline-sm text-headline-sm text-inverse-surface">Ghost Cavalry</span>
+</div>
+</div>
+<!-- Bento Grid Layout -->
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter">
+<!-- Main Portrait Card (Left) -->
+<div class="lg:col-span-5 flex flex-col gap-stack-md">
+<div class="bg-surface-container-high rounded-xl border-2 border-outline-variant overflow-hidden shadow-[0_8px_24px_rgba(0,0,0,0.8)] relative aspect-[3/4]">
+<img alt="Pale Charger Unit Portrait" class="w-full h-full object-cover" data-alt="A dark fantasy illustration of a skeletal, gaunt riding beast resembling an undead horse, mounted by a sinister figure. The rider wears a tattered, mourning violet hooded surcoat over rusted bone-fetter chain armor. They wield a cruel, long-handled chain-mace. The background is a murky, fog-filled battlefield at twilight. The lighting is eerie and cold, emphasizing the bone textures and the deep purple hues of the cultist's garb. The style is highly detailed, painterly, and evocative of a gritty medieval RTS game." src="https://lh3.googleusercontent.com/aida-public/AB6AXuClL8D0BoFYtQvr21sxZMfffcB9-zTWtPf88l_m4x00nFyuhD8ieySGohA8Ch1BzIN5uBn_rw8yZ1O9iMDkmRqgMGWq3DuepM484PaRQ-fAWyceXaOshAq75cSdWKpviP3R8oaoajGNIgM8FopokzMYNNniw7Py32DNBvpB5zisooFQgzNhiiHz4clgqEsCWKPverGkoswVprabO6woggHx4GRE86WwOKJSaMMpGOVfImO-c6bLBFri41mJ6_sWU_9rwLPtyswoDYE"/>
+<!-- Decorative Overlay framing -->
+<div class="absolute inset-0 border-8 border-surface-container/50 pointer-events-none mix-blend-multiply"></div>
+<div class="absolute bottom-0 left-0 w-full p-panel-padding bg-gradient-to-t from-background to-transparent">
+<div class="flex items-center gap-stack-sm text-on-surface">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">swords</span>
+<span class="font-headline-sm text-headline-sm">Melee Combatant</span>
+</div>
+</div>
+</div>
+</div>
+<!-- Stats & Lore Cards (Right) -->
+<div class="lg:col-span-7 flex flex-col gap-gutter">
+<!-- Stats Grid (The Wood Slab) -->
+<div class="bg-[#1f1a16] border-2 border-[#3b2f13] rounded-lg p-panel-padding shadow-[0_4px_12px_rgba(0,0,0,0.6)] relative overflow-hidden">
+<!-- Wood grain subtle texture via gradient overlay -->
+<div class="absolute inset-0 bg-gradient-to-br from-[#2a231d] to-[#16120e] opacity-50 pointer-events-none"></div>
+<h3 class="font-headline-sm text-headline-sm text-secondary-fixed mb-stack-md relative z-10 flex items-center gap-stack-sm">
+<span class="material-symbols-outlined text-outline">analytics</span> Base Statistics
+                    </h3>
+<div class="grid grid-cols-2 md:grid-cols-4 gap-unit relative z-10">
+<!-- Stat Slot -->
+<div class="bg-surface-container-lowest border border-outline-variant p-stack-sm flex flex-col items-center justify-center text-center shadow-inner">
+<span class="material-symbols-outlined text-error mb-unit">favorite</span>
+<span class="font-headline-md text-headline-md text-on-surface">140</span>
+<span class="font-label-caps text-label-caps text-on-surface-variant">Health</span>
+</div>
+<!-- Stat Slot -->
+<div class="bg-surface-container-lowest border border-outline-variant p-stack-sm flex flex-col items-center justify-center text-center shadow-inner">
+<span class="material-symbols-outlined text-primary mb-unit">gavel</span>
+<span class="font-headline-md text-headline-md text-on-surface">14</span>
+<span class="font-label-caps text-label-caps text-on-surface-variant">Damage</span>
+</div>
+<!-- Stat Slot -->
+<div class="bg-surface-container-lowest border border-outline-variant p-stack-sm flex flex-col items-center justify-center text-center shadow-inner">
+<span class="material-symbols-outlined text-tertiary mb-unit">straighten</span>
+<span class="font-headline-md text-headline-md text-on-surface">1.6</span>
+<span class="font-label-caps text-label-caps text-on-surface-variant">Range</span>
+</div>
+<!-- Stat Slot -->
+<div class="bg-surface-container-lowest border border-outline-variant p-stack-sm flex flex-col items-center justify-center text-center shadow-inner">
+<span class="material-symbols-outlined text-secondary mb-unit">speed</span>
+<span class="font-headline-md text-headline-md text-on-surface">7.0</span>
+<span class="font-label-caps text-label-caps text-on-surface-variant">Speed</span>
+</div>
+</div>
+</div>
+<!-- Mechanic Feature (The Parchment) -->
+<div class="bg-[#d3c4b4] text-[#1a1c19] p-gutter relative shadow-[4px_4px_16px_rgba(0,0,0,0.8)] border border-[#b8a58e]">
+<!-- Torn edge effect top/bottom via pseudo-elements would go here ideally, using simple borders for fallback -->
+<div class="absolute top-0 left-0 w-full h-1 bg-[#4f4539] opacity-20"></div>
+<div class="flex items-start gap-stack-md">
+<div class="bg-[#534527] p-2 rounded-full text-[#f5e0b7] shrink-0 border-2 border-[#241a02] shadow-sm">
+<span class="material-symbols-outlined block" style="font-variation-settings: 'FILL' 1;">air</span>
+</div>
+<div>
+<h3 class="font-headline-sm text-headline-sm font-bold mb-unit text-[#291800]">Spectral Pass</h3>
+<span class="font-label-caps text-label-caps text-[#604006] block mb-stack-sm">Passive Trait</span>
+<p class="font-body-md text-body-md leading-relaxed text-[#3d2700]">
+                                Ignores collision with friendly units. The Pale Charger weaves through densely packed infantry lines without disrupting formations, allowing for devastating sudden-strike flanking maneuvers from behind allied shield walls.
+                            </p>
+</div>
+</div>
+</div>
+<!-- Lore Section -->
+<div class="bg-surface-container p-gutter border-l-4 border-primary shadow-md">
+<h3 class="font-headline-sm text-headline-sm text-primary-fixed mb-stack-sm">The Silent Ride</h3>
+<p class="font-body-lg text-body-lg text-on-surface-variant italic leading-relaxed border-l-2 border-surface-variant pl-stack-md ml-stack-sm">
+                        "They do not gallop. They simply arrive. One moment the field is clear, and the next, the fog parts to reveal rusted chain and hollowed bone, swinging their maces with a silence that deafens the soul. They are the Ashen's vanguard, born of mass graves and dark rites."
+                    </p>
+</div>
+</div>
+</div>
+</main>
+<!-- BottomNavBar (Mobile) -->
+<nav class="bg-surface-container-highest dark:bg-surface-container-highest border-t-4 border-surface-variant shadow-[0_-4px_10px_rgba(0,0,0,0.5)] fixed bottom-0 left-0 w-full flex justify-around items-center px-gutter pb-4 md:hidden z-50 h-20">
+<a class="flex flex-col items-center justify-center text-on-surface-variant px-4 py-2 hover:text-primary" href="#">
+<span class="material-symbols-outlined">arrow_back</span>
+<span class="font-label-caps text-label-caps mt-1">Back to Menu</span>
+</a>
+<a class="flex flex-col items-center justify-center text-on-surface-variant px-4 py-2 hover:text-primary" href="#">
+<span class="material-symbols-outlined">dashboard</span>
+<span class="font-label-caps text-label-caps mt-1">Overview</span>
+</a>
+<a class="flex flex-col items-center justify-center bg-primary text-on-primary rounded-xl px-6 py-2 shadow-sm scale-90 duration-75" href="#">
+<span class="material-symbols-outlined">military_tech</span>
+<span class="font-label-caps text-label-caps mt-1">Units</span>
+</a>
+<a class="flex flex-col items-center justify-center text-on-surface-variant px-4 py-2 hover:text-primary" href="#">
+<span class="material-symbols-outlined">swords</span>
+<span class="font-label-caps text-label-caps mt-1">Deploy</span>
+</a>
+</nav>
+</body></html>

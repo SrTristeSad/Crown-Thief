@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Censurer - Tactical Unit Details</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Text:ital,wght@0,400;0,700;1,400&amp;family=Work+Sans:wght@400;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "on-primary-fixed-variant": "#604006",
+                        "on-secondary-fixed-variant": "#534527",
+                        "surface-tint": "#eebf7a",
+                        "primary-fixed": "#ffddb1",
+                        "on-surface-variant": "#d3c4b4",
+                        "tertiary-container": "#92938f",
+                        "secondary-fixed": "#f5e0b7",
+                        "surface-container-lowest": "#0e0e0e",
+                        "tertiary-fixed": "#e3e3de",
+                        "on-tertiary-fixed-variant": "#454744",
+                        "on-error": "#690005",
+                        "on-secondary-fixed": "#241a02",
+                        "primary-container": "#b58b4c",
+                        "on-surface": "#e4e2e1",
+                        "on-background": "#e4e2e1",
+                        "on-primary-fixed": "#291800",
+                        "secondary-fixed-dim": "#d8c49d",
+                        "surface-container-low": "#1b1c1c",
+                        "surface-container-highest": "#353535",
+                        "outline": "#9b8f80",
+                        "on-secondary": "#3b2f13",
+                        "surface-container": "#1f2020",
+                        "background": "#131313",
+                        "primary-fixed-dim": "#eebf7a",
+                        "on-tertiary-fixed": "#1a1c19",
+                        "on-primary": "#442b00",
+                        "surface-variant": "#353535",
+                        "surface": "#131313",
+                        "outline-variant": "#4f4539",
+                        "inverse-on-surface": "#303030",
+                        "secondary": "#d8c49d",
+                        "on-primary-container": "#3d2700",
+                        "surface-bright": "#393939",
+                        "tertiary-fixed-dim": "#c6c7c2",
+                        "on-tertiary": "#2f312e",
+                        "primary": "#eebf7a",
+                        "error": "#ffb4ab",
+                        "surface-dim": "#131313",
+                        "error-container": "#93000a",
+                        "surface-container-high": "#2a2a2a",
+                        "secondary-container": "#534527",
+                        "on-error-container": "#ffdad6",
+                        "inverse-surface": "#e4e2e1",
+                        "tertiary": "#c6c7c2",
+                        "inverse-primary": "#7b581e",
+                        "on-tertiary-container": "#2a2c29",
+                        "on-secondary-container": "#c6b38d"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.25rem",
+                        "lg": "0.5rem",
+                        "xl": "0.75rem",
+                        "full": "9999px"
+                    },
+                    "spacing": {
+                        "gutter": "24px",
+                        "stack-sm": "8px",
+                        "stack-md": "16px",
+                        "stack-lg": "32px",
+                        "margin-edge": "40px",
+                        "panel-padding": "16px",
+                        "unit": "4px"
+                    },
+                    "fontFamily": {
+                        "headline-lg-mobile": ["Libre Caslon Text"],
+                        "body-md": ["Work Sans"],
+                        "label-caps": ["Work Sans"],
+                        "headline-sm": ["Libre Caslon Text"],
+                        "headline-lg": ["Libre Caslon Text"],
+                        "headline-md": ["Libre Caslon Text"],
+                        "body-lg": ["Work Sans"]
+                    },
+                    "fontSize": {
+                        "headline-lg-mobile": ["32px", { "lineHeight": "40px", "fontWeight": "700" }],
+                        "body-md": ["16px", { "lineHeight": "24px", "fontWeight": "400" }],
+                        "label-caps": ["12px", { "lineHeight": "16px", "letterSpacing": "0.1em", "fontWeight": "700" }],
+                        "headline-sm": ["24px", { "lineHeight": "32px", "fontWeight": "600" }],
+                        "headline-lg": ["48px", { "lineHeight": "56px", "letterSpacing": "-0.02em", "fontWeight": "700" }],
+                        "headline-md": ["32px", { "lineHeight": "40px", "fontWeight": "600" }],
+                        "body-lg": ["18px", { "lineHeight": "28px", "fontWeight": "400" }]
+                    }
+                }
+            }
+        }
+    </script>
+<style>
+        .texture-basalt {
+            background-color: #1a1a1a;
+            background-image: url("data:image/svg+xml,%3Csvg width='100' height='100' viewBox='0 0 100 100' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100' height='100' filter='url(%23noise)' opacity='0.08'/%3E%3C/svg%3E");
+        }
+        .texture-parchment {
+            background-color: #cbc4b4; /* Bone Cream */
+            background-image: url("data:image/svg+xml,%3Csvg width='100' height='100' viewBox='0 0 100 100' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.4' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100' height='100' filter='url(%23noise)' opacity='0.05'/%3E%3C/svg%3E");
+        }
+        .mourning-violet { color: #5a2f6e; }
+        .bg-mourning-violet { background-color: #5a2f6e; }
+        .border-mourning-violet { border-color: #5a2f6e; }
+    </style>
+</head>
+<body class="bg-background text-on-background font-body-md h-screen flex flex-col md:flex-row overflow-hidden texture-basalt">
+<!-- SideNavBar (Web) -->
+<nav class="hidden md:flex flex-col h-full py-panel-padding docked left-0 w-64 shadow-lg border-r-4 border-surface-variant bg-surface-container z-20 shrink-0">
+<div class="px-gutter mb-stack-lg flex flex-col items-center text-center">
+<div class="w-20 h-20 rounded-full bg-surface-variant mb-stack-sm flex items-center justify-center border-2 border-outline shadow-inner">
+<span class="material-symbols-outlined text-4xl text-on-surface-variant">fort</span>
+</div>
+<h2 class="font-headline-sm text-headline-sm text-on-surface">Faction Details</h2>
+<p class="font-label-caps text-label-caps text-on-surface-variant mt-unit">Ashen</p>
+</div>
+<ul class="flex-1 overflow-y-auto px-unit">
+<li>
+<a class="text-on-surface-variant hover:bg-surface-variant m-2 p-3 rounded-lg flex items-center gap-3 transition-colors" href="#">
+<span class="material-symbols-outlined">book</span>
+<span class="font-label-caps text-label-caps">Lore</span>
+</a>
+</li>
+<li>
+<a class="bg-primary-container text-on-primary-container font-bold rounded-lg m-2 p-3 shadow-inner flex items-center gap-3 scale-95 transition-all duration-150" href="#">
+<span class="material-symbols-outlined">group</span>
+<span class="font-label-caps text-label-caps">Units</span>
+</a>
+</li>
+<li>
+<a class="text-on-surface-variant hover:bg-surface-variant m-2 p-3 rounded-lg flex items-center gap-3 transition-colors" href="#">
+<span class="material-symbols-outlined">fort</span>
+<span class="font-label-caps text-label-caps">Structures</span>
+</a>
+</li>
+<li>
+<a class="text-on-surface-variant hover:bg-surface-variant m-2 p-3 rounded-lg flex items-center gap-3 transition-colors" href="#">
+<span class="material-symbols-outlined">strategy</span>
+<span class="font-label-caps text-label-caps">Tactics</span>
+</a>
+</li>
+<li>
+<a class="text-on-surface-variant hover:bg-surface-variant m-2 p-3 rounded-lg flex items-center gap-3 transition-colors" href="#">
+<span class="material-symbols-outlined">history</span>
+<span class="font-label-caps text-label-caps">History</span>
+</a>
+</li>
+</ul>
+<div class="px-gutter mt-stack-md">
+<button class="w-full bg-primary-container text-on-primary-container font-label-caps text-label-caps py-3 rounded border-2 border-outline-variant shadow-md hover:bg-primary-fixed hover:text-on-primary-fixed transition-colors flex items-center justify-center gap-2">
+<span class="material-symbols-outlined">swords</span>
+                Deploy Forces
+            </button>
+</div>
+</nav>
+<!-- Main Content Canvas -->
+<main class="flex-1 flex flex-col h-full relative overflow-y-auto pb-24 md:pb-0 px-margin-edge py-margin-edge gap-stack-lg">
+<!-- Header / Banner -->
+<header class="relative flex justify-between items-end border-b-2 border-surface-variant pb-stack-sm w-full">
+<div>
+<h1 class="font-headline-lg text-headline-lg text-primary uppercase tracking-wider drop-shadow-md">Censurer</h1>
+<p class="font-body-lg text-body-lg text-on-surface-variant mt-unit">Tier 1 Builder • Ashen</p>
+</div>
+<div class="bg-surface-container-high px-4 py-2 rounded border border-outline flex items-center gap-2 shadow-sm">
+<span class="material-symbols-outlined text-primary">architecture</span>
+<span class="font-label-caps text-label-caps text-primary">Architect of the Ash</span>
+</div>
+</header>
+<!-- Bento Grid Layout -->
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter h-full pb-gutter">
+<!-- Left Column: Portrait & Stats (Spans 5 cols) -->
+<div class="lg:col-span-5 flex flex-col gap-gutter h-full">
+<!-- Portrait Card (Bone White / Parchment texture) -->
+<div class="bg-[#cbc4b4] rounded-lg shadow-[0_8px_16px_rgba(0,0,0,0.6)] border-4 border-[#3a3a3a] relative overflow-hidden flex-1 min-h-[400px]">
+<img alt="Censurer Portrait" class="absolute inset-0 w-full h-full object-cover mix-blend-multiply opacity-90" data-alt="A detailed portrait of an adult human with medium-olive skin, serving as a builder unit in a dark medieval RTS game. They have a striking ember-coal stripe painted from their forehead to their crown, glowing subtly against their skin. They wear a heavy, textured violet wool robe that looks weathered and practical for labor. In one hand, they carry a carved-bone censer suspended on a heavy iron chain, emitting wisps of grey smoke. The lighting is dramatic, casting deep shadows that emphasize the grittiness of the tactile, skeuomorphic art style, with volcanic basalt textures framing the scene." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCu2yNYJ2yFx04w4nUHbM_wIEkB3-7op6Ffpdistyu1X87Bg0Bc1QvlHaQUoJ8Y-szYsHXl-lE7BUbotLars4eX3XIJKzFeiEkts9SfiOYp-bPqI4ah9VRUiW_YSj6T3dGCz5dC-KitSyK12EYB9YjrMfuEE3dlDm6w9d7EQr9z6F_jkQYhXTkVUG3TBaUtRdRiwo-w5GZN6t4e-U_8E7c-Md33KdutbKkOcnJgnwoMn8hJz7vLe1eJR_HcZpS_E-7JJ6ZBf0ARPNo"/>
+<!-- Overlay Gradient to ensure text readability if needed -->
+<div class="absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-black/80 to-transparent"></div>
+</div>
+<!-- Stats Slab (Heavy Wood/Iron) -->
+<div class="bg-surface-container-highest border-2 border-outline-variant p-panel-padding shadow-[0_4px_8px_rgba(0,0,0,0.5)]">
+<h3 class="font-headline-sm text-headline-sm text-on-surface border-b border-surface-variant pb-2 mb-stack-md flex items-center gap-2">
+<span class="material-symbols-outlined text-primary">bar_chart</span>
+                        Base Statistics
+                    </h3>
+<div class="grid grid-cols-2 gap-stack-md">
+<div class="flex items-center gap-3">
+<span class="material-symbols-outlined text-error">favorite</span>
+<div>
+<div class="font-label-caps text-label-caps text-on-surface-variant">Health</div>
+<div class="font-body-lg text-body-lg text-on-surface">75</div>
+</div>
+</div>
+<div class="flex items-center gap-3">
+<span class="material-symbols-outlined text-outline">swords</span>
+<div>
+<div class="font-label-caps text-label-caps text-on-surface-variant">Damage</div>
+<div class="font-body-lg text-body-lg text-on-surface">0</div>
+</div>
+</div>
+<div class="flex items-center gap-3">
+<span class="material-symbols-outlined text-outline">my_location</span>
+<div>
+<div class="font-label-caps text-label-caps text-on-surface-variant">Range</div>
+<div class="font-body-lg text-body-lg text-on-surface">N/A</div>
+</div>
+</div>
+<div class="flex items-center gap-3">
+<span class="material-symbols-outlined text-[#eebf7a]">speed</span>
+<div>
+<div class="font-label-caps text-label-caps text-on-surface-variant">Speed</div>
+<div class="font-body-lg text-body-lg text-on-surface">4.8</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<!-- Right Column: Abilities & Lore (Spans 7 cols) -->
+<div class="lg:col-span-7 flex flex-col gap-gutter">
+<!-- Special Ability Card -->
+<div class="bg-surface-container border border-surface-variant rounded-lg p-stack-lg shadow-[0_6px_12px_rgba(0,0,0,0.4)] relative overflow-hidden">
+<!-- Mourning Violet Accent -->
+<div class="absolute top-0 left-0 w-1 h-full bg-mourning-violet"></div>
+<div class="flex items-start gap-stack-md mb-stack-sm">
+<div class="w-12 h-12 rounded-full bg-surface-variant border border-outline flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-[#eebf7a] text-2xl">record_voice_over</span>
+</div>
+<div>
+<h3 class="font-headline-sm text-headline-sm text-primary mb-unit">Vocal Consecration</h3>
+<div class="font-label-caps text-label-caps text-on-surface-variant bg-surface-container-highest inline-block px-2 py-1 rounded">Active Ability</div>
+</div>
+</div>
+<p class="font-body-md text-body-md text-on-surface mt-stack-md leading-relaxed border-l-2 border-outline-variant pl-4">
+                        'Censurers chant while building, increasing construction speed by +15%. This ritual effort drains 1 HP per second while active, requiring rest between projects.'
+                    </p>
+<!-- Interactive Elements (Skeuomorphic Buttons) -->
+<div class="mt-stack-lg flex gap-stack-md">
+<button class="bg-[#2a2a2a] border border-[#555] text-on-surface px-6 py-2 rounded shadow-[inset_0_1px_0_rgba(255,255,255,0.1),0_2px_4px_rgba(0,0,0,0.5)] active:translate-y-px active:shadow-none transition-all font-label-caps text-label-caps flex items-center gap-2">
+<span class="material-symbols-outlined text-sm">play_arrow</span>
+                            Preview Chant
+                        </button>
+</div>
+</div>
+<!-- Lore / Archives Scroll (Parchment) -->
+<div class="texture-parchment rounded border border-[#b8b0a0] p-stack-lg shadow-[0_4px_10px_rgba(0,0,0,0.3)] mt-auto flex-1 text-[#2c2a26]">
+<div class="flex items-center gap-2 mb-stack-md border-b border-[#a8a090] pb-2">
+<span class="material-symbols-outlined text-[#5a2f6e]">auto_stories</span>
+<h4 class="font-headline-sm text-headline-sm text-[#3c3a36]">Archives of Velkun</h4>
+</div>
+<p class="font-body-md text-body-md italic leading-relaxed">
+                        "Every stone in Velkun is laid with a prayer for the dead. The Censurers ensure the Line of Grief is never broken by shoddy craftsmanship or silent labor."
+                    </p>
+<div class="mt-stack-md flex justify-end">
+<span class="material-symbols-outlined text-[#8a8070] opacity-50">history_edu</span>
+</div>
+</div>
+</div>
+</div>
+</main>
+<!-- BottomNavBar (Mobile) -->
+<nav class="fixed bottom-0 left-0 w-full flex justify-around items-center px-gutter pb-4 md:hidden bg-surface-container-highest border-t-4 border-surface-variant z-50 h-20 shadow-[0_-4px_10px_rgba(0,0,0,0.5)]">
+<a class="flex flex-col items-center justify-center text-on-surface-variant px-4 py-2 hover:text-primary" href="#">
+<span class="material-symbols-outlined">arrow_back</span>
+<span class="font-label-caps text-label-caps mt-1">Back to Menu</span>
+</a>
+<a class="flex flex-col items-center justify-center text-on-surface-variant px-4 py-2 hover:text-primary" href="#">
+<span class="material-symbols-outlined">dashboard</span>
+<span class="font-label-caps text-label-caps mt-1">Overview</span>
+</a>
+<a class="flex flex-col items-center justify-center bg-primary text-on-primary rounded-xl px-6 py-2 shadow-sm scale-90 duration-75" href="#">
+<span class="material-symbols-outlined">military_tech</span>
+<span class="font-label-caps text-label-caps mt-1">Units</span>
+</a>
+<a class="flex flex-col items-center justify-center text-on-surface-variant px-4 py-2 hover:text-primary" href="#">
+<span class="material-symbols-outlined">swords</span>
+<span class="font-label-caps text-label-caps mt-1">Deploy</span>
+</a>
+</nav>
+</body></html>

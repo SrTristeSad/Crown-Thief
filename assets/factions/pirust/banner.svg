@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="384" viewBox="0 0 256 384" role="img" aria-labelledby="title desc">
+  <title id="title">Pirust banner source asset</title>
+  <desc id="desc">Pirust, capital Skadar. Generated source vector with banner, sigil, unit silhouette, and producer marker.</desc>
+  <rect width="256" height="384" fill="#171512"/>
+  <g id="banner">
+    <path d="M56 24h144v232l-72 52-72-52z" fill="#2c2924" stroke="#e0c890" stroke-width="8"/>
+    <rect x="56" y="24" width="144" height="22" fill="#b88a3e"/>
+  </g>
+  <g id="sigil">
+    <circle cx="128" cy="120" r="42" fill="#b88a3e"/>
+    <g fill="#b88a3e">
+      <rect x="122" y="62" width="12" height="24"/>
+      <rect x="122" y="154" width="12" height="24"/>
+      <rect x="70" y="114" width="24" height="12"/>
+      <rect x="162" y="114" width="24" height="12"/>
+    </g>
+    <circle cx="128" cy="120" r="18" fill="#2c2924"/>
+  </g>
+  <g id="unit-silhouette">
+    <rect x="88" y="154" width="80" height="82" rx="4" fill="#b88a3e"/>
+    <rect x="106" y="130" width="44" height="28" fill="#e0c890"/>
+    <rect x="74" y="188" width="28" height="48" fill="#e0c890"/>
+    <rect x="154" y="188" width="28" height="48" fill="#e0c890"/>
+  </g>
+  <g id="producer-marker">
+    <rect x="92" y="284" width="72" height="72" transform="rotate(45 128 320)" fill="#b88a3e"/>
+    <rect x="114" y="306" width="28" height="28" transform="rotate(45 128 320)" fill="#2c2924"/>
+    <rect x="122" y="252" width="12" height="34" fill="#e0c890"/>
+  </g>
+  <text x="128" y="356" text-anchor="middle" font-family="serif" font-size="22" fill="#e0c890">Pirust</text>
+  <text x="128" y="374" text-anchor="middle" font-family="serif" font-size="13" fill="#b88a3e">Skadar</text>
+</svg>

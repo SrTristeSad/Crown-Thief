@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Thornwoven Hunter - Unit Details</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Text:wght@400;700&amp;family=Work+Sans:wght@400;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            "colors": {
+                    "secondary-fixed": "#f5e0b7",
+                    "primary-fixed-dim": "#eebf7a",
+                    "on-secondary-fixed": "#241a02",
+                    "tertiary": "#c6c7c2",
+                    "error-container": "#93000a",
+                    "background": "#131313",
+                    "tertiary-container": "#92938f",
+                    "surface-dim": "#131313",
+                    "secondary-container": "#534527",
+                    "outline-variant": "#4f4539",
+                    "on-surface": "#e4e2e1",
+                    "on-error": "#690005",
+                    "inverse-primary": "#7b581e",
+                    "on-background": "#e4e2e1",
+                    "surface-bright": "#393939",
+                    "surface": "#131313",
+                    "on-tertiary-fixed": "#1a1c19",
+                    "surface-container-high": "#2a2a2a",
+                    "on-secondary-container": "#c6b38d",
+                    "error": "#ffb4ab",
+                    "primary-container": "#b58b4c",
+                    "outline": "#9b8f80",
+                    "on-tertiary-fixed-variant": "#454744",
+                    "surface-container-low": "#1b1c1c",
+                    "secondary": "#d8c49d",
+                    "secondary-fixed-dim": "#d8c49d",
+                    "on-secondary": "#3b2f13",
+                    "primary": "#eebf7a",
+                    "on-primary": "#442b00",
+                    "surface-container-lowest": "#0e0e0e",
+                    "on-primary-fixed": "#291800",
+                    "tertiary-fixed-dim": "#c6c7c2",
+                    "on-primary-container": "#3d2700",
+                    "on-tertiary-container": "#2a2c29",
+                    "primary-fixed": "#ffddb1",
+                    "surface-container-highest": "#353535",
+                    "inverse-surface": "#e4e2e1",
+                    "inverse-on-surface": "#303030",
+                    "surface-tint": "#eebf7a",
+                    "on-primary-fixed-variant": "#604006",
+                    "surface-variant": "#353535",
+                    "on-surface-variant": "#d3c4b4",
+                    "surface-container": "#1f2020",
+                    "on-error-container": "#ffdad6",
+                    "on-tertiary": "#2f312e",
+                    "on-secondary-fixed-variant": "#534527",
+                    "tertiary-fixed": "#e3e3de"
+            },
+            "borderRadius": {
+                    "DEFAULT": "0.25rem",
+                    "lg": "0.5rem",
+                    "xl": "0.75rem",
+                    "full": "9999px"
+            },
+            "spacing": {
+                    "unit": "4px",
+                    "stack-sm": "8px",
+                    "panel-padding": "16px",
+                    "margin-edge": "40px",
+                    "gutter": "24px",
+                    "stack-lg": "32px",
+                    "stack-md": "16px"
+            },
+            "fontFamily": {
+                    "headline-sm": [
+                            "Libre Caslon Text"
+                    ],
+                    "headline-lg": [
+                            "Libre Caslon Text"
+                    ],
+                    "headline-md": [
+                            "Libre Caslon Text"
+                    ],
+                    "label-caps": [
+                            "Work Sans"
+                    ],
+                    "headline-lg-mobile": [
+                            "Libre Caslon Text"
+                    ],
+                    "body-md": [
+                            "Work Sans"
+                    ],
+                    "body-lg": [
+                            "Work Sans"
+                    ]
+            },
+            "fontSize": {
+                    "headline-sm": [
+                            "24px",
+                            {
+                                    "lineHeight": "32px",
+                                    "fontWeight": "600"
+                            }
+                    ],
+                    "headline-lg": [
+                            "48px",
+                            {
+                                    "lineHeight": "56px",
+                                    "letterSpacing": "-0.02em",
+                                    "fontWeight": "700"
+                            }
+                    ],
+                    "headline-md": [
+                            "32px",
+                            {
+                                    "lineHeight": "40px",
+                                    "fontWeight": "600"
+                            }
+                    ],
+                    "label-caps": [
+                            "12px",
+                            {
+                                    "lineHeight": "16px",
+                                    "letterSpacing": "0.1em",
+                                    "fontWeight": "700"
+                            }
+                    ],
+                    "headline-lg-mobile": [
+                            "32px",
+                            {
+                                    "lineHeight": "40px",
+                                    "fontWeight": "700"
+                            }
+                    ],
+                    "body-md": [
+                            "16px",
+                            {
+                                    "lineHeight": "24px",
+                                    "fontWeight": "400"
+                            }
+                    ],
+                    "body-lg": [
+                            "18px",
+                            {
+                                    "lineHeight": "28px",
+                                    "fontWeight": "400"
+                            }
+                    ]
+            }
+    },
+        },
+      }
+    </script>
+<style>
+        /* Custom styles to supplement Tailwind config for specific tactile effects */
+        .wood-texture {
+            background-color: #1a1511; /* Dark weathered wood base */
+            background-image:
+                linear-gradient(90deg, rgba(255,255,255,0.03) 1px, transparent 1px),
+                linear-gradient(rgba(255,255,255,0.03) 1px, transparent 1px);
+            background-size: 20px 20px;
+            box-shadow: inset 0 0 40px rgba(0,0,0,0.8);
+        }
+
+        .iron-border {
+            border: 2px solid #2a2c29;
+            box-shadow:
+                inset 0 1px 1px rgba(255,255,255,0.1),
+                0 4px 6px -1px rgba(0, 0, 0, 0.5),
+                0 2px 4px -1px rgba(0, 0, 0, 0.4);
+        }
+
+        .parchment-bg {
+            background-color: #e4e2e1;
+            background-image: linear-gradient(120deg, #e4e2e1 0%, #d3c4b4 100%);
+            box-shadow: 4px 4px 10px rgba(0,0,0,0.4);
+        }
+
+        .parchment-text {
+            color: #1a1c19;
+        }
+
+        .brass-accent {
+            color: #eebf7a;
+            text-shadow: 0 1px 2px rgba(0,0,0,0.8);
+        }
+
+        .forest-floor-bg {
+             background-image: radial-gradient(circle at center, rgba(30,40,25,0.8) 0%, rgba(19,19,19,1) 80%);
+        }
+    </style>
+</head>
+<body class="bg-background text-on-surface font-body-md min-h-screen overflow-x-hidden forest-floor-bg flex flex-col">
+<!-- TopAppBar -->
+<header class="fixed top-0 w-full z-50 flex justify-between items-center px-margin-edge py-stack-md bg-transparent bg-gradient-to-b from-surface/80 to-transparent flat no shadows">
+<div class="flex items-center gap-stack-md">
+<span class="material-symbols-outlined text-primary text-3xl">swords</span>
+<h1 class="font-headline-lg text-headline-lg text-primary uppercase tracking-widest">Banners of the Eight</h1>
+</div>
+<div class="flex items-center gap-stack-md text-on-surface-variant">
+<button aria-label="history_edu" class="hover:text-primary-fixed-dim transition-colors">
+<span class="material-symbols-outlined text-2xl">history_edu</span>
+</button>
+</div>
+</header>
+<!-- SideNavBar (Hidden on Mobile, Visible on md+) -->
+<nav class="hidden md:flex fixed left-0 top-0 h-full z-40 flex-col p-panel-padding gap-stack-lg bg-surface-container-low/90 h-screen w-80 docked left-0 border-r-2 border-outline-variant shadow-[10px_0_15px_rgba(0,0,0,0.5)] pt-24">
+<div class="mb-stack-lg px-panel-padding">
+<h2 class="font-headline-sm text-headline-sm text-on-surface">Year 214 of the Compact</h2>
+<p class="font-label-caps text-label-caps text-on-surface-variant mt-unit">The Continent of Calenmark</p>
+</div>
+<ul class="flex flex-col gap-stack-sm flex-1">
+<li>
+<a class="flex items-center gap-stack-md p-panel-padding bg-primary-container text-on-primary-container border-2 border-outline rounded-lg translate-x-2 shadow-md Active: translate-y-0.5 brightness-90" href="#">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">fort</span>
+<span class="font-headline-sm text-headline-sm font-bold text-primary">Campaign</span>
+</a>
+</li>
+<li>
+<a class="flex items-center gap-stack-md p-panel-padding text-on-surface-variant hover:text-on-surface hover:bg-surface-variant/50 rounded-lg hover:bg-secondary-container/30 transition-all duration-200" href="#">
+<span class="material-symbols-outlined">swords</span>
+<span class="font-headline-sm text-headline-sm">Skirmish</span>
+</a>
+</li>
+<li>
+<a class="flex items-center gap-stack-md p-panel-padding text-on-surface-variant hover:text-on-surface hover:bg-surface-variant/50 rounded-lg hover:bg-secondary-container/30 transition-all duration-200" href="#">
+<span class="material-symbols-outlined">map</span>
+<span class="font-headline-sm text-headline-sm">Map Editor</span>
+</a>
+</li>
+<li>
+<a class="flex items-center gap-stack-md p-panel-padding text-on-surface-variant hover:text-on-surface hover:bg-surface-variant/50 rounded-lg hover:bg-secondary-container/30 transition-all duration-200" href="#">
+<span class="material-symbols-outlined">settings</span>
+<span class="font-headline-sm text-headline-sm">Settings</span>
+</a>
+</li>
+</ul>
+</nav>
+<!-- Main Canvas -->
+<main class="flex-1 md:ml-80 pt-32 pb-32 px-margin-edge md:px-gutter lg:px-margin-edge flex justify-center">
+<!-- Unit Details Container -->
+<div class="max-w-5xl w-full grid grid-cols-1 lg:grid-cols-12 gap-gutter">
+<!-- Left Column: Portrait & Visuals -->
+<div class="lg:col-span-5 flex flex-col gap-gutter">
+<!-- Portrait Card (The Slab) -->
+<div class="wood-texture iron-border p-unit rounded-sm relative group">
+<div class="absolute top-2 right-2 z-10 bg-surface-container/80 p-1 rounded-sm border border-outline-variant">
+<span class="font-label-caps text-label-caps text-primary tracking-widest px-2 py-1 uppercase">Tier III Elite</span>
+</div>
+<img alt="Thornwoven Hunter Portrait" class="w-full h-auto object-cover rounded-sm filter brightness-90 contrast-125 group-hover:brightness-100 transition-all duration-500" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBdXfB1-mtXqGekinwppzkjGjzenByXS4A9_6VIh7Zx5azCKlSFsHYyrY7wUE_j2-riUUQ67ctx5pT-2iWycdrH4qdnibF9LKRLWp6aSUqVmAGqMXUizSygEc-tyAQmmoZftEIATmfACs2CqGq1NV7e49ksnyj9hgN-FMfMeEoRXjLdlxzheE2f_ZzaQtMtLVGfAe13NulnL3Ji3-dEWCWSO5w-R_oSkAUsL6I5hrPYU9fSdCPcid4Z3XDRWoB7_u9OLbwLHpisjA0"/>
+<!-- Faction Banner Overlay -->
+<div class="absolute bottom-0 left-0 w-full h-1/4 bg-gradient-to-t from-surface-container-lowest to-transparent flex items-end p-panel-padding">
+<div class="flex items-center gap-stack-sm">
+<span class="material-symbols-outlined text-primary text-3xl" style="font-variation-settings: 'FILL' 1;">eco</span>
+<h2 class="font-headline-md text-headline-md text-on-surface tracking-wide drop-shadow-md">Thornwoven Hunter</h2>
+</div>
+</div>
+</div>
+<!-- Lore / Description (The Scroll) -->
+<div class="parchment-bg p-panel-padding rounded-sm relative mt-stack-md">
+<!-- Torn Edge Top -->
+<div 0="" 100="" 100\"="" class="absolute top-0 left-0 w-full h-2 bg-[url('data:image/svg+xml;utf8,&lt;svg preserveAspectRatio=\" none\"="" viewbox='\"0' xmlns='\"http://www.w3.org/2000/svg\"'><polygon 10,100="" 100,100\"="" 15,0="" 20,100="" 25,0="" 30,100="" 35,0="" 40,100="" 45,0="" 5,0="" 50,100="" 55,0="" 60,100="" 65,0="" 70,100="" 75,0="" 80,100="" 85,0="" 90,100="" 95,0="" fill='\"%23e4e2e1\"' points='\"0,100'></polygon>')] -mt-1 opacity-50"&gt;</div>
+<h3 class="font-headline-sm text-headline-sm parchment-text mb-stack-sm border-b border-outline/30 pb-unit">Unit History</h3>
+<p class="font-body-md text-body-md parchment-text leading-relaxed">
+                        Masters of the deep woods, the Thornwoven are rarely seen until their jagged arrows have already found their mark. Clad in living moss and enchanted bark, they blend seamlessly into the dense undergrowth of Calenmark's ancient forests.
+                    </p>
+<!-- Torn Edge Bottom -->
+<div 0="" 100="" 100\"="" class="absolute bottom-0 left-0 w-full h-2 bg-[url('data:image/svg+xml;utf8,&lt;svg preserveAspectRatio=\" none\"="" viewbox='\"0' xmlns='\"http://www.w3.org/2000/svg\"'><polygon 10,100="" 100,100\"="" 15,0="" 20,100="" 25,0="" 30,100="" 35,0="" 40,100="" 45,0="" 5,0="" 50,100="" 55,0="" 60,100="" 65,0="" 70,100="" 75,0="" 80,100="" 85,0="" 90,100="" 95,0="" fill='\"%23131313\"' points='\"0,100'></polygon>')] -mb-1 opacity-50"&gt;</div>
+</div>
+</div>
+<!-- Right Column: Stats & Abilities -->
+<div class="lg:col-span-7 flex flex-col gap-gutter">
+<!-- Core Stats Panel -->
+<div class="bg-surface-container-high/80 iron-border p-panel-padding backdrop-blur-sm">
+<h3 class="font-headline-sm text-headline-sm text-primary mb-stack-md flex items-center gap-2">
+<span class="material-symbols-outlined">bar_chart</span> Combat Statistics
+                    </h3>
+<div class="grid grid-cols-2 md:grid-cols-3 gap-stack-md">
+<!-- Stat Block: Health -->
+<div class="wood-texture p-stack-sm flex flex-col items-center justify-center iron-border relative group">
+<span class="material-symbols-outlined text-error text-2xl mb-1 group-hover:scale-110 transition-transform">favorite</span>
+<span class="font-label-caps text-label-caps text-on-surface-variant uppercase">Health</span>
+<span class="font-headline-md text-headline-md text-on-surface mt-1">240</span>
+<div class="absolute inset-0 border border-white/5 opacity-0 group-hover:opacity-100 transition-opacity"></div>
+</div>
+<!-- Stat Block: Damage -->
+<div class="wood-texture p-stack-sm flex flex-col items-center justify-center iron-border relative group">
+<span class="material-symbols-outlined text-primary text-2xl mb-1 group-hover:scale-110 transition-transform">swords</span>
+<span class="font-label-caps text-label-caps text-on-surface-variant uppercase">Damage</span>
+<span class="font-headline-md text-headline-md text-on-surface mt-1">32</span>
+<div class="absolute inset-0 border border-white/5 opacity-0 group-hover:opacity-100 transition-opacity"></div>
+</div>
+<!-- Stat Block: Range -->
+<div class="wood-texture p-stack-sm flex flex-col items-center justify-center iron-border relative group">
+<span class="material-symbols-outlined text-secondary text-2xl mb-1 group-hover:scale-110 transition-transform">my_location</span>
+<span class="font-label-caps text-label-caps text-on-surface-variant uppercase">Range</span>
+<span class="font-headline-md text-headline-md text-on-surface mt-1">13.0</span>
+<div class="absolute inset-0 border border-white/5 opacity-0 group-hover:opacity-100 transition-opacity"></div>
+</div>
+<!-- Stat Block: Speed -->
+<div class="wood-texture p-stack-sm flex flex-col items-center justify-center iron-border relative group">
+<span class="material-symbols-outlined text-tertiary text-2xl mb-1 group-hover:scale-110 transition-transform">speed</span>
+<span class="font-label-caps text-label-caps text-on-surface-variant uppercase">Movement</span>
+<span class="font-headline-md text-headline-md text-on-surface mt-1">Fast</span>
+<div class="absolute inset-0 border border-white/5 opacity-0 group-hover:opacity-100 transition-opacity"></div>
+</div>
+<!-- Stat Block: Armor -->
+<div class="wood-texture p-stack-sm flex flex-col items-center justify-center iron-border relative group">
+<span class="material-symbols-outlined text-outline text-2xl mb-1 group-hover:scale-110 transition-transform">shield</span>
+<span class="font-label-caps text-label-caps text-on-surface-variant uppercase">Armor Type</span>
+<span class="font-headline-md text-headline-md text-on-surface mt-1 text-lg">Light</span>
+<div class="absolute inset-0 border border-white/5 opacity-0 group-hover:opacity-100 transition-opacity"></div>
+</div>
+</div>
+</div>
+<!-- Abilities & Passives Panel -->
+<div class="bg-surface-container-high/80 iron-border p-panel-padding backdrop-blur-sm flex-1">
+<h3 class="font-headline-sm text-headline-sm text-primary mb-stack-md flex items-center gap-2 border-b border-outline-variant pb-unit">
+<span class="material-symbols-outlined">auto_awesome</span> Tactical Abilities
+                    </h3>
+<ul class="flex flex-col gap-stack-lg mt-stack-md">
+<!-- Ability 1 -->
+<li class="flex gap-stack-md items-start group">
+<!-- Ability Icon (The Seal) -->
+<div class="w-12 h-12 rounded-full bg-surface border-2 border-primary flex items-center justify-center shadow-[0_4px_6px_rgba(0,0,0,0.6)] group-hover:shadow-[0_0_10px_rgba(238,191,122,0.5)] transition-all">
+<span class="material-symbols-outlined brass-accent text-2xl">visibility_off</span>
+</div>
+<div>
+<h4 class="font-headline-sm text-headline-sm text-on-surface text-xl mb-1">Forest Camouflage <span class="font-label-caps text-label-caps text-primary tracking-widest px-2 py-0.5 uppercase bg-primary-container/20 rounded-sm ml-2">Passive</span></h4>
+<p class="font-body-md text-body-md text-on-surface-variant">
+                                    When idle within forest clusters for 2 seconds, the unit enters a <span class="text-secondary-fixed">stealth state</span>. Becoming invisible to enemies outside a 3.0 tile radius. Moving or attacking breaks camouflage.
+                                </p>
+</div>
+</li>
+<!-- Divider (Forged Wire) -->
+<div class="h-px bg-outline-variant w-full shadow-[0_1px_0_rgba(255,255,255,0.05)]"></div>
+<!-- Ability 2 -->
+<li class="flex gap-stack-md items-start group">
+<!-- Ability Icon (The Seal) -->
+<div class="w-12 h-12 rounded-full bg-surface border-2 border-outline flex items-center justify-center shadow-[0_4px_6px_rgba(0,0,0,0.6)] group-hover:border-primary transition-colors">
+<span class="material-symbols-outlined text-outline group-hover:text-primary text-2xl transition-colors">crisis_alert</span>
+</div>
+<div>
+<h4 class="font-headline-sm text-headline-sm text-on-surface text-xl mb-1">Piercing Thorns <span class="font-label-caps text-label-caps text-outline tracking-widest px-2 py-0.5 uppercase bg-surface-variant rounded-sm ml-2">Active</span></h4>
+<p class="font-body-md text-body-md text-on-surface-variant">
+                                    Fires a heavy shot that ignores 50% of target armor and applies a movement slow. <br/>
+<span class="text-tertiary-container text-sm mt-1 inline-block">Cooldown: 45s | Cost: 20 Mana</span>
+</p>
+</div>
+</li>
+</ul>
+</div>
+<!-- Action Area -->
+<div class="mt-auto flex justify-end gap-stack-md">
+<button class="wood-texture iron-border px-8 py-3 text-on-surface font-headline-sm text-headline-sm hover:brightness-110 active:translate-y-[1px] transition-all flex items-center gap-2">
+<span class="material-symbols-outlined">upgrade</span>
+                        Upgrade Path
+                    </button>
+<button class="wood-texture iron-border px-8 py-3 text-primary font-headline-sm text-headline-sm hover:brightness-110 active:translate-y-[1px] transition-all flex items-center gap-2 bg-primary-container/10">
+<span class="material-symbols-outlined">add_circle</span>
+                        Train Unit
+                    </button>
+</div>
+</div>
+</div>
+</main>
+<!-- Footer -->
+<footer class="fixed bottom-0 w-full z-50 flex justify-between items-end px-margin-edge pb-stack-sm bg-transparent bg-gradient-to-t from-surface/90 to-transparent flat no shadows text-tertiary font-label-caps text-label-caps">
+<span class="text-on-surface">© 214 Compact Era - Calenmark Cartography Guild</span>
+<div class="flex gap-stack-md">
+<a class="text-tertiary-container hover:text-on-tertiary-fixed transition-colors" href="#">Terms of War</a>
+<a class="text-tertiary-container hover:text-on-tertiary-fixed transition-colors" href="#">Empire Privacy</a>
+</div>
+</footer>
+</body></html>

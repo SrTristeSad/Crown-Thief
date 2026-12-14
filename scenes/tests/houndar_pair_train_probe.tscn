@@ -1,0 +1,6 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/tests/houndar_pair_train_probe.gd" id="1_probe"]
+
+[node name="HoundarPairTrainProbe" type="Node"]
+script = ExtResource("1_probe")

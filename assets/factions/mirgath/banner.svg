@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="384" viewBox="0 0 256 384" role="img" aria-labelledby="title desc">
+  <title id="title">Mirgath banner source asset</title>
+  <desc id="desc">Mirgath, capital Daorson. Generated source vector with banner, sigil, unit silhouette, and producer marker.</desc>
+  <rect width="256" height="384" fill="#120b08"/>
+  <g id="banner">
+    <path d="M54 22h148v230l-22 20-22-16-30 34-30-34-22 16-22-20z" fill="#3a1d18" stroke="#d8c8a0" stroke-width="8"/>
+    <rect x="54" y="22" width="148" height="20" fill="#d8c8a0"/>
+  </g>
+  <g id="sigil">
+    <circle cx="128" cy="116" r="34" fill="#a83c2a"/>
+    <g stroke="#a83c2a" stroke-width="8" stroke-linecap="square">
+      <path d="M128 64v24"/>
+      <path d="M128 144v24"/>
+      <path d="M76 116h24"/>
+      <path d="M156 116h24"/>
+      <path d="M92 80l17 17"/>
+      <path d="M164 80l-17 17"/>
+      <path d="M92 152l17-17"/>
+      <path d="M164 152l-17-17"/>
+    </g>
+  </g>
+  <g id="unit-silhouette">
+    <path d="M128 146l40 96H88z" fill="#a83c2a"/>
+    <path d="M96 166l-20 58h30z" fill="#d8c8a0"/>
+    <path d="M160 166l20 58h-30z" fill="#d8c8a0"/>
+    <rect x="112" y="132" width="32" height="32" fill="#a83c2a"/>
+  </g>
+  <g id="producer-marker">
+    <rect x="118" y="250" width="20" height="76" fill="#d8c8a0" transform="rotate(16 128 288)"/>
+    <rect x="82" y="286" width="72" height="14" fill="#a83c2a" transform="rotate(-16 118 293)"/>
+    <rect x="122" y="238" width="12" height="20" fill="#a83c2a"/>
+  </g>
+  <text x="128" y="356" text-anchor="middle" font-family="serif" font-size="22" fill="#d8c8a0">Mirgath</text>
+  <text x="128" y="374" text-anchor="middle" font-family="serif" font-size="13" fill="#a83c2a">Daorson</text>
+</svg>

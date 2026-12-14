@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Caretaker Zeb - Ashen</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Text:wght@400;700&amp;family=Work+Sans:wght@400;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "on-secondary-container": "#c6b38d",
+                        "primary-fixed": "#ffddb1",
+                        "surface-dim": "#131313",
+                        "surface": "#131313",
+                        "on-secondary": "#3b2f13",
+                        "primary-container": "#b58b4c",
+                        "error": "#ffb4ab",
+                        "surface-variant": "#353535",
+                        "on-tertiary": "#2f312e",
+                        "error-container": "#93000a",
+                        "on-tertiary-container": "#2a2c29",
+                        "surface-container-highest": "#353535",
+                        "primary": "#eebf7a",
+                        "on-primary-fixed-variant": "#604006",
+                        "on-tertiary-fixed-variant": "#454744",
+                        "on-primary": "#442b00",
+                        "tertiary-fixed": "#e3e3de",
+                        "outline-variant": "#4f4539",
+                        "tertiary-container": "#92938f",
+                        "primary-fixed-dim": "#eebf7a",
+                        "on-background": "#e4e2e1",
+                        "on-secondary-fixed": "#241a02",
+                        "inverse-surface": "#e4e2e1",
+                        "on-primary-container": "#3d2700",
+                        "secondary-fixed-dim": "#d8c49d",
+                        "tertiary": "#c6c7c2",
+                        "surface-bright": "#393939",
+                        "outline": "#9b8f80",
+                        "secondary": "#d8c49d",
+                        "secondary-container": "#534527",
+                        "on-secondary-fixed-variant": "#534527",
+                        "inverse-on-surface": "#303030",
+                        "on-error-container": "#ffdad6",
+                        "inverse-primary": "#7b581e",
+                        "background": "#131313",
+                        "tertiary-fixed-dim": "#c6c7c2",
+                        "surface-container-high": "#2a2a2a",
+                        "on-surface-variant": "#d3c4b4",
+                        "on-primary-fixed": "#291800",
+                        "surface-container-low": "#1b1c1c",
+                        "surface-container-lowest": "#0e0e0e",
+                        "surface-container": "#1f2020",
+                        "on-surface": "#e4e2e1",
+                        "surface-tint": "#eebf7a",
+                        "secondary-fixed": "#f5e0b7",
+                        "on-tertiary-fixed": "#1a1c19",
+                        "on-error": "#690005"
+                    },
+                    borderRadius: {
+                        "DEFAULT": "0.25rem",
+                        "lg": "0.5rem",
+                        "xl": "0.75rem",
+                        "full": "9999px"
+                    },
+                    spacing: {
+                        "stack-sm": "8px",
+                        "stack-lg": "32px",
+                        "margin-edge": "40px",
+                        "unit": "4px",
+                        "panel-padding": "16px",
+                        "stack-md": "16px",
+                        "gutter": "24px"
+                    },
+                    fontFamily: {
+                        "headline-md": ["Libre Caslon Text"],
+                        "headline-lg-mobile": ["Libre Caslon Text"],
+                        "headline-lg": ["Libre Caslon Text"],
+                        "headline-sm": ["Libre Caslon Text"],
+                        "body-lg": ["Work Sans"],
+                        "label-caps": ["Work Sans"],
+                        "body-md": ["Work Sans"]
+                    },
+                    fontSize: {
+                        "headline-md": ["32px", { "lineHeight": "40px", "fontWeight": "600" }],
+                        "headline-lg-mobile": ["32px", { "lineHeight": "40px", "fontWeight": "700" }],
+                        "headline-lg": ["48px", { "lineHeight": "56px", "letterSpacing": "-0.02em", "fontWeight": "700" }],
+                        "headline-sm": ["24px", { "lineHeight": "32px", "fontWeight": "600" }],
+                        "body-lg": ["18px", { "lineHeight": "28px", "fontWeight": "400" }],
+                        "label-caps": ["12px", { "lineHeight": "16px", "letterSpacing": "0.1em", "fontWeight": "700" }],
+                        "body-md": ["16px", { "lineHeight": "24px", "fontWeight": "400" }]
+                    }
+                }
+            }
+        }
+    </script>
+<style>
+        .texture-wood {
+            background-image: url('data:image/svg+xml;utf8,<svg width="100" height="100" xmlns="http://www.w3.org/2000/svg"><filter id="n"><feTurbulence type="fractalNoise" baseFrequency="0.05" numOctaves="3" stitchTiles="stitch"/></filter><rect width="100" height="100" fill="%231f2020"/><rect width="100" height="100" filter="url(%23n)" opacity="0.1"/></svg>');
+        }
+        .texture-parchment {
+            background-image: url('data:image/svg+xml;utf8,<svg width="100" height="100" xmlns="http://www.w3.org/2000/svg"><filter id="n"><feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="4" stitchTiles="stitch"/></filter><rect width="100" height="100" fill="%23e3e3de"/><rect width="100" height="100" filter="url(%23n)" opacity="0.15"/></svg>');
+        }
+    </style>
+</head>
+<body class="bg-background text-on-background font-body-md min-h-screen flex flex-col md:flex-row antialiased selection:bg-primary selection:text-on-primary">
+<!-- SideNavBar (Hidden on Mobile) -->
+<nav class="hidden md:flex flex-col h-full py-panel-padding docked left-0 h-full w-64 border-r-4 border-surface-variant bg-surface-container shadow-lg z-40 fixed">
+<div class="px-6 mb-8">
+<h1 class="font-headline-sm text-headline-sm text-on-surface">Faction Details</h1>
+<p class="font-label-caps text-label-caps text-on-surface-variant mt-1">Ashen</p>
+</div>
+<ul class="flex-grow flex flex-col gap-2 px-2">
+<li>
+<a class="flex items-center gap-4 text-on-surface-variant hover:bg-surface-variant m-2 p-3 rounded-lg font-label-caps text-label-caps transition-colors" href="#">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 0;">book</span>
+                    Lore
+                </a>
+</li>
+<li>
+<a class="flex items-center gap-4 bg-primary-container text-on-primary-container font-bold rounded-lg m-2 p-3 shadow-inner font-label-caps text-label-caps Active: scale-95 transition-all duration-150" href="#">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">group</span>
+                    Units
+                </a>
+</li>
+<li>
+<a class="flex items-center gap-4 text-on-surface-variant hover:bg-surface-variant m-2 p-3 rounded-lg font-label-caps text-label-caps transition-colors" href="#">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 0;">fort</span>
+                    Structures
+                </a>
+</li>
+<li>
+<a class="flex items-center gap-4 text-on-surface-variant hover:bg-surface-variant m-2 p-3 rounded-lg font-label-caps text-label-caps transition-colors" href="#">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 0;">strategy</span>
+                    Tactics
+                </a>
+</li>
+<li>
+<a class="flex items-center gap-4 text-on-surface-variant hover:bg-surface-variant m-2 p-3 rounded-lg font-label-caps text-label-caps transition-colors" href="#">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 0;">history</span>
+                    History
+                </a>
+</li>
+</ul>
+<div class="px-4 mt-auto">
+<button class="w-full bg-primary text-on-primary font-label-caps text-label-caps py-3 rounded border-2 border-outline-variant shadow-md hover:bg-surface-tint transition-colors uppercase">Deploy Forces</button>
+</div>
+</nav>
+<!-- Main Content Area -->
+<main class="flex-grow md:ml-64 relative pb-24 md:pb-0 min-h-screen">
+<!-- TopAppBar -->
+<header class="docked full-width top-0 border-b-2 border-surface-variant bg-surface-container-highest shadow-md flex justify-between items-center w-full px-margin-edge py-stack-sm z-30 sticky">
+<div class="flex items-center gap-8">
+<span class="font-headline-sm text-headline-sm text-primary dark:text-primary uppercase tracking-wider">Banners of the Eight</span>
+<nav class="hidden lg:flex gap-6">
+<a class="font-body-md text-body-md text-on-surface-variant hover:text-primary transition-colors hover:bg-surface-bright/10 px-2 py-1 rounded" href="#">Factions</a>
+<a class="font-body-md text-body-md text-primary border-b-2 border-primary pb-1 Active: translate-y-0.5 transition-transform duration-100" href="#">Atlas</a>
+<a class="font-body-md text-body-md text-on-surface-variant hover:text-primary transition-colors hover:bg-surface-bright/10 px-2 py-1 rounded" href="#">Armory</a>
+</nav>
+</div>
+<div class="flex items-center gap-4 text-primary dark:text-primary">
+<button class="p-2 hover:bg-surface-bright/10 rounded-full transition-colors"><span class="material-symbols-outlined">settings</span></button>
+<button class="p-2 hover:bg-surface-bright/10 rounded-full transition-colors"><span class="material-symbols-outlined">help</span></button>
+</div>
+</header>
+<!-- Hero Canvas -->
+<div class="p-4 md:p-margin-edge max-w-7xl mx-auto space-y-8">
+<!-- Hero Banner -->
+<div class="relative w-full h-[400px] md:h-[500px] bg-surface-container-low border-4 border-surface-variant shadow-lg overflow-hidden group">
+<img alt="Volcanic landscape with ash" class="absolute inset-0 w-full h-full object-cover opacity-40 mix-blend-overlay" data-alt="A grim, volcanic landscape covered in dark basalt rock and drifting ash under a heavy, purple-tinged sky. Jagged, obsidian-like formations jut from the scorched earth, creating a harsh, unforgiving environment. The scene is rendered in a highly detailed, cinematic style with a focus on tactile textures like rough stone and powdery ash. A subtle, fiery underglow suggests deep subterranean heat, adding a sinister mood. The color palette is dominated by deep charcoal, violet, and pale bone-white, perfectly matching the dark fantasy, medieval-RTS aesthetic." src="https://lh3.googleusercontent.com/aida-public/AB6AXuA7NyzCj41JB5r0bGqfE4N8W8NQXPe2AIbF_Elj8PavXtDpzmWk-8QRiCe1hXsOVm6yWoJGfpiMqaI4gu1Zi95WnBJM1u4qYlQp26H60G6I49uCWXr8iMzdN0bU_nnigd6jzKZKblA7avZ0we1vVnuMqxvCT8cm29TY02UlSungIifq4iYQUdkbKCMXWx1qN-CNiEy3YmBGLjxCDaYXPNnMQH6OJzO5rP-hAetdJuJOymOChVxeGwNJLF1NsQiPRncrsEq91AGdYU4"/>
+<div class="absolute inset-0 bg-gradient-to-t from-surface-dim via-surface/50 to-transparent"></div>
+<div class="absolute bottom-0 left-0 p-8 w-full flex flex-col md:flex-row items-end justify-between gap-6">
+<div>
+<div class="inline-flex items-center gap-2 bg-surface-container/80 px-3 py-1 rounded-sm border border-outline-variant mb-4 backdrop-blur-sm">
+<span class="material-symbols-outlined text-primary text-sm" style="font-variation-settings: 'FILL' 1;">stars</span>
+<span class="font-label-caps text-label-caps text-primary uppercase">Tier 2 Field Commander</span>
+</div>
+<h2 class="font-headline-lg text-headline-lg text-inverse-surface mb-2 tracking-tight drop-shadow-lg">Caretaker Zeb</h2>
+<p class="font-headline-sm text-headline-sm text-primary-container italic drop-shadow-md">Ashen</p>
+</div>
+<div class="flex gap-4">
+<button class="w-16 h-16 rounded-full bg-surface-container-highest border-2 border-primary flex items-center justify-center shadow-[0_4px_10px_rgba(0,0,0,0.8)] hover:bg-surface-bright transition-colors group">
+<span class="material-symbols-outlined text-primary text-3xl group-hover:scale-110 transition-transform" style="font-variation-settings: 'FILL' 1;">favorite</span>
+</button>
+<button class="w-16 h-16 rounded-full bg-surface-container-highest border-2 border-primary flex items-center justify-center shadow-[0_4px_10px_rgba(0,0,0,0.8)] hover:bg-surface-bright transition-colors group">
+<span class="material-symbols-outlined text-primary text-3xl group-hover:scale-110 transition-transform" style="font-variation-settings: 'FILL' 1;">person_add</span>
+</button>
+</div>
+</div>
+</div>
+<!-- Bento Grid Layout -->
+<div class="grid grid-cols-1 md:grid-cols-12 gap-6">
+<!-- Portrait & Visuals (Spans 4 columns) -->
+<div class="md:col-span-4 flex flex-col gap-6">
+<div class="bg-surface-container texture-wood border-2 border-surface-variant p-4 shadow-[0_8px_16px_rgba(0,0,0,0.6)]">
+<div class="aspect-[3/4] relative border border-outline-variant bg-surface-container-lowest overflow-hidden">
+<img alt="Caretaker Zeb Portrait" class="absolute inset-0 w-full h-full object-cover" data-alt="A highly detailed portrait of a grim adult man with a shaven head, bearing three distinct bone-cream stripes painted vertically on his forehead. He wears long, heavy ceremonial robes of deep violet, textured like coarse wool and weathered at the edges. In one hand, he tightly grips a sickle-staff constructed from polished bone and hammered black iron. The lighting is dramatic and low-key, emphasizing the harsh shadows and the tactile, skeuomorphic details of the medieval fantasy setting. The background is a dark, atmospheric void of ash and shadow, highlighting his intense, unyielding expression." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBbRy6Jx6TPkULM76dVX6Z0JBZ5LD8qlQL6l1A9oZW9KJiKjP2rXvk8gXwV_oT1vHXNzyQs5i0OnDKHas_0lu3pbo13yOkaWLqX3hcCJ0u-yK7G3RAvr039QqS_SgwooBf093l1hkI60yfsa7D9tT6B8ke5cunJtZw_o5-52uhdvVqGIAU1FhZeY3Nb_bWpdZ2Edx-uwkghiZsYjoJ2H3-u-9TP4TCjcfGs0NGOrnjpUFMOurDam0s1Zsdd7J6dYA6yspd1Cy4Lasc"/>
+</div>
+</div>
+</div>
+<!-- Stats & Abilities (Spans 8 columns) -->
+<div class="md:col-span-8 flex flex-col gap-6">
+<!-- Stats Card -->
+<div class="bg-tertiary-fixed texture-parchment border-b-4 border-r-4 border-surface-variant p-6 shadow-[4px_4px_0px_rgba(0,0,0,0.8)] text-on-tertiary-fixed relative">
+<div class="absolute top-0 right-0 p-4 opacity-20">
+<span class="material-symbols-outlined text-6xl" style="font-variation-settings: 'FILL' 1;">security</span>
+</div>
+<h3 class="font-headline-sm text-headline-sm text-on-tertiary-fixed mb-6 border-b border-outline/30 pb-2">Tactical Overview</h3>
+<div class="grid grid-cols-2 gap-8">
+<div>
+<p class="font-label-caps text-label-caps text-on-tertiary-fixed-variant mb-1 uppercase tracking-widest">Health Pool</p>
+<div class="flex items-center gap-2">
+<span class="font-headline-md text-headline-md text-on-tertiary-fixed">High</span>
+<span class="material-symbols-outlined text-error" style="font-variation-settings: 'FILL' 1;">favorite</span>
+</div>
+</div>
+<div>
+<p class="font-label-caps text-label-caps text-on-tertiary-fixed-variant mb-1 uppercase tracking-widest">Combat Role</p>
+<div class="flex items-center gap-2">
+<span class="font-headline-md text-headline-md text-on-tertiary-fixed">Sustainer</span>
+<span class="material-symbols-outlined text-primary-container" style="font-variation-settings: 'FILL' 1;">swords</span>
+</div>
+</div>
+</div>
+</div>
+<!-- Abilities List -->
+<div class="bg-surface-container border-2 border-surface-variant shadow-[0_4px_12px_rgba(0,0,0,0.5)]">
+<div class="bg-surface-container-highest px-6 py-4 border-b border-surface-variant flex items-center justify-between">
+<h3 class="font-headline-sm text-headline-sm text-primary">Command Abilities</h3>
+<span class="material-symbols-outlined text-primary">bolt</span>
+</div>
+<div class="divide-y divide-surface-variant">
+<!-- Ability 1 -->
+<div class="p-6 flex gap-6 items-start hover:bg-surface-bright/5 transition-colors">
+<div class="w-16 h-16 shrink-0 rounded-full border-2 border-error-container bg-surface-dim flex items-center justify-center shadow-inner">
+<span class="material-symbols-outlined text-error text-3xl" style="font-variation-settings: 'FILL' 1;">bloodtype</span>
+</div>
+<div>
+<h4 class="font-headline-sm text-headline-sm text-on-surface mb-2">Life-Drain</h4>
+<p class="font-body-md text-body-md text-on-surface-variant">Siphons vitality from nearby enemy units, transferring health to Caretaker Zeb. High lifesteal effectiveness in close combat.</p>
+</div>
+</div>
+<!-- Ability 2 -->
+<div class="p-6 flex gap-6 items-start hover:bg-surface-bright/5 transition-colors">
+<div class="w-16 h-16 shrink-0 rounded-full border-2 border-tertiary-container bg-surface-dim flex items-center justify-center shadow-inner">
+<span class="material-symbols-outlined text-tertiary text-3xl" style="font-variation-settings: 'FILL' 1;">skull</span>
+</div>
+<div>
+<h4 class="font-headline-sm text-headline-sm text-on-surface mb-2">Reanimate-Corpse</h4>
+<p class="font-body-md text-body-md text-on-surface-variant">Raises temporary Husks from the fallen to fight alongside the Ashen. Husks degrade rapidly but overwhelm through sheer numbers.</p>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</main>
+<!-- BottomNavBar (Mobile Only) -->
+<nav class="fixed bottom-0 left-0 w-full flex justify-around items-center px-gutter pb-4 md:hidden border-t-4 border-surface-variant bg-surface-container-highest shadow-[0_-4px_10px_rgba(0,0,0,0.5)] z-50 h-20">
+<a class="flex flex-col items-center justify-center text-on-surface-variant px-4 py-2 hover:text-primary transition-colors" href="#">
+<span class="material-symbols-outlined mb-1">arrow_back</span>
+<span class="font-label-caps text-label-caps">Back to Menu</span>
+</a>
+<a class="flex flex-col items-center justify-center text-on-surface-variant px-4 py-2 hover:text-primary transition-colors" href="#">
+<span class="material-symbols-outlined mb-1">dashboard</span>
+<span class="font-label-caps text-label-caps">Overview</span>
+</a>
+<a class="flex flex-col items-center justify-center bg-primary text-on-primary rounded-xl px-6 py-2 shadow-sm Active: scale-90 duration-75" href="#">
+<span class="material-symbols-outlined mb-1" style="font-variation-settings: 'FILL' 1;">military_tech</span>
+<span class="font-label-caps text-label-caps">Units</span>
+</a>
+<a class="flex flex-col items-center justify-center text-on-surface-variant px-4 py-2 hover:text-primary transition-colors" href="#">
+<span class="material-symbols-outlined mb-1">swords</span>
+<span class="font-label-caps text-label-caps">Deploy</span>
+</a>
+</nav>
+</body></html>

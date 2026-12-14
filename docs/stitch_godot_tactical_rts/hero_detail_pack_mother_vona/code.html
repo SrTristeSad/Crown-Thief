@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Pack-mother Vona - Hero Profile</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Text:ital,wght@0,400;0,700;1,400&amp;family=Work+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+          darkMode: "class",
+          theme: {
+            extend: {
+              "colors": {
+                      "on-surface-variant": "#d3c4b4",
+                      "on-error": "#690005",
+                      "on-tertiary-container": "#2a2c29",
+                      "background": "#131313",
+                      "error": "#ffb4ab",
+                      "on-tertiary-fixed": "#1a1c19",
+                      "primary-fixed-dim": "#eebf7a",
+                      "on-primary": "#442b00",
+                      "inverse-primary": "#7b581e",
+                      "secondary-fixed": "#f5e0b7",
+                      "on-secondary-fixed": "#241a02",
+                      "inverse-surface": "#e4e2e1",
+                      "surface-container-highest": "#353535",
+                      "outline": "#9b8f80",
+                      "surface-container": "#1f2020",
+                      "primary-fixed": "#ffddb1",
+                      "primary-container": "#b58b4c",
+                      "primary": "#eebf7a",
+                      "outline-variant": "#4f4539",
+                      "on-secondary-container": "#c6b38d",
+                      "error-container": "#93000a",
+                      "tertiary-fixed": "#e3e3de",
+                      "surface-bright": "#393939",
+                      "on-primary-fixed": "#291800",
+                      "on-background": "#e4e2e1",
+                      "surface-container-lowest": "#0e0e0e",
+                      "secondary-fixed-dim": "#d8c49d",
+                      "on-tertiary": "#2f312e",
+                      "tertiary": "#c6c7c2",
+                      "surface": "#131313",
+                      "secondary-container": "#534527",
+                      "secondary": "#d8c49d",
+                      "on-secondary": "#3b2f13",
+                      "on-secondary-fixed-variant": "#534527",
+                      "on-error-container": "#ffdad6",
+                      "surface-container-low": "#1b1c1c",
+                      "tertiary-fixed-dim": "#c6c7c2",
+                      "surface-dim": "#131313",
+                      "on-primary-fixed-variant": "#604006",
+                      "inverse-on-surface": "#303030",
+                      "tertiary-container": "#92938f",
+                      "on-surface": "#e4e2e1",
+                      "surface-container-high": "#2a2a2a",
+                      "surface-variant": "#353535",
+                      "on-tertiary-fixed-variant": "#454744",
+                      "on-primary-container": "#3d2700",
+                      "surface-tint": "#eebf7a"
+              },
+              "borderRadius": {
+                      "DEFAULT": "0.25rem",
+                      "lg": "0.5rem",
+                      "xl": "0.75rem",
+                      "full": "9999px"
+              },
+              "spacing": {
+                      "unit": "4px",
+                      "stack-sm": "8px",
+                      "gutter": "24px",
+                      "stack-md": "16px",
+                      "panel-padding": "16px",
+                      "stack-lg": "32px",
+                      "margin-edge": "40px"
+              },
+              "fontFamily": {
+                      "body-lg": [
+                              "Work Sans"
+                      ],
+                      "headline-sm": [
+                              "Libre Caslon Text"
+                      ],
+                      "headline-lg-mobile": [
+                              "Libre Caslon Text"
+                      ],
+                      "headline-lg": [
+                              "Libre Caslon Text"
+                      ],
+                      "body-md": [
+                              "Work Sans"
+                      ],
+                      "label-caps": [
+                              "Work Sans"
+                      ],
+                      "headline-md": [
+                              "Libre Caslon Text"
+                      ]
+              },
+              "fontSize": {
+                      "body-lg": [
+                              "18px",
+                              {
+                                      "lineHeight": "28px",
+                                      "fontWeight": "400"
+                              }
+                      ],
+                      "headline-sm": [
+                              "24px",
+                              {
+                                      "lineHeight": "32px",
+                                      "fontWeight": "600"
+                              }
+                      ],
+                      "headline-lg-mobile": [
+                              "32px",
+                              {
+                                      "lineHeight": "40px",
+                                      "fontWeight": "700"
+                              }
+                      ],
+                      "headline-lg": [
+                              "48px",
+                              {
+                                      "lineHeight": "56px",
+                                      "letterSpacing": "-0.02em",
+                                      "fontWeight": "700"
+                              }
+                      ],
+                      "body-md": [
+                              "16px",
+                              {
+                                      "lineHeight": "24px",
+                                      "fontWeight": "400"
+                              }
+                      ],
+                      "label-caps": [
+                              "12px",
+                              {
+                                      "lineHeight": "16px",
+                                      "letterSpacing": "0.1em",
+                                      "fontWeight": "700"
+                              }
+                      ],
+                      "headline-md": [
+                              "32px",
+                              {
+                                      "lineHeight": "40px",
+                                      "fontWeight": "600"
+                              }
+                      ]
+              }
+      },
+          },
+        }
+      </script>
+</head>
+<body class="bg-background text-on-background font-body-md antialiased min-h-screen pb-24 md:pb-0">
+<!-- TopAppBar -->
+<header class="hidden md:flex justify-between items-center w-full px-margin-edge py-stack-md bg-surface-container-high dark:bg-surface-container-high border-b-4 border-double border-outline-variant shadow-[0_4px_10px_rgba(0,0,0,0.5)] z-50 sticky top-0">
+<div class="font-headline-lg text-primary uppercase tracking-wider drop-shadow-[0_2px_0_rgba(0,0,0,0.8)] font-headline-lg text-headline-lg-mobile md:text-headline-lg">
+            Banners of the Eight
+        </div>
+<nav class="flex gap-stack-lg">
+<a class="font-label-caps text-label-caps text-on-surface-variant hover:text-primary transition-colors hover:bg-primary-container/20 hover:text-primary active:translate-y-0.5 transition-all duration-150 ease-in-out px-4 py-2 rounded" href="#">Campaign</a>
+<a class="font-label-caps text-label-caps text-on-surface-variant hover:text-primary transition-colors hover:bg-primary-container/20 hover:text-primary active:translate-y-0.5 transition-all duration-150 ease-in-out px-4 py-2 rounded" href="#">Skirmish</a>
+<a class="font-label-caps text-label-caps text-primary border-b-2 border-primary pb-1 active:translate-y-0.5 transition-all duration-150 ease-in-out px-4 py-2" href="#">Chronicles</a>
+</nav>
+<div class="flex gap-stack-sm text-primary dark:text-primary-fixed-dim">
+<button class="p-2 hover:bg-primary-container/20 rounded-full transition-colors active:translate-y-0.5">
+<span class="material-symbols-outlined">settings</span>
+</button>
+<button class="p-2 hover:bg-primary-container/20 rounded-full transition-colors active:translate-y-0.5">
+<span class="material-symbols-outlined">help</span>
+</button>
+</div>
+</header>
+<!-- Main Content Canvas -->
+<main class="w-full max-w-7xl mx-auto px-gutter md:px-margin-edge py-stack-lg flex flex-col gap-stack-lg">
+<!-- Hero Header Area -->
+<section class="relative w-full rounded-xl overflow-hidden border-2 border-outline-variant shadow-2xl bg-surface-container">
+<!-- Background Image -->
+<div class="absolute inset-0 z-0 opacity-80">
+<img alt="Pack-mother Vona Hero Background" class="w-full h-full object-cover object-top" data-alt="A striking portrait of a wolf-line beastkin woman warrior, Pack-mother Vona, riding a massive black-and-russet wolf. She wears layered hide-and-bone armor, detailed with dark wolf-grey hair braids and intricate bone-fetish beads. The scene is set in a dark, moody medieval-fantasy forest environment, lit by high-contrast, atmospheric natural lighting. The overall aesthetic is tactile and gritty, matching a high-end dark fantasy game UI." src="https://lh3.googleusercontent.com/aida-public/AB6AXuApwaHvwWk055wD1oL_Z40qQpdfKamKAwpzmXvv5dz_fU36zVIAQJzOX-BYDf2nif7e0qLAiZbmrmLLDUhCgJU-ER_eDZqB7nm1-PzQiiCFAaaYr4esg_jB7c1bru5IaoF9U80eO838aoRFrP2G3G9vFq8DuwPnCCDH0ppDyIz4X65B3qJPjw7QBhGLpCJAhhKZblfVicltjGCdXjmNQsR0lO8g8gQeeIySwWeK49peJ4A1VSIG-Ur6_-NDUn8Ds3I1p5j1JdVONm4"/>
+<div class="absolute inset-0 bg-gradient-to-t from-background via-background/60 to-transparent"></div>
+<div class="absolute inset-0 bg-gradient-to-r from-background via-background/40 to-transparent"></div>
+</div>
+<div class="relative z-10 p-stack-lg md:p-margin-edge flex flex-col justify-end min-h-[614px] md:min-h-[500px]">
+<div class="max-w-2xl">
+<div class="inline-flex items-center gap-2 px-3 py-1 mb-stack-sm bg-surface-container-highest border border-outline rounded text-secondary font-label-caps text-label-caps shadow-md">
+<span class="material-symbols-outlined text-[16px]">stars</span>
+                        Tier 2 Hero
+                    </div>
+<h1 class="font-headline-lg text-headline-lg-mobile md:text-headline-lg text-primary drop-shadow-[0_4px_4px_rgba(0,0,0,0.8)] mb-stack-sm">
+                        Pack-mother Vona
+                    </h1>
+<p class="font-body-lg text-body-lg text-on-surface-variant max-w-xl drop-shadow-[0_2px_2px_rgba(0,0,0,0.8)] mb-stack-md">
+                        Mid-game burst and mobility leader. Commands the frontline with swift strikes and rallying howls, breaking enemy formations before they can set.
+                    </p>
+<button class="inline-flex items-center gap-2 px-6 py-3 bg-primary text-on-primary font-label-caps text-label-caps rounded border-2 border-primary-fixed hover:bg-primary-container transition-colors shadow-[inset_0_2px_4px_rgba(255,255,255,0.3),0_4px_8px_rgba(0,0,0,0.6)] active:translate-y-px">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">swords</span>
+                        Deploy to Vanguard
+                    </button>
+</div>
+</div>
+</section>
+<!-- Stats & Abilities Grid -->
+<section class="grid grid-cols-1 lg:grid-cols-3 gap-stack-lg">
+<!-- Combat Statistics Panel -->
+<div class="lg:col-span-1 bg-surface-container-high rounded-lg border-2 border-outline-variant p-panel-padding shadow-xl relative overflow-hidden">
+<!-- Decorative Wood Texture Overlay -->
+<div class="absolute inset-0 opacity-10 bg-[radial-gradient(ellipse_at_center,_var(--tw-gradient-stops))] from-transparent to-black pointer-events-none"></div>
+<h2 class="font-headline-sm text-headline-sm text-secondary border-b border-outline-variant pb-stack-sm mb-stack-md flex items-center gap-2">
+<span class="material-symbols-outlined">health_and_safety</span>
+                    Combat Statistics
+                </h2>
+<div class="flex flex-col gap-stack-md">
+<!-- HP Stat -->
+<div class="bg-surface-container p-stack-sm rounded border border-outline/30 flex items-center justify-between shadow-inner">
+<div class="flex items-center gap-3 text-on-surface">
+<div class="w-10 h-10 rounded-full bg-error-container/20 border border-error flex items-center justify-center text-error">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">favorite</span>
+</div>
+<span class="font-body-lg text-body-lg">Vitality</span>
+</div>
+<span class="font-headline-md text-headline-md text-primary">380</span>
+</div>
+<!-- DMG Stat -->
+<div class="bg-surface-container p-stack-sm rounded border border-outline/30 flex items-center justify-between shadow-inner">
+<div class="flex items-center gap-3 text-on-surface">
+<div class="w-10 h-10 rounded-full bg-error-container/20 border border-error flex items-center justify-center text-error">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">swords</span>
+</div>
+<span class="font-body-lg text-body-lg">Damage</span>
+</div>
+<span class="font-headline-md text-headline-md text-primary">28</span>
+</div>
+<!-- SPD Stat -->
+<div class="bg-surface-container p-stack-sm rounded border border-outline/30 flex items-center justify-between shadow-inner">
+<div class="flex items-center gap-3 text-on-surface">
+<div class="w-10 h-10 rounded-full bg-secondary-container/20 border border-secondary flex items-center justify-center text-secondary">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">speed</span>
+</div>
+<span class="font-body-lg text-body-lg">Speed</span>
+</div>
+<span class="font-headline-md text-headline-md text-primary">6.5</span>
+</div>
+</div>
+</div>
+<!-- Abilities Panel -->
+<div class="lg:col-span-2 bg-surface-container-high rounded-lg border-2 border-outline-variant p-panel-padding shadow-xl relative overflow-hidden">
+<div class="absolute inset-0 opacity-10 bg-[radial-gradient(ellipse_at_center,_var(--tw-gradient-stops))] from-transparent to-black pointer-events-none"></div>
+<h2 class="font-headline-sm text-headline-sm text-secondary border-b border-outline-variant pb-stack-sm mb-stack-md flex items-center gap-2">
+<span class="material-symbols-outlined">auto_fix_high</span>
+                    Command Abilities
+                </h2>
+<div class="grid grid-cols-1 md:grid-cols-2 gap-stack-md">
+<!-- Ability 1: Howl -->
+<div class="bg-surface-container-lowest p-stack-md rounded border border-outline-variant flex gap-stack-md shadow-md hover:border-primary transition-colors cursor-pointer group">
+<div class="w-16 h-16 shrink-0 rounded-full bg-surface-container border-2 border-outline flex items-center justify-center text-secondary group-hover:border-primary group-hover:text-primary transition-colors shadow-[0_4px_6px_rgba(0,0,0,0.5)]">
+<span class="material-symbols-outlined text-3xl" style="font-variation-settings: 'FILL' 1;">record_voice_over</span>
+</div>
+<div>
+<h3 class="font-headline-sm text-headline-sm text-on-surface mb-1 group-hover:text-primary transition-colors">Howl</h3>
+<div class="inline-flex items-center gap-1 px-2 py-0.5 bg-surface-bright rounded text-[10px] uppercase font-bold tracking-wider text-secondary mb-2 border border-outline/30">
+                                Area Buff (Speed)
+                            </div>
+<p class="font-body-md text-body-md text-on-surface-variant">
+                                Releases a terrifying howl that grants a significant speed boost to all allied beastkin and wolves in a wide radius. Crucial for rapid flanking maneuvers.
+                            </p>
+</div>
+</div>
+<!-- Ability 2: Feral Leap -->
+<div class="bg-surface-container-lowest p-stack-md rounded border border-outline-variant flex gap-stack-md shadow-md hover:border-primary transition-colors cursor-pointer group">
+<div class="w-16 h-16 shrink-0 rounded-full bg-surface-container border-2 border-outline flex items-center justify-center text-error group-hover:border-error transition-colors shadow-[0_4px_6px_rgba(0,0,0,0.5)]">
+<span class="material-symbols-outlined text-3xl" style="font-variation-settings: 'FILL' 1;">sports_martial_arts</span>
+</div>
+<div>
+<h3 class="font-headline-sm text-headline-sm text-on-surface mb-1 group-hover:text-primary transition-colors">Feral Leap</h3>
+<div class="inline-flex items-center gap-1 px-2 py-0.5 bg-surface-bright rounded text-[10px] uppercase font-bold tracking-wider text-error mb-2 border border-outline/30">
+                                Single Target Strike
+                            </div>
+<p class="font-body-md text-body-md text-on-surface-variant">
+                                Vona and her mount leap onto a designated target, dealing massive burst damage and briefly stunning the target. Ideal for taking down isolated high-value units.
+                            </p>
+</div>
+</div>
+</div>
+</div>
+</section>
+</main>
+<!-- BottomNavBar (Mobile Only) -->
+<nav class="md:hidden fixed bottom-0 left-0 w-full z-50 flex justify-around items-center px-gutter pb-4 bg-surface-container-lowest dark:bg-surface-container-lowest border-t-4 border-outline shadow-[0_-8px_20px_rgba(0,0,0,0.6)] shadow-inner shadow-black/50 h-24">
+<a class="flex flex-col items-center justify-center text-outline hover:text-primary-fixed-dim px-6 py-2 hover:bg-surface-container-highest transition-colors active:scale-95 transform transition-transform duration-100" href="#">
+<span class="material-symbols-outlined mb-1">menu</span>
+<span class="font-label-caps text-label-caps">Main Menu</span>
+</a>
+<a class="flex flex-col items-center justify-center bg-primary text-on-primary rounded-lg px-6 py-2 shadow-[inset_0_2px_4px_rgba(0,0,0,0.5)] font-label-caps text-label-caps active:scale-95 transform transition-transform duration-100" href="#">
+<span class="material-symbols-outlined mb-1" style="font-variation-settings: 'FILL' 1;">groups</span>
+<span class="font-label-caps text-label-caps">Factions</span>
+</a>
+<a class="flex flex-col items-center justify-center text-outline hover:text-primary-fixed-dim px-6 py-2 hover:bg-surface-container-highest transition-colors active:scale-95 transform transition-transform duration-100" href="#">
+<span class="material-symbols-outlined mb-1">shield</span>
+<span class="font-label-caps text-label-caps">Army</span>
+</a>
+<a class="flex flex-col items-center justify-center text-outline hover:text-primary-fixed-dim px-6 py-2 hover:bg-surface-container-highest transition-colors active:scale-95 transform transition-transform duration-100" href="#">
+<span class="material-symbols-outlined mb-1">swords</span>
+<span class="font-label-caps text-label-caps">Deploy</span>
+</a>
+</nav>
+</body></html>

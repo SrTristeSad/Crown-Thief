@@ -1,0 +1,33 @@
+# Godot
+.godot/
+.import/
+export.cfg
+*.translation
+*.tmp
+
+# Build artifacts
+build/
+builds/
+dist/
+*.icns
+
+# Editor
+*.csproj
+*.sln
+.vs/
+.vscode/
+.idea/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Local sandbox helper (Construct dev mode only)
+.bin/
+.construct/
+.godot_run.log
+
+# Claude Code + local AI tooling
+.agents/
+.claude/
+.blender-toolkit/

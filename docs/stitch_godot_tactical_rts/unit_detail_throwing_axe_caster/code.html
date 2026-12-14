@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Unit Detail - Throwing-axe Caster</title>
+<!-- Fonts -->
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Text:ital,wght@0,400;0,700;1,400&amp;family=Work+Sans:wght@400;600;700&amp;display=swap" rel="stylesheet"/>
+<!-- Material Icons -->
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<!-- Tailwind CSS -->
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<!-- Tailwind Configuration -->
+<script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            "colors": {
+                    "surface-tint": "#eebf7a",
+                    "error-container": "#93000a",
+                    "on-secondary": "#3b2f13",
+                    "on-tertiary": "#2f312e",
+                    "on-surface-variant": "#d3c4b4",
+                    "on-tertiary-container": "#2a2c29",
+                    "surface-container-lowest": "#0e0e0e",
+                    "background": "#131313",
+                    "tertiary-container": "#92938f",
+                    "primary-container": "#b58b4c",
+                    "on-tertiary-fixed": "#1a1c19",
+                    "on-error-container": "#ffdad6",
+                    "surface": "#131313",
+                    "primary-fixed": "#ffddb1",
+                    "primary": "#eebf7a",
+                    "surface-variant": "#353535",
+                    "surface-container-low": "#1b1c1c",
+                    "on-surface": "#e4e2e1",
+                    "on-secondary-container": "#c6b38d",
+                    "inverse-on-surface": "#303030",
+                    "outline": "#9b8f80",
+                    "error": "#ffb4ab",
+                    "surface-container": "#1f2020",
+                    "on-tertiary-fixed-variant": "#454744",
+                    "inverse-primary": "#7b581e",
+                    "surface-bright": "#393939",
+                    "primary-fixed-dim": "#eebf7a",
+                    "on-error": "#690005",
+                    "inverse-surface": "#e4e2e1",
+                    "outline-variant": "#4f4539",
+                    "on-secondary-fixed-variant": "#534527",
+                    "secondary-fixed-dim": "#d8c49d",
+                    "on-primary-container": "#3d2700",
+                    "on-secondary-fixed": "#241a02",
+                    "on-background": "#e4e2e1",
+                    "tertiary-fixed-dim": "#c6c7c2",
+                    "tertiary": "#c6c7c2",
+                    "surface-dim": "#131313",
+                    "secondary-container": "#534527",
+                    "on-primary": "#442b00",
+                    "surface-container-high": "#2a2a2a",
+                    "secondary": "#d8c49d",
+                    "surface-container-highest": "#353535",
+                    "on-primary-fixed-variant": "#604006",
+                    "on-primary-fixed": "#291800",
+                    "secondary-fixed": "#f5e0b7",
+                    "tertiary-fixed": "#e3e3de"
+            },
+            "borderRadius": {
+                    "DEFAULT": "0.25rem",
+                    "lg": "0.5rem",
+                    "xl": "0.75rem",
+                    "full": "9999px"
+            },
+            "spacing": {
+                    "unit": "4px",
+                    "stack-sm": "8px",
+                    "stack-md": "16px",
+                    "gutter": "24px",
+                    "stack-lg": "32px",
+                    "panel-padding": "16px",
+                    "margin-edge": "40px"
+            },
+            "fontFamily": {
+                    "headline-lg-mobile": [
+                            "Libre Caslon Text"
+                    ],
+                    "headline-sm": [
+                            "Libre Caslon Text"
+                    ],
+                    "body-lg": [
+                            "Work Sans"
+                    ],
+                    "body-md": [
+                            "Work Sans"
+                    ],
+                    "label-caps": [
+                            "Work Sans"
+                    ],
+                    "headline-md": [
+                            "Libre Caslon Text"
+                    ],
+                    "headline-lg": [
+                            "Libre Caslon Text"
+                    ]
+            },
+            "fontSize": {
+                    "headline-lg-mobile": [
+                            "32px",
+                            {
+                                    "lineHeight": "40px",
+                                    "fontWeight": "700"
+                            }
+                    ],
+                    "headline-sm": [
+                            "24px",
+                            {
+                                    "lineHeight": "32px",
+                                    "fontWeight": "600"
+                            }
+                    ],
+                    "body-lg": [
+                            "18px",
+                            {
+                                    "lineHeight": "28px",
+                                    "fontWeight": "400"
+                            }
+                    ],
+                    "body-md": [
+                            "16px",
+                            {
+                                    "lineHeight": "24px",
+                                    "fontWeight": "400"
+                            }
+                    ],
+                    "label-caps": [
+                            "12px",
+                            {
+                                    "lineHeight": "16px",
+                                    "letterSpacing": "0.1em",
+                                    "fontWeight": "700"
+                            }
+                    ],
+                    "headline-md": [
+                            "32px",
+                            {
+                                    "lineHeight": "40px",
+                                    "fontWeight": "600"
+                            }
+                    ],
+                    "headline-lg": [
+                            "48px",
+                            {
+                                    "lineHeight": "56px",
+                                    "letterSpacing": "-0.02em",
+                                    "fontWeight": "700"
+                            }
+                    ]
+            }
+          }
+        }
+      }
+    </script>
+<style>
+        /* Base physical shadows for tactile UI */
+        .shadow-heavy { box-shadow: 4px 4px 0px 0px rgba(0,0,0,0.8); }
+        .shadow-lifted { box-shadow: 8px 8px 0px 0px rgba(0,0,0,0.6); }
+        .shadow-inset-carved { box-shadow: inset 2px 2px 4px rgba(0,0,0,0.8), inset -1px -1px 2px rgba(255,255,255,0.05); }
+    </style>
+</head>
+<body class="bg-background text-on-background overflow-x-hidden min-h-screen flex flex-col">
+<!-- TopAppBar -->
+<header class="fixed top-0 w-full z-50 bg-surface-container-high dark:bg-surface-container-high shadow-md shadow-[0_4px_0_0_rgba(0,0,0,0.5)] flex justify-between items-center px-margin-edge h-20">
+<div class="flex items-center gap-gutter">
+<span class="font-headline-md text-headline-md text-primary tracking-tighter uppercase">Banners of the Eight</span>
+<nav class="hidden md:flex gap-stack-lg ml-stack-lg">
+<a class="text-on-surface-variant font-label-caps hover:text-primary-fixed-dim transition-colors active:translate-y-[1px]" href="#">Factions</a>
+<a class="text-on-surface-variant font-label-caps hover:text-primary-fixed-dim transition-colors active:translate-y-[1px]" href="#">Atlas</a>
+<a class="text-primary border-b-2 border-primary pb-1 font-label-caps hover:text-primary-fixed-dim transition-colors active:translate-y-[1px]" href="#">Armory</a>
+</nav>
+</div>
+<div class="flex items-center gap-stack-md text-primary dark:text-primary font-headline-sm text-headline-sm">
+<button class="hover:text-primary-fixed-dim transition-colors active:translate-y-[1px]"><span class="material-symbols-outlined">settings</span></button>
+<button class="hover:text-primary-fixed-dim transition-colors active:translate-y-[1px]"><span class="material-symbols-outlined">help</span></button>
+</div>
+</header>
+<div class="flex flex-1 pt-20">
+<!-- SideNavBar -->
+<aside class="fixed left-0 top-20 h-[calc(100vh-80px)] w-64 bg-surface-container dark:bg-surface-container shadow-lg shadow-[4px_0_0_0_rgba(0,0,0,0.4)] flex flex-col border-r border-outline-variant z-40 hidden md:flex">
+<div class="p-panel-padding border-b border-outline-variant flex items-center gap-stack-sm">
+<div class="w-10 h-10 bg-surface-container-highest border border-outline shadow-heavy flex items-center justify-center">
+<span class="material-symbols-outlined text-primary" style="font-variation-settings: 'FILL' 1;">shield</span>
+</div>
+<div>
+<h2 class="font-headline-sm text-headline-sm text-on-surface">Briefing Room</h2>
+<p class="font-body-md text-body-md text-secondary dark:text-secondary opacity-80 text-sm">Strategist Command</p>
+</div>
+</div>
+<nav class="flex-1 py-stack-md flex flex-col gap-unit">
+<a class="text-on-surface-variant p-panel-padding flex items-center gap-stack-sm hover:bg-surface-bright hover:text-on-surface active:scale-[0.98] transition-all font-body-md text-body-md" href="#">
+<span class="material-symbols-outlined">book</span> Lore
+                </a>
+<!-- Active Tab -->
+<a class="bg-secondary-container text-on-secondary-container rounded-none border-l-4 border-primary p-panel-padding flex items-center gap-stack-sm hover:bg-surface-bright hover:text-on-surface active:scale-[0.98] transition-all font-body-md text-body-md" href="#">
+<span class="material-symbols-outlined">group</span> Units
+                </a>
+<a class="text-on-surface-variant p-panel-padding flex items-center gap-stack-sm hover:bg-surface-bright hover:text-on-surface active:scale-[0.98] transition-all font-body-md text-body-md" href="#">
+<span class="material-symbols-outlined">fort</span> Structures
+                </a>
+<a class="text-on-surface-variant p-panel-padding flex items-center gap-stack-sm hover:bg-surface-bright hover:text-on-surface active:scale-[0.98] transition-all font-body-md text-body-md" href="#">
+<span class="material-symbols-outlined">strategy</span> Tactics
+                </a>
+<a class="text-on-surface-variant p-panel-padding flex items-center gap-stack-sm hover:bg-surface-bright hover:text-on-surface active:scale-[0.98] transition-all font-body-md text-body-md" href="#">
+<span class="material-symbols-outlined">history</span> History
+                </a>
+</nav>
+<div class="p-panel-padding mt-auto border-t border-outline-variant">
+<button class="w-full bg-surface-container-highest border-2 border-outline-variant py-stack-sm text-on-surface font-label-caps uppercase tracking-wider shadow-heavy active:translate-y-[1px] active:shadow-[2px_2px_0_0_rgba(0,0,0,0.8)] hover:border-primary transition-colors">
+                    Deploy Forces
+                </button>
+</div>
+</aside>
+<!-- Main Canvas -->
+<main class="flex-1 md:ml-64 p-gutter md:p-margin-edge">
+<div class="max-w-6xl mx-auto space-y-stack-lg">
+<!-- Unit Header (The Banner) -->
+<div class="border-b-2 border-outline-variant pb-stack-md flex justify-between items-end">
+<div>
+<div class="flex gap-stack-sm mb-unit">
+<span class="bg-secondary text-on-secondary font-label-caps px-2 py-1 shadow-[2px_2px_0_0_rgba(0,0,0,0.6)] uppercase">Tier 1</span>
+<span class="bg-surface-container-high border border-outline text-on-surface font-label-caps px-2 py-1 uppercase shadow-[2px_2px_0_0_rgba(0,0,0,0.6)]">Ranged Skirmisher</span>
+</div>
+<h1 class="font-headline-lg text-headline-lg text-primary tracking-tight">Throwing-axe Caster</h1>
+<p class="font-body-lg text-body-lg text-secondary mt-unit">Granmar</p>
+</div>
+<div class="text-right hidden sm:block">
+<span class="material-symbols-outlined text-4xl text-outline-variant">ac_unit</span>
+</div>
+</div>
+<!-- Hero Grid -->
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter">
+<!-- Portrait (Level 1 Table Panel) -->
+<div class="lg:col-span-5 bg-surface-container border-[3px] border-surface-container-lowest shadow-lifted relative p-2">
+<!-- Hammered iron corner pins -->
+<div class="absolute top-1 left-1 w-2 h-2 bg-outline rounded-full shadow-inner"></div>
+<div class="absolute top-1 right-1 w-2 h-2 bg-outline rounded-full shadow-inner"></div>
+<div class="absolute bottom-1 left-1 w-2 h-2 bg-outline rounded-full shadow-inner"></div>
+<div class="absolute bottom-1 right-1 w-2 h-2 bg-outline rounded-full shadow-inner"></div>
+<div class="w-full h-96 bg-surface-container-lowest border border-outline-variant overflow-hidden relative group">
+<img class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700 opacity-90" data-alt="A dramatic, highly detailed concept art portrait of a medieval-fantasy skirmisher warrior from a cold, mountainous region. The character is wearing a thick, weathered fur jerkin over rough-spun dark fabrics, holding a heavy throwing axe that faintly glows with icy blue energy. The lighting is high-altitude winter sunlight, casting long, sharp shadows and highlighting the breath misting in the freezing air. The aesthetic is tactile, grounded, and gritty, fitting a dark fantasy real-time strategy game with physical, skeuomorphic UI elements like wood and hammered iron framing." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAnWC0YSxTTkj_JzFfc4Hyvx-b3D-TRxxyC-y5wm1I8RxHrdGNVrHQKYTeQMoPdy_m27GHtiOeRJbN5iOdQqbBpU0CobUupjIM1YO-YfvsCxicULm7U2DgI-T3K3yO9e8Xu3MvKSzu6kc4Aaj6-quPSRBGb4ufX8ns-aRiDd_r3GLMORNDcRfU4BMFH5FsBYWeoalSSf1IINGC3Gl_jiZ97ToZS-1v-Errjr2Bv4ICZ3zWj3C8mOiyzpWFz71mKb-G1YCuQkxeEF6c"/>
+<!-- Vignette overlay -->
+<div class="absolute inset-0 bg-gradient-to-t from-background via-transparent to-transparent opacity-80"></div>
+</div>
+</div>
+<!-- Stats & Details (Level 2 Documents) -->
+<div class="lg:col-span-7 flex flex-col gap-stack-md">
+<!-- Core Stats (Wooden Slabs) -->
+<div class="grid grid-cols-2 sm:grid-cols-4 gap-stack-sm">
+<div class="bg-surface-container p-stack-sm border border-outline-variant shadow-heavy text-center">
+<span class="material-symbols-outlined text-error mb-unit">favorite</span>
+<p class="font-label-caps text-on-surface-variant uppercase">Health</p>
+<p class="font-headline-sm text-headline-sm text-on-surface">120</p>
+</div>
+<div class="bg-surface-container p-stack-sm border border-outline-variant shadow-heavy text-center">
+<span class="material-symbols-outlined text-surface-tint mb-unit">swords</span>
+<p class="font-label-caps text-on-surface-variant uppercase">Attack</p>
+<p class="font-headline-sm text-headline-sm text-on-surface">24</p>
+</div>
+<div class="bg-surface-container p-stack-sm border border-outline-variant shadow-heavy text-center">
+<span class="material-symbols-outlined text-secondary mb-unit">my_location</span>
+<p class="font-label-caps text-on-surface-variant uppercase">Range</p>
+<p class="font-headline-sm text-headline-sm text-on-surface">4.5</p>
+</div>
+<div class="bg-surface-container p-stack-sm border border-outline-variant shadow-heavy text-center">
+<span class="material-symbols-outlined text-tertiary mb-unit">shield</span>
+<p class="font-label-caps text-on-surface-variant uppercase">Armor</p>
+<p class="font-headline-sm text-headline-sm text-on-surface">Light</p>
+</div>
+</div>
+<!-- Abilities (Parchment/Bone style cards) -->
+<div class="bg-surface-container-low border-t-2 border-b-2 border-outline-variant p-panel-padding mt-stack-sm flex-1">
+<h3 class="font-headline-sm text-headline-sm text-primary mb-stack-md flex items-center gap-unit">
+<span class="material-symbols-outlined">menu_book</span> Field Manual
+                            </h3>
+<div class="space-y-stack-md">
+<!-- Ability 1 -->
+<div class="flex gap-stack-md bg-surface-container p-stack-sm border border-outline shadow-[2px_2px_0_0_rgba(0,0,0,0.5)]">
+<div class="flex-shrink-0">
+<!-- Action Seal -->
+<div class="w-14 h-14 bg-primary-container rounded-full border-2 border-primary shadow-heavy flex items-center justify-center">
+<span class="material-symbols-outlined text-on-primary-container text-3xl" style="font-variation-settings: 'FILL' 1;">toys</span>
+</div>
+</div>
+<div>
+<h4 class="font-body-lg text-body-lg text-on-surface font-semibold">Runic Throw</h4>
+<p class="font-label-caps text-primary-fixed-dim uppercase mb-unit tracking-wider">Active Ability</p>
+<p class="font-body-md text-body-md text-on-surface-variant leading-relaxed">
+                                            Hurls a frost-inscribed axe that shatters upon impact, dealing primary damage to the target and moderate <strong class="text-error">Area-of-Effect (Splash) damage</strong> to all hostile units within a 2-meter radius. Highly effective against clustered light infantry.
+                                        </p>
+</div>
+</div>
+<!-- Passive -->
+<div class="flex gap-stack-md p-stack-sm border-l-2 border-outline-variant">
+<div class="flex-shrink-0 pt-1">
+<span class="material-symbols-outlined text-secondary">ac_unit</span>
+</div>
+<div>
+<h4 class="font-body-lg text-body-lg text-on-surface font-semibold">High-Altitude Conditioning</h4>
+<p class="font-label-caps text-secondary-fixed-dim uppercase mb-unit tracking-wider">Passive</p>
+<p class="font-body-md text-body-md text-on-surface-variant">
+                                            Wrapped in thick fur jerkins, these skirmishers ignore movement penalties in snow and gain minor evasion bonuses during blizzard conditions.
+                                        </p>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<!-- Lore / Description -->
+<div class="bg-surface-container-high border border-outline p-gutter shadow-lifted relative">
+<!-- Decorative corner accents -->
+<div class="absolute top-0 left-0 w-4 h-4 border-t-2 border-l-2 border-outline-variant"></div>
+<div class="absolute top-0 right-0 w-4 h-4 border-t-2 border-r-2 border-outline-variant"></div>
+<div class="absolute bottom-0 left-0 w-4 h-4 border-b-2 border-l-2 border-outline-variant"></div>
+<div class="absolute bottom-0 right-0 w-4 h-4 border-b-2 border-r-2 border-outline-variant"></div>
+<h3 class="font-headline-sm text-headline-sm text-secondary mb-stack-sm">Archivist's Note</h3>
+<p class="font-body-md text-body-md text-on-surface-variant leading-relaxed columns-1 md:columns-2 gap-gutter">
+                        The Throwing-axe Casters of the Granmar are not mages in the traditional southern sense. They are rugged survivalists, clad in layers of hardened leather and heavy fur jerkins harvested from the crag-bears of the northern peaks. Their "magic" is a raw, physical application of ancient runework carved directly into the iron heads of their throwing axes.
+                        <br/><br/>
+                        When thrown with enough force, the sudden deceleration against armor or flesh causes the brittle runic inlays to violently discharge stored kinetic and thermal energy. This results in a devastating splash of concussive force and biting cold, making a single caster a significant threat to tight formations. In the blinding light of the high-altitude winter sun, the glint of their spinning axes is often the only warning an enemy patrol receives before the vanguard is shattered.
+                    </p>
+</div>
+</div>
+</main>
+</div>
+</body></html>

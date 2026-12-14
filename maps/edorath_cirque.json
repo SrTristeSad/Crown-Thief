@@ -1,0 +1,48 @@
+{
+	"schema_version": 1,
+	"id": "edorath_cirque",
+	"display_name": "Edorath Cirque",
+	"size": [128.0, 128.0],
+	"seed": 21405,
+	"ground": {
+		"base_color": "#a5b0b4",
+		"patches": [
+			{"color": "#d8e0e4", "pos": [0.0, 0.02, 0.0], "size": [30.0, 22.0], "rot_y": 8.0},
+			{"color": "#6f777d", "pos": [-20.0, 0.02, 20.0], "size": [14.0, 12.0], "rot_y": 22.0},
+			{"color": "#aeb8bb", "pos": [22.0, 0.02, -18.0], "size": [16.0, 12.0], "rot_y": -30.0},
+			{"color": "#e8edef", "pos": [-2.0, 0.02, -28.0], "size": [20.0, 14.0], "rot_y": 0.0}
+		]
+	},
+	"players": [
+		{"team": 1, "kind": "human", "faction": "granmar", "starting_gold": 500, "start": [-40.0, 0.0, 40.0]},
+		{"team": 2, "kind": "ai", "faction": "mirgath", "starting_gold": 500, "start": [40.0, 0.0, -40.0]}
+	],
+	"objects": [
+		{"type": "building", "id": "keep", "team": 1, "pos": [-40.0, 0.0, 40.0], "rot_y": 0.0, "instant": true},
+		{"type": "building", "id": "farm", "team": 1, "pos": [-32.0, 0.0, 34.0], "rot_y": 0.0, "instant": true},
+		{"type": "unit", "id": "hearthward", "team": 1, "pos": [-36.0, 0.0, 35.0], "rot_y": 0.0},
+
+		{"type": "building", "id": "keep", "team": 2, "pos": [40.0, 0.0, -40.0], "rot_y": 180.0, "instant": true},
+		{"type": "building", "id": "farm", "team": 2, "pos": [32.0, 0.0, -34.0], "rot_y": 0.0, "instant": true},
+		{"type": "unit", "id": "drudge", "team": 2, "pos": [36.0, 0.0, -35.0], "rot_y": 180.0},
+
+		{"type": "prop", "id": "snow_patch", "pos": [0.0, 0.0, 0.0], "rot_y": 0.0, "scale": 1.6},
+		{"type": "prop", "id": "snow_patch", "pos": [-14.0, 0.0, 14.0], "rot_y": 22.0, "scale": 1.2},
+		{"type": "prop", "id": "snow_patch", "pos": [14.0, 0.0, -14.0], "rot_y": -10.0, "scale": 1.3},
+		{"type": "prop", "id": "snow_patch", "pos": [-22.0, 0.0, -8.0], "rot_y": 30.0, "scale": 1.0},
+		{"type": "prop", "id": "snow_patch", "pos": [22.0, 0.0, 8.0], "rot_y": -28.0, "scale": 1.0},
+
+		{"type": "prop", "id": "pine_tree", "pos": [-10.0, 0.0, 18.0], "rot_y": 12.0, "scale": 1.0},
+		{"type": "prop", "id": "pine_tree", "pos": [12.0, 0.0, 22.0], "rot_y": -8.0, "scale": 0.9},
+		{"type": "prop", "id": "pine_tree", "pos": [-18.0, 0.0, -2.0], "rot_y": 24.0, "scale": 1.0},
+		{"type": "prop", "id": "pine_tree", "pos": [16.0, 0.0, 0.0], "rot_y": -16.0, "scale": 1.1},
+		{"type": "prop", "id": "pine_tree", "pos": [-8.0, 0.0, -20.0], "rot_y": 30.0, "scale": 1.0},
+		{"type": "prop", "id": "pine_tree", "pos": [10.0, 0.0, -24.0], "rot_y": -22.0, "scale": 1.0},
+		{"type": "prop", "id": "pine_tree", "pos": [-26.0, 0.0, 28.0], "rot_y": 0.0, "scale": 1.0},
+		{"type": "prop", "id": "pine_tree", "pos": [26.0, 0.0, -28.0], "rot_y": 0.0, "scale": 1.0},
+
+		{"type": "prop", "id": "rock", "pos": [-6.0, 0.0, 6.0], "rot_y": 14.0, "scale": 1.4},
+		{"type": "prop", "id": "rock", "pos": [6.0, 0.0, -6.0], "rot_y": -22.0, "scale": 1.6},
+		{"type": "prop", "id": "rock", "pos": [-16.0, 0.0, -14.0], "rot_y": 0.0, "scale": 1.2}
+	]
+}

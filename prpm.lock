@@ -1,0 +1,17 @@
+{
+  "version": "1.0.0",
+  "lockfileVersion": 1,
+  "packages": {
+    "@dev-gom/claude-code-marketplace-blender-toolkit#claude": {
+      "version": "1.0.0",
+      "resolved": "https://registry.prpm.dev/api/v1/packages/%40dev-gom%2Fclaude-code-marketplace-blender-toolkit/1.0.0.tar.gz",
+      "integrity": "sha256-1b68b2f1de30ac7a91cb6457ae5c90fa24bea64719f58cfadfae46bc80602cab",
+      "format": "claude",
+      "subtype": "skill",
+      "sourceFormat": "claude",
+      "sourceSubtype": "skill",
+      "installedPath": ".claude/skills/claude-code-marketplace-blender-toolkit/SKILL.md"
+    }
+  },
+  "generated": "2026-05-11T20:05:56.118Z"
+}

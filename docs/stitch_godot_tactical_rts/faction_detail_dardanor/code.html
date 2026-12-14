@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Faction Detail - Dardanor</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Text:wght@400;700&amp;family=Work+Sans:wght@400;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "surface-variant": "#353535",
+                        "primary-container": "#b58b4c",
+                        "on-tertiary": "#2f312e",
+                        "on-surface-variant": "#d3c4b4",
+                        "tertiary": "#c6c7c2",
+                        "inverse-primary": "#7b581e",
+                        "on-tertiary-fixed": "#1a1c19",
+                        "tertiary-fixed": "#e3e3de",
+                        "secondary-fixed": "#f5e0b7",
+                        "on-primary-fixed-variant": "#604006",
+                        "on-error-container": "#ffdad6",
+                        "tertiary-fixed-dim": "#c6c7c2",
+                        "tertiary-container": "#92938f",
+                        "secondary-container": "#534527",
+                        "surface-container-lowest": "#0e0e0e",
+                        "surface-bright": "#393939",
+                        "on-secondary-fixed-variant": "#534527",
+                        "on-tertiary-container": "#2a2c29",
+                        "surface-tint": "#eebf7a",
+                        "primary": "#eebf7a",
+                        "surface-container-low": "#1b1c1c",
+                        "surface-container-high": "#2a2a2a",
+                        "secondary-fixed-dim": "#d8c49d",
+                        "on-primary-fixed": "#291800",
+                        "on-primary": "#442b00",
+                        "surface-dim": "#131313",
+                        "on-error": "#690005",
+                        "secondary": "#d8c49d",
+                        "on-background": "#e4e2e1",
+                        "inverse-surface": "#e4e2e1",
+                        "primary-fixed-dim": "#eebf7a",
+                        "on-secondary-container": "#c6b38d",
+                        "surface-container": "#1f2020",
+                        "outline": "#9b8f80",
+                        "primary-fixed": "#ffddb1",
+                        "background": "#131313",
+                        "error-container": "#93000a",
+                        "error": "#ffb4ab",
+                        "surface-container-highest": "#353535",
+                        "on-secondary-fixed": "#241a02",
+                        "on-tertiary-fixed-variant": "#454744",
+                        "surface": "#131313",
+                        "on-surface": "#e4e2e1",
+                        "outline-variant": "#4f4539",
+                        "on-primary-container": "#3d2700",
+                        "on-secondary": "#3b2f13",
+                        "inverse-on-surface": "#303030"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.25rem",
+                        "lg": "0.5rem",
+                        "xl": "0.75rem",
+                        "full": "9999px"
+                    },
+                    "spacing": {
+                        "stack-md": "16px",
+                        "unit": "4px",
+                        "panel-padding": "16px",
+                        "gutter": "24px",
+                        "margin-edge": "40px",
+                        "stack-sm": "8px",
+                        "stack-lg": "32px"
+                    },
+                    "fontFamily": {
+                        "label-caps": ["Work Sans"],
+                        "headline-md": ["Libre Caslon Text"],
+                        "body-md": ["Work Sans"],
+                        "headline-lg-mobile": ["Libre Caslon Text"],
+                        "headline-lg": ["Libre Caslon Text"],
+                        "body-lg": ["Work Sans"],
+                        "headline-sm": ["Libre Caslon Text"]
+                    },
+                    "fontSize": {
+                        "label-caps": ["12px", { "lineHeight": "16px", "letterSpacing": "0.1em", "fontWeight": "700" }],
+                        "headline-md": ["32px", { "lineHeight": "40px", "fontWeight": "600" }],
+                        "body-md": ["16px", { "lineHeight": "24px", "fontWeight": "400" }],
+                        "headline-lg-mobile": ["32px", { "lineHeight": "40px", "fontWeight": "700" }],
+                        "headline-lg": ["48px", { "lineHeight": "56px", "letterSpacing": "-0.02em", "fontWeight": "700" }],
+                        "body-lg": ["18px", { "lineHeight": "28px", "fontWeight": "400" }],
+                        "headline-sm": ["24px", { "lineHeight": "32px", "fontWeight": "600" }]
+                    }
+                }
+            }
+        }
+    </script>
+<style>
+        body { background-color: theme('colors.background'); color: theme('colors.on-background'); }
+        .material-symbols-outlined { font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24; }
+        .fill-icon { font-variation-settings: 'FILL' 1; }
+
+        /* Skeuomorphic Textures */
+        .wood-texture { background-image: url('data:image/svg+xml;utf8,<svg width="100" height="100" xmlns="http://www.w3.org/2000/svg"><filter id="wood"><feTurbulence type="fractalNoise" baseFrequency="0.05 0.5" numOctaves="3" result="noise"/><feColorMatrix type="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 0.1 0" in="noise"/></filter><rect width="100%" height="100%" filter="url(%23wood)" opacity="0.3"/></svg>'); }
+        .parchment-bg { background-color: theme('colors.surface-variant'); background-image: url('data:image/svg+xml;utf8,<svg width="200" height="200" xmlns="http://www.w3.org/2000/svg"><filter id="paper"><feTurbulence type="fractalNoise" baseFrequency="0.04" numOctaves="4" result="noise"/><feColorMatrix type="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 0.05 0" in="noise"/></filter><rect width="100%" height="100%" filter="url(%23paper)"/></svg>'); }
+        .iron-border { border: 2px solid theme('colors.outline'); border-bottom-color: theme('colors.outline-variant'); border-right-color: theme('colors.outline-variant'); }
+        .brass-accent { border-color: theme('colors.primary-container'); }
+
+        .shadow-table { box-shadow: 0 8px 16px rgba(0,0,0,0.8); }
+        .shadow-document { box-shadow: 2px 4px 8px rgba(0,0,0,0.6); }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col md:flex-row antialiased selection:bg-primary-container selection:text-on-primary-container">
+<!-- SideNavBar (WEB) -->
+<nav class="hidden md:flex flex-col h-full py-panel-padding docked left-0 fixed w-64 border-r-4 border-surface-variant bg-surface-container shadow-lg z-50">
+<div class="px-6 mb-8 flex flex-col items-center">
+<div class="w-20 h-24 mb-4 bg-surface-variant iron-border relative overflow-hidden flex items-center justify-center">
+<span class="material-symbols-outlined text-4xl text-primary">shield</span>
+</div>
+<h1 class="font-headline-sm text-headline-sm text-on-surface text-center">Faction Details</h1>
+<p class="font-body-md text-body-md text-on-surface-variant text-center mt-2">Dardanor</p>
+</div>
+<div class="flex-1 flex flex-col gap-2 px-2">
+<a class="bg-primary-container text-on-primary-container font-bold rounded-lg m-2 p-3 shadow-inner flex items-center gap-3" href="#">
+<span class="material-symbols-outlined fill-icon">book</span>
+<span class="font-label-caps text-label-caps">Lore</span>
+</a>
+<a class="text-on-surface-variant hover:bg-surface-variant m-2 p-3 rounded-lg flex items-center gap-3 transition-colors" href="#">
+<span class="material-symbols-outlined">group</span>
+<span class="font-label-caps text-label-caps">Units</span>
+</a>
+<a class="text-on-surface-variant hover:bg-surface-variant m-2 p-3 rounded-lg flex items-center gap-3 transition-colors" href="#">
+<span class="material-symbols-outlined">fort</span>
+<span class="font-label-caps text-label-caps">Structures</span>
+</a>
+<a class="text-on-surface-variant hover:bg-surface-variant m-2 p-3 rounded-lg flex items-center gap-3 transition-colors" href="#">
+<span class="material-symbols-outlined">strategy</span>
+<span class="font-label-caps text-label-caps">Tactics</span>
+</a>
+<a class="text-on-surface-variant hover:bg-surface-variant m-2 p-3 rounded-lg flex items-center gap-3 transition-colors" href="#">
+<span class="material-symbols-outlined">history</span>
+<span class="font-label-caps text-label-caps">History</span>
+</a>
+</div>
+<div class="px-4 mt-auto">
+<button class="w-full py-3 bg-surface-container-highest iron-border text-primary font-label-caps text-label-caps hover:bg-surface-bright transition-colors flex items-center justify-center gap-2">
+                Deploy Forces
+            </button>
+</div>
+</nav>
+<!-- TopAppBar (MOBILE) -->
+<header class="md:hidden flex justify-between items-center w-full px-margin-edge py-stack-sm border-b-2 border-surface-variant bg-surface-container-highest shadow-md fixed top-0 z-50">
+<div class="font-headline-sm text-headline-sm text-primary dark:text-primary uppercase tracking-wider">
+            Banners of the Eight
+        </div>
+<div class="flex gap-4">
+<button class="text-primary hover:bg-surface-bright/10 p-2 rounded-full transition-colors">
+<span class="material-symbols-outlined">settings</span>
+</button>
+<button class="text-primary hover:bg-surface-bright/10 p-2 rounded-full transition-colors">
+<span class="material-symbols-outlined">help</span>
+</button>
+</div>
+</header>
+<!-- Main Content Canvas -->
+<main class="flex-1 md:ml-64 pt-20 md:pt-0 pb-24 md:pb-0 relative min-h-screen">
+<!-- Hero Header -->
+<div class="relative w-full h-[614px] min-h-[400px] border-b-4 border-outline bg-surface-dim overflow-hidden">
+<img alt="Captain Aelric" class="w-full h-full object-cover opacity-80 mix-blend-luminosity" data-alt="A gritty, cinematic portrait of a medieval fantasy military commander wearing heavy silver and blue plate armor, standing on a misty battlefield. The aesthetic is tactile and grounded, with visible scratches on the hammered iron pauldrons and weathered texture on a hanging blue tabard. The lighting is dramatic and moody, casting deep physical shadows across the metallic surfaces, emphasizing a dark, skeuomorphic design system centered around historical warfare rather than high magic." src="https://lh3.googleusercontent.com/aida-public/AB6AXuB5eILM0qvEn2Mi53bE3_TNqx_7p3NPQzIfGj3zkKREVd3ENf5Tr9z_nDzlMLxTF8RWI7Ca72QiIK-CYJ2It-fLLjQSL5flCvvt4qDXDSkUoamoZ7SFmIAPDsiXv9tHmcAH5caeLrutIZgSnEWFFCLGqW-WdV_W2CGFRBxjwot1inzu7LbW50IV3HlgdOyOaK8Sy5h1-X1jV2cT-WWRkvUz9zLJr1F5FVDrUBwlHHqdJQ-XVk8nDrH-6TfgiN4QWuS3SokyV_m0EwE"/>
+<div class="absolute inset-0 bg-gradient-to-t from-background via-background/50 to-transparent"></div>
+<!-- Faction Identity Overlay -->
+<div class="absolute bottom-0 left-0 w-full px-margin-edge pb-12 flex items-end gap-6">
+<!-- Banner -->
+<div class="w-24 h-36 bg-blue-900 border-x-4 border-t-4 border-outline relative shadow-table flex flex-col items-center pt-4 overflow-hidden">
+<div class="absolute inset-0 wood-texture opacity-50"></div>
+<span class="material-symbols-outlined text-4xl text-gray-300 z-10" style="font-variation-settings: 'wght' 700;">change_history</span>
+<!-- Banner Tails -->
+<div class="absolute -bottom-8 left-0 w-full flex">
+<div class="w-1/2 h-12 bg-background border-r-2 border-t-2 border-outline transform rotate-45 origin-bottom-left"></div>
+<div class="w-1/2 h-12 bg-background border-l-2 border-t-2 border-outline transform -rotate-45 origin-bottom-right"></div>
+</div>
+</div>
+<div class="flex-1">
+<h1 class="font-headline-lg text-headline-lg-mobile md:text-headline-lg text-primary mb-2 drop-shadow-lg">Dardanor</h1>
+<p class="font-body-lg text-body-lg text-on-surface-variant max-w-2xl">The indomitable shield of the North, where iron discipline and unbreakable formations stand against the tide of chaos.</p>
+</div>
+</div>
+</div>
+<!-- Content Grid -->
+<div class="p-margin-edge max-w-7xl mx-auto space-y-stack-lg">
+<!-- Top Section: Lore & Stats -->
+<div class="grid grid-cols-1 lg:grid-cols-3 gap-gutter">
+<!-- Lore Slab -->
+<div class="lg:col-span-2 bg-surface-container-high iron-border p-8 shadow-table relative">
+<div class="absolute top-0 left-0 w-full h-1 bg-primary/20"></div>
+<div class="flex items-center gap-4 mb-6">
+<span class="material-symbols-outlined text-primary text-3xl">local_library</span>
+<h2 class="font-headline-md text-headline-md text-on-surface">The Old Crown's Legacy</h2>
+</div>
+<div class="parchment-bg p-6 shadow-document border border-outline/30 rounded-sm">
+<p class="font-body-md text-body-md text-on-surface-variant leading-relaxed">
+                            Founded by seven coastal cities after the Old Crown collapsed, the Dardanor relies on massed infantry and impenetrable shield walls. They are a disciplined civic federation that values structure above all else. Their armies are slow to maneuver but nearly impossible to break once entrenched, utilizing heavy plate armor and coordinated longbow volleys to grind down opposition.
+                        </p>
+</div>
+</div>
+<!-- Stats & Difficulty -->
+<div class="bg-surface-container-high iron-border p-6 shadow-table flex flex-col gap-6">
+<h3 class="font-label-caps text-label-caps text-primary border-b border-surface-variant pb-2">Command Profile</h3>
+<div>
+<div class="flex justify-between items-center mb-2">
+<span class="font-body-md text-body-md text-on-surface">Difficulty</span>
+<span class="font-label-caps text-label-caps text-secondary">Low</span>
+</div>
+<div class="w-full h-3 bg-surface-variant iron-border overflow-hidden">
+<div class="h-full bg-secondary w-1/3"></div>
+</div>
+</div>
+<div class="space-y-3 mt-4">
+<div class="flex items-center gap-3">
+<span class="material-symbols-outlined text-primary">security</span>
+<span class="font-body-md text-body-md text-on-surface-variant">Defense &amp; Heavy Armor</span>
+</div>
+<div class="flex items-center gap-3">
+<span class="material-symbols-outlined text-primary">group_work</span>
+<span class="font-body-md text-body-md text-on-surface-variant">Formation Tactics</span>
+</div>
+</div>
+<!-- Tactical Hook -->
+<div class="mt-auto bg-surface-container iron-border p-4 border-l-4 brass-accent shadow-inner">
+<h4 class="font-label-caps text-label-caps text-primary mb-1">Tactical Hook</h4>
+<p class="font-body-md text-body-md text-on-surface font-bold">Banner Discipline</p>
+<p class="font-body-md text-sm text-on-surface-variant mt-1">+10% armor for nearby allied units.</p>
+</div>
+</div>
+</div>
+<!-- Roster Section -->
+<div class="space-y-6">
+<div class="flex items-center justify-between border-b-2 border-surface-variant pb-4">
+<h2 class="font-headline-md text-headline-md text-on-surface flex items-center gap-3">
+<span class="material-symbols-outlined text-primary">swords</span>
+                        Dardanor Roster
+                    </h2>
+</div>
+<div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">
+<!-- Unit Cards -->
+<div class="bg-surface-container iron-border shadow-table flex flex-col group cursor-pointer hover:bg-surface-container-high transition-colors">
+<div class="h-24 bg-surface-dim border-b border-outline flex items-center justify-center p-2 relative overflow-hidden">
+<div class="absolute inset-0 wood-texture opacity-20"></div>
+<span class="material-symbols-outlined text-4xl text-on-surface-variant group-hover:text-primary transition-colors">construction</span>
+</div>
+<div class="p-3 text-center parchment-bg h-full flex flex-col justify-center">
+<span class="font-label-caps text-[10px] text-surface-variant mb-1">Builder</span>
+<span class="font-body-md text-sm font-bold text-on-tertiary">Mason</span>
+</div>
+</div>
+<div class="bg-surface-container iron-border shadow-table flex flex-col group cursor-pointer hover:bg-surface-container-high transition-colors">
+<div class="h-24 bg-surface-dim border-b border-outline flex items-center justify-center p-2 relative overflow-hidden">
+<div class="absolute inset-0 wood-texture opacity-20"></div>
+<span class="material-symbols-outlined text-4xl text-on-surface-variant group-hover:text-primary transition-colors">shield</span>
+</div>
+<div class="p-3 text-center parchment-bg h-full flex flex-col justify-center">
+<span class="font-label-caps text-[10px] text-surface-variant mb-1">Melee</span>
+<span class="font-body-md text-sm font-bold text-on-tertiary">Footguard</span>
+</div>
+</div>
+<div class="bg-surface-container iron-border shadow-table flex flex-col group cursor-pointer hover:bg-surface-container-high transition-colors">
+<div class="h-24 bg-surface-dim border-b border-outline flex items-center justify-center p-2 relative overflow-hidden">
+<div class="absolute inset-0 wood-texture opacity-20"></div>
+<span class="material-symbols-outlined text-4xl text-on-surface-variant group-hover:text-primary transition-colors">sports_martial_arts</span>
+</div>
+<div class="p-3 text-center parchment-bg h-full flex flex-col justify-center">
+<span class="font-label-caps text-[10px] text-surface-variant mb-1">Ranged</span>
+<span class="font-body-md text-sm font-bold text-on-tertiary">Longbow Marshal</span>
+</div>
+</div>
+<div class="bg-surface-container iron-border shadow-table flex flex-col group cursor-pointer hover:bg-surface-container-high transition-colors">
+<div class="h-24 bg-surface-dim border-b border-outline flex items-center justify-center p-2 relative overflow-hidden">
+<div class="absolute inset-0 wood-texture opacity-20"></div>
+<span class="material-symbols-outlined text-4xl text-on-surface-variant group-hover:text-primary transition-colors">cruelty_free</span>
+</div>
+<div class="p-3 text-center parchment-bg h-full flex flex-col justify-center">
+<span class="font-label-caps text-[10px] text-surface-variant mb-1">Cavalry</span>
+<span class="font-body-md text-sm font-bold text-on-tertiary">Lance Knight</span>
+</div>
+</div>
+<!-- Elite Unit -->
+<div class="bg-surface-container iron-border brass-accent shadow-table flex flex-col group cursor-pointer transform hover:-translate-y-1 transition-transform relative">
+<div class="absolute -top-2 -right-2 bg-primary text-on-primary w-6 h-6 rounded-full flex items-center justify-center shadow-md z-10">
+<span class="material-symbols-outlined text-sm">star</span>
+</div>
+<div class="h-24 bg-surface-dim border-b border-primary-container flex items-center justify-center p-2 relative overflow-hidden">
+<img alt="Sunward Templar" class="absolute inset-0 w-full h-full object-cover opacity-60 mix-blend-luminosity" data-alt="Close up of ornate white and gold medieval plate armor worn by an elite fantasy knight. The lighting highlights the burnished brass trim and the pristine white enamel of the breastplate, creating a skeuomorphic, physical aesthetic suitable for a high-tier strategy game unit portrait." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAZn2GYWA0XfJNaZUg6qhy80BXkTZ_tyqFq0boqL5cwPVgpOfBEoI6Z3OGFsWLdSz3EnfVcR2qVD5jGIvctTyxLcTgWazQiIRF5H30cFy0RvdID6P3UZ_0m3wLtPvRkigRTfpuxydNvO_bU8xrP2hK_0wbIvOMsKpQ9hSU1VXIK5js1Yio3Aol-lDOWeNwJvMh-n2HsEhUL1c3Zc_ZasfuCRZWGDUqjvTDdZy0Otw8oButpaD2F1NQV4w8w7A5btwA9MjRr3AcVoDM"/>
+</div>
+<div class="p-3 text-center bg-secondary-fixed h-full flex flex-col justify-center border-t border-primary-container">
+<span class="font-label-caps text-[10px] text-on-secondary-fixed-variant mb-1">Signature Unit</span>
+<span class="font-body-md text-sm font-bold text-on-primary-fixed-variant">Sunward Templar</span>
+</div>
+</div>
+<!-- Hero Unit -->
+<div class="bg-surface-container iron-border border-secondary shadow-table flex flex-col group cursor-pointer transform hover:-translate-y-1 transition-transform">
+<div class="h-24 bg-surface-dim border-b border-secondary flex items-center justify-center p-2 relative overflow-hidden">
+<img alt="Captain Aelric Portrait" class="absolute inset-0 w-full h-full object-cover opacity-60 mix-blend-luminosity" data-alt="A gritty, cinematic portrait of a medieval fantasy military commander wearing heavy silver and blue plate armor, standing on a misty battlefield. The aesthetic is tactile and grounded, with visible scratches on the hammered iron pauldrons and weathered texture on a hanging blue tabard." src="https://lh3.googleusercontent.com/aida-public/AB6AXuACoiG4hkUAMIQ0cFK39a00Q7eqw6J5VmK0s8efV3LqFiYZWdOuQuujhQOfU7rZQgsuwIB-ixoWf3ajtrxZgOsQxF6GZqHX93rGEy6qrYPHwg1HFTbdViknLwmpLPAs22hgXBbVzjcWqYQTNLflx2MYLlRauxdgIMmDSw6iTgUyt0lJmbxySAsBllvYyajzXX4UWtrCEP0cMnU_TqeXdVa_hmkz-BPZYbXdK0cE44nyRIlA3fqcAKPJfoiprdpTaPJRWaBIoSZhycY"/>
+</div>
+<div class="p-3 text-center bg-surface-variant h-full flex flex-col justify-center">
+<span class="font-label-caps text-[10px] text-secondary mb-1">Hero</span>
+<span class="font-body-md text-sm font-bold text-secondary">Captain Aelric</span>
+</div>
+</div>
+</div>
+</div>
+<!-- Main CTA -->
+<div class="flex justify-center pt-8 pb-12">
+<button class="bg-surface-container iron-border text-primary font-headline-sm text-headline-sm px-12 py-4 shadow-table hover:bg-surface-bright active:translate-y-0.5 transition-all flex items-center gap-4 group">
+<span class="material-symbols-outlined text-3xl group-hover:scale-110 transition-transform">military_tech</span>
+                    Deploy Faction
+                </button>
+</div>
+</div>
+</main>
+<!-- BottomNavBar (MOBILE) -->
+<nav class="fixed bottom-0 left-0 w-full flex justify-around items-center px-gutter pb-4 md:hidden bg-surface-container-highest border-t-4 border-surface-variant shadow-[0_-4px_10px_rgba(0,0,0,0.5)] z-50 h-20">
+<a class="flex flex-col items-center justify-center text-on-surface-variant px-4 py-2 hover:text-primary" href="#">
+<span class="material-symbols-outlined">arrow_back</span>
+<span class="font-label-caps text-label-caps mt-1">Back to Menu</span>
+</a>
+<a class="flex flex-col items-center justify-center bg-primary text-on-primary rounded-xl px-6 py-2 shadow-sm scale-90" href="#">
+<span class="material-symbols-outlined fill-icon">dashboard</span>
+<span class="font-label-caps text-label-caps mt-1">Overview</span>
+</a>
+<a class="flex flex-col items-center justify-center text-on-surface-variant px-4 py-2 hover:text-primary" href="#">
+<span class="material-symbols-outlined">military_tech</span>
+<span class="font-label-caps text-label-caps mt-1">Units</span>
+</a>
+<a class="flex flex-col items-center justify-center text-on-surface-variant px-4 py-2 hover:text-primary" href="#">
+<span class="material-symbols-outlined">swords</span>
+<span class="font-label-caps text-label-caps mt-1">Deploy</span>
+</a>
+</nav>
+</body></html>

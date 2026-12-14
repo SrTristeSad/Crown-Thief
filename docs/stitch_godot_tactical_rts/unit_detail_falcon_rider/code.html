@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Banners of the Eight - Falcon Rider</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Text:ital,wght@0,400;0,700;1,400&amp;family=Work+Sans:wght@400;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "on-tertiary-container": "#2a2c29",
+                        "on-secondary-fixed": "#241a02",
+                        "secondary-fixed-dim": "#d8c49d",
+                        "background": "#131313",
+                        "tertiary-container": "#92938f",
+                        "on-secondary-fixed-variant": "#534527",
+                        "primary-container": "#b58b4c",
+                        "error-container": "#93000a",
+                        "on-surface-variant": "#d3c4b4",
+                        "on-primary": "#442b00",
+                        "tertiary-fixed": "#e3e3de",
+                        "surface-bright": "#393939",
+                        "on-error": "#690005",
+                        "primary": "#eebf7a",
+                        "on-tertiary": "#2f312e",
+                        "on-primary-fixed-variant": "#604006",
+                        "on-secondary-container": "#c6b38d",
+                        "tertiary-fixed-dim": "#c6c7c2",
+                        "on-surface": "#e4e2e1",
+                        "surface-container-lowest": "#0e0e0e",
+                        "secondary-container": "#534527",
+                        "surface-tint": "#eebf7a",
+                        "surface-container-low": "#1b1c1c",
+                        "inverse-surface": "#e4e2e1",
+                        "secondary": "#d8c49d",
+                        "outline": "#9b8f80",
+                        "surface-variant": "#353535",
+                        "inverse-primary": "#7b581e",
+                        "error": "#ffb4ab",
+                        "on-background": "#e4e2e1",
+                        "surface-container-high": "#2a2a2a",
+                        "surface": "#131313",
+                        "on-primary-fixed": "#291800",
+                        "on-tertiary-fixed-variant": "#454744",
+                        "on-error-container": "#ffdad6",
+                        "primary-fixed": "#ffddb1",
+                        "inverse-on-surface": "#303030",
+                        "primary-fixed-dim": "#eebf7a",
+                        "on-tertiary-fixed": "#1a1c19",
+                        "surface-dim": "#131313",
+                        "surface-container": "#1f2020",
+                        "secondary-fixed": "#f5e0b7",
+                        "tertiary": "#c6c7c2",
+                        "surface-container-highest": "#353535",
+                        "on-primary-container": "#3d2700",
+                        "outline-variant": "#4f4539",
+                        "on-secondary": "#3b2f13"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.25rem",
+                        "lg": "0.5rem",
+                        "xl": "0.75rem",
+                        "full": "9999px"
+                    },
+                    "spacing": {
+                        "unit": "4px",
+                        "stack-lg": "32px",
+                        "gutter": "24px",
+                        "stack-md": "16px",
+                        "stack-sm": "8px",
+                        "panel-padding": "16px",
+                        "margin-edge": "40px"
+                    },
+                    "fontFamily": {
+                        "label-caps": ["Work Sans"],
+                        "headline-sm": ["Libre Caslon Text"],
+                        "headline-lg-mobile": ["Libre Caslon Text"],
+                        "headline-lg": ["Libre Caslon Text"],
+                        "headline-md": ["Libre Caslon Text"],
+                        "body-lg": ["Work Sans"],
+                        "body-md": ["Work Sans"]
+                    },
+                    "fontSize": {
+                        "label-caps": ["12px", { "lineHeight": "16px", "letterSpacing": "0.1em", "fontWeight": "700" }],
+                        "headline-sm": ["24px", { "lineHeight": "32px", "fontWeight": "600" }],
+                        "headline-lg-mobile": ["32px", { "lineHeight": "40px", "fontWeight": "700" }],
+                        "headline-lg": ["48px", { "lineHeight": "56px", "letterSpacing": "-0.02em", "fontWeight": "700" }],
+                        "headline-md": ["32px", { "lineHeight": "40px", "fontWeight": "600" }],
+                        "body-lg": ["18px", { "lineHeight": "28px", "fontWeight": "400" }],
+                        "body-md": ["16px", { "lineHeight": "24px", "fontWeight": "400" }]
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-background text-on-background font-body-md h-screen w-screen overflow-hidden flex flex-col antialiased selection:bg-primary-container selection:text-on-primary-container">
+<!-- TopAppBar -->
+<header class="flex justify-between items-center w-full px-margin-edge py-stack-sm bg-surface-container-highest dark:bg-surface-container-highest border-b-2 border-surface-variant shadow-md shrink-0">
+<div class="flex items-center gap-stack-md">
+<span class="font-headline-sm text-headline-sm text-primary dark:text-primary uppercase tracking-wider">Banners of the Eight</span>
+</div>
+<nav class="hidden md:flex gap-stack-lg items-center">
+<a class="font-headline-md text-headline-md text-on-surface-variant hover:text-primary transition-colors hover:bg-surface-bright/10 px-unit py-unit rounded" href="#">Factions</a>
+<a class="font-headline-md text-headline-md text-on-surface-variant hover:text-primary transition-colors hover:bg-surface-bright/10 px-unit py-unit rounded" href="#">Atlas</a>
+<a class="font-headline-md text-headline-md text-primary border-b-2 border-primary pb-1 translate-y-0.5 transition-transform duration-100 hover:bg-surface-bright/10 px-unit rounded" href="#">Armory</a>
+</nav>
+<div class="flex items-center gap-stack-md text-primary dark:text-primary">
+<button class="hover:bg-surface-bright/10 p-unit rounded-full transition-colors flex items-center justify-center">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 0;">settings</span>
+</button>
+<button class="hover:bg-surface-bright/10 p-unit rounded-full transition-colors flex items-center justify-center">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 0;">help</span>
+</button>
+</div>
+</header>
+<div class="flex flex-1 overflow-hidden">
+<!-- SideNavBar -->
+<aside class="hidden md:flex flex-col h-full py-panel-padding bg-surface-container dark:bg-surface-container border-r-4 border-surface-variant shadow-lg w-64 shrink-0">
+<div class="px-gutter mb-stack-lg flex flex-col items-center text-center">
+<div class="w-20 h-20 rounded-full bg-surface-variant flex items-center justify-center mb-stack-md border-2 border-outline">
+<span class="material-symbols-outlined text-4xl text-on-surface-variant" style="font-variation-settings: 'FILL' 1;">flag</span>
+</div>
+<h2 class="font-headline-sm text-headline-sm text-on-surface">Faction Details</h2>
+<p class="font-body-md text-body-md text-on-surface-variant mt-unit">Sahanar</p>
+</div>
+<nav class="flex-1 overflow-y-auto px-unit">
+<a class="flex items-center gap-stack-md text-on-surface-variant hover:bg-surface-variant m-2 p-3 rounded-lg transition-colors" href="#">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 0;">book</span>
+<span class="font-label-caps text-label-caps">Lore</span>
+</a>
+<a class="flex items-center gap-stack-md bg-primary-container text-on-primary-container font-bold rounded-lg m-2 p-3 shadow-inner scale-95 transition-all duration-150" href="#">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">group</span>
+<span class="font-label-caps text-label-caps">Units</span>
+</a>
+<a class="flex items-center gap-stack-md text-on-surface-variant hover:bg-surface-variant m-2 p-3 rounded-lg transition-colors" href="#">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 0;">fort</span>
+<span class="font-label-caps text-label-caps">Structures</span>
+</a>
+<a class="flex items-center gap-stack-md text-on-surface-variant hover:bg-surface-variant m-2 p-3 rounded-lg transition-colors" href="#">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 0;">strategy</span>
+<span class="font-label-caps text-label-caps">Tactics</span>
+</a>
+<a class="flex items-center gap-stack-md text-on-surface-variant hover:bg-surface-variant m-2 p-3 rounded-lg transition-colors" href="#">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 0;">history</span>
+<span class="font-label-caps text-label-caps">History</span>
+</a>
+</nav>
+<div class="px-gutter mt-auto pt-stack-md">
+<button class="w-full bg-primary hover:bg-primary-fixed-dim text-on-primary font-label-caps text-label-caps py-3 rounded border-2 border-primary-fixed shadow-[0_2px_4px_rgba(0,0,0,0.5)] transition-all active:translate-y-[1px]">Deploy Forces</button>
+</div>
+</aside>
+<!-- Main Content Area -->
+<main class="flex-1 overflow-y-auto p-gutter relative bg-[url('https://images.unsplash.com/photo-1601662528567-526cd06f6582?q=80&amp;w=2000&amp;auto=format&amp;fit=crop')] bg-cover bg-center bg-fixed bg-no-repeat bg-blend-overlay bg-surface-dim/90" data-alt="A highly detailed, cinematic medieval battlefield setting viewed from a low angle, obscured by atmospheric war-fog and drifting smoke. The lighting is dramatic and moody, utilizing a tactile, skeuomorphic aesthetic with rich earthy browns, hammered iron greys, and faint golden hour highlights piercing through the haze. The texture of weathered leather and worn wood is prominent in the foreground debris, establishing a gritty, realistic medieval fantasy RTS environment.">
+<div class="max-w-6xl mx-auto pb-32 md:pb-8">
+<!-- Breadcrumbs & Header Banner -->
+<div class="mb-stack-lg">
+<div class="flex items-center gap-2 text-on-surface-variant font-label-caps text-label-caps mb-stack-sm opacity-80">
+<span>Armory</span>
+<span class="material-symbols-outlined text-sm">chevron_right</span>
+<span>Sahanar</span>
+<span class="material-symbols-outlined text-sm">chevron_right</span>
+<span class="text-primary">Tier 3 Signature Elite</span>
+</div>
+<div class="relative bg-surface-container-high border-2 border-outline-variant p-stack-lg shadow-[0_8px_16px_rgba(0,0,0,0.7)] flex flex-col md:flex-row gap-gutter items-center md:items-end justify-between before:content-[''] before:absolute before:top-0 before:left-0 before:w-full before:h-1 before:bg-gradient-to-r before:from-transparent before:via-primary before:to-transparent">
+<div class="flex gap-stack-lg items-center z-10 w-full md:w-auto">
+<div class="w-24 h-24 md:w-32 md:h-32 shrink-0 rounded bg-surface-variant border-2 border-outline overflow-hidden shadow-inner relative">
+<img alt="Falcon Rider Portrait" class="w-full h-full object-cover grayscale-[30%] sepia-[20%]" data-alt="A striking portrait of a medieval Falcon Rider unit. The subject is a swift cream-colored courser horse adorned with worn leather barding and hammered iron studs. A rider in weathered mail wears a distinctive helm featuring a prominent bronze falcon-feather pin. A trained, majestic hunting falcon is perched aggressively on the saddle. The lighting is dramatic, casting deep shadows that emphasize the skeuomorphic, tactile textures of leather, feather, and bone within a gritty medieval fantasy setting." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCfk00G1hq_fXW8HtrmwLLa1OjZVATRJeaTRYmtrSP9-j40SmjiFYi0yp3U9YD-anPBjxmvlbOOGoI4UVF4UIFt5aN6fTbMtTZwX0EzJlO3mFguuSRcZDD_v9gX62m7IGkyZiCzkygHF275A7qjTWd1ucQK9Q29Qz_6_ef8Pb7jWE1r_8tZvreV3ybMv5uqi7XheQOQYDkjR_HZUpAbmfepEhCHvggMDk-mafjIoY6THVA8pTZL6tY29IDNU8CrIafwwhyC8QTnS94"/>
+</div>
+<div>
+<h1 class="font-headline-lg-mobile md:font-headline-lg text-headline-lg-mobile md:text-headline-lg text-surface-tint mb-1 drop-shadow-md">Falcon Rider</h1>
+<p class="font-label-caps text-label-caps text-on-surface-variant flex items-center gap-2">
+<span class="material-symbols-outlined text-base">military_tech</span>
+                                    Cavalry / Ranged / Specialist
+                                </p>
+</div>
+</div>
+</div>
+</div>
+<!-- Bento Grid Layout -->
+<div class="grid grid-cols-1 md:grid-cols-12 gap-gutter">
+<!-- Primary Mechanics - Large Span -->
+<div class="md:col-span-8 bg-surface-container border border-surface-variant p-stack-lg shadow-[0_4px_12px_rgba(0,0,0,0.6)] relative overflow-hidden group">
+<div class="absolute -right-10 -top-10 opacity-5 pointer-events-none transition-transform group-hover:scale-110 duration-700">
+<span class="material-symbols-outlined text-[200px]">flight</span>
+</div>
+<h3 class="font-headline-sm text-headline-sm text-on-surface mb-stack-md flex items-center gap-3 border-b border-surface-variant pb-2">
+<span class="material-symbols-outlined text-primary">speed</span>
+                            Combat Superiority
+                        </h3>
+<div class="prose prose-invert max-w-none">
+<p class="font-body-lg text-body-lg text-on-surface-variant leading-relaxed mb-stack-md">
+                                The Falcon Rider represents the pinnacle of mobile skirmish warfare. Unlike standard cavalry archers who suffer accuracy penalties while moving, these elites <strong class="text-secondary font-bold">fire at full move speed</strong> without penalty.
+                            </p>
+<div class="bg-surface-container-highest p-stack-md border-l-4 border-primary mt-stack-lg">
+<p class="font-body-md text-body-md text-on-surface flex items-start gap-3">
+<span class="material-symbols-outlined text-secondary shrink-0 mt-1">track_changes</span>
+<span>Possesses superior range capabilities, boasting a <strong class="text-secondary font-bold">+25% range advantage</strong> over standard Horse Archers, allowing them to harass enemy lines while remaining safely out of standard retaliation distance.</span>
+</p>
+</div>
+</div>
+</div>
+<!-- Base Stats - Side Column -->
+<div class="md:col-span-4 bg-surface-container border border-surface-variant p-stack-lg shadow-[0_4px_12px_rgba(0,0,0,0.6)] flex flex-col">
+<h3 class="font-headline-sm text-headline-sm text-on-surface mb-stack-md flex items-center gap-3 border-b border-surface-variant pb-2">
+<span class="material-symbols-outlined text-primary">bar_chart</span>
+                            Base Statistics
+                        </h3>
+<div class="flex-1 flex flex-col gap-unit justify-center">
+<div class="flex items-center justify-between p-3 bg-surface-container-low border border-surface-variant rounded-sm">
+<div class="flex items-center gap-2 text-on-surface-variant">
+<span class="material-symbols-outlined text-error">favorite</span>
+<span class="font-label-caps text-label-caps">Health</span>
+</div>
+<span class="font-headline-sm text-headline-sm text-on-surface">220</span>
+</div>
+<div class="flex items-center justify-between p-3 bg-surface-container-low border border-surface-variant rounded-sm">
+<div class="flex items-center gap-2 text-on-surface-variant">
+<span class="material-symbols-outlined text-secondary">swords</span>
+<span class="font-label-caps text-label-caps">Damage</span>
+</div>
+<span class="font-headline-sm text-headline-sm text-on-surface">26</span>
+</div>
+<div class="flex items-center justify-between p-3 bg-surface-container-low border border-surface-variant rounded-sm">
+<div class="flex items-center gap-2 text-on-surface-variant">
+<span class="material-symbols-outlined text-tertiary">sprint</span>
+<span class="font-label-caps text-label-caps">Speed</span>
+</div>
+<span class="font-headline-sm text-headline-sm text-on-surface">8.0</span>
+</div>
+<div class="flex items-center justify-between p-3 bg-surface-container-low border border-primary/30 rounded-sm shadow-[inset_0_0_8px_rgba(238,191,122,0.1)] relative overflow-hidden">
+<div class="absolute left-0 top-0 w-1 h-full bg-primary"></div>
+<div class="flex items-center gap-2 text-primary">
+<span class="material-symbols-outlined">radar</span>
+<span class="font-label-caps text-label-caps">Range</span>
+</div>
+<span class="font-headline-sm text-headline-sm text-primary">12.0</span>
+</div>
+</div>
+</div>
+<!-- Unique Mechanic: Falcon's Eye -->
+<div class="md:col-span-12 bg-surface-container-highest border-2 border-outline-variant p-stack-lg shadow-[0_8px_16px_rgba(0,0,0,0.7)] mt-stack-md flex flex-col md:flex-row gap-gutter items-center relative overflow-hidden">
+<div class="absolute top-0 right-0 w-64 h-64 bg-[radial-gradient(ellipse_at_top_right,_var(--tw-gradient-stops))] from-primary/10 via-transparent to-transparent pointer-events-none"></div>
+<div class="w-16 h-16 shrink-0 rounded-full bg-surface-container flex items-center justify-center border-2 border-primary shadow-[0_0_15px_rgba(238,191,122,0.3)] z-10">
+<span class="material-symbols-outlined text-3xl text-primary" style="font-variation-settings: 'FILL' 1;">visibility</span>
+</div>
+<div class="flex-1 z-10 text-center md:text-left">
+<h4 class="font-headline-md text-headline-md text-primary mb-1">Falcon's Eye</h4>
+<p class="font-label-caps text-label-caps text-secondary mb-stack-sm tracking-widest uppercase">Active Ability</p>
+<p class="font-body-md text-body-md text-on-surface-variant max-w-3xl">
+                                Command the tethered falcon to take flight. Instantly reveals a <strong class="text-on-surface">12m radius</strong> of Fog of War at the target location for 15 seconds. Reveals stealthed units and ignores terrain line-of-sight blockers.
+                            </p>
+</div>
+<button class="shrink-0 z-10 bg-surface-container border border-outline text-on-surface hover:text-primary hover:border-primary px-stack-lg py-stack-md font-label-caps text-label-caps rounded transition-colors flex items-center gap-2 shadow-sm">
+<span class="material-symbols-outlined text-sm">play_circle</span>
+                            Preview Ability
+                        </button>
+</div>
+</div>
+</div>
+</main>
+</div>
+<!-- BottomNavBar -->
+<nav class="md:hidden fixed bottom-0 left-0 w-full flex justify-around items-center px-gutter pb-4 bg-surface-container-highest dark:bg-surface-container-highest border-t-4 border-surface-variant shadow-[0_-4px_10px_rgba(0,0,0,0.5)] z-50 h-20 shrink-0">
+<a class="flex flex-col items-center justify-center text-on-surface-variant px-4 py-2 hover:text-primary transition-colors" href="#">
+<span class="material-symbols-outlined mb-1" style="font-variation-settings: 'FILL' 0;">arrow_back</span>
+<span class="font-label-caps text-label-caps text-[10px]">Back to Menu</span>
+</a>
+<a class="flex flex-col items-center justify-center text-on-surface-variant px-4 py-2 hover:text-primary transition-colors" href="#">
+<span class="material-symbols-outlined mb-1" style="font-variation-settings: 'FILL' 0;">dashboard</span>
+<span class="font-label-caps text-label-caps text-[10px]">Overview</span>
+</a>
+<a class="flex flex-col items-center justify-center bg-primary text-on-primary rounded-xl px-6 py-2 shadow-sm scale-90 duration-75" href="#">
+<span class="material-symbols-outlined mb-1" style="font-variation-settings: 'FILL' 1;">military_tech</span>
+<span class="font-label-caps text-label-caps text-[10px]">Units</span>
+</a>
+<a class="flex flex-col items-center justify-center text-on-surface-variant px-4 py-2 hover:text-primary transition-colors" href="#">
+<span class="material-symbols-outlined mb-1" style="font-variation-settings: 'FILL' 0;">swords</span>
+<span class="font-label-caps text-label-caps text-[10px]">Deploy</span>
+</a>
+</nav>
+</body></html>

@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" width="640" height="360" font-family="Georgia, 'Times New Roman', serif">
+  <title>Daorson Flats tactical preview</title>
+  <rect width="640" height="360" fill="#7c8b7a"/>
+  <rect x="28" y="36" width="584" height="264" rx="8" fill="#4a573b" stroke="#1f2618" stroke-width="4"/>
+  <g fill="#2d3c2d" opacity="0.72">
+    <ellipse cx="126" cy="92" rx="58" ry="20"/>
+    <ellipse cx="424" cy="130" rx="72" ry="26"/>
+    <ellipse cx="254" cy="236" rx="78" ry="24"/>
+    <ellipse cx="528" cy="248" rx="52" ry="18"/>
+  </g>
+  <path d="M44,112 C136,136 204,158 294,176 C392,196 492,226 598,260" fill="none" stroke="#6f7a52" stroke-width="28" opacity="0.85"/>
+  <path d="M78,262 C178,218 244,212 326,182 C420,148 498,104 574,82" fill="none" stroke="#c2ad76" stroke-width="12"/>
+  <g stroke="#d8c8a0" stroke-width="3">
+    <path d="M112,70 v46"/>
+    <path d="M154,80 v40"/>
+    <path d="M458,110 v46"/>
+    <path d="M500,116 v40"/>
+  </g>
+  <circle cx="118" cy="244" r="20" fill="#3a1d18" stroke="#d8c8a0" stroke-width="3"/>
+  <circle cx="518" cy="96" r="20" fill="#3a1d18" stroke="#d8c8a0" stroke-width="3"/>
+  <text x="320" y="326" text-anchor="middle" font-size="26" font-weight="bold" fill="#f0e0b8" letter-spacing="2">DAORSON FLATS</text>
+  <text x="320" y="348" text-anchor="middle" font-size="13" fill="#d8c8a0">Mirgath marsh approach to Daorson</text>
+</svg>

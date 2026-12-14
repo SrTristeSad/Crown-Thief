@@ -1,0 +1,56 @@
+{
+	"schema_version": 1,
+	"id": "ulpian_capital",
+	"display_name": "Ulpian, Capital of the Dardanor",
+	"size": [168.0, 168.0],
+	"seed": 21403,
+	"ground": {
+		"base_color": "#566656",
+		"patches": [
+			{"color": "#3a4a3a", "pos": [0.0, 0.02, 32.0], "size": [28.0, 22.0], "rot_y": 0.0},
+			{"color": "#5a5236", "pos": [-40.0, 0.02, -10.0], "size": [18.0, 16.0], "rot_y": 18.0},
+			{"color": "#5a5236", "pos": [40.0, 0.02, -10.0], "size": [18.0, 16.0], "rot_y": -18.0},
+			{"color": "#3f4f3f", "pos": [0.0, 0.02, -50.0], "size": [44.0, 16.0], "rot_y": 0.0},
+			{"color": "#52656b", "pos": [-2.0, 0.02, -68.0], "size": [120.0, 22.0], "rot_y": 0.0}
+		]
+	},
+	"players": [
+		{"team": 1, "kind": "human", "faction": "dardanor", "starting_gold": 600, "start": [-60.0, 0.0, 60.0]},
+		{"team": 2, "kind": "ai", "faction": "mirgath", "starting_gold": 600, "start": [60.0, 0.0, -60.0]}
+	],
+	"objects": [
+		{"type": "prop", "id": "ulpian_castle", "pos": [0.0, 0.0, 0.0], "rot_y": 0.0, "scale": 0.3},
+		{"type": "objective", "id": "ulpian_forward_watch", "kind": "forward_base", "owner_team": 0, "pos": [0.0, 0.0, -36.0], "rot_y": 0.0, "capture_radius": 8.0, "capture_time": 10.0, "vision_range": 28.0, "income_per_tick": 8, "income_interval": 25.0},
+
+		{"type": "building", "id": "keep", "team": 1, "pos": [-60.0, 0.0, 60.0], "rot_y": 0.0, "instant": true},
+		{"type": "building", "id": "farm", "team": 1, "pos": [-52.0, 0.0, 55.0], "rot_y": 0.0, "instant": true},
+		{"type": "unit", "id": "mason", "team": 1, "pos": [-56.0, 0.0, 55.0], "rot_y": 0.0},
+
+		{"type": "building", "id": "keep", "team": 2, "pos": [60.0, 0.0, -60.0], "rot_y": 180.0, "instant": true},
+		{"type": "building", "id": "farm", "team": 2, "pos": [52.0, 0.0, -55.0], "rot_y": 0.0, "instant": true},
+		{"type": "unit", "id": "drudge", "team": 2, "pos": [56.0, 0.0, -55.0], "rot_y": 180.0},
+
+		{"type": "prop", "id": "water_pool", "pos": [-30.0, 0.0, -60.0], "rot_y": 12.0, "scale": 3.0},
+		{"type": "prop", "id": "water_pool", "pos": [30.0, 0.0, -60.0], "rot_y": -12.0, "scale": 3.0},
+		{"type": "prop", "id": "water_pool", "pos": [-20.0, 0.0, -72.0], "rot_y": 0.0, "scale": 4.0},
+		{"type": "prop", "id": "water_pool", "pos": [22.0, 0.0, -76.0], "rot_y": 0.0, "scale": 4.0},
+
+		{"type": "prop", "id": "rock", "pos": [-22.0, 0.0, -8.0], "rot_y": 18.0, "scale": 1.3},
+		{"type": "prop", "id": "rock", "pos": [24.0, 0.0, -6.0], "rot_y": -22.0, "scale": 1.1},
+		{"type": "prop", "id": "rock", "pos": [-32.0, 0.0, 18.0], "rot_y": 24.0, "scale": 1.4},
+		{"type": "prop", "id": "rock", "pos": [34.0, 0.0, 14.0], "rot_y": -16.0, "scale": 1.2},
+
+		{"type": "prop", "id": "tree", "pos": [-30.0, 0.0, 28.0], "rot_y": 0.0, "scale": 1.0},
+		{"type": "prop", "id": "tree", "pos": [32.0, 0.0, 30.0], "rot_y": 0.0, "scale": 1.0},
+		{"type": "prop", "id": "tree", "pos": [-12.0, 0.0, 40.0], "rot_y": 0.0, "scale": 0.9},
+		{"type": "prop", "id": "tree", "pos": [14.0, 0.0, 42.0], "rot_y": 0.0, "scale": 0.95},
+		{"type": "prop", "id": "tree", "pos": [-42.0, 0.0, 38.0], "rot_y": 0.0, "scale": 1.0},
+		{"type": "prop", "id": "tree", "pos": [44.0, 0.0, 36.0], "rot_y": 0.0, "scale": 1.0},
+
+		{"type": "prop", "id": "bush", "pos": [-22.0, 0.0, 44.0], "rot_y": 14.0, "scale": 1.0},
+		{"type": "prop", "id": "bush", "pos": [22.0, 0.0, 44.0], "rot_y": -14.0, "scale": 1.0},
+
+		{"type": "prop", "id": "ruins_column", "pos": [-26.0, 0.0, -22.0], "rot_y": 18.0, "scale": 0.9},
+		{"type": "prop", "id": "ruins_column", "pos": [26.0, 0.0, -22.0], "rot_y": -18.0, "scale": 0.9}
+	]
+}

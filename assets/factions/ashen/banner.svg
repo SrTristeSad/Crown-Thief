@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="384" viewBox="0 0 256 384" role="img" aria-labelledby="title desc">
+  <title id="title">Ashen banner source asset</title>
+  <desc id="desc">Ashen, capital Velkun. Generated source vector with banner, sigil, unit silhouette, and producer marker.</desc>
+  <rect width="256" height="384" fill="#120d14"/>
+  <g id="banner">
+    <path d="M56 24h144v232l-72 52-72-52z" fill="#4a2f5a" stroke="#e8e0cf" stroke-width="8"/>
+    <rect x="56" y="24" width="144" height="22" fill="#2a1830"/>
+  </g>
+  <g id="sigil">
+    <circle cx="128" cy="120" r="42" fill="#e8e0cf"/>
+    <circle cx="128" cy="120" r="24" fill="#4a2f5a"/>
+    <circle cx="128" cy="120" r="9" fill="#e8e0cf"/>
+  </g>
+  <g id="unit-silhouette">
+    <path d="M128 136c24 18 34 54 34 106H94c0-52 10-88 34-106z" fill="#e8e0cf"/>
+    <rect x="108" y="168" width="40" height="74" fill="#2a1830"/>
+    <circle cx="128" cy="126" r="18" fill="#e8e0cf"/>
+  </g>
+  <g id="producer-marker">
+    <rect x="92" y="284" width="72" height="10" fill="#e8e0cf"/>
+    <rect x="122" y="252" width="12" height="72" fill="#e8e0cf"/>
+    <path d="M128 240c16 18 18 34 0 48-18-14-16-30 0-48z" fill="#2a1830" stroke="#e8e0cf" stroke-width="6"/>
+  </g>
+  <text x="128" y="356" text-anchor="middle" font-family="serif" font-size="22" fill="#e8e0cf">Ashen</text>
+  <text x="128" y="374" text-anchor="middle" font-family="serif" font-size="13" fill="#cfc3d8">Velkun</text>
+</svg>

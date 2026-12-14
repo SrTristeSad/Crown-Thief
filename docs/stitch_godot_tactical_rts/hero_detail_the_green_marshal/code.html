@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Ultimate Hero Detail - The Green Marshal</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Text:ital,wght@0,400;0,700;1,400&amp;family=Work+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        .material-symbols-outlined.filled {
+            font-variation-settings: 'FILL' 1;
+        }
+
+        /* Skeuomorphic Textures & Overlays */
+        .wood-texture {
+            background-color: #131313;
+            background-image: url("data:image/svg+xml,%3Csvg width='100' height='100' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.05' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100' height='100' fill='%23131313'/%3E%3Crect width='100' height='100' style='filter:url(%23noise);opacity:0.1'/%3E%3C/svg%3E");
+        }
+        .parchment-texture {
+            background-color: #e4e2e1;
+            background-image: url("data:image/svg+xml,%3Csvg width='200' height='200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='paper'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.02' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix type='matrix' values='1 0 0 0 0, 0 1 0 0 0, 0 0 1 0 0, 0 0 0 0.1 0'/%3E%3C/filter%3E%3Crect width='200' height='200' fill='%23e4e2e1'/%3E%3Crect width='200' height='200' style='filter:url(%23paper)'/%3E%3C/svg%3E");
+        }
+        .iron-border {
+            border: 2px solid #4f4539;
+            box-shadow: inset 0 0 10px rgba(0,0,0,0.8), 0 4px 6px -1px rgba(0,0,0,0.5);
+        }
+        .brass-accent {
+            border-top: 1px solid #b58b4c;
+            border-bottom: 1px solid #7b581e;
+        }
+        .deep-shadow {
+            box-shadow: 8px 8px 15px rgba(0,0,0,0.7);
+        }
+        .carved-text {
+            text-shadow: -1px -1px 0 #0e0e0e, 1px 1px 0 #353535;
+        }
+    </style>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "secondary-fixed": "#f5e0b7",
+                        "primary-fixed-dim": "#eebf7a",
+                        "on-secondary-fixed": "#241a02",
+                        "tertiary": "#c6c7c2",
+                        "error-container": "#93000a",
+                        "background": "#131313",
+                        "tertiary-container": "#92938f",
+                        "surface-dim": "#131313",
+                        "secondary-container": "#534527",
+                        "outline-variant": "#4f4539",
+                        "on-surface": "#e4e2e1",
+                        "on-error": "#690005",
+                        "inverse-primary": "#7b581e",
+                        "on-background": "#e4e2e1",
+                        "surface-bright": "#393939",
+                        "surface": "#131313",
+                        "on-tertiary-fixed": "#1a1c19",
+                        "surface-container-high": "#2a2a2a",
+                        "on-secondary-container": "#c6b38d",
+                        "error": "#ffb4ab",
+                        "primary-container": "#b58b4c",
+                        "outline": "#9b8f80",
+                        "on-tertiary-fixed-variant": "#454744",
+                        "surface-container-low": "#1b1c1c",
+                        "secondary": "#d8c49d",
+                        "secondary-fixed-dim": "#d8c49d",
+                        "on-secondary": "#3b2f13",
+                        "primary": "#eebf7a",
+                        "on-primary": "#442b00",
+                        "surface-container-lowest": "#0e0e0e",
+                        "on-primary-fixed": "#291800",
+                        "tertiary-fixed-dim": "#c6c7c2",
+                        "on-primary-container": "#3d2700",
+                        "on-tertiary-container": "#2a2c29",
+                        "primary-fixed": "#ffddb1",
+                        "surface-container-highest": "#353535",
+                        "inverse-surface": "#e4e2e1",
+                        "inverse-on-surface": "#303030",
+                        "surface-tint": "#eebf7a",
+                        "on-primary-fixed-variant": "#604006",
+                        "surface-variant": "#353535",
+                        "on-surface-variant": "#d3c4b4",
+                        "surface-container": "#1f2020",
+                        "on-error-container": "#ffdad6",
+                        "on-tertiary": "#2f312e",
+                        "on-secondary-fixed-variant": "#534527",
+                        "tertiary-fixed": "#e3e3de"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.25rem",
+                        "lg": "0.5rem",
+                        "xl": "0.75rem",
+                        "full": "9999px"
+                    },
+                    "spacing": {
+                        "unit": "4px",
+                        "stack-sm": "8px",
+                        "panel-padding": "16px",
+                        "margin-edge": "40px",
+                        "gutter": "24px",
+                        "stack-lg": "32px",
+                        "stack-md": "16px"
+                    },
+                    "fontFamily": {
+                        "headline-sm": ["Libre Caslon Text"],
+                        "headline-lg": ["Libre Caslon Text"],
+                        "headline-md": ["Libre Caslon Text"],
+                        "label-caps": ["Work Sans"],
+                        "headline-lg-mobile": ["Libre Caslon Text"],
+                        "body-md": ["Work Sans"],
+                        "body-lg": ["Work Sans"]
+                    },
+                    "fontSize": {
+                        "headline-sm": ["24px", { "lineHeight": "32px", "fontWeight": "600" }],
+                        "headline-lg": ["48px", { "lineHeight": "56px", "letterSpacing": "-0.02em", "fontWeight": "700" }],
+                        "headline-md": ["32px", { "lineHeight": "40px", "fontWeight": "600" }],
+                        "label-caps": ["12px", { "lineHeight": "16px", "letterSpacing": "0.1em", "fontWeight": "700" }],
+                        "headline-lg-mobile": ["32px", { "lineHeight": "40px", "fontWeight": "700" }],
+                        "body-md": ["16px", { "lineHeight": "24px", "fontWeight": "400" }],
+                        "body-lg": ["18px", { "lineHeight": "28px", "fontWeight": "400" }]
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-background text-on-background min-h-screen font-body-md wood-texture selection:bg-primary-container selection:text-on-primary-container">
+<!-- Top App Bar -->
+<header class="fixed top-0 w-full z-50 flex justify-between items-center px-margin-edge py-stack-md bg-transparent docked full-width bg-gradient-to-b from-surface/80 to-transparent flat no shadows">
+<div class="flex items-center gap-stack-sm">
+<span class="material-symbols-outlined text-primary text-3xl">swords</span>
+<h1 class="font-headline-lg text-headline-lg text-primary uppercase tracking-widest carved-text">Banners of the Eight</h1>
+</div>
+<div class="flex items-center gap-stack-md">
+<button aria-label="History" class="text-on-surface-variant hover:text-primary-fixed-dim transition-colors flex items-center justify-center p-2 rounded-full hover:bg-surface-variant/30 active:scale-95 duration-100">
+<span class="material-symbols-outlined filled">history_edu</span>
+</button>
+</div>
+</header>
+<!-- Side Navigation -->
+<nav class="hidden md:flex flex-col fixed left-0 top-0 h-full z-40 p-panel-padding gap-stack-lg bg-surface-container-low/90 h-screen w-80 docked border-r-2 border-outline-variant shadow-[10px_0_15px_rgba(0,0,0,0.5)] pt-32">
+<div class="flex flex-col gap-unit mb-stack-lg px-panel-padding">
+<h2 class="font-headline-md text-headline-md text-primary carved-text">Year 214 of the Compact</h2>
+<p class="font-body-md text-body-md text-on-surface-variant">The Continent of Calenmark</p>
+</div>
+<ul class="flex flex-col gap-stack-sm w-full">
+<li>
+<a class="flex items-center gap-stack-md px-panel-padding py-stack-sm text-on-surface-variant hover:text-on-surface hover:bg-surface-variant/50 rounded-lg hover:bg-secondary-container/30 transition-all duration-200" href="#">
+<span class="material-symbols-outlined">fort</span>
+<span class="font-headline-sm text-headline-sm">Campaign</span>
+</a>
+</li>
+<li>
+<a class="flex items-center gap-stack-md px-panel-padding py-stack-sm bg-primary-container text-on-primary-container border-2 border-outline rounded-lg translate-x-2 shadow-md Active: translate-y-0.5 brightness-90" href="#">
+<span class="material-symbols-outlined filled">swords</span>
+<span class="font-headline-sm text-headline-sm font-bold">Skirmish</span>
+</a>
+</li>
+<li>
+<a class="flex items-center gap-stack-md px-panel-padding py-stack-sm text-on-surface-variant hover:text-on-surface hover:bg-surface-variant/50 rounded-lg hover:bg-secondary-container/30 transition-all duration-200" href="#">
+<span class="material-symbols-outlined">map</span>
+<span class="font-headline-sm text-headline-sm">Map Editor</span>
+</a>
+</li>
+<li>
+<a class="flex items-center gap-stack-md px-panel-padding py-stack-sm text-on-surface-variant hover:text-on-surface hover:bg-surface-variant/50 rounded-lg hover:bg-secondary-container/30 transition-all duration-200 mt-auto" href="#">
+<span class="material-symbols-outlined">settings</span>
+<span class="font-headline-sm text-headline-sm">Settings</span>
+</a>
+</li>
+</ul>
+</nav>
+<!-- Main Content Canvas -->
+<main class="md:ml-80 pt-32 pb-margin-edge px-margin-edge min-h-screen flex flex-col gap-stack-lg">
+<!-- Hero Section -->
+<section class="relative w-full rounded-xl iron-border deep-shadow overflow-hidden bg-surface-container flex flex-col lg:flex-row">
+<!-- Hero Image/Portrait Area -->
+<div class="lg:w-2/5 relative min-h-[400px] lg:min-h-[600px] bg-surface-container-highest">
+<img alt="The Green Marshal" class="absolute inset-0 w-full h-full object-cover object-top opacity-90 mix-blend-luminosity hover:mix-blend-normal transition-all duration-700" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDM1TJyPBFHugcqAiUfYgWpSQUglkaXW-e1iXpS9P6GbcR5LdQ69iPXlcvQvoaRfQOKEBQLbCkzIiyuhY2zbCkZ6-Faumo6-Ye5RbNU64TNs9y4GffyEySjPUGZMxazc8Gm4qjgMJiOlQZOEQTZJvpDqY1zSjVRfBfKLBMOfglDS8_7M1yM5qj_Rk6fYqXjLQt-jQ974Ywh8Cu3l8cbLFpXJviny-zN6BBBan7UGqhIMs6VZuFKzWdnfFjfbQ9Td8fz0OLL_FOIOH0"/>
+<div class="absolute inset-0 bg-gradient-to-t from-surface-container via-surface-container/20 to-transparent"></div>
+<!-- Tier Badge -->
+<div class="absolute top-panel-padding left-panel-padding z-10 flex flex-col gap-unit">
+<span class="font-label-caps text-label-caps text-primary tracking-widest uppercase brass-accent px-2 py-1 bg-surface-container/80 backdrop-blur-sm iron-border">Tier 3 Ultimate</span>
+</div>
+</div>
+<!-- Hero Details -->
+<div class="lg:w-3/5 p-gutter lg:p-margin-edge flex flex-col justify-center relative z-10">
+<div class="flex items-center gap-stack-sm mb-stack-sm">
+<span class="material-symbols-outlined text-primary text-2xl">shield</span>
+<span class="font-label-caps text-label-caps text-tertiary tracking-widest uppercase">Pact Defender</span>
+</div>
+<h2 class="font-headline-lg text-headline-lg text-primary carved-text mb-stack-sm">The Green Marshal</h2>
+<p class="font-body-lg text-body-lg text-on-surface-variant mb-stack-lg max-w-2xl">
+                    An ancient entity bound to the Pact, The Green Marshal stands as the ultimate bulwark. Clad in living bark and ancient moss, their heavy presence on the battlefield dictates the flow of war, turning nature itself into an impenetrable fortress.
+                </p>
+<!-- Core Stats Grid -->
+<div class="grid grid-cols-3 gap-stack-md mb-stack-lg max-w-xl">
+<div class="bg-surface-container-low iron-border p-stack-md rounded-lg flex flex-col items-center justify-center gap-unit text-center hover:bg-surface-variant/30 transition-colors">
+<span class="material-symbols-outlined text-error text-3xl">favorite</span>
+<span class="font-headline-md text-headline-md text-on-surface">600</span>
+<span class="font-label-caps text-label-caps text-tertiary">Health</span>
+</div>
+<div class="bg-surface-container-low iron-border p-stack-md rounded-lg flex flex-col items-center justify-center gap-unit text-center hover:bg-surface-variant/30 transition-colors">
+<span class="material-symbols-outlined text-primary-fixed-dim text-3xl">swords</span>
+<span class="font-headline-md text-headline-md text-on-surface">44</span>
+<span class="font-label-caps text-label-caps text-tertiary">Damage</span>
+</div>
+<div class="bg-surface-container-low iron-border p-stack-md rounded-lg flex flex-col items-center justify-center gap-unit text-center hover:bg-surface-variant/30 transition-colors">
+<span class="material-symbols-outlined text-secondary text-3xl">speed</span>
+<span class="font-headline-md text-headline-md text-on-surface">4.8</span>
+<span class="font-label-caps text-label-caps text-tertiary">Speed</span>
+</div>
+</div>
+<!-- Action Button -->
+<button class="bg-primary-container text-on-primary-container font-headline-sm text-headline-sm px-stack-lg py-stack-md rounded-DEFAULT iron-border hover:brightness-110 active:translate-y-px transition-all w-fit shadow-[0_4px_0_#4f4539] active:shadow-[0_0px_0_#4f4539]">
+                    Deploy Marshal
+                </button>
+</div>
+</section>
+<!-- Abilities Bento Grid -->
+<section class="grid grid-cols-1 md:grid-cols-2 gap-stack-lg">
+<!-- Aura Ability -->
+<div class="bg-surface-container-high iron-border rounded-xl p-panel-padding relative overflow-hidden group deep-shadow">
+<div class="absolute -right-10 -top-10 opacity-10 group-hover:opacity-20 transition-opacity duration-500">
+<span class="material-symbols-outlined text-[150px] text-primary">forest</span>
+</div>
+<div class="relative z-10">
+<div class="flex justify-between items-start mb-stack-md">
+<div class="flex items-center gap-stack-sm">
+<div class="w-12 h-12 rounded-full bg-surface-container-low border border-outline flex items-center justify-center">
+<span class="material-symbols-outlined text-primary text-xl">security</span>
+</div>
+<div>
+<h3 class="font-headline-sm text-headline-sm text-primary">Wyldwood's Wrath</h3>
+<span class="font-label-caps text-label-caps text-tertiary">Passive Aura</span>
+</div>
+</div>
+</div>
+<div class="parchment-texture p-stack-md rounded-DEFAULT border border-outline-variant text-on-background">
+<p class="font-body-md text-body-md text-on-tertiary-container">
+                            Friendly units within a radius of 15 gain +10 Armor and deal minor thorn damage to melee attackers. The aura visualizes as creeping roots across the battlefield ground plane.
+                        </p>
+</div>
+</div>
+</div>
+<!-- Ultimate Ability -->
+<div class="bg-surface-container-high iron-border rounded-xl p-panel-padding relative overflow-hidden group deep-shadow">
+<div class="absolute -right-10 -top-10 opacity-10 group-hover:opacity-20 transition-opacity duration-500">
+<span class="material-symbols-outlined text-[150px] text-error">energy_savings_leaf</span>
+</div>
+<div class="relative z-10">
+<div class="flex justify-between items-start mb-stack-md">
+<div class="flex items-center gap-stack-sm">
+<div class="w-12 h-12 rounded-full bg-surface-container-lowest border-2 border-primary-container flex items-center justify-center brass-accent shadow-[0_0_10px_rgba(181,139,76,0.3)]">
+<span class="material-symbols-outlined text-primary text-xl filled">eco</span>
+</div>
+<div>
+<h3 class="font-headline-sm text-headline-sm text-primary">Greenheart's Call</h3>
+<span class="font-label-caps text-label-caps text-error">Ultimate Ability</span>
+</div>
+</div>
+</div>
+<div class="parchment-texture p-stack-md rounded-DEFAULT border border-outline-variant text-on-background">
+<p class="font-body-md text-body-md text-on-tertiary-container">
+                            Channels the deep earth. Animates up to 3 nearby trees into Treant allies for 30 seconds. Treants have massive health pools but slow movement, perfect for holding chokepoints. Cooldown: 120s.
+                        </p>
+</div>
+</div>
+</div>
+</section>
+<!-- Lore / Detail Section -->
+<section class="bg-surface-container-lowest iron-border rounded-xl p-margin-edge mt-stack-md">
+<h3 class="font-headline-md text-headline-md text-secondary mb-stack-md border-b-2 border-outline-variant pb-stack-sm inline-block">Chronicles of the Compact</h3>
+<p class="font-body-lg text-body-lg text-on-surface-variant max-w-4xl columns-1 md:columns-2 gap-gutter mt-stack-md text-justify leading-relaxed">
+                When the armies of iron first marched upon Calenmark, they sought to burn the ancient woods to forge their war machines. It was then that the Pact was formed, not with kings of men, but with the spirits of the land itself. The Green Marshal is not a singular being, but a title bestowed upon the eldest guardian who dons the mantle of living armor. They speak little, their commands rumbling like falling timber, and where they walk, new growth sprouts amidst the blood and ash of the battlefield. To deploy the Marshal is to declare that not one more inch of soil will be surrendered to the soot-stained boots of the invader.
+            </p>
+</section>
+</main>
+<!-- Footer -->
+<footer class="fixed bottom-0 w-full z-50 flex justify-between items-end px-margin-edge pb-stack-sm bg-transparent docked full-width bg-gradient-to-t from-surface/90 to-transparent flat no shadows md:ml-80 md:w-[calc(100%-20rem)]">
+<p class="font-label-caps text-label-caps text-tertiary">© 214 Compact Era - Calenmark Cartography Guild</p>
+<div class="flex gap-stack-md">
+<a class="font-label-caps text-label-caps text-tertiary-container hover:text-on-tertiary-fixed transition-colors" href="#">Terms of War</a>
+<a class="font-label-caps text-label-caps text-tertiary-container hover:text-on-tertiary-fixed transition-colors" href="#">Empire Privacy</a>
+</div>
+</footer>
+</body></html>

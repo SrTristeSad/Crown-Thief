@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="384" viewBox="0 0 256 384" role="img" aria-labelledby="title desc">
+  <title id="title">Houndar banner source asset</title>
+  <desc id="desc">Houndar, capital Maugrad. Generated source vector with banner, sigil, unit silhouette, and producer marker.</desc>
+  <rect width="256" height="384" fill="#160d08"/>
+  <g id="banner">
+    <path d="M56 24h144v232l-72 52-72-52z" fill="#5a3a1e" stroke="#c8a878" stroke-width="8"/>
+    <rect x="56" y="24" width="144" height="22" fill="#2a1810"/>
+  </g>
+  <g id="sigil">
+    <ellipse cx="128" cy="132" rx="38" ry="28" fill="#c8a878"/>
+    <circle cx="95" cy="102" r="12" fill="#c8a878"/>
+    <circle cx="117" cy="88" r="12" fill="#c8a878"/>
+    <circle cx="139" cy="88" r="12" fill="#c8a878"/>
+    <circle cx="161" cy="102" r="12" fill="#c8a878"/>
+  </g>
+  <g id="unit-silhouette">
+    <path d="M92 218c14-46 40-74 78-80 2 36-10 70-36 100z" fill="#c8a878"/>
+    <path d="M86 226h72" stroke="#2a1810" stroke-width="10"/>
+    <circle cx="160" cy="128" r="16" fill="#c8a878"/>
+  </g>
+  <g id="producer-marker">
+    <rect x="112" y="252" width="32" height="78" rx="6" fill="#c8a878"/>
+    <rect x="92" y="268" width="72" height="12" fill="#2a1810"/>
+    <circle cx="128" cy="244" r="14" fill="#c8a878"/>
+  </g>
+  <text x="128" y="356" text-anchor="middle" font-family="serif" font-size="22" fill="#c8a878">Houndar</text>
+  <text x="128" y="374" text-anchor="middle" font-family="serif" font-size="13" fill="#c8a878">Maugrad</text>
+</svg>

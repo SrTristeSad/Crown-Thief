@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" width="640" height="360" font-family="Georgia, 'Times New Roman', serif">
+  <title>Daorson War-Seat tactical preview</title>
+  <rect width="640" height="360" fill="#7c8b7a"/>
+  <rect x="28" y="36" width="584" height="264" rx="8" fill="#3f4a3a" stroke="#1b2218" stroke-width="4"/>
+  <g fill="#273626" opacity="0.78">
+    <ellipse cx="166" cy="112" rx="78" ry="30"/>
+    <ellipse cx="426" cy="118" rx="88" ry="28"/>
+    <ellipse cx="306" cy="242" rx="114" ry="34"/>
+  </g>
+  <path d="M54,252 C148,220 224,210 304,182 C402,148 498,104 586,72" fill="none" stroke="#c2ad76" stroke-width="13"/>
+  <path d="M48,126 C134,154 206,166 286,172 C396,180 492,218 596,264" fill="none" stroke="#65724f" stroke-width="30" opacity="0.84"/>
+  <g stroke="#d8c8a0" stroke-width="4" stroke-linecap="round">
+    <path d="M284,112 C292,72 348,72 356,112"/>
+    <path d="M268,122 C286,82 354,82 372,122"/>
+    <path d="M244,140 C276,104 364,104 396,140"/>
+  </g>
+  <g fill="#3a1d18" stroke="#d8c8a0" stroke-width="3">
+    <circle cx="320" cy="154" r="34"/>
+    <circle cx="128" cy="238" r="18"/>
+    <circle cx="510" cy="104" r="18"/>
+  </g>
+  <g stroke="#d8c8a0" stroke-width="3">
+    <path d="M238,90 v48"/>
+    <path d="M402,94 v44"/>
+    <path d="M228,98 l28,-16"/>
+    <path d="M412,102 l-28,-18"/>
+  </g>
+  <g fill="#a13b29" opacity="0.92">
+    <path d="M308,122 l12,-26 l12,26 z"/>
+    <path d="M112,220 l9,-18 l9,18 z"/>
+    <path d="M496,86 l9,-18 l9,18 z"/>
+  </g>
+  <text x="320" y="326" text-anchor="middle" font-size="26" font-weight="bold" fill="#f0e0b8" letter-spacing="2">DAORSON WAR-SEAT</text>
+  <text x="320" y="348" text-anchor="middle" font-size="13" fill="#d8c8a0">Mirgath jaw-gate capital in the flooded mire</text>
+</svg>

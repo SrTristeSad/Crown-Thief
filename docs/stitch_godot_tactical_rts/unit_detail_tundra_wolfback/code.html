@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Unit Detail: Tundra Wolfback - Banners of the Eight</title>
+<!-- Google Fonts -->
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Text:wght@400;700&amp;family=Work+Sans:wght@400;600;700&amp;display=swap" rel="stylesheet"/>
+<!-- Material Symbols -->
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<!-- Tailwind CSS -->
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<!-- Tailwind Configuration -->
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "surface-tint": "#eebf7a",
+                        "error-container": "#93000a",
+                        "on-secondary": "#3b2f13",
+                        "on-tertiary": "#2f312e",
+                        "on-surface-variant": "#d3c4b4",
+                        "on-tertiary-container": "#2a2c29",
+                        "surface-container-lowest": "#0e0e0e",
+                        "background": "#131313",
+                        "tertiary-container": "#92938f",
+                        "primary-container": "#b58b4c",
+                        "on-tertiary-fixed": "#1a1c19",
+                        "on-error-container": "#ffdad6",
+                        "surface": "#131313",
+                        "primary-fixed": "#ffddb1",
+                        "primary": "#eebf7a",
+                        "surface-variant": "#353535",
+                        "surface-container-low": "#1b1c1c",
+                        "on-surface": "#e4e2e1",
+                        "on-secondary-container": "#c6b38d",
+                        "inverse-on-surface": "#303030",
+                        "outline": "#9b8f80",
+                        "error": "#ffb4ab",
+                        "surface-container": "#1f2020",
+                        "on-tertiary-fixed-variant": "#454744",
+                        "inverse-primary": "#7b581e",
+                        "surface-bright": "#393939",
+                        "primary-fixed-dim": "#eebf7a",
+                        "on-error": "#690005",
+                        "inverse-surface": "#e4e2e1",
+                        "outline-variant": "#4f4539",
+                        "on-secondary-fixed-variant": "#534527",
+                        "secondary-fixed-dim": "#d8c49d",
+                        "on-primary-container": "#3d2700",
+                        "on-secondary-fixed": "#241a02",
+                        "on-background": "#e4e2e1",
+                        "tertiary-fixed-dim": "#c6c7c2",
+                        "tertiary": "#c6c7c2",
+                        "surface-dim": "#131313",
+                        "secondary-container": "#534527",
+                        "on-primary": "#442b00",
+                        "surface-container-high": "#2a2a2a",
+                        "secondary": "#d8c49d",
+                        "surface-container-highest": "#353535",
+                        "on-primary-fixed-variant": "#604006",
+                        "on-primary-fixed": "#291800",
+                        "secondary-fixed": "#f5e0b7",
+                        "tertiary-fixed": "#e3e3de"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.25rem",
+                        "lg": "0.5rem",
+                        "xl": "0.75rem",
+                        "full": "9999px"
+                    },
+                    "spacing": {
+                        "unit": "4px",
+                        "stack-sm": "8px",
+                        "stack-md": "16px",
+                        "gutter": "24px",
+                        "stack-lg": "32px",
+                        "panel-padding": "16px",
+                        "margin-edge": "40px"
+                    },
+                    "fontFamily": {
+                        "headline-lg-mobile": ["Libre Caslon Text"],
+                        "headline-sm": ["Libre Caslon Text"],
+                        "body-lg": ["Work Sans"],
+                        "body-md": ["Work Sans"],
+                        "label-caps": ["Work Sans"],
+                        "headline-md": ["Libre Caslon Text"],
+                        "headline-lg": ["Libre Caslon Text"]
+                    },
+                    "fontSize": {
+                        "headline-lg-mobile": ["32px", { "lineHeight": "40px", "fontWeight": "700" }],
+                        "headline-sm": ["24px", { "lineHeight": "32px", "fontWeight": "600" }],
+                        "body-lg": ["18px", { "lineHeight": "28px", "fontWeight": "400" }],
+                        "body-md": ["16px", { "lineHeight": "24px", "fontWeight": "400" }],
+                        "label-caps": ["12px", { "lineHeight": "16px", "letterSpacing": "0.1em", "fontWeight": "700" }],
+                        "headline-md": ["32px", { "lineHeight": "40px", "fontWeight": "600" }],
+                        "headline-lg": ["48px", { "lineHeight": "56px", "letterSpacing": "-0.02em", "fontWeight": "700" }]
+                    }
+                }
+            }
+        }
+    </script>
+<style>
+        /* Base styles for Material Icons */
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        /* Custom scrollbar for skeuomorphic feel */
+        ::-webkit-scrollbar {
+            width: 12px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #131313;
+            border-left: 1px solid #4f4539;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #2a2a2a;
+            border: 1px solid #4f4539;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #353535;
+        }
+    </style>
+</head>
+<body class="bg-background text-on-background font-body-md h-screen overflow-hidden selection:bg-primary selection:text-on-primary">
+<!-- TopAppBar Shared Component -->
+<header class="fixed top-0 w-full z-50 bg-surface-container-high dark:bg-surface-container-high shadow-[0_4px_0_0_rgba(0,0,0,0.5)] flex justify-between items-center px-margin-edge h-20 border-b-0 hidden md:flex">
+<!-- Brand Logo -->
+<div class="font-headline-md text-headline-md text-primary tracking-tighter uppercase flex items-center gap-stack-sm">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">swords</span>
+            Banners of the Eight
+        </div>
+<!-- Navigation Links -->
+<nav class="flex items-center gap-stack-lg">
+<a class="text-on-surface-variant font-label-caps hover:text-primary-fixed-dim transition-colors active:translate-y-[1px]" href="#">
+                Factions
+            </a>
+<a class="text-on-surface-variant font-label-caps hover:text-primary-fixed-dim transition-colors active:translate-y-[1px]" href="#">
+                Atlas
+            </a>
+<a class="text-primary border-b-2 border-primary pb-1 font-label-caps hover:text-primary-fixed-dim transition-colors active:translate-y-[1px]" href="#">
+                Armory
+            </a>
+</nav>
+<!-- Trailing Icon Actions -->
+<div class="flex items-center gap-stack-sm text-primary dark:text-primary">
+<button aria-label="settings" class="p-2 hover:bg-surface-bright rounded-full transition-colors active:translate-y-[1px]">
+<span class="material-symbols-outlined">settings</span>
+</button>
+<button aria-label="help" class="p-2 hover:bg-surface-bright rounded-full transition-colors active:translate-y-[1px]">
+<span class="material-symbols-outlined">help</span>
+</button>
+</div>
+</header>
+<!-- SideNavBar Shared Component -->
+<nav class="fixed left-0 top-20 h-[calc(100vh-80px)] w-64 bg-surface-container dark:bg-surface-container shadow-[4px_0_0_0_rgba(0,0,0,0.4)] flex flex-col border-r border-outline-variant z-40 hidden md:flex">
+<!-- Header Info -->
+<div class="p-gutter border-b border-outline-variant mb-stack-sm">
+<div class="flex items-center gap-stack-md mb-stack-md">
+<div class="w-12 h-12 rounded bg-surface-container-highest border border-outline shadow-inner flex items-center justify-center overflow-hidden shrink-0">
+<img alt="Faction Crest" class="w-full h-full object-cover opacity-80 mix-blend-luminosity" data-alt="A macro shot of a weathered, heavy iron faction crest resting on a dark, scratched oak table. The crest features a stylized wolf head roaring, deeply embossed into the thick metal. The lighting is low and moody, emphasizing the physical textures of the rusted iron and the grain of the wood beneath it, fitting a dark medieval tactical game UI." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCoJFgbnOax96dLKDgrPMrv1Ac5qov3cqhQQg-AaoI7LmgsjzrIRdqz8BNhf377DYUpmYRnaU9r6yYIBe5L3uFxSwvilkFx6DIpb1GY6yOqRIcyZ5by-2OMeJYMLShyWJHs0u8rdABOnxb839ogdLQ9JoFFYfR2gv_KPK4jD1vgJRjDl1Zp6eJaOi5dCZSjeAbG78nSJE1pDhEWHgqRMGCm7M9tT2yepLDmwiH4zvkymi3eV8_QWpylduJgBxTwnJ041Msa2F9Qx1Q"/>
+</div>
+<div>
+<h2 class="font-headline-sm text-headline-sm text-on-surface leading-none mb-1">Briefing Room</h2>
+<p class="font-label-caps text-label-caps text-primary">Strategist Command</p>
+</div>
+</div>
+<button class="w-full bg-surface-container-high border border-outline text-on-surface font-label-caps text-label-caps py-2 px-4 shadow-[0_2px_4px_rgba(0,0,0,0.5)] hover:bg-surface-bright active:translate-y-[1px] transition-all flex items-center justify-center gap-2">
+<span class="material-symbols-outlined text-[18px]">swords</span>
+                Deploy Forces
+            </button>
+</div>
+<!-- Tabs -->
+<div class="flex flex-col gap-1 px-2">
+<a class="text-on-surface-variant p-panel-padding flex items-center gap-stack-sm hover:bg-surface-bright hover:text-on-surface active:scale-[0.98] transition-all font-body-md text-body-md rounded" href="#">
+<span class="material-symbols-outlined">book</span>
+                Lore
+            </a>
+<a class="bg-secondary-container text-on-secondary-container rounded-none border-l-4 border-primary p-panel-padding flex items-center gap-stack-sm active:scale-[0.98] transition-all font-body-md text-body-md shadow-inner" href="#">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">group</span>
+                Units
+            </a>
+<a class="text-on-surface-variant p-panel-padding flex items-center gap-stack-sm hover:bg-surface-bright hover:text-on-surface active:scale-[0.98] transition-all font-body-md text-body-md rounded" href="#">
+<span class="material-symbols-outlined">fort</span>
+                Structures
+            </a>
+<a class="text-on-surface-variant p-panel-padding flex items-center gap-stack-sm hover:bg-surface-bright hover:text-on-surface active:scale-[0.98] transition-all font-body-md text-body-md rounded" href="#">
+<span class="material-symbols-outlined">strategy</span>
+                Tactics
+            </a>
+<a class="text-on-surface-variant p-panel-padding flex items-center gap-stack-sm hover:bg-surface-bright hover:text-on-surface active:scale-[0.98] transition-all font-body-md text-body-md rounded" href="#">
+<span class="material-symbols-outlined">history</span>
+                History
+            </a>
+</div>
+</nav>
+<!-- Main Content Canvas -->
+<main class="md:ml-64 md:mt-20 h-[calc(100vh-80px)] w-full overflow-y-auto bg-surface p-margin-edge relative">
+<!-- Background Atmospheric Texture (Skeuomorphic Table surface hint) -->
+<div class="absolute inset-0 opacity-10 pointer-events-none mix-blend-overlay" style="background-image: radial-gradient(circle at center, #353535 0%, #131313 100%);"></div>
+<div class="max-w-6xl mx-auto relative z-10 flex flex-col gap-gutter">
+<!-- Breadcrumb & Top Context Banner -->
+<div class="flex items-center justify-between pb-stack-sm border-b border-outline-variant">
+<div class="flex items-center gap-2 text-on-surface-variant font-label-caps text-label-caps">
+<span>Granmar</span>
+<span class="material-symbols-outlined text-[14px]">chevron_right</span>
+<span class="text-primary">Heavy Cavalry Roster</span>
+</div>
+<div class="flex items-center gap-2 bg-surface-container-high px-3 py-1 border border-outline rounded-sm shadow-sm">
+<span class="material-symbols-outlined text-secondary text-[18px]">military_tech</span>
+<span class="font-label-caps text-label-caps text-secondary">Tier 2 Unlock</span>
+</div>
+</div>
+<!-- Main Bento Grid Layout -->
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter">
+<!-- Left Column: Hero & Lore (Spans 8 cols) -->
+<div class="lg:col-span-8 flex flex-col gap-gutter">
+<!-- Hero Image Card (The Slab) -->
+<div class="bg-surface-container border border-outline-variant p-2 shadow-lg relative group">
+<!-- Decorative corners -->
+<div class="absolute top-0 left-0 w-3 h-3 border-t-2 border-l-2 border-outline m-1"></div>
+<div class="absolute top-0 right-0 w-3 h-3 border-t-2 border-r-2 border-outline m-1"></div>
+<div class="absolute bottom-0 left-0 w-3 h-3 border-b-2 border-l-2 border-outline m-1"></div>
+<div class="absolute bottom-0 right-0 w-3 h-3 border-b-2 border-r-2 border-outline m-1"></div>
+<div class="aspect-video w-full relative overflow-hidden bg-surface-container-lowest border border-surface-container-highest">
+<img alt="Tundra Wolfback Mount" class="w-full h-full object-cover mix-blend-luminosity opacity-90 transition-transform duration-700 group-hover:scale-105" data-alt="A highly detailed, cinematic digital painting of a massive, heavy-set grey Tundra Wolf mount standing in a dark, snowy environment. The wolf is adorned with thick, hammered iron armor plates and a wide runic collar that glows faintly with an icy, crystalline blue light. The lighting is dramatic, emphasizing the coarse texture of the fur and the physical weight of the iron gear against a bleak, atmospheric blizzard background. The visual tone matches a grounded, gritty medieval-fantasy RTS game." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCXvKUxmkMmhQkilfNExQfge8SPunoh6pKWWENntcoY64UE7BbeCZAFXAh5BaanJ5dVOXpEEZhGGdQlvlmvjONzcCzQYrA3BnpbXOpm_IEAF0QVElZxo6AUREUHdpBxy-nFS1yn6EwxV4w9hkzhePYhyX_HdNFATojuxAQl734CD4-eLBeGtz03F7ztVICmMwjbkrHsJFCtMJXB3PYn2MrkA0ZKm8mbL5e55Jh5AlhZTNQYhh6ar3mPrcnngFytcfuhVuHh_8KQSPI"/>
+<!-- Vignette overlay -->
+<div class="absolute inset-0 shadow-[inset_0_0_80px_rgba(19,19,19,0.9)] pointer-events-none"></div>
+<!-- Title Overlay -->
+<div class="absolute bottom-0 left-0 w-full p-margin-edge bg-gradient-to-t from-background to-transparent flex items-end justify-between">
+<div>
+<h1 class="font-headline-lg text-headline-lg text-on-surface mb-1 text-shadow-md">Tundra Wolfback</h1>
+<p class="font-body-lg text-body-lg text-on-surface-variant flex items-center gap-2">
+<span class="w-2 h-2 bg-primary rounded-full shadow-[0_0_8px_rgba(238,191,122,0.6)]"></span>
+                                        Slow Heavy Cavalry
+                                    </p>
+</div>
+</div>
+</div>
+</div>
+<!-- Lore & Description Panel -->
+<div class="bg-surface-container-high border-t-4 border-outline p-panel-padding shadow-md flex gap-stack-md">
+<div class="w-10 flex flex-col items-center">
+<span class="material-symbols-outlined text-primary text-[32px] mb-2" style="font-variation-settings: 'FILL' 1;">menu_book</span>
+<div class="w-px h-full bg-outline-variant"></div>
+</div>
+<div class="flex-1">
+<h3 class="font-headline-sm text-headline-sm text-on-surface mb-stack-sm">Beasts of the Glacial Wastes</h3>
+<p class="font-body-md text-body-md text-on-surface-variant leading-relaxed mb-4">
+                                Bred for endurance rather than swiftness, the Tundra Wolfbacks form the crushing vanguard of the Granmar. Their massive frames are clad in thick iron, making them nearly impervious to light skirmisher fire. While they lack the charging speed of traditional equine cavalry, the sheer mass of the beasts allows them to trample infantry lines with terrifying inevitability.
+                            </p>
+<p class="font-body-md text-body-md text-on-surface-variant leading-relaxed">
+                                The signature element of these mounts is the Runic Collar, forged in the deep ice forges. Upon impact, the stored kinetic energy releases a wave of absolute zero, instantly solidifying the air and halting enemy retaliation.
+                            </p>
+</div>
+</div>
+</div>
+<!-- Right Column: Combat Stats & Abilities (Spans 4 cols) -->
+<div class="lg:col-span-4 flex flex-col gap-gutter">
+<!-- Core Stats Slab -->
+<div class="bg-surface-container border border-outline shadow-[0_8px_0_0_rgba(0,0,0,0.6)] p-panel-padding relative">
+<!-- Simulated nail heads -->
+<div class="absolute top-2 left-2 w-1.5 h-1.5 rounded-full bg-outline shadow-inner"></div>
+<div class="absolute top-2 right-2 w-1.5 h-1.5 rounded-full bg-outline shadow-inner"></div>
+<div class="flex items-center gap-2 mb-stack-md border-b border-outline-variant pb-2">
+<span class="material-symbols-outlined text-on-surface">bar_chart</span>
+<h3 class="font-headline-sm text-headline-sm text-on-surface uppercase tracking-wider">Combat Metrics</h3>
+</div>
+<div class="grid grid-cols-2 gap-stack-sm">
+<!-- Stat Slot 1 -->
+<div class="bg-surface-container-lowest p-3 border border-surface-container-highest shadow-inner flex flex-col">
+<span class="font-label-caps text-label-caps text-on-surface-variant mb-1 flex items-center gap-1">
+<span class="material-symbols-outlined text-[14px]">favorite</span> Health
+                                </span>
+<span class="font-headline-md text-headline-md text-on-surface">850</span>
+</div>
+<!-- Stat Slot 2 -->
+<div class="bg-surface-container-lowest p-3 border border-surface-container-highest shadow-inner flex flex-col">
+<span class="font-label-caps text-label-caps text-on-surface-variant mb-1 flex items-center gap-1">
+<span class="material-symbols-outlined text-[14px]">shield</span> Armor
+                                </span>
+<span class="font-headline-md text-headline-md text-primary">Heavy</span>
+</div>
+<!-- Stat Slot 3 -->
+<div class="bg-surface-container-lowest p-3 border border-surface-container-highest shadow-inner flex flex-col">
+<span class="font-label-caps text-label-caps text-on-surface-variant mb-1 flex items-center gap-1">
+<span class="material-symbols-outlined text-[14px]">speed</span> Speed
+                                </span>
+<span class="font-headline-md text-headline-md text-error">Slow</span>
+</div>
+<!-- Stat Slot 4 -->
+<div class="bg-surface-container-lowest p-3 border border-surface-container-highest shadow-inner flex flex-col">
+<span class="font-label-caps text-label-caps text-on-surface-variant mb-1 flex items-center gap-1">
+<span class="material-symbols-outlined text-[14px]">swords</span> Damage
+                                </span>
+<span class="font-headline-md text-headline-md text-on-surface">45</span>
+</div>
+</div>
+</div>
+<!-- Signature Ability Seal -->
+<div class="bg-surface-container-high border border-outline relative p-panel-padding shadow-md mt-2">
+<!-- Critical Highlight Element -->
+<div class="absolute -top-4 -left-4 w-12 h-12 bg-surface border-2 border-primary rounded-full flex items-center justify-center shadow-lg z-10">
+<span class="material-symbols-outlined text-primary text-[24px]" style="font-variation-settings: 'FILL' 1;">ac_unit</span>
+</div>
+<div class="ml-6">
+<h4 class="font-headline-sm text-headline-sm text-primary mb-1">Freeze-on-Hit</h4>
+<p class="font-label-caps text-label-caps text-on-surface mb-stack-sm bg-surface-container-lowest inline-block px-2 py-1 rounded-sm border border-outline-variant">Passive Combat Trait</p>
+<div class="bg-surface-container-lowest shadow-inner border border-surface-container p-3 text-body-md font-body-md text-on-surface-variant leading-snug">
+                                Every successive attack from the Tundra Wolfback discharges arcane frost. The impact guarantees a <strong class="text-on-surface font-bold">200ms Hard Stun</strong>, completely interrupting enemy attack animations and movement. Highly effective at locking down elite infantry.
+                            </div>
+</div>
+</div>
+<!-- Requisition Action (The Button) -->
+<button class="mt-auto w-full bg-surface-container border-2 border-outline hover:border-primary text-primary font-headline-sm text-headline-sm py-4 shadow-[0_4px_0_0_#4f4539] active:translate-y-[4px] active:shadow-none transition-all flex items-center justify-center gap-2 group">
+<span class="material-symbols-outlined group-hover:scale-110 transition-transform">add_circle</span>
+                        Add to Battalion
+                    </button>
+</div>
+</div>
+<!-- Bottom spacing buffer -->
+<div class="h-8 w-full"></div>
+</div>
+</main>
+</body></html>

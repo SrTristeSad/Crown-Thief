@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Faction Detail - Dardanor - In-Game UI</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Text:wght@400;700&amp;family=Work+Sans:wght@400;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        cobalt: "#3b6db4",
+                        ivory: "#e8e6da",
+                        steel: "#a8b0bc",
+                        "dark-overlay": "rgba(10, 15, 20, 0.85)",
+                        "panel-bg": "rgba(20, 25, 30, 0.75)",
+                    },
+                    fontFamily: {
+                        "headline-lg-mobile": ["Libre Caslon Text"],
+                        "body-lg": ["Work Sans"],
+                        "label-caps": ["Work Sans"],
+                        "headline-sm": ["Libre Caslon Text"],
+                        "body-md": ["Work Sans"],
+                        "headline-md": ["Libre Caslon Text"],
+                        "headline-lg": ["Libre Caslon Text"]
+                    },
+                    boxShadow: {
+                        'neon-cobalt': '0 0 10px rgba(59, 109, 180, 0.5), inset 0 0 5px rgba(59, 109, 180, 0.3)',
+                    }
+                }
+            }
+        }
+    </script>
+<style>
+        body {
+            background-color: #05080c;
+            color: theme('colors.ivory');
+            background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuB5eILM0qvEn2Mi53bE3_TNqx_7p3NPQzIfGj3zkKREVd3ENf5Tr9z_nDzlMLxTF8RWI7Ca72QiIK-CYJ2It-fLLjQSL5flCvvt4qDXDSkUoamoZ7SFmIAPDsiXv9tHmcAH5caeLrutIZgSnEWFFCLGqW-WdV_W2CGFRBxjwot1inzu7LbW50IV3HlgdOyOaK8Sy5h1-X1jV2cT-WWRkvUz9zLJr1F5FVDrUBwlHHqdJQ-XVk8nDrH-6TfgiN4QWuS3SokyV_m0EwE');
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+            background-blend-mode: overlay;
+        }
+
+        .glass-panel {
+            background: theme('colors.panel-bg');
+            backdrop-filter: blur(8px);
+            border: 1px solid theme('colors.steel');
+            box-shadow: 0 4px 30px rgba(0, 0, 0, 0.5);
+        }
+
+        .cobalt-accent {
+            border-color: theme('colors.cobalt');
+            box-shadow: theme('boxShadow.neon-cobalt');
+        }
+
+        .material-symbols-outlined { font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24; }
+
+        /* Custom scrollbar for webkit */
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: rgba(0,0,0,0.2);
+        }
+        ::-webkit-scrollbar-thumb {
+            background: theme('colors.steel');
+            border-radius: 3px;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex antialiased overflow-hidden selection:bg-cobalt selection:text-ivory">
+<!-- Ambient Dark Overlay over background image -->
+<div class="fixed inset-0 bg-dark-overlay z-0 pointer-events-none"></div>
+<!-- Main In-Game Dashboard Container -->
+<main class="relative z-10 w-full h-screen flex flex-col p-6 gap-6 max-w-[1600px] mx-auto">
+<!-- Header / Faction Identity -->
+<header class="flex justify-between items-center glass-panel p-4 rounded-lg border-b-2 cobalt-accent">
+<div class="flex items-center gap-6">
+<!-- Faction Sigil -->
+<div class="w-16 h-20 bg-cobalt flex items-center justify-center border-2 border-ivory transform relative">
+<span class="material-symbols-outlined text-4xl text-ivory">shield</span>
+<!-- Banner Tails -->
+<div class="absolute -bottom-4 left-0 w-full flex">
+<div class="w-1/2 h-6 bg-[#0a0f14] border-r-2 border-t-2 border-ivory transform rotate-45 origin-bottom-left"></div>
+<div class="w-1/2 h-6 bg-[#0a0f14] border-l-2 border-t-2 border-ivory transform -rotate-45 origin-bottom-right"></div>
+</div>
+</div>
+<div>
+<h1 class="font-headline-lg text-4xl text-ivory tracking-wider uppercase drop-shadow-md">Dardanor</h1>
+<p class="font-body-md text-steel mt-1">Dardanor • Defensive Bulwark</p>
+</div>
+</div>
+<!-- Global Stats / Resources (Placeholder for game UI) -->
+<div class="hidden lg:flex gap-8 text-sm font-label-caps tracking-widest text-steel">
+<div class="flex flex-col items-end">
+<span>Command Difficulty</span>
+<span class="text-ivory font-bold flex items-center gap-1">
+<div class="w-16 h-2 bg-gray-700 rounded-full mt-1 overflow-hidden">
+<div class="w-1/3 h-full bg-cobalt"></div>
+</div>
+<span class="ml-2 text-xs">LOW</span>
+</span>
+</div>
+<div class="flex flex-col items-end">
+<span>Strategic Focus</span>
+<span class="text-ivory font-bold mt-1">Defense &amp; Formation</span>
+</div>
+</div>
+<button class="md:hidden text-ivory p-2 rounded hover:bg-white/10 transition">
+<span class="material-symbols-outlined">menu</span>
+</button>
+</header>
+<!-- Main Content Layout -->
+<div class="flex-1 flex flex-col md:flex-row gap-6 overflow-hidden">
+<!-- Left Column: Lore & Strategy Briefing -->
+<aside class="w-full md:w-1/3 lg:w-1/4 flex flex-col gap-6 overflow-y-auto pr-2 pb-6 custom-scrollbar">
+<!-- Lore Panel -->
+<div class="glass-panel p-5 rounded-lg flex flex-col">
+<h2 class="font-headline-sm text-xl text-ivory border-b border-steel/30 pb-2 mb-3 flex items-center gap-2">
+<span class="material-symbols-outlined text-cobalt">auto_stories</span>
+                        Briefing
+                    </h2>
+<p class="font-body-md text-sm text-steel leading-relaxed">
+                        Founded by seven coastal cities after the Old Crown collapsed, the Dardanor relies on massed infantry and impenetrable shield walls. They are a disciplined civic federation that values structure above all else. Their armies are slow to maneuver but nearly impossible to break once entrenched, utilizing heavy plate armor and coordinated longbow volleys to grind down opposition.
+                    </p>
+</div>
+<!-- Tactical Hook Panel -->
+<div class="glass-panel p-5 rounded-lg border-l-4 cobalt-accent flex flex-col bg-gradient-to-r from-cobalt/20 to-transparent">
+<h3 class="font-label-caps text-xs text-cobalt uppercase tracking-widest mb-1">Tactical Hook</h3>
+<h4 class="font-headline-sm text-lg text-ivory mb-2">Banner Discipline</h4>
+<p class="font-body-md text-sm text-steel">
+                        Units in close formation receive <strong class="text-ivory">+10% armor</strong> for nearby allied units. Maintain the line to maximize survivability.
+                    </p>
+</div>
+<!-- Deploy Action (moved to side for better tactical view) -->
+<div class="mt-auto pt-4">
+<button class="w-full bg-cobalt text-ivory font-headline-sm text-xl py-4 rounded-lg shadow-[0_0_15px_rgba(59,109,180,0.4)] hover:bg-blue-600 active:scale-[0.98] transition-all flex justify-center items-center gap-3 border border-blue-400">
+<span class="material-symbols-outlined text-2xl">military_tech</span>
+                        Deploy Faction
+                    </button>
+</div>
+</aside>
+<!-- Right Column: Roster & Assets Grid -->
+<section class="flex-1 flex flex-col overflow-y-auto pr-2 pb-6 custom-scrollbar">
+<div class="grid grid-cols-1 xl:grid-cols-2 gap-6">
+<!-- Heroes Section -->
+<div class="glass-panel p-5 rounded-lg col-span-1 xl:col-span-2">
+<h2 class="font-headline-sm text-xl text-ivory border-b border-steel/30 pb-2 mb-4 flex items-center gap-2">
+<span class="material-symbols-outlined text-cobalt">military_tech</span>
+                            Command Staff
+                        </h2>
+<div class="grid grid-cols-2 sm:grid-cols-4 gap-4">
+<!-- Hero Cards -->
+<div class="bg-black/40 border border-steel/50 rounded p-3 flex items-center gap-3 hover:border-cobalt transition-colors cursor-pointer group">
+<div class="w-10 h-10 rounded-full bg-cobalt/20 border border-cobalt flex items-center justify-center overflow-hidden">
+<span class="material-symbols-outlined text-cobalt group-hover:scale-110 transition-transform">person</span>
+</div>
+<div>
+<div class="text-xs text-steel font-label-caps">Hero</div>
+<div class="text-sm font-bold text-ivory truncate">Pup-Lance Orin</div>
+</div>
+</div>
+<div class="bg-black/40 border border-steel/50 rounded p-3 flex items-center gap-3 hover:border-cobalt transition-colors cursor-pointer group">
+<div class="w-10 h-10 rounded-full bg-cobalt/20 border border-cobalt flex items-center justify-center overflow-hidden">
+<img alt="Aelric" class="w-full h-full object-cover opacity-80" src="https://lh3.googleusercontent.com/aida-public/AB6AXuACoiG4hkUAMIQ0cFK39a00Q7eqw6J5VmK0s8efV3LqFiYZWdOuQuujhQOfU7rZQgsuwIB-ixoWf3ajtrxZgOsQxF6GZqHX93rGEy6qrYPHwg1HFTbdViknLwmpLPAs22hgXBbVzjcWqYQTNLflx2MYLlRauxdgIMmDSw6iTgUyt0lJmbxySAsBllvYyajzXX4UWtrCEP0cMnU_TqeXdVa_hmkz-BPZYbXdK0cE44nyRIlA3fqcAKPJfoiprdpTaPJRWaBIoSZhycY"/>
+</div>
+<div>
+<div class="text-xs text-steel font-label-caps">Hero</div>
+<div class="text-sm font-bold text-ivory truncate">Capt-Lt Aelric</div>
+</div>
+</div>
+<div class="bg-black/40 border border-steel/50 rounded p-3 flex items-center gap-3 hover:border-cobalt transition-colors cursor-pointer group">
+<div class="w-10 h-10 rounded-full bg-cobalt/20 border border-cobalt flex items-center justify-center overflow-hidden">
+<span class="material-symbols-outlined text-cobalt group-hover:scale-110 transition-transform">person</span>
+</div>
+<div>
+<div class="text-xs text-steel font-label-caps">Hero</div>
+<div class="text-sm font-bold text-ivory truncate">Marshal Theoda</div>
+</div>
+</div>
+<div class="bg-black/40 border border-steel/50 rounded p-3 flex items-center gap-3 hover:border-cobalt transition-colors cursor-pointer group">
+<div class="w-10 h-10 rounded-full bg-cobalt/20 border border-cobalt flex items-center justify-center overflow-hidden">
+<span class="material-symbols-outlined text-cobalt group-hover:scale-110 transition-transform">person</span>
+</div>
+<div>
+<div class="text-xs text-steel font-label-caps">Hero</div>
+<div class="text-sm font-bold text-ivory truncate">Grand Cmdr Bevan</div>
+</div>
+</div>
+</div>
+</div>
+<!-- Units Section -->
+<div class="glass-panel p-5 rounded-lg flex flex-col">
+<h2 class="font-headline-sm text-xl text-ivory border-b border-steel/30 pb-2 mb-4 flex items-center gap-2">
+<span class="material-symbols-outlined text-cobalt">swords</span>
+                            Forces
+                        </h2>
+<div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
+<!-- Unit items -->
+<div class="bg-black/50 border border-steel/30 p-2 flex flex-col items-center justify-center gap-2 hover:bg-black/70 hover:border-steel transition-colors cursor-pointer group rounded h-24">
+<span class="material-symbols-outlined text-steel text-2xl group-hover:text-ivory transition-colors">construction</span>
+<div class="text-center">
+<div class="text-[10px] text-steel uppercase tracking-wide">Builder</div>
+<div class="text-sm text-ivory font-semibold">Mason</div>
+</div>
+</div>
+<div class="bg-black/50 border border-steel/30 p-2 flex flex-col items-center justify-center gap-2 hover:bg-black/70 hover:border-steel transition-colors cursor-pointer group rounded h-24">
+<span class="material-symbols-outlined text-steel text-2xl group-hover:text-ivory transition-colors">shield</span>
+<div class="text-center">
+<div class="text-[10px] text-steel uppercase tracking-wide">Melee</div>
+<div class="text-sm text-ivory font-semibold">Footguard</div>
+</div>
+</div>
+<div class="bg-black/50 border border-steel/30 p-2 flex flex-col items-center justify-center gap-2 hover:bg-black/70 hover:border-steel transition-colors cursor-pointer group rounded h-24">
+<span class="material-symbols-outlined text-steel text-2xl group-hover:text-ivory transition-colors">sports_martial_arts</span>
+<div class="text-center">
+<div class="text-[10px] text-steel uppercase tracking-wide">Ranged</div>
+<div class="text-sm text-ivory font-semibold">Longbow Marshal</div>
+</div>
+</div>
+<div class="bg-black/50 border border-steel/30 p-2 flex flex-col items-center justify-center gap-2 hover:bg-black/70 hover:border-steel transition-colors cursor-pointer group rounded h-24">
+<span class="material-symbols-outlined text-steel text-2xl group-hover:text-ivory transition-colors">cruelty_free</span>
+<div class="text-center">
+<div class="text-[10px] text-steel uppercase tracking-wide">Cavalry</div>
+<div class="text-sm text-ivory font-semibold">Lance Knight</div>
+</div>
+</div>
+<!-- Signature Unit -->
+<div class="col-span-2 sm:col-span-2 bg-gradient-to-t from-cobalt/30 to-black/50 border border-cobalt p-2 flex flex-row items-center gap-4 hover:brightness-110 transition-all cursor-pointer rounded h-24 relative overflow-hidden">
+<div class="absolute inset-0 z-0">
+<img alt="Sunward Templar" class="w-full h-full object-cover opacity-40 mix-blend-screen" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAZn2GYWA0XfJNaZUg6qhy80BXkTZ_tyqFq0boqL5cwPVgpOfBEoI6Z3OGFsWLdSz3EnfVcR2qVD5jGIvctTyxLcTgWazQiIRF5H30cFy0RvdID6P3UZ_0m3wLtPvRkigRTfpuxydNvO_bU8xrP2hK_0wbIvOMsKpQ9hSU1VXIK5js1Yio3Aol-lDOWeNwJvMh-n2HsEhUL1c3Zc_ZasfuCRZWGDUqjvTDdZy0Otw8oButpaD2F1NQV4w8w7A5btwA9MjRr3AcVoDM"/>
+</div>
+<div class="relative z-10 w-12 h-12 bg-cobalt/50 border border-cobalt rounded flex flex-shrink-0 items-center justify-center ml-2">
+<span class="material-symbols-outlined text-ivory">star</span>
+</div>
+<div class="relative z-10">
+<div class="text-[10px] text-cobalt uppercase tracking-wide font-bold">Signature Unit</div>
+<div class="text-lg text-ivory font-bold">Sunward Templar</div>
+</div>
+</div>
+</div>
+</div>
+<!-- Buildings Section -->
+<div class="glass-panel p-5 rounded-lg flex flex-col">
+<h2 class="font-headline-sm text-xl text-ivory border-b border-steel/30 pb-2 mb-4 flex items-center gap-2">
+<span class="material-symbols-outlined text-cobalt">fort</span>
+                            Structures
+                        </h2>
+<ul class="space-y-2">
+<li class="flex items-center justify-between border-b border-steel/10 pb-1">
+<span class="text-sm text-ivory flex items-center gap-2"><span class="material-symbols-outlined text-steel text-sm">home</span>Keep</span>
+</li>
+<li class="flex items-center justify-between border-b border-steel/10 pb-1">
+<span class="text-sm text-ivory flex items-center gap-2"><span class="material-symbols-outlined text-steel text-sm">agriculture</span>Farm</span>
+</li>
+<li class="flex items-center justify-between border-b border-steel/10 pb-1">
+<span class="text-sm text-ivory flex items-center gap-2"><span class="material-symbols-outlined text-steel text-sm">hardware</span>Mine</span>
+</li>
+<li class="flex items-center justify-between border-b border-steel/10 pb-1">
+<span class="text-sm text-ivory flex items-center gap-2"><span class="material-symbols-outlined text-steel text-sm">gite</span>Barracks</span>
+</li>
+<li class="flex items-center justify-between border-b border-steel/10 pb-1">
+<span class="text-sm text-cobalt font-bold flex items-center gap-2"><span class="material-symbols-outlined text-cobalt text-sm">church</span>Sanctified Barracks</span>
+</li>
+<li class="flex items-center justify-between border-b border-steel/10 pb-1">
+<span class="text-sm text-ivory flex items-center gap-2"><span class="material-symbols-outlined text-steel text-sm">architecture</span>Archery</span>
+</li>
+<li class="flex items-center justify-between border-b border-steel/10 pb-1">
+<span class="text-sm text-ivory flex items-center gap-2"><span class="material-symbols-outlined text-steel text-sm">stadium</span>Stable</span>
+</li>
+<li class="flex items-center justify-between pb-1">
+<span class="text-sm text-ivory flex items-center gap-2"><span class="material-symbols-outlined text-steel text-sm">visibility</span>Watchtower</span>
+</li>
+</ul>
+</div>
+</div>
+</section>
+</div>
+</main>
+</body></html>

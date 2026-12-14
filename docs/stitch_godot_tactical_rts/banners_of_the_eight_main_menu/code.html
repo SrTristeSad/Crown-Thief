@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Banners of the Eight - Main Menu</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Text:ital,wght@0,400;0,700;1,400&amp;family=Work+Sans:wght@400;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "tertiary-container": "#92938f",
+                        "primary-container": "#b58b4c",
+                        "on-tertiary-fixed": "#1a1c19",
+                        "on-error-container": "#ffdad6",
+                        "primary-fixed": "#ffddb1",
+                        "surface": "#131313",
+                        "primary": "#eebf7a",
+                        "surface-container-low": "#1b1c1c",
+                        "surface-variant": "#353535",
+                        "on-surface": "#e4e2e1",
+                        "on-secondary-container": "#c6b38d",
+                        "inverse-on-surface": "#303030",
+                        "error": "#ffb4ab",
+                        "outline": "#9b8f80",
+                        "surface-tint": "#eebf7a",
+                        "on-secondary": "#3b2f13",
+                        "error-container": "#93000a",
+                        "on-tertiary": "#2f312e",
+                        "on-surface-variant": "#d3c4b4",
+                        "on-tertiary-container": "#2a2c29",
+                        "surface-container-lowest": "#0e0e0e",
+                        "background": "#131313",
+                        "tertiary": "#c6c7c2",
+                        "tertiary-fixed-dim": "#c6c7c2",
+                        "on-primary": "#442b00",
+                        "secondary-container": "#534527",
+                        "surface-dim": "#131313",
+                        "surface-container-highest": "#353535",
+                        "secondary": "#d8c49d",
+                        "surface-container-high": "#2a2a2a",
+                        "on-primary-fixed": "#291800",
+                        "on-primary-fixed-variant": "#604006",
+                        "tertiary-fixed": "#e3e3de",
+                        "secondary-fixed": "#f5e0b7",
+                        "surface-container": "#1f2020",
+                        "surface-bright": "#393939",
+                        "primary-fixed-dim": "#eebf7a",
+                        "inverse-primary": "#7b581e",
+                        "on-tertiary-fixed-variant": "#454744",
+                        "outline-variant": "#4f4539",
+                        "inverse-surface": "#e4e2e1",
+                        "on-error": "#690005",
+                        "secondary-fixed-dim": "#d8c49d",
+                        "on-secondary-fixed-variant": "#534527",
+                        "on-primary-container": "#3d2700",
+                        "on-background": "#e4e2e1",
+                        "on-secondary-fixed": "#241a02"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.25rem",
+                        "lg": "0.5rem",
+                        "xl": "0.75rem",
+                        "full": "9999px"
+                    },
+                    "spacing": {
+                        "gutter": "24px",
+                        "stack-md": "16px",
+                        "stack-sm": "8px",
+                        "unit": "4px",
+                        "panel-padding": "16px",
+                        "margin-edge": "40px",
+                        "stack-lg": "32px"
+                    },
+                    "fontFamily": {
+                        "body-lg": ["Work Sans"],
+                        "body-md": ["Work Sans"],
+                        "headline-lg": ["Libre Caslon Text"],
+                        "label-caps": ["Work Sans"],
+                        "headline-md": ["Libre Caslon Text"],
+                        "headline-lg-mobile": ["Libre Caslon Text"],
+                        "headline-sm": ["Libre Caslon Text"]
+                    },
+                    "fontSize": {
+                        "body-lg": ["18px", {"lineHeight": "28px", "fontWeight": "400"}],
+                        "body-md": ["16px", {"lineHeight": "24px", "fontWeight": "400"}],
+                        "headline-lg": ["48px", {"lineHeight": "56px", "letterSpacing": "-0.02em", "fontWeight": "700"}],
+                        "label-caps": ["12px", {"lineHeight": "16px", "letterSpacing": "0.1em", "fontWeight": "700"}],
+                        "headline-md": ["32px", {"lineHeight": "40px", "fontWeight": "600"}],
+                        "headline-lg-mobile": ["32px", {"lineHeight": "40px", "fontWeight": "700"}],
+                        "headline-sm": ["24px", {"lineHeight": "32px", "fontWeight": "600"}]
+                    }
+                }
+            }
+        }
+    </script>
+<style>
+        .texture-overlay {
+            background-image: url('data:image/svg+xml;utf8,<svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg"><filter id="noiseFilter"><feTurbulence type="fractalNoise" baseFrequency="0.65" numOctaves="3" stitchTiles="stitch"/></filter><rect width="100%" height="100%" filter="url(%23noiseFilter)" opacity="0.05"/></svg>');
+            pointer-events: none;
+        }
+        .wood-panel {
+            background: linear-gradient(180deg, #1f2020 0%, #131313 100%);
+            border: 2px solid #4f4539;
+            box-shadow: inset 0 1px 0 rgba(255,255,255,0.05), 0 10px 15px -3px rgba(0, 0, 0, 0.8), 0 4px 6px -2px rgba(0, 0, 0, 0.5);
+        }
+        .brass-accent {
+            background: linear-gradient(135deg, #eebf7a 0%, #b58b4c 50%, #7b581e 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .main-button-hover {
+            transition: all 0.2s ease-out;
+        }
+        .main-button-hover:hover {
+            border-color: #eebf7a;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(238, 191, 122, 0.15), inset 0 0 20px rgba(238, 191, 122, 0.05);
+        }
+        .main-button-hover:active {
+            transform: translateY(1px);
+            box-shadow: none;
+            border-color: #9b8f80;
+        }
+        .fog-of-war {
+            background: radial-gradient(circle at center, transparent 20%, #131313 90%);
+        }
+    </style>
+</head>
+<body class="bg-background text-on-surface h-screen w-screen overflow-hidden flex flex-col relative font-body-md">
+<!-- Background Map Image -->
+<div class="absolute inset-0 z-0">
+<div class="w-full h-full bg-cover bg-center" data-alt="A highly detailed, vintage-style cartographic map of a medieval fantasy continent spread across a war table. The map is drawn on aged parchment with intricate topographical lines, mountain ranges, and faint heraldic symbols. The lighting is dramatic and moody, simulating flickering candlelight catching the textures of the parchment and casting deep shadows around the edges, creating a dark, grounded, and immersive atmosphere." style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuCFZJwWKo-sO2akND3F6M-xH_EiYZ_b-0bPOCGvcp0Wo5RHW-jOOE9N0XO4QeNhlKxz6oGJJqa3x1JroM8ooatrEodevubiNad9pspBvBRIXxZUkfY2Ko6j3Mel3f7asxmtuiF2bgxgTpuFKWKhYkIhVVIEf4XE9qtOfFV6tnFK2PCVwURbeVRhIP8K5Suc7LqtVK4zio6HvPZbjgY7P3equAVozwEHfD5lyc_jn4Kzd8m9jumQ69Ak__56UzzKhjYIU5-APtUewZE');">
+</div>
+<!-- Fog of War Overlay -->
+<div class="absolute inset-0 fog-of-war z-10 opacity-90"></div>
+<!-- Grain Texture -->
+<div class="absolute inset-0 texture-overlay z-20"></div>
+</div>
+<!-- Top Left Identity (Not standard TopAppBar due to Main Menu intent, but anchored) -->
+<header class="absolute top-margin-edge left-margin-edge z-50 flex flex-col gap-unit">
+<h1 class="font-headline-lg text-headline-lg text-primary tracking-widest uppercase drop-shadow-lg">Banners of the Eight</h1>
+<p class="font-body-lg text-body-lg text-on-surface-variant ml-1 drop-shadow-md">The Continent of Calenmark</p>
+</header>
+<!-- Corner Indicator -->
+<div class="absolute top-margin-edge right-margin-edge z-50 flex items-center gap-stack-sm bg-surface-container-low/80 p-panel-padding rounded border border-outline-variant shadow-lg backdrop-blur-sm">
+<span class="material-symbols-outlined text-primary" data-icon="hourglass_empty" style="font-variation-settings: 'FILL' 0;">hourglass_empty</span>
+<span class="font-headline-sm text-headline-sm text-on-surface">Year 214 of the Compact</span>
+</div>
+<!-- Central Navigation Area -->
+<main class="flex-grow flex items-center justify-start px-margin-edge z-40 relative mt-20">
+<!-- Menu Panel (The Table Slab) -->
+<div class="wood-panel rounded-lg p-stack-lg flex flex-col gap-stack-lg w-full max-w-md ml-20">
+<!-- Main Actions -->
+<div class="flex flex-col gap-stack-md">
+<button class="w-full text-left px-panel-padding py-stack-md bg-surface-container-low border-2 border-outline-variant rounded main-button-hover flex items-center justify-between group">
+<div class="flex items-center gap-stack-sm">
+<span class="material-symbols-outlined text-primary group-hover:text-primary-fixed transition-colors" data-icon="fort" style="font-variation-settings: 'FILL' 0;">fort</span>
+<span class="font-headline-md text-headline-md text-on-surface group-hover:text-primary transition-colors uppercase tracking-wide">Campaign</span>
+</div>
+<span class="material-symbols-outlined text-outline-variant group-hover:text-primary transition-colors" data-icon="chevron_right">chevron_right</span>
+</button>
+<button class="w-full text-left px-panel-padding py-stack-md bg-surface-container-low border-2 border-outline-variant rounded main-button-hover flex items-center justify-between group">
+<div class="flex items-center gap-stack-sm">
+<span class="material-symbols-outlined text-primary group-hover:text-primary-fixed transition-colors" data-icon="swords" style="font-variation-settings: 'FILL' 0;">swords</span>
+<span class="font-headline-md text-headline-md text-on-surface group-hover:text-primary transition-colors uppercase tracking-wide">Skirmish</span>
+</div>
+<span class="material-symbols-outlined text-outline-variant group-hover:text-primary transition-colors" data-icon="chevron_right">chevron_right</span>
+</button>
+<button class="w-full text-left px-panel-padding py-stack-md bg-surface-container-low border-2 border-outline-variant rounded main-button-hover flex items-center justify-between group">
+<div class="flex items-center gap-stack-sm">
+<span class="material-symbols-outlined text-primary group-hover:text-primary-fixed transition-colors" data-icon="map" style="font-variation-settings: 'FILL' 0;">map</span>
+<span class="font-headline-md text-headline-md text-on-surface group-hover:text-primary transition-colors uppercase tracking-wide">Map Editor</span>
+</div>
+<span class="material-symbols-outlined text-outline-variant group-hover:text-primary transition-colors" data-icon="chevron_right">chevron_right</span>
+</button>
+</div>
+<!-- Divider -->
+<div class="h-px w-full bg-outline-variant relative">
+<div class="absolute inset-0 bg-black opacity-50 transform translate-y-px"></div>
+</div>
+<!-- Secondary Actions -->
+<div class="flex flex-col gap-stack-sm">
+<button class="w-full text-left px-panel-padding py-stack-sm text-on-surface-variant hover:text-on-surface hover:bg-surface-variant/50 rounded flex items-center gap-stack-sm transition-colors">
+<span class="material-symbols-outlined text-lg" data-icon="settings" style="font-variation-settings: 'FILL' 0;">settings</span>
+<span class="font-body-lg text-body-lg">Settings</span>
+</button>
+<button class="w-full text-left px-panel-padding py-stack-sm text-on-surface-variant hover:text-error hover:bg-error-container/20 rounded flex items-center gap-stack-sm transition-colors">
+<span class="material-symbols-outlined text-lg" data-icon="logout" style="font-variation-settings: 'FILL' 0;">logout</span>
+<span class="font-body-lg text-body-lg">Exit</span>
+</button>
+</div>
+</div>
+</main>
+<!-- Footer -->
+<footer class="fixed bottom-0 w-full z-50 flex justify-between items-end px-margin-edge pb-stack-sm bg-gradient-to-t from-surface/90 to-transparent">
+<p class="font-label-caps text-label-caps text-tertiary">© 214 Compact Era - Calenmark Cartography Guild</p>
+<div class="flex gap-gutter">
+<a class="font-label-caps text-label-caps text-tertiary-container hover:text-on-tertiary-fixed transition-colors uppercase" href="#">Terms of War</a>
+<a class="font-label-caps text-label-caps text-tertiary-container hover:text-on-tertiary-fixed transition-colors uppercase" href="#">Empire Privacy</a>
+</div>
+</footer>
+</body></html>

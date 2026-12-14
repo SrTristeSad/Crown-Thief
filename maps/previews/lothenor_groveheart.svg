@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" width="640" height="360" font-family="Georgia, 'Times New Roman', serif">
+  <title>Lothenor Groveheart tactical preview</title>
+  <rect width="640" height="360" fill="#8fb7d4"/>
+  <rect x="28" y="36" width="584" height="264" rx="8" fill="#49643d" stroke="#152417" stroke-width="4"/>
+  <path d="M54,250 C152,214 232,206 320,182 C420,154 496,110 586,72" fill="none" stroke="#7a6a34" stroke-width="14"/>
+  <g fill="#2f4f32" opacity="0.78">
+    <ellipse cx="176" cy="112" rx="88" ry="34"/>
+    <ellipse cx="458" cy="118" rx="92" ry="32"/>
+    <ellipse cx="314" cy="244" rx="120" ry="38"/>
+  </g>
+  <g fill="#1f4f25" stroke="#b9c878" stroke-width="3">
+    <circle cx="320" cy="154" r="54"/>
+    <circle cx="284" cy="164" r="38"/>
+    <circle cx="356" cy="166" r="36"/>
+    <rect x="304" y="164" width="32" height="64" fill="#5a3a22"/>
+  </g>
+  <g fill="#223f24">
+    <circle cx="114" cy="228" r="18"/>
+    <circle cx="524" cy="92" r="17"/>
+    <circle cx="510" cy="226" r="15"/>
+    <circle cx="144" cy="94" r="15"/>
+  </g>
+  <path d="M122,290 C208,250 266,256 336,266 C428,280 498,254 576,228" fill="none" stroke="#2d5b66" stroke-width="28" opacity="0.75"/>
+  <text x="320" y="326" text-anchor="middle" font-size="26" font-weight="bold" fill="#eef3d2" letter-spacing="2">LOTHENOR GROVEHEART</text>
+  <text x="320" y="348" text-anchor="middle" font-size="13" fill="#dbe6bd">Verdant living-oak capital and root-road crossing</text>
+</svg>

@@ -1,0 +1,45 @@
+{
+	"schema_version": 1,
+	"id": "spine_pass",
+	"display_name": "Spine Pass",
+	"size": [132.0, 148.0],
+	"seed": 21406,
+	"ground": {
+		"base_color": "#5d5b55",
+		"patches": [
+			{"color": "#3a3b38", "pos": [0.0, 0.02, 0.0], "size": [18.0, 56.0], "rot_y": 12.0},
+			{"color": "#6f6656", "pos": [-18.0, 0.02, 26.0], "size": [14.0, 12.0], "rot_y": -12.0},
+			{"color": "#494d50", "pos": [22.0, 0.02, -24.0], "size": [14.0, 12.0], "rot_y": 24.0},
+			{"color": "#3c2f24", "pos": [-26.0, 0.02, -10.0], "size": [14.0, 10.0], "rot_y": 8.0}
+		]
+	},
+	"players": [
+		{"team": 1, "kind": "human", "faction": "pirust", "starting_gold": 500, "start": [-42.0, 0.0, 48.0]},
+		{"team": 2, "kind": "ai", "faction": "mirgath", "starting_gold": 500, "start": [42.0, 0.0, -48.0]}
+	],
+	"objects": [
+		{"type": "building", "id": "keep", "team": 1, "pos": [-42.0, 0.0, 48.0], "rot_y": 0.0, "instant": true},
+		{"type": "building", "id": "farm", "team": 1, "pos": [-34.0, 0.0, 42.0], "rot_y": 0.0, "instant": true},
+		{"type": "unit", "id": "cog_tinker", "team": 1, "pos": [-38.0, 0.0, 42.0], "rot_y": 0.0},
+
+		{"type": "building", "id": "keep", "team": 2, "pos": [42.0, 0.0, -48.0], "rot_y": 180.0, "instant": true},
+		{"type": "building", "id": "farm", "team": 2, "pos": [34.0, 0.0, -42.0], "rot_y": 0.0, "instant": true},
+		{"type": "unit", "id": "drudge", "team": 2, "pos": [38.0, 0.0, -42.0], "rot_y": 180.0},
+
+		{"type": "prop", "id": "brass_pipe", "pos": [-2.0, 0.0, 8.0], "rot_y": 14.0, "scale": 1.0},
+		{"type": "prop", "id": "brass_pipe", "pos": [8.0, 0.0, -4.0], "rot_y": -22.0, "scale": 0.9},
+		{"type": "prop", "id": "brass_pipe", "pos": [-12.0, 0.0, -10.0], "rot_y": 60.0, "scale": 1.0},
+
+		{"type": "prop", "id": "pine_tree", "pos": [-22.0, 0.0, 18.0], "rot_y": 8.0, "scale": 1.0},
+		{"type": "prop", "id": "pine_tree", "pos": [24.0, 0.0, 16.0], "rot_y": -18.0, "scale": 0.9},
+		{"type": "prop", "id": "pine_tree", "pos": [-26.0, 0.0, -20.0], "rot_y": 22.0, "scale": 1.1},
+		{"type": "prop", "id": "pine_tree", "pos": [26.0, 0.0, -22.0], "rot_y": -24.0, "scale": 1.0},
+
+		{"type": "prop", "id": "rock", "pos": [-8.0, 0.0, 22.0], "rot_y": 14.0, "scale": 1.6},
+		{"type": "prop", "id": "rock", "pos": [12.0, 0.0, 28.0], "rot_y": -22.0, "scale": 1.4},
+		{"type": "prop", "id": "rock", "pos": [-14.0, 0.0, -26.0], "rot_y": 30.0, "scale": 1.5},
+		{"type": "prop", "id": "rock", "pos": [16.0, 0.0, -28.0], "rot_y": -8.0, "scale": 1.3},
+		{"type": "prop", "id": "rock", "pos": [0.0, 0.0, -42.0], "rot_y": 18.0, "scale": 1.4},
+		{"type": "prop", "id": "rock", "pos": [4.0, 0.0, 36.0], "rot_y": -14.0, "scale": 1.2}
+	]
+}

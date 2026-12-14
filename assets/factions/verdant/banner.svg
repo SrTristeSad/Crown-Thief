@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="384" viewBox="0 0 256 384" role="img" aria-labelledby="title desc">
+  <title id="title">Verdant banner source asset</title>
+  <desc id="desc">Verdant, capital Lothenor. Generated source vector with banner, sigil, unit silhouette, and producer marker.</desc>
+  <rect width="256" height="384" fill="#1c1810"/>
+  <g id="banner">
+    <path d="M56 24h144v232l-72 52-72-52z" fill="#c4a73e" stroke="#1c1810" stroke-width="8"/>
+    <rect x="56" y="24" width="144" height="22" fill="#3a5a2a"/>
+  </g>
+  <g id="sigil">
+    <path d="M128 68l44 86h-88z" fill="#3a5a2a"/>
+    <rect x="119" y="144" width="18" height="40" fill="#3a5a2a"/>
+    <path d="M100 132h56" stroke="#1c1810" stroke-width="7"/>
+  </g>
+  <g id="unit-silhouette">
+    <path d="M118 142h22l14 100h-50z" fill="#3a5a2a"/>
+    <path d="M120 148l-36 58" stroke="#1c1810" stroke-width="10" stroke-linecap="round"/>
+    <path d="M136 150l36 48" stroke="#1c1810" stroke-width="8" stroke-linecap="round"/>
+    <circle cx="129" cy="128" r="18" fill="#3a5a2a"/>
+  </g>
+  <g id="producer-marker">
+    <rect x="122" y="252" width="12" height="74" fill="#3a5a2a"/>
+    <path d="M128 268c-36 0-44 28-44 28 34 10 52-6 52-6z" fill="#1c1810"/>
+    <path d="M128 282c42-8 52 18 52 18-36 14-54-2-54-2z" fill="#3a5a2a"/>
+  </g>
+  <text x="128" y="356" text-anchor="middle" font-family="serif" font-size="22" fill="#1c1810">Verdant</text>
+  <text x="128" y="374" text-anchor="middle" font-family="serif" font-size="13" fill="#3a5a2a">Lothenor</text>
+</svg>

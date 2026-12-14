@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Master Korrin - Tactical Profile</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@600;700&amp;family=Work+Sans:wght@400&amp;family=JetBrains+Mono:wght@500&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+          darkMode: "class",
+          theme: {
+            extend: {
+              "colors": {
+                      "on-error-container": "#ffdad6",
+                      "on-tertiary-container": "#fdfdff",
+                      "on-background": "#ebe1d9",
+                      "tertiary": "#9cccf0",
+                      "on-secondary": "#372f27",
+                      "outline-variant": "#50453a",
+                      "on-primary-fixed-variant": "#653e0a",
+                      "secondary-fixed": "#efe0d4",
+                      "primary-fixed-dim": "#f5bb7e",
+                      "basalt": "#1a1a1c",
+                      "soot-black": "#2a221b",
+                      "secondary-fixed-dim": "#d2c4b9",
+                      "surface-container-highest": "#39342f",
+                      "on-tertiary-fixed": "#001e2e",
+                      "inverse-surface": "#ebe1d9",
+                      "hammered-iron": "#5a5a5e",
+                      "inverse-on-surface": "#352f2b",
+                      "secondary-container": "#4f453d",
+                      "background": "#17130e",
+                      "on-tertiary": "#00344d",
+                      "on-primary": "#482900",
+                      "on-primary-container": "#fffcff",
+                      "primary-fixed": "#ffdcbb",
+                      "error": "#ffb4ab",
+                      "surface": "#17130e",
+                      "on-secondary-fixed-variant": "#4f453d",
+                      "forge-glow": "#d68f3a",
+                      "surface-variant": "#39342f",
+                      "surface-container": "#241f1a",
+                      "surface-container-low": "#1f1b16",
+                      "on-secondary-fixed": "#221a13",
+                      "sandstone": "#c2a679",
+                      "on-surface-variant": "#d4c4b5",
+                      "on-surface": "#ebe1d9",
+                      "tertiary-fixed": "#c8e6ff",
+                      "primary": "#f5bb7e",
+                      "error-container": "#93000a",
+                      "on-primary-fixed": "#2c1700",
+                      "on-tertiary-fixed-variant": "#144b69",
+                      "tertiary-fixed-dim": "#9cccf0",
+                      "on-secondary-container": "#c1b3a8",
+                      "primary-container": "#9a6b35",
+                      "surface-container-lowest": "#120d09",
+                      "on-error": "#690005",
+                      "tertiary-container": "#4a7a9a",
+                      "surface-dim": "#17130e",
+                      "inverse-primary": "#805521",
+                      "surface-container-high": "#2e2924",
+                      "secondary": "#d2c4b9",
+                      "outline": "#9d8e81",
+                      "foundry-bronze": "#9a6b35",
+                      "surface-bright": "#3e3833",
+                      "surface-tint": "#f5bb7e"
+              },
+              "borderRadius": {
+                      "DEFAULT": "0.25rem",
+                      "lg": "0.5rem",
+                      "xl": "0.75rem",
+                      "full": "9999px"
+              },
+              "spacing": {
+                      "rivet-offset": "4px",
+                      "margin": "32px",
+                      "gutter": "24px",
+                      "base": "8px"
+              },
+              "fontFamily": {
+                      "headline-lg": ["Space Grotesk"],
+                      "body-md": ["Work Sans"],
+                      "label-sm": ["JetBrains Mono"],
+                      "label-technical": ["JetBrains Mono"],
+                      "headline-md": ["Space Grotesk"],
+                      "headline-xl": ["Space Grotesk"],
+                      "body-lg": ["Work Sans"]
+              },
+              "fontSize": {
+                      "headline-lg": ["32px", {"lineHeight": "1.2", "fontWeight": "600"}],
+                      "body-md": ["16px", {"lineHeight": "1.5", "fontWeight": "400"}],
+                      "label-sm": ["12px", {"lineHeight": "1.2", "fontWeight": "500"}],
+                      "label-technical": ["14px", {"lineHeight": "1.4", "letterSpacing": "0.05em", "fontWeight": "500"}],
+                      "headline-md": ["24px", {"lineHeight": "1.3", "fontWeight": "600"}],
+                      "headline-xl": ["48px", {"lineHeight": "1.1", "letterSpacing": "-0.02em", "fontWeight": "700"}],
+                      "body-lg": ["18px", {"lineHeight": "1.6", "fontWeight": "400"}]
+              }
+            }
+          }
+        }
+    </script>
+<style>
+        /* Enforce absolute rigid corners per brand guidelines */
+        * { border-radius: 0 !important; }
+
+        /* Material Icon setup */
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 1, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+
+        /* Double-grid reinforcement pattern for Tier 3 components */
+        .bg-double-grid {
+            background-image:
+                linear-gradient(rgba(154, 107, 53, 0.15) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(154, 107, 53, 0.15) 1px, transparent 1px),
+                linear-gradient(rgba(154, 107, 53, 0.05) 2px, transparent 2px),
+                linear-gradient(90deg, rgba(154, 107, 53, 0.05) 2px, transparent 2px);
+            background-size: 16px 16px, 16px 16px, 64px 64px, 64px 64px;
+        }
+
+        /* Forge-Glass Recessed Input */
+        .bg-forge-glass {
+            background-color: rgba(23, 19, 14, 0.8);
+            box-shadow: inset 0 4px 12px rgba(0,0,0,0.8);
+        }
+    </style>
+</head>
+<body class="bg-background text-on-surface antialiased min-h-screen flex flex-col selection:bg-foundry-bronze selection:text-soot-black">
+<!-- Suppressed Main Navigations (TopAppBar/SideNavBar) per Conflict Resolution Protocol for detail/transactional sub-pages.
+         Prioritizing the detail canvas. -->
+<main class="flex-grow p-gutter md:p-margin flex justify-center items-start">
+<!-- Main Terminal Canvas - Rigid structural grid -->
+<div class="w-full max-w-[1280px] bg-soot-black border-2 border-hammered-iron relative p-1">
+<!-- Brass Rivets in Main Terminal Corners -->
+<div class="absolute top-1 left-1 w-1.5 h-1.5 bg-foundry-bronze z-20"></div>
+<div class="absolute top-1 right-1 w-1.5 h-1.5 bg-foundry-bronze z-20"></div>
+<div class="absolute bottom-1 left-1 w-1.5 h-1.5 bg-foundry-bronze z-20"></div>
+<div class="absolute bottom-1 right-1 w-1.5 h-1.5 bg-foundry-bronze z-20"></div>
+<!-- Inner Brass Banding -->
+<div class="border border-foundry-bronze h-full w-full p-gutter flex flex-col gap-margin bg-surface-container-low relative overflow-hidden">
+<!-- Subtle background depth layer -->
+<div class="absolute inset-0 bg-double-grid opacity-30 pointer-events-none"></div>
+<!-- Header Actions (Transactional Sub-page control) -->
+<div class="flex justify-between items-start relative z-10">
+<button class="h-12 px-6 bg-foundry-bronze border-2 border-soot-black flex items-center justify-center gap-3 relative group active:translate-y-[2px] transition-transform shadow-[0_4px_0_0_#2a221b]">
+<div class="absolute top-1 left-1 w-1 h-1 bg-soot-black"></div>
+<div class="absolute top-1 right-1 w-1 h-1 bg-soot-black"></div>
+<div class="absolute bottom-1 left-1 w-1 h-1 bg-soot-black"></div>
+<div class="absolute bottom-1 right-1 w-1 h-1 bg-soot-black"></div>
+<span class="material-symbols-outlined text-soot-black text-xl">arrow_back</span>
+<span class="font-label-technical text-soot-black uppercase font-bold tracking-widest group-hover:text-surface-container-lowest transition-colors">Abort Deployment</span>
+</button>
+<div class="flex flex-col items-end">
+<span class="font-label-technical text-foundry-bronze tracking-widest uppercase mb-1">Dossier REF // T3-SUP</span>
+<h1 class="font-headline-xl text-headline-xl text-on-surface uppercase leading-none">Master Korrin</h1>
+<h2 class="font-headline-md text-headline-md text-on-surface-variant uppercase mt-1">Of The Mill</h2>
+</div>
+</div>
+<!-- Bento Grid Layout for Data -->
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter relative z-10">
+<!-- Left Column: Physical Identity & Core Output -->
+<div class="col-span-1 lg:col-span-4 flex flex-col gap-gutter">
+<!-- Portrait Card (Rule: Sandstone body, Basalt header, Hammered Iron border) -->
+<div class="border-2 border-hammered-iron flex flex-col relative group">
+<!-- Patent Seal Overlay -->
+<div class="absolute -top-4 -right-4 w-14 h-14 border-2 border-foundry-bronze bg-basalt flex items-center justify-center z-30 shadow-[4px_4px_0_0_#5a5a5e]">
+<span class="material-symbols-outlined text-forge-glow text-[28px]">engineering</span>
+</div>
+<div class="bg-basalt px-4 py-3 border-b-2 border-hammered-iron flex justify-between items-center z-20">
+<span class="font-label-technical text-label-technical text-on-surface uppercase tracking-widest">Visual Log</span>
+<span class="material-symbols-outlined text-foundry-bronze">visibility</span>
+</div>
+<div class="bg-sandstone p-2 z-10 relative">
+<div class="border-2 border-soot-black w-full aspect-[3/4] bg-surface relative overflow-hidden">
+<img class="w-full h-full object-cover mix-blend-luminosity opacity-90 contrast-125" data-alt="A highly detailed, gritty portrait of Master Korrin, an older master engineer with a coarse, short grey beard. He stands commanding in heavy ceremonial robes, deeply fitted with bolted bronze plating. A massive, interlocking bronze master-of-the-mill chain hangs heavily around his neck. He rigidly grips a lethal, long-handled wrench-mace hybrid weapon. The composition is lit by harsh, directional light evoking a blistering forge fire, casting stark, impenetrable shadows across his weathered face. The overall aesthetic strictly adheres to an industrial brutalist style, utilizing dense soot blacks, hammered iron greys, and intense foundry bronze highlights against a dark, mechanical background." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAhup3EwJ0Qt8Mf_gF1DE1dkrBsHoU2_w_APo0A8cu2VqAUXRQMzpAaLHP4hkPzl9vhFGQ7Az1SJuvWuyOyMDOat9ayAX87PzNhGm7kY1xrtHKLNOHfVT16J8bkaw1BXymqtwK1uBydrU7aaSZyrTQmRcM66geIe_0rj_OPcVzRUMxBMWe3Qdivukc7TFImNDijn9bYWM6rqQ5n1iEjqGUFfhMOaypqAEo9tm4usGslFFfk7gsnUTcn_aISPyz2uJkYKyRqmvleTvA"/>
+<!-- Inner border overlay on image -->
+<div class="absolute inset-0 border border-foundry-bronze m-2 pointer-events-none opacity-50"></div>
+</div>
+<!-- Role Tags inside Sandstone body (Requires dark text) -->
+<div class="flex gap-2 mt-2">
+<div class="bg-soot-black border border-foundry-bronze px-3 py-1 flex items-center gap-2">
+<div class="w-1.5 h-1.5 bg-forge-glow"></div>
+<span class="font-label-technical text-label-technical text-foundry-bronze uppercase">Tier 3</span>
+</div>
+<div class="bg-soot-black border border-foundry-bronze px-3 py-1">
+<span class="font-label-technical text-label-technical text-foundry-bronze uppercase">Support</span>
+</div>
+</div>
+</div>
+</div>
+<!-- Core Output Gauges (Steam Pressure Regulators) -->
+<div class="bg-basalt border-2 border-hammered-iron p-1">
+<div class="border border-foundry-bronze p-4 bg-surface-container-low flex justify-around items-end h-48">
+<!-- Gauge 1: Output -->
+<div class="flex flex-col items-center gap-3 h-full justify-end">
+<span class="font-label-technical text-label-technical text-on-surface-variant uppercase text-xs">Torque</span>
+<div class="w-8 h-32 bg-forge-glass border-2 border-hammered-iron relative overflow-hidden flex flex-col justify-end">
+<div class="w-full bg-foundry-bronze border-t-2 border-forge-glow relative" style="height: 45%;">
+<div class="absolute inset-0 bg-[linear-gradient(rgba(0,0,0,0.2)_1px,transparent_1px)] bg-[size:100%_4px]"></div>
+</div>
+</div>
+<span class="font-label-technical text-label-technical text-forge-glow">4.5k</span>
+</div>
+<!-- Gauge 2: Armor (Critical Threshold) -->
+<div class="flex flex-col items-center gap-3 h-full justify-end">
+<span class="font-label-technical text-label-technical text-on-surface-variant uppercase text-xs">Plating</span>
+<div class="w-8 h-32 bg-forge-glass border-2 border-hammered-iron relative overflow-hidden flex flex-col justify-end">
+<div class="absolute top-[15%] left-0 w-full h-[2px] bg-forge-glow z-10"></div> <!-- Critical Threshold Line -->
+<div class="w-full bg-foundry-bronze border-t-2 border-forge-glow relative" style="height: 85%;">
+<div class="absolute inset-0 bg-[linear-gradient(rgba(0,0,0,0.2)_1px,transparent_1px)] bg-[size:100%_4px]"></div>
+</div>
+</div>
+<span class="font-label-technical text-label-technical text-forge-glow">8.2k</span>
+</div>
+<!-- Gauge 3: Resonance -->
+<div class="flex flex-col items-center gap-3 h-full justify-end">
+<span class="font-label-technical text-label-technical text-on-surface-variant uppercase text-xs">Resonance</span>
+<div class="w-8 h-32 bg-forge-glass border-2 border-hammered-iron relative overflow-hidden flex flex-col justify-end">
+<div class="w-full bg-foundry-bronze border-t-2 border-forge-glow relative" style="height: 60%;">
+<div class="absolute inset-0 bg-[linear-gradient(rgba(0,0,0,0.2)_1px,transparent_1px)] bg-[size:100%_4px]"></div>
+</div>
+</div>
+<span class="font-label-technical text-label-technical text-forge-glow">6.0k</span>
+</div>
+</div>
+</div>
+</div>
+<!-- Right Column: Tactical Data & Abilities (Stepped Hierarchy) -->
+<div class="col-span-1 lg:col-span-8 flex flex-col gap-0">
+<!-- Base Layer: Biography / Equipment -->
+<div class="bg-basalt border-2 border-hammered-iron p-6 w-full relative">
+<!-- Recessed Input Style for Data -->
+<div class="bg-forge-glass border border-hammered-iron p-4 mb-4 flex justify-between items-center">
+<span class="font-label-technical text-label-technical text-on-surface-variant uppercase">Primary Implement</span>
+<span class="font-label-technical text-label-technical text-foundry-bronze uppercase">Long-Handled Wrench-Mace</span>
+</div>
+<p class="font-body-md text-body-md text-on-surface-variant">
+                                A master of the great structural workings of the lower tiers. Korrin operates not through subtle instruction, but through immense physical force and foundational knowledge. His presence stabilizes mechanical units, resonating through the very ground to calibrate and reinforce allied armor plating.
+                            </p>
+</div>
+<!-- Stepped Layer 1: Passive Ability -->
+<div class="w-[calc(100%-2rem)] ml-8 -mt-2 relative z-10">
+<div class="absolute left-0 top-0 h-full w-2 bg-foundry-bronze border-r-2 border-hammered-iron"></div>
+<!-- Card Rule: Sandstone body, Basalt header -->
+<div class="border-2 border-hammered-iron bg-basalt flex flex-col border-l-0">
+<div class="p-3 border-b-2 border-hammered-iron flex gap-4 items-center bg-basalt pl-6">
+<span class="material-symbols-outlined text-forge-glow">settings_input_antenna</span>
+<h3 class="font-headline-md text-headline-md text-foundry-bronze uppercase m-0">Foundry's Echo</h3>
+</div>
+<div class="bg-sandstone p-6 pl-6">
+<div class="flex items-center gap-3 mb-3">
+<span class="bg-soot-black text-forge-glow font-label-technical px-2 py-0.5 border border-hammered-iron text-xs uppercase">Passive</span>
+<span class="bg-soot-black text-on-surface font-label-technical px-2 py-0.5 border border-hammered-iron text-xs uppercase">Map-Wide</span>
+</div>
+<p class="font-body-md text-body-md text-soot-black font-bold">
+                                        Projects a constant low-frequency mechanical resonance across the entire operational sector. All allied mechanical constructs receive a persistent 15% increase to base armor values and a 10% reduction in status-effect duration. Effect scales with proximity to core structures.
+                                    </p>
+</div>
+</div>
+</div>
+<!-- Stepped Layer 2: Active Ability -->
+<div class="w-[calc(100%-4rem)] ml-16 -mt-2 relative z-20">
+<div class="absolute left-0 top-0 h-full w-2 bg-forge-glow border-r-2 border-hammered-iron"></div>
+<div class="border-2 border-hammered-iron bg-basalt flex flex-col border-l-0">
+<div class="p-3 border-b-2 border-hammered-iron flex gap-4 items-center bg-basalt pl-6">
+<span class="material-symbols-outlined text-forge-glow">precision_manufacturing</span>
+<h3 class="font-headline-md text-headline-md text-foundry-bronze uppercase m-0">Calibrate</h3>
+</div>
+<div class="bg-sandstone p-6 pl-6">
+<div class="flex items-center gap-3 mb-3">
+<span class="bg-soot-black text-forge-glow font-label-technical px-2 py-0.5 border border-hammered-iron text-xs uppercase">Active Target</span>
+<span class="bg-soot-black text-on-surface font-label-technical px-2 py-0.5 border border-hammered-iron text-xs uppercase">Cost: 40 Steam</span>
+</div>
+<p class="font-body-md text-body-md text-soot-black font-bold mb-4">
+                                        A brutal, physical strike from the wrench-mace upon an allied mechanical unit. Forces an immediate system restart, instantly purging all negative calibrations and granting a localized 40% damage reduction shield for 8 seconds.
+                                    </p>
+<!-- Embedded Data Grid within Ability -->
+<div class="grid grid-cols-2 gap-2 mt-4">
+<div class="bg-soot-black border border-hammered-iron p-2 flex justify-between">
+<span class="font-label-technical text-on-surface-variant text-xs uppercase">Cooldown</span>
+<span class="font-label-technical text-foundry-bronze text-xs">14.0s</span>
+</div>
+<div class="bg-soot-black border border-hammered-iron p-2 flex justify-between">
+<span class="font-label-technical text-on-surface-variant text-xs uppercase">Range</span>
+<span class="font-label-technical text-foundry-bronze text-xs">Melee</span>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</main>
+</body></html>

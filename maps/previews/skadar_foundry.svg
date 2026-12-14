@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" width="640" height="360" font-family="Georgia, 'Times New Roman', serif">
+  <title>Skadar Foundry tactical preview</title>
+  <rect width="640" height="360" fill="#9aa9b3"/>
+  <rect x="28" y="36" width="584" height="264" rx="8" fill="#6a6258" stroke="#25221d" stroke-width="4"/>
+  <path d="M56,248 C150,210 232,208 320,178 C412,148 500,110 588,78" fill="none" stroke="#3d3a35" stroke-width="26"/>
+  <g fill="#4e4a44" opacity="0.9">
+    <rect x="238" y="124" width="164" height="94"/>
+    <rect x="280" y="86" width="38" height="70"/>
+    <rect x="336" y="92" width="34" height="64"/>
+  </g>
+  <g stroke="#c68a3c" stroke-width="12" fill="none" stroke-linecap="round">
+    <path d="M166,222 H476"/>
+    <path d="M224,96 V250"/>
+    <path d="M430,108 V242"/>
+  </g>
+  <g fill="#d19a42" opacity="0.88">
+    <circle cx="184" cy="222" r="17"/>
+    <circle cx="456" cy="222" r="17"/>
+    <circle cx="224" cy="120" r="14"/>
+    <circle cx="430" cy="132" r="14"/>
+  </g>
+  <g fill="#2b3d33">
+    <path d="M112,96 l16,-40 l16,40 z"/>
+    <path d="M528,250 l18,-44 l18,44 z"/>
+  </g>
+  <text x="320" y="326" text-anchor="middle" font-size="26" font-weight="bold" fill="#f1e3c8" letter-spacing="2">SKADAR FOUNDRY</text>
+  <text x="320" y="348" text-anchor="middle" font-size="13" fill="#e0c08a">Pirust ridge foundry, brass conduits, and calibration yards</text>
+</svg>

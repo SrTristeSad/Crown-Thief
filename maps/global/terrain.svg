@@ -1,0 +1,157 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 800" width="1000" height="800" font-family="Georgia, 'Times New Roman', serif">
+  <!-- TERRAIN MAP — Calenmark, gameplay terrain classification -->
+
+  <defs>
+    <radialGradient id="ocean" cx="50%" cy="50%" r="80%">
+      <stop offset="0%" stop-color="#23384e"/>
+      <stop offset="100%" stop-color="#0e1a26"/>
+    </radialGradient>
+  </defs>
+
+  <!-- Color key (also rendered as legend at bottom-left):
+       glacier        #d4e3ec
+       tundra         #b9c4ad
+       marsh          #5e6e3d
+       forest         #2e4a26
+       alpine         #6a5a48
+       hill / ridge   #8a7a52
+       lowland        #c5b87d
+       arid steppe    #c8a560
+       desert         #d4a045
+       ash plains     #6e5a6e
+       river valley   #98c2c8
+       coast          #8aa9c0
+  -->
+
+  <!-- ocean -->
+  <rect width="1000" height="800" fill="url(#ocean)"/>
+
+  <!-- offshore islands -->
+  <ellipse cx="48" cy="135" rx="14" ry="9" fill="#c5b87d" stroke="#1a1a14" stroke-width="1"/>
+  <ellipse cx="32" cy="190" rx="10" ry="6" fill="#c5b87d" stroke="#1a1a14" stroke-width="1"/>
+  <ellipse cx="850" cy="80" rx="11" ry="7" fill="#c5b87d" stroke="#1a1a14" stroke-width="1"/>
+  <ellipse cx="810" cy="58" rx="8" ry="5" fill="#c5b87d" stroke="#1a1a14" stroke-width="1"/>
+  <ellipse cx="500" cy="790" rx="14" ry="6" fill="#c5b87d" stroke="#1a1a14" stroke-width="1"/>
+
+  <!-- continent base (default lowland color) -->
+  <path id="coast" d="M 60,310 L 50,260 L 90,210 L 70,170 L 130,130 L 200,80 L 280,70 L 340,50 L 420,55 L 480,40 L 560,40 L 640,60 L 720,90 L 790,140 L 860,200 L 900,280 L 920,360 L 940,440 L 920,520 L 890,600 L 850,650 L 800,680 L 760,720 L 700,740 L 620,760 L 540,770 L 460,760 L 380,770 L 300,750 L 220,720 L 160,680 L 100,620 L 70,540 L 50,460 L 60,400 Z"
+        fill="#c5b87d" stroke="#1a1a14" stroke-width="2"/>
+
+  <!-- ============== TERRAIN BANDS ============== -->
+
+  <!-- Glacier (Granmar NW) -->
+  <path d="M 60,310 L 50,260 L 90,210 L 70,170 L 130,130 L 180,110 L 200,200 L 130,250 L 90,280 Z"
+        fill="#d4e3ec" stroke="#1a1a14" stroke-width="1" opacity="0.95"/>
+
+  <!-- Tundra (transition belt around glacier) -->
+  <path d="M 200,200 L 180,110 L 200,80 L 280,70 L 290,180 L 240,240 L 130,250 Z"
+        fill="#b9c4ad" stroke="#1a1a14" stroke-width="1" opacity="0.95"/>
+
+  <!-- Marsh (Mirgath core) -->
+  <path d="M 290,180 L 280,70 L 340,50 L 420,55 L 480,40 L 540,80 L 540,180 L 460,210 L 320,200 Z"
+        fill="#5e6e3d" stroke="#1a1a14" stroke-width="1" opacity="0.95"/>
+
+  <!-- Forest (Verdant + small pocket in Houndar) -->
+  <path d="M 540,80 L 560,40 L 640,60 L 720,90 L 790,140 L 800,240 L 700,260 L 600,250 L 580,180 L 540,180 Z"
+        fill="#2e4a26" stroke="#1a1a14" stroke-width="1" opacity="0.95"/>
+  <path d="M 320,300 L 380,260 L 440,300 L 460,360 L 400,400 L 340,380 Z"
+        fill="#2e4a26" stroke="#1a1a14" stroke-width="0.9" opacity="0.92"/>
+
+  <!-- Alpine (Spine Range core - impassable) -->
+  <path d="M 800,240 L 860,200 L 900,280 L 920,360 L 940,440 L 880,500 L 820,460 L 780,360 L 760,280 Z"
+        fill="#6a5a48" stroke="#1a1a14" stroke-width="1" opacity="0.95"/>
+
+  <!-- Hill / Ridge (Spine western foothills + Houndar highlands) -->
+  <path d="M 760,280 L 780,360 L 820,460 L 760,500 L 700,500 L 700,400 L 720,340 Z"
+        fill="#8a7a52" stroke="#1a1a14" stroke-width="0.9" opacity="0.92"/>
+  <path d="M 460,360 L 540,340 L 580,400 L 540,440 L 470,420 Z"
+        fill="#8a7a52" stroke="#1a1a14" stroke-width="0.9" opacity="0.88"/>
+
+  <!-- Coast / Lowland Dardanor (already lowland from base) - leave default -->
+
+  <!-- Arid steppe (transition between Houndar lowland and Sahanar desert) -->
+  <path d="M 660,640 L 700,560 L 760,500 L 760,580 L 720,640 Z"
+        fill="#c8a560" stroke="#1a1a14" stroke-width="0.9" opacity="0.92"/>
+
+  <!-- Desert (Sahanar core dunes) -->
+  <path d="M 760,500 L 800,500 L 880,500 L 920,520 L 890,600 L 850,650 L 800,680 L 760,720 L 700,740 L 720,640 L 760,580 Z"
+        fill="#d4a045" stroke="#1a1a14" stroke-width="1" opacity="0.95"/>
+
+  <!-- Ash plains (Ashen S) -->
+  <path d="M 220,720 L 300,750 L 380,770 L 460,760 L 540,770 L 620,760 L 660,640 L 540,580 L 380,610 L 240,640 L 160,680 Z"
+        fill="#6e5a6e" stroke="#1a1a14" stroke-width="1" opacity="0.95"/>
+
+  <!-- River valleys (along the Salt River and Hollowflow) -->
+  <g fill="#98c2c8" stroke="#1a1a14" stroke-width="0.6" opacity="0.78">
+    <!-- Salt River valley band -->
+    <path d="M 220,210 q -8,80 -16,160 q -16,80 -82,140 l -10,-12 q 70,-58 78,-130 q 12,-78 18,-156 z"/>
+    <!-- Hollowflow valley -->
+    <path d="M 410,360 q 50,20 80,60 q 40,40 60,80 l -12,8 q -22,-44 -56,-80 q -34,-36 -78,-58 z"/>
+  </g>
+
+  <!-- ============== TERRAIN ICONS ============== -->
+
+  <!-- Spine Range mountain pictograms -->
+  <g stroke="#3a3024" stroke-width="1.2" fill="#a87a3e">
+    <polygon points="800,260 810,232 820,260"/>
+    <polygon points="822,250 834,218 846,250"/>
+    <polygon points="848,240 862,206 876,240"/>
+    <polygon points="820,340 832,310 844,340"/>
+    <polygon points="846,340 860,304 874,340"/>
+    <polygon points="872,346 888,310 904,346"/>
+    <polygon points="830,390 842,360 854,390"/>
+    <polygon points="856,390 870,354 884,390"/>
+    <polygon points="882,396 898,360 914,396"/>
+  </g>
+  <!-- Granmar peaks -->
+  <g stroke="#3a3024" stroke-width="1" fill="#b6c8d6">
+    <polygon points="120,200 130,170 140,200"/>
+    <polygon points="148,196 160,162 172,196"/>
+    <polygon points="180,200 190,172 200,200"/>
+  </g>
+
+  <!-- ============== LEGEND ============== -->
+
+  <g transform="translate(40,540)">
+    <rect x="-12" y="-12" width="220" height="222" fill="#0e1a26" stroke="#d6c47a" stroke-width="1.2" opacity="0.96"/>
+    <text x="0" y="6" font-size="13" font-weight="bold" fill="#d6c47a" letter-spacing="2">TERRAIN LEGEND</text>
+
+    <g font-size="10" fill="#e8e6da">
+      <rect x="0"  y="20" width="14" height="10" fill="#d4e3ec" stroke="#1a1a14" stroke-width="0.6"/><text x="22" y="30">Glacier — impassable, no build</text>
+      <rect x="0"  y="36" width="14" height="10" fill="#b9c4ad" stroke="#1a1a14" stroke-width="0.6"/><text x="22" y="46">Tundra — slow move, low yield</text>
+      <rect x="0"  y="52" width="14" height="10" fill="#5e6e3d" stroke="#1a1a14" stroke-width="0.6"/><text x="22" y="62">Marsh — slow move, no build</text>
+      <rect x="0"  y="68" width="14" height="10" fill="#2e4a26" stroke="#1a1a14" stroke-width="0.6"/><text x="22" y="78">Forest — cover, ranged bonus</text>
+      <rect x="0"  y="84" width="14" height="10" fill="#6a5a48" stroke="#1a1a14" stroke-width="0.6"/><text x="22" y="94">Alpine — impassable peaks</text>
+      <rect x="0"  y="100" width="14" height="10" fill="#8a7a52" stroke="#1a1a14" stroke-width="0.6"/><text x="22" y="110">Hill / Ridge — mid-cover</text>
+      <rect x="0"  y="116" width="14" height="10" fill="#c5b87d" stroke="#1a1a14" stroke-width="0.6"/><text x="22" y="126">Lowland — default, full build</text>
+      <rect x="0"  y="132" width="14" height="10" fill="#c8a560" stroke="#1a1a14" stroke-width="0.6"/><text x="22" y="142">Arid steppe — sparse cover</text>
+      <rect x="0"  y="148" width="14" height="10" fill="#d4a045" stroke="#1a1a14" stroke-width="0.6"/><text x="22" y="158">Desert — heat penalty, slow</text>
+      <rect x="0"  y="164" width="14" height="10" fill="#6e5a6e" stroke="#1a1a14" stroke-width="0.6"/><text x="22" y="174">Ash plains — low fertility</text>
+      <rect x="0"  y="180" width="14" height="10" fill="#98c2c8" stroke="#1a1a14" stroke-width="0.6"/><text x="22" y="190">River valley — favorable</text>
+    </g>
+  </g>
+
+  <!-- ============== COMPASS + SCALE + TITLE ============== -->
+
+  <g transform="translate(910,720)">
+    <circle r="34" fill="#0e1a26" stroke="#d6c47a" stroke-width="1.4"/>
+    <polygon points="0,-26 4,0 0,26 -4,0" fill="#d6c47a"/>
+    <polygon points="-26,0 0,4 26,0 0,-4" fill="#d6c47a" opacity="0.55"/>
+    <text x="0" y="-30" font-size="11" fill="#d6c47a" text-anchor="middle">N</text>
+    <text x="0" y="38" font-size="11" fill="#d6c47a" text-anchor="middle">S</text>
+    <text x="-30" y="3" font-size="11" fill="#d6c47a" text-anchor="middle">W</text>
+    <text x="30" y="3" font-size="11" fill="#d6c47a" text-anchor="middle">E</text>
+  </g>
+
+  <g transform="translate(280,775)">
+    <rect width="120" height="6" fill="none" stroke="#d6c47a" stroke-width="1"/>
+    <rect x="0" width="60" height="6" fill="#d6c47a"/>
+    <text x="60" y="-4" font-size="10" fill="#d6c47a" text-anchor="middle">0   100   200 leagues</text>
+  </g>
+
+  <g transform="translate(500,28)">
+    <text font-size="22" font-weight="bold" fill="#d6c47a" text-anchor="middle" letter-spacing="4">CALENMARK · TERRAIN</text>
+    <text y="20" font-size="11" fill="#d6c47a" text-anchor="middle" letter-spacing="2" font-style="italic">— gameplay classification, Year 214 of the Compact —</text>
+  </g>
+</svg>

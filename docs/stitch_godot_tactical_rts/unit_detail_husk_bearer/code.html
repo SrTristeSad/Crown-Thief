@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Husk Bearer - Unit Details</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Text:wght@400;700&amp;family=Work+Sans:wght@400;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "outline-variant": "#4f4539",
+                        "on-secondary-container": "#c6b38d",
+                        "surface-container-lowest": "#0e0e0e",
+                        "surface-container": "#1f2020",
+                        "surface": "#131313",
+                        "on-tertiary-fixed-variant": "#454744",
+                        "secondary-fixed": "#f5e0b7",
+                        "surface-dim": "#131313",
+                        "secondary-container": "#534527",
+                        "tertiary-fixed-dim": "#c6c7c2",
+                        "outline": "#9b8f80",
+                        "surface-tint": "#eebf7a",
+                        "on-surface": "#e4e2e1",
+                        "surface-container-highest": "#353535",
+                        "secondary-fixed-dim": "#d8c49d",
+                        "on-tertiary": "#2f312e",
+                        "inverse-on-surface": "#303030",
+                        "on-secondary-fixed": "#241a02",
+                        "on-primary-fixed": "#291800",
+                        "tertiary-fixed": "#e3e3de",
+                        "surface-container-high": "#2a2a2a",
+                        "primary-container": "#b58b4c",
+                        "on-primary-fixed-variant": "#604006",
+                        "on-secondary-fixed-variant": "#534527",
+                        "primary-fixed-dim": "#eebf7a",
+                        "on-error": "#690005",
+                        "inverse-surface": "#e4e2e1",
+                        "on-surface-variant": "#d3c4b4",
+                        "surface-bright": "#393939",
+                        "on-secondary": "#3b2f13",
+                        "surface-container-low": "#1b1c1c",
+                        "tertiary": "#c6c7c2",
+                        "inverse-primary": "#7b581e",
+                        "on-error-container": "#ffdad6",
+                        "on-background": "#e4e2e1",
+                        "surface-variant": "#353535",
+                        "on-primary-container": "#3d2700",
+                        "error-container": "#93000a",
+                        "primary": "#eebf7a",
+                        "on-tertiary-container": "#2a2c29",
+                        "on-tertiary-fixed": "#1a1c19",
+                        "primary-fixed": "#ffddb1",
+                        "tertiary-container": "#92938f",
+                        "on-primary": "#442b00",
+                        "error": "#ffb4ab",
+                        "secondary": "#d8c49d",
+                        "background": "#131313"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.25rem",
+                        "lg": "0.5rem",
+                        "xl": "0.75rem",
+                        "full": "9999px"
+                    },
+                    "spacing": {
+                        "stack-sm": "8px",
+                        "stack-md": "16px",
+                        "unit": "4px",
+                        "stack-lg": "32px",
+                        "margin-edge": "40px",
+                        "panel-padding": "16px",
+                        "gutter": "24px"
+                    },
+                    "fontFamily": {
+                        "label-caps": ["Work Sans"],
+                        "headline-md": ["Libre Caslon Text"],
+                        "headline-lg": ["Libre Caslon Text"],
+                        "headline-sm": ["Libre Caslon Text"],
+                        "body-lg": ["Work Sans"],
+                        "headline-lg-mobile": ["Libre Caslon Text"],
+                        "body-md": ["Work Sans"]
+                    },
+                    "fontSize": {
+                        "label-caps": ["12px", { "lineHeight": "16px", "letterSpacing": "0.1em", "fontWeight": "700" }],
+                        "headline-md": ["32px", { "lineHeight": "40px", "fontWeight": "600" }],
+                        "headline-lg": ["48px", { "lineHeight": "56px", "letterSpacing": "-0.02em", "fontWeight": "700" }],
+                        "headline-sm": ["24px", { "lineHeight": "32px", "fontWeight": "600" }],
+                        "body-lg": ["18px", { "lineHeight": "28px", "fontWeight": "400" }],
+                        "headline-lg-mobile": ["32px", { "lineHeight": "40px", "fontWeight": "700" }],
+                        "body-md": ["16px", { "lineHeight": "24px", "fontWeight": "400" }]
+                    }
+                }
+            }
+        }
+    </script>
+<style>
+        .texture-wood {
+            background-image: url('data:image/svg+xml;utf8,<svg width="100" height="100" xmlns="http://www.w3.org/2000/svg"><filter id="wood"><feTurbulence type="fractalNoise" baseFrequency="0.05 0.9" numOctaves="3" result="noise"/><feColorMatrix type="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 0.2 0" in="noise" result="coloredNoise"/><feBlend in="SourceGraphic" in2="coloredNoise" mode="multiply"/></filter><rect width="100" height="100" fill="%231a1a1a" filter="url(%23wood)"/></svg>');
+        }
+        .texture-parchment {
+            background-image: url('data:image/svg+xml;utf8,<svg width="100" height="100" xmlns="http://www.w3.org/2000/svg"><filter id="paper"><feTurbulence type="fractalNoise" baseFrequency="0.04" result="noise"/><feDiffuseLighting in="noise" lighting-color="%23d8c49d" surfaceScale="2"><feDistantLight azimuth="45" elevation="60"/></feDiffuseLighting></filter><rect width="100" height="100" filter="url(%23paper)"/></svg>');
+        }
+        .hammered-border {
+            border: 2px solid #4f4539;
+            box-shadow: inset 0 0 4px #000, 0 2px 4px rgba(0,0,0,0.5);
+        }
+    </style>
+</head>
+<body class="bg-background text-on-background min-h-screen font-body-md overflow-x-hidden selection:bg-primary/30 selection:text-primary">
+<!-- TopAppBar -->
+<header class="docked full-width top-0 border-b-2 border-surface-variant bg-surface-container-highest shadow-md flex justify-between items-center w-full px-margin-edge py-stack-sm z-50">
+<div class="flex items-center gap-stack-md">
+<span class="font-headline-sm text-headline-sm text-primary uppercase tracking-wider">Banners of the Eight</span>
+</div>
+<nav class="hidden md:flex gap-stack-lg">
+<a class="text-on-surface-variant hover:text-primary transition-colors font-label-caps text-label-caps" href="#">Factions</a>
+<a class="text-on-surface-variant hover:text-primary transition-colors font-label-caps text-label-caps" href="#">Atlas</a>
+<a class="text-primary border-b-2 border-primary pb-1 font-label-caps text-label-caps hover:bg-surface-bright/10" href="#">Armory</a>
+</nav>
+<div class="flex items-center gap-stack-md">
+<button class="text-on-surface-variant hover:text-primary transition-colors hover:bg-surface-bright/10 p-2 rounded-full">
+<span class="material-symbols-outlined">settings</span>
+</button>
+<button class="text-on-surface-variant hover:text-primary transition-colors hover:bg-surface-bright/10 p-2 rounded-full">
+<span class="material-symbols-outlined">help</span>
+</button>
+</div>
+</header>
+<div class="flex h-[calc(100vh-64px)] pt-[64px]">
+<!-- SideNavBar -->
+<aside class="hidden md:flex flex-col h-full py-panel-padding docked left-0 w-64 border-r-4 border-surface-variant bg-surface-container shadow-lg shrink-0">
+<div class="px-gutter mb-stack-lg">
+<h2 class="font-headline-sm text-headline-sm text-on-surface">Faction Details</h2>
+<p class="font-body-md text-body-md text-on-surface-variant">Ashen</p>
+</div>
+<nav class="flex-1 overflow-y-auto">
+<a class="flex items-center gap-stack-sm text-on-surface-variant hover:bg-surface-variant m-2 p-3 rounded-lg font-label-caps text-label-caps transition-colors" href="#">
+<span class="material-symbols-outlined">book</span> Lore
+                </a>
+<a class="flex items-center gap-stack-sm bg-primary-container text-on-primary-container font-bold rounded-lg m-2 p-3 shadow-inner font-label-caps text-label-caps scale-95 transition-all duration-150" href="#">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">group</span> Units
+                </a>
+<a class="flex items-center gap-stack-sm text-on-surface-variant hover:bg-surface-variant m-2 p-3 rounded-lg font-label-caps text-label-caps transition-colors" href="#">
+<span class="material-symbols-outlined">fort</span> Structures
+                </a>
+<a class="flex items-center gap-stack-sm text-on-surface-variant hover:bg-surface-variant m-2 p-3 rounded-lg font-label-caps text-label-caps transition-colors" href="#">
+<span class="material-symbols-outlined">strategy</span> Tactics
+                </a>
+<a class="flex items-center gap-stack-sm text-on-surface-variant hover:bg-surface-variant m-2 p-3 rounded-lg font-label-caps text-label-caps transition-colors" href="#">
+<span class="material-symbols-outlined">history</span> History
+                </a>
+</nav>
+<div class="px-gutter mt-auto">
+<button class="w-full texture-wood hammered-border py-stack-sm text-primary font-label-caps text-label-caps hover:bg-surface-bright transition-all active:translate-y-0.5">Deploy Forces</button>
+</div>
+</aside>
+<!-- Main Content (Canvas) -->
+<main class="flex-1 overflow-y-auto p-margin-edge bg-surface-dim relative">
+<!-- Decorative atmospheric background layer -->
+<div class="absolute inset-0 opacity-20 pointer-events-none bg-[radial-gradient(circle_at_center,_var(--tw-gradient-stops))] from-surface-tint/20 via-surface/10 to-transparent"></div>
+<div class="max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-gutter relative z-10">
+<!-- Header Title Banner -->
+<div class="col-span-1 lg:col-span-12 flex justify-center mb-stack-md">
+<div class="bg-surface-container-high border-b-4 border-outline-variant px-12 py-4 relative shadow-[0_8px_16px_rgba(0,0,0,0.6)]">
+<!-- Ragged cloth effect container -->
+<div 2000="" class="absolute -bottom-2 left-0 w-full h-2 bg-[url('data:image/svg+xml;utf8,&lt;svg xmlns=\" height='\"8\"' http:="" svg\"="" width='\"10\"' www.w3.org=""><path d='\"M0,0' fill='\"%232a2a2a\"/' l10,0="" l5,8="" z\"="">')] bg-repeat-x"&gt;</path></div>
+<h1 class="font-headline-lg text-headline-lg text-primary text-center tracking-wider">Husk Bearer</h1>
+<p class="font-label-caps text-label-caps text-on-surface-variant text-center mt-2">Ashen • Core Infantry</p>
+</div>
+</div>
+<!-- Left Column: Image & Core Stats -->
+<div class="col-span-1 lg:col-span-7 flex flex-col gap-gutter">
+<!-- Main Image Frame -->
+<div class="texture-wood hammered-border p-unit shadow-[0_12px_24px_rgba(0,0,0,0.8)] bg-surface-container-lowest">
+<div class="relative w-full aspect-[4/3] bg-surface-container overflow-hidden border border-surface-variant">
+<img alt="Husk Bearer Unit Portrait" class="w-full h-full object-cover object-center opacity-80 mix-blend-luminosity hover:mix-blend-normal transition-all duration-700" data-alt="A grim, hyper-realistic dark fantasy portrait of a reanimated gaunt soldier, known as a Husk Bearer. The figure wears tattered, deep violet robes that contrast starkly with ash-painted, skeletal pale skin. The lighting is moody and cinematic, cast from below to accentuate the sunken eyes and skeletal structure. The background is a murky, textured blend of bone cream and mourning violet, creating an atmosphere of ancient sorrow and grim dark RTS aesthetics. High contrast, tactile materials." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCpWtSNURI_ZDk_1GlnfHW12hbQJsPKPlhSGI0q08nILLVpvjeNYZSNqm-Zsg2Kgi6JOgMkJYoHXDa85GpDBzBWxseR4ao0oSXwV1TYXSVyxCUrQxwUUFVBrye0gwram_373pAugY81GblOAfExhH13yceqVP6BrraZ-YgwrV0QA5UvGMsxOxU3GbtZY7avjNwIs3yQXnLd_SBXvgDm4BRRjTy1iJqBquTb0nbUMb8EAhiNCHir9yObsKX0OwXAST11mIchlI5Hee8"/>
+<!-- Overlaid Faction Icon -->
+<div class="absolute top-4 left-4 bg-surface-container-highest/80 p-2 rounded-full border border-outline-variant backdrop-blur-sm">
+<span class="material-symbols-outlined text-primary text-3xl">skull</span>
+</div>
+</div>
+</div>
+<!-- Physical Stat Bar -->
+<div class="bg-surface-container-high hammered-border p-stack-md flex justify-between items-center shadow-lg">
+<div class="flex items-center gap-2">
+<div class="w-10 h-10 rounded-full bg-surface border border-outline flex items-center justify-center shadow-inner">
+<span class="material-symbols-outlined text-error">favorite</span>
+</div>
+<div>
+<div class="font-label-caps text-label-caps text-on-surface-variant">Health</div>
+<div class="font-headline-sm text-headline-sm text-on-surface">90</div>
+</div>
+</div>
+<div class="w-px h-12 bg-outline-variant"></div>
+<div class="flex items-center gap-2">
+<div class="w-10 h-10 rounded-full bg-surface border border-outline flex items-center justify-center shadow-inner">
+<span class="material-symbols-outlined text-primary">swords</span>
+</div>
+<div>
+<div class="font-label-caps text-label-caps text-on-surface-variant">Damage</div>
+<div class="font-headline-sm text-headline-sm text-on-surface">10</div>
+</div>
+</div>
+<div class="w-px h-12 bg-outline-variant"></div>
+<div class="flex items-center gap-2">
+<div class="w-10 h-10 rounded-full bg-surface border border-outline flex items-center justify-center shadow-inner">
+<span class="material-symbols-outlined text-secondary">my_location</span>
+</div>
+<div>
+<div class="font-label-caps text-label-caps text-on-surface-variant">Range</div>
+<div class="font-headline-sm text-headline-sm text-on-surface">1.6</div>
+</div>
+</div>
+<div class="w-px h-12 bg-outline-variant"></div>
+<div class="flex items-center gap-2">
+<div class="w-10 h-10 rounded-full bg-surface border border-outline flex items-center justify-center shadow-inner">
+<span class="material-symbols-outlined text-tertiary">speed</span>
+</div>
+<div>
+<div class="font-label-caps text-label-caps text-on-surface-variant">Speed</div>
+<div class="font-headline-sm text-headline-sm text-on-surface">4.0</div>
+</div>
+</div>
+</div>
+</div>
+<!-- Right Column: Lore & Tactics -->
+<div class="col-span-1 lg:col-span-5 flex flex-col gap-gutter">
+<!-- Tactical Role (Wood Slab) -->
+<div class="texture-wood hammered-border p-6 shadow-xl text-on-surface">
+<div class="flex items-center gap-3 mb-4 border-b border-outline-variant pb-2">
+<span class="material-symbols-outlined text-primary text-2xl">military_tech</span>
+<h3 class="font-headline-sm text-headline-sm text-primary">Tactical Role</h3>
+</div>
+<p class="font-body-md text-body-md mb-4 text-on-surface-variant">
+                            The Husk Bearer serves as the relentless frontline chaff of the Ashen. While individually frail, their true strength lies in their supernatural resilience.
+                        </p>
+<!-- Mechanic Callout -->
+<div class="bg-surface-container-lowest border border-outline-variant p-4 mt-4 relative overflow-hidden">
+<div class="absolute top-0 left-0 w-1 h-full bg-primary"></div>
+<h4 class="font-label-caps text-label-caps text-primary mb-1 flex items-center gap-2">
+<span class="material-symbols-outlined text-[16px]">change_circle</span>
+                                Core Mechanic: Respawn
+                            </h4>
+<p class="font-body-md text-body-md text-on-surface-variant text-sm">
+                                Upon suffering fatal damage, a Husk Bearer collapses into ash. After 3 seconds, it reassembles itself, rising with 50% of its maximum Health. This effect triggers only once per unit.
+                            </p>
+</div>
+</div>
+<!-- Lore Sidebar (Parchment Scroll effect) -->
+<div class="texture-parchment p-8 shadow-[10px_10px_20px_rgba(0,0,0,0.6)] relative transform rotate-1">
+<!-- Scroll edge details -->
+<div class="absolute top-0 left-0 w-full h-2 bg-gradient-to-b from-black/20 to-transparent"></div>
+<div class="absolute bottom-0 left-0 w-full h-2 bg-gradient-to-t from-black/20 to-transparent"></div>
+<div class="flex items-center gap-3 mb-6">
+<span class="material-symbols-outlined text-on-secondary-fixed-variant text-2xl">auto_stories</span>
+<h3 class="font-headline-sm text-headline-sm text-on-secondary-fixed-variant">Archives of Velkun</h3>
+</div>
+<div class="font-body-md text-body-md text-on-secondary-fixed-variant space-y-4">
+<p>
+                                "The funerary-houses of Velkun do not bury their dead. They steep them in sorrow and wrap them in mourning violet."
+                            </p>
+<p>
+                                The creation of a Husk Bearer is a grim necessity for the Cult. Volunteers, usually the zealously pious, undergo the Rite of Ash while still drawing breath. Their faces are painted with the pulverized bone cream of ancient martyrs, binding their spirit to the physical realm even after the body breaks.
+                            </p>
+<p class="italic text-sm text-secondary-container mt-6 border-t border-secondary-container/30 pt-4">
+                                — Excerpt from the Tome of the Undying Flame
+                            </p>
+</div>
+</div>
+</div>
+</div>
+</main>
+</div>
+<!-- BottomNavBar (Mobile Only) -->
+<nav class="fixed bottom-0 left-0 w-full flex justify-around items-center px-gutter pb-4 md:hidden border-t-4 border-surface-variant bg-surface-container-highest shadow-[0_-4px_10px_rgba(0,0,0,0.5)] z-50 h-20">
+<a class="flex flex-col items-center justify-center text-on-surface-variant px-4 py-2 hover:text-primary transition-colors" href="#">
+<span class="material-symbols-outlined">arrow_back</span>
+<span class="font-label-caps text-label-caps mt-1">Back to Menu</span>
+</a>
+<a class="flex flex-col items-center justify-center text-on-surface-variant px-4 py-2 hover:text-primary transition-colors" href="#">
+<span class="material-symbols-outlined">dashboard</span>
+<span class="font-label-caps text-label-caps mt-1">Overview</span>
+</a>
+<a class="flex flex-col items-center justify-center bg-primary text-on-primary rounded-xl px-6 py-2 shadow-sm scale-90 duration-75" href="#">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">military_tech</span>
+<span class="font-label-caps text-label-caps mt-1">Units</span>
+</a>
+<a class="flex flex-col items-center justify-center text-on-surface-variant px-4 py-2 hover:text-primary transition-colors" href="#">
+<span class="material-symbols-outlined">swords</span>
+<span class="font-label-caps text-label-caps mt-1">Deploy</span>
+</a>
+</nav>
+</body></html>

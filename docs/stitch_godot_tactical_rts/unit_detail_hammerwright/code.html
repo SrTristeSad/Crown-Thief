@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Hammerwright Briefing - Banners of the Eight</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@600;700&amp;family=JetBrains+Mono:wght@500&amp;family=Work+Sans:wght@400&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            colors: {
+              "on-secondary-fixed": "#221a13",
+              "soot-black": "#2a221b",
+              "background": "#17130e",
+              "error-container": "#93000a",
+              "on-error": "#690005",
+              "on-surface": "#ebe1d9",
+              "outline-variant": "#50453a",
+              "on-background": "#ebe1d9",
+              "surface": "#17130e",
+              "surface-bright": "#3e3833",
+              "on-tertiary-fixed": "#001e2e",
+              "foundry-bronze": "#9a6b35",
+              "error": "#ffb4ab",
+              "outline": "#9d8e81",
+              "on-tertiary-fixed-variant": "#144b69",
+              "primary": "#f5bb7e",
+              "secondary-fixed-dim": "#d2c4b9",
+              "surface-container-lowest": "#120d09",
+              "hammered-iron": "#5a5a5e",
+              "tertiary-fixed-dim": "#9cccf0",
+              "inverse-surface": "#ebe1d9",
+              "surface-container-highest": "#39342f",
+              "surface-tint": "#f5bb7e",
+              "surface-variant": "#39342f",
+              "tertiary-fixed": "#c8e6ff",
+              "primary-fixed-dim": "#f5bb7e",
+              "secondary-fixed": "#efe0d4",
+              "tertiary": "#9cccf0",
+              "secondary-container": "#4f453d",
+              "surface-dim": "#17130e",
+              "tertiary-container": "#4a7a9a",
+              "inverse-primary": "#805521",
+              "on-secondary-container": "#c1b3a8",
+              "surface-container-high": "#2e2924",
+              "primary-container": "#9a6b35",
+              "sandstone": "#c2a679",
+              "basalt": "#1a1a1c",
+              "secondary": "#d2c4b9",
+              "surface-container-low": "#1f1b16",
+              "on-secondary": "#372f27",
+              "on-primary": "#482900",
+              "on-primary-fixed": "#2c1700",
+              "on-primary-container": "#fffcff",
+              "on-tertiary-container": "#fdfdff",
+              "primary-fixed": "#ffdcbb",
+              "inverse-on-surface": "#352f2b",
+              "on-primary-fixed-variant": "#653e0a",
+              "on-surface-variant": "#d4c4b5",
+              "on-tertiary": "#00344d",
+              "forge-glow": "#d68f3a",
+              "on-error-container": "#ffdad6",
+              "surface-container": "#241f1a",
+              "on-secondary-fixed-variant": "#4f453d"
+            },
+            borderRadius: {
+              DEFAULT: "0.25rem",
+              lg: "0.5rem",
+              xl: "0.75rem",
+              full: "9999px"
+            },
+            spacing: {
+              gutter: "24px",
+              base: "8px",
+              margin: "32px",
+              "rivet-offset": "4px",
+              "panel-padding": "16px",
+              "stack-sm": "8px"
+            },
+            fontFamily: {
+              "headline-xl": ["Space Grotesk"],
+              "label-technical": ["JetBrains Mono"],
+              "headline-lg": ["Space Grotesk"],
+              "label-sm": ["JetBrains Mono"],
+              "headline-md": ["Space Grotesk"],
+              "body-lg": ["Work Sans"],
+              "body-md": ["Work Sans"]
+            },
+            fontSize: {
+              "headline-xl": ["48px", { lineHeight: "1.1", letterSpacing: "-0.02em", fontWeight: "700" }],
+              "label-technical": ["14px", { lineHeight: "1.4", letterSpacing: "0.05em", fontWeight: "500" }],
+              "headline-lg": ["32px", { lineHeight: "1.2", fontWeight: "600" }],
+              "label-sm": ["12px", { lineHeight: "1.2", fontWeight: "500" }],
+              "headline-md": ["24px", { lineHeight: "1.3", fontWeight: "600" }],
+              "body-lg": ["18px", { lineHeight: "1.6", fontWeight: "400" }],
+              "body-md": ["16px", { lineHeight: "1.5", fontWeight: "400" }]
+            }
+          }
+        }
+      }
+    </script>
+<style>
+      .rivet {
+        position: absolute;
+        width: 4px;
+        height: 4px;
+        background-color: theme('colors.foundry-bronze');
+        border-radius: 50%;
+      }
+      .rivet-tl { top: theme('spacing.rivet-offset'); left: theme('spacing.rivet-offset'); }
+      .rivet-tr { top: theme('spacing.rivet-offset'); right: theme('spacing.rivet-offset'); }
+      .rivet-bl { bottom: theme('spacing.rivet-offset'); left: theme('spacing.rivet-offset'); }
+      .rivet-br { bottom: theme('spacing.rivet-offset'); right: theme('spacing.rivet-offset'); }
+
+      .industrial-panel {
+        border: 2px solid theme('colors.soot-black');
+        position: relative;
+      }
+      .industrial-panel::after {
+        content: '';
+        position: absolute;
+        inset: 0;
+        border: 1px solid theme('colors.foundry-bronze');
+        pointer-events: none;
+      }
+    </style>
+</head>
+<body class="bg-background text-on-background font-body-md min-h-screen">
+<!-- TopAppBar (Web) -->
+<nav class="hidden md:flex bg-surface-container-high dark:bg-surface-container-high shadow-[0_4px_0_0_rgba(0,0,0,0.5)] shadow-md fixed top-0 w-full z-50 flex justify-between items-center px-margin h-20 w-full">
+<div class="font-headline-md text-headline-md text-primary tracking-tighter uppercase">Banners of the Eight</div>
+<ul class="flex gap-6">
+<li><a class="text-on-surface-variant font-label-technical hover:text-primary-fixed-dim transition-colors active:translate-y-[1px]" href="#">Factions</a></li>
+<li><a class="text-on-surface-variant font-label-technical hover:text-primary-fixed-dim transition-colors active:translate-y-[1px]" href="#">Atlas</a></li>
+<li><a class="text-primary border-b-2 border-primary pb-1 font-label-technical hover:text-primary-fixed-dim transition-colors active:translate-y-[1px]" href="#">Armory</a></li>
+</ul>
+<div class="flex gap-4">
+<span class="material-symbols-outlined text-primary dark:text-primary hover:text-primary-fixed-dim transition-colors cursor-pointer active:translate-y-[1px]" data-icon="settings">settings</span>
+<span class="material-symbols-outlined text-primary dark:text-primary hover:text-primary-fixed-dim transition-colors cursor-pointer active:translate-y-[1px]" data-icon="help">help</span>
+</div>
+</nav>
+<div class="flex pt-20">
+<!-- SideNavBar -->
+<aside class="hidden md:flex flex-col border-r border-outline-variant bg-surface-container dark:bg-surface-container shadow-[4px_0_0_0_rgba(0,0,0,0.4)] shadow-lg fixed left-0 top-20 h-[calc(100vh-80px)] w-64 z-40">
+<div class="p-6 border-b border-soot-black">
+<img alt="Faction Crest" class="w-16 h-16 mb-4 border-2 border-foundry-bronze bg-basalt" data-alt="A stark, metallic crest symbol deeply engraved into dark basalt rock. The symbol is geometric and industrial, glowing faintly with an inner bronze light. Set against a pitch-black background with heavy, rigid framing. Industrial brutalist aesthetic." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBEGGdH3lQmosQzxzeI6X6H59YoZNqmEB5HSoq4ClSUKFZL46NOYEBlXBm0q6EvclCencNzP7EjasSSJlR4vjrSJ9rvu-nHZsNorRWv7xnsq7y3mrebInLwxiNL76HAR_Jl41b29KLRoDuHG76U_JtoX7B9mXuRdGC-w2uQ3bSJ_4xaYU9AZnT-J_a7KS9xugKYNY54oV9rBWNPSO5zPiCqFJS-b3EAmqgCNxkaw9POv7V9DGNmHiDn_Tt1XT6szIv1Yhesw60_JfI"/>
+<h2 class="font-headline-sm text-headline-sm text-on-surface">Briefing Room</h2>
+<p class="font-label-technical text-label-technical text-on-surface-variant">Strategist Command</p>
+</div>
+<ul class="flex-1 py-4">
+<li><a class="text-on-surface-variant p-panel-padding flex items-center gap-stack-sm hover:bg-surface-bright hover:text-on-surface active:scale-[0.98] transition-all" href="#"><span class="material-symbols-outlined" data-icon="book">book</span> Lore</a></li>
+<li><a class="bg-secondary-container text-on-secondary-container rounded-none border-l-4 border-primary p-panel-padding flex items-center gap-stack-sm hover:bg-surface-bright hover:text-on-surface active:scale-[0.98] transition-all" href="#"><span class="material-symbols-outlined" data-icon="group">group</span> Units</a></li>
+<li><a class="text-on-surface-variant p-panel-padding flex items-center gap-stack-sm hover:bg-surface-bright hover:text-on-surface active:scale-[0.98] transition-all" href="#"><span class="material-symbols-outlined" data-icon="fort">fort</span> Structures</a></li>
+<li><a class="text-on-surface-variant p-panel-padding flex items-center gap-stack-sm hover:bg-surface-bright hover:text-on-surface active:scale-[0.98] transition-all" href="#"><span class="material-symbols-outlined" data-icon="strategy">strategy</span> Tactics</a></li>
+<li><a class="text-on-surface-variant p-panel-padding flex items-center gap-stack-sm hover:bg-surface-bright hover:text-on-surface active:scale-[0.98] transition-all" href="#"><span class="material-symbols-outlined" data-icon="history">history</span> History</a></li>
+</ul>
+<div class="p-6">
+<button class="w-full bg-foundry-bronze text-on-primary-fixed industrial-panel py-3 font-label-technical text-label-technical hover:brightness-110 active:translate-y-[2px] transition-all relative">
+                    Deploy Forces
+                    <div class="rivet rivet-tl"></div><div class="rivet rivet-tr"></div><div class="rivet rivet-bl"></div><div class="rivet rivet-br"></div>
+</button>
+</div>
+</aside>
+<!-- Main Content -->
+<main class="flex-1 md:ml-64 p-margin-edge md:p-margin bg-background relative overflow-y-auto h-[calc(100vh-80px)]">
+<!-- Header Section -->
+<header class="mb-gutter border-b-2 border-soot-black pb-base">
+<div class="flex items-end justify-between">
+<div>
+<p class="font-label-technical text-label-technical text-forge-glow uppercase tracking-widest mb-1">Tier 1 // Heavy Infantry</p>
+<h1 class="font-headline-xl text-headline-xl text-on-surface uppercase">Hammerwright</h1>
+</div>
+<div class="text-right">
+<span class="material-symbols-outlined text-foundry-bronze text-4xl" data-icon="construction">construction</span>
+<p class="font-label-technical text-label-technical text-on-surface-variant mt-1">Ref: HW-01-A</p>
+</div>
+</div>
+</header>
+<!-- Bento Layout -->
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter">
+<!-- Portrait Card (Left) -->
+<div class="lg:col-span-4 industrial-panel bg-sandstone flex flex-col">
+<div class="bg-basalt p-3 border-b-2 border-soot-black flex justify-between items-center relative">
+<span class="font-label-technical text-label-technical text-on-surface uppercase">Visual Log</span>
+<span class="material-symbols-outlined text-outline" data-icon="visibility">visibility</span>
+<div class="rivet rivet-tl"></div><div class="rivet rivet-tr"></div>
+</div>
+<div class="p-2 flex-1 relative bg-surface-container">
+<img alt="Hammerwright Portrait" class="w-full h-full object-cover filter contrast-125 grayscale-[30%] border border-hammered-iron" data-alt="A rugged, adult soldier clad in heavy, riveted bronze plate armor, holding a massive two-handed industrial hammer. The setting is a dark, soot-filled forge environment illuminated by harsh, glowing embers. The aesthetic is industrial brutalist, featuring rigid geometric armor plating and a stark lack of organic curves. Lighting is dramatic, casting deep shadows across the heavy metal." src="https://lh3.googleusercontent.com/aida-public/AB6AXuD39y8w7YRyHeXSGZu_htGL7gNznjDhywf2CtpI8F-eWG5T6J9HUAmw0DH3aBtLxG9fE0nmPF8iecyrLJ6vhj3eZBCZEW5y6ZccMYPjfcyf1pWZklfS7HMi8E_uGvwrgQcb82NtVQRZu73BeYfIIz2BPyA5Gdr90jWHQI2V7PM87jkWN5lkX7gqg8QgsFEAI1HqfpFcHR83UWXgkMTzL1a7EmlVdCWXNHn8ifBww7vjattL7Fh2zimtT4VZuULl9DpHkSt3bVncEJM"/>
+<!-- Patent Seal Overlay -->
+<div class="absolute bottom-4 right-4 w-16 h-16 border-2 border-foundry-bronze rounded-full flex items-center justify-center opacity-80 rotate-12 pointer-events-none">
+<span class="font-label-technical text-label-sm text-foundry-bronze uppercase text-center leading-none">Guild<br/>Apprvd</span>
+</div>
+</div>
+<div class="bg-basalt p-3 border-t-2 border-soot-black relative">
+<p class="font-label-sm text-label-sm text-on-surface-variant">Forged for the front line. The Hammerwright is the immovable foundation of the Guild's vanguard.</p>
+<div class="rivet rivet-bl"></div><div class="rivet rivet-br"></div>
+</div>
+</div>
+<!-- Stats & Details (Right) -->
+<div class="lg:col-span-8 flex flex-col gap-gutter">
+<!-- Tactical Stats -->
+<div class="grid grid-cols-1 md:grid-cols-3 gap-base">
+<div class="industrial-panel bg-surface-container p-4 relative">
+<div class="rivet rivet-tl"></div><div class="rivet rivet-tr"></div><div class="rivet rivet-bl"></div><div class="rivet rivet-br"></div>
+<div class="flex items-center gap-2 mb-2 text-error">
+<span class="material-symbols-outlined" data-icon="favorite">favorite</span>
+<h3 class="font-label-technical text-label-technical uppercase">Durability</h3>
+</div>
+<div class="font-headline-lg text-headline-lg text-on-surface">110</div>
+</div>
+<div class="industrial-panel bg-surface-container p-4 relative">
+<div class="rivet rivet-tl"></div><div class="rivet rivet-tr"></div><div class="rivet rivet-bl"></div><div class="rivet rivet-br"></div>
+<div class="flex items-center gap-2 mb-2 text-forge-glow">
+<span class="material-symbols-outlined" data-icon="swords">swords</span>
+<h3 class="font-label-technical text-label-technical uppercase">Impact Force</h3>
+</div>
+<div class="font-headline-lg text-headline-lg text-on-surface">14</div>
+</div>
+<div class="industrial-panel bg-surface-container p-4 relative">
+<div class="rivet rivet-tl"></div><div class="rivet rivet-tr"></div><div class="rivet rivet-bl"></div><div class="rivet rivet-br"></div>
+<div class="flex items-center gap-2 mb-2 text-tertiary">
+<span class="material-symbols-outlined" data-icon="speed">speed</span>
+<h3 class="font-label-technical text-label-technical uppercase">Mobility</h3>
+</div>
+<div class="font-headline-lg text-headline-lg text-on-surface">4.0</div>
+</div>
+</div>
+<!-- Traits Panel -->
+<div class="industrial-panel bg-surface-container-high relative">
+<div class="bg-basalt p-3 border-b-2 border-soot-black">
+<h3 class="font-label-technical text-label-technical text-on-surface uppercase tracking-wider">Innate Traits</h3>
+</div>
+<div class="p-6">
+<div class="flex items-start gap-4">
+<div class="w-12 h-12 bg-surface flex items-center justify-center border border-hammered-iron shrink-0">
+<span class="material-symbols-outlined text-primary" data-icon="precision_manufacturing">precision_manufacturing</span>
+</div>
+<div>
+<h4 class="font-headline-md text-headline-md text-primary mb-1">Mechanical Frame</h4>
+<p class="font-body-md text-body-md text-on-surface-variant">Immune to fear and poison. Movement speed cannot be reduced by environmental hazards or suppression fire.</p>
+</div>
+</div>
+</div>
+<div class="rivet rivet-tl"></div><div class="rivet rivet-tr"></div><div class="rivet rivet-bl"></div><div class="rivet rivet-br"></div>
+</div>
+<!-- Upgrades Panel -->
+<div class="industrial-panel bg-surface-container-high relative flex-1">
+<div class="bg-basalt p-3 border-b-2 border-soot-black">
+<h3 class="font-label-technical text-label-technical text-on-surface uppercase tracking-wider">Requisitioned Upgrades</h3>
+</div>
+<div class="p-6 grid grid-cols-1 sm:grid-cols-2 gap-6">
+<!-- Upgrade 1 -->
+<div class="bg-surface-dim border border-outline-variant p-4 flex flex-col gap-3 group hover:border-foundry-bronze transition-colors">
+<div class="flex justify-between items-center">
+<span class="material-symbols-outlined text-on-surface" data-icon="hardware">hardware</span>
+<span class="font-label-sm text-label-sm text-outline border border-outline px-1">Lvl 2 Req</span>
+</div>
+<div>
+<h4 class="font-label-technical text-label-technical text-on-surface uppercase group-hover:text-forge-glow transition-colors">Tempered Hammer</h4>
+<p class="font-label-sm text-label-sm text-on-surface-variant mt-1">+4 Damage vs Armored</p>
+</div>
+<button class="mt-auto w-full border border-foundry-bronze text-foundry-bronze font-label-technical py-1 hover:bg-foundry-bronze hover:text-soot-black transition-colors uppercase text-xs tracking-widest">Authorize</button>
+</div>
+<!-- Upgrade 2 -->
+<div class="bg-surface-dim border border-outline-variant p-4 flex flex-col gap-3 group hover:border-foundry-bronze transition-colors">
+<div class="flex justify-between items-center">
+<span class="material-symbols-outlined text-on-surface" data-icon="shield">shield</span>
+<span class="font-label-sm text-label-sm text-outline border border-outline px-1">Lvl 3 Req</span>
+</div>
+<div>
+<h4 class="font-label-technical text-label-technical text-on-surface uppercase group-hover:text-forge-glow transition-colors">Riveted Plate</h4>
+<p class="font-label-sm text-label-sm text-on-surface-variant mt-1">+20 Health, -0.5 Speed</p>
+</div>
+<button class="mt-auto w-full border border-foundry-bronze text-foundry-bronze font-label-technical py-1 hover:bg-foundry-bronze hover:text-soot-black transition-colors uppercase text-xs tracking-widest">Authorize</button>
+</div>
+</div>
+<div class="rivet rivet-tl"></div><div class="rivet rivet-tr"></div><div class="rivet rivet-bl"></div><div class="rivet rivet-br"></div>
+</div>
+</div>
+</div>
+</main>
+</div>
+</body></html>

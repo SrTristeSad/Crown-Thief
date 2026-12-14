@@ -1,0 +1,41 @@
+{
+	"schema_version": 1,
+	"id": "idrisar_sun_terraces",
+	"display_name": "Idrisar, Sun Terraces of Sahanar",
+	"size": [168.0, 168.0],
+	"seed": 21407,
+	"ground": {
+		"base_color": "#9a7440",
+		"patches": [
+			{"color": "#b88a45", "pos": [0.0, 0.02, 0.0], "size": [58.0, 42.0], "rot_y": 0.0},
+			{"color": "#6a4a2a", "pos": [-32.0, 0.02, -28.0], "size": [22.0, 16.0], "rot_y": 20.0},
+			{"color": "#6a4a2a", "pos": [32.0, 0.02, 28.0], "size": [22.0, 16.0], "rot_y": -20.0},
+			{"color": "#c2a46e", "pos": [0.0, 0.02, -54.0], "size": [96.0, 20.0], "rot_y": 0.0}
+		]
+	},
+	"players": [
+		{"team": 1, "kind": "human", "faction": "sahanar", "starting_gold": 600, "start": [-60.0, 0.0, 60.0]},
+		{"team": 2, "kind": "ai", "faction": "pirust", "starting_gold": 600, "start": [60.0, 0.0, -60.0]}
+	],
+	"objects": [
+		{"type": "prop", "id": "ruins_column", "pos": [0.0, 0.0, 0.0], "rot_y": 0.0, "scale": 1.8},
+		{"type": "prop", "id": "palm_tree", "pos": [-10.0, 0.0, 8.0], "rot_y": 12.0, "scale": 1.5},
+		{"type": "prop", "id": "palm_tree", "pos": [10.0, 0.0, -8.0], "rot_y": -12.0, "scale": 1.4},
+		{"type": "objective", "id": "idrisar_oasis", "kind": "income", "owner_team": 0, "pos": [-24.0, 0.0, -18.0], "rot_y": 0.0, "capture_radius": 8.0, "capture_time": 9.0, "income_per_tick": 12, "income_interval": 25.0},
+
+		{"type": "building", "id": "keep", "team": 1, "pos": [-60.0, 0.0, 60.0], "rot_y": 0.0, "instant": true},
+		{"type": "building", "id": "farm", "team": 1, "pos": [-52.0, 0.0, 55.0], "rot_y": 0.0, "instant": true},
+		{"type": "unit", "id": "wayfarer", "team": 1, "pos": [-56.0, 0.0, 55.0], "rot_y": 0.0},
+
+		{"type": "building", "id": "keep", "team": 2, "pos": [60.0, 0.0, -60.0], "rot_y": 180.0, "instant": true},
+		{"type": "building", "id": "farm", "team": 2, "pos": [52.0, 0.0, -55.0], "rot_y": 0.0, "instant": true},
+		{"type": "unit", "id": "cog_tinker", "team": 2, "pos": [56.0, 0.0, -55.0], "rot_y": 180.0},
+
+		{"type": "prop", "id": "water_pool", "pos": [-24.0, 0.0, -18.0], "rot_y": 18.0, "scale": 2.2},
+		{"type": "prop", "id": "cactus", "pos": [-36.0, 0.0, 18.0], "rot_y": 8.0, "scale": 1.0},
+		{"type": "prop", "id": "cactus", "pos": [34.0, 0.0, -20.0], "rot_y": -8.0, "scale": 1.1},
+		{"type": "prop", "id": "dune", "pos": [-20.0, 0.0, 34.0], "rot_y": 16.0, "scale": 1.4},
+		{"type": "prop", "id": "dune", "pos": [22.0, 0.0, -34.0], "rot_y": -16.0, "scale": 1.5},
+		{"type": "prop", "id": "rock", "pos": [34.0, 0.0, 18.0], "rot_y": 22.0, "scale": 1.1}
+	]
+}

@@ -1,0 +1,51 @@
+{
+	"schema_version": 1,
+	"id": "maugrad_outskirts",
+	"display_name": "Maugrad Outskirts",
+	"size": [148.0, 148.0],
+	"seed": 21407,
+	"ground": {
+		"base_color": "#6b5d40",
+		"patches": [
+			{"color": "#544533", "pos": [-8.0, 0.02, 0.0], "size": [22.0, 22.0], "rot_y": -18.0},
+			{"color": "#7a6c49", "pos": [22.0, 0.02, 20.0], "size": [16.0, 12.0], "rot_y": 12.0},
+			{"color": "#4f5a3f", "pos": [-26.0, 0.02, -18.0], "size": [14.0, 14.0], "rot_y": 42.0},
+			{"color": "#3f4838", "pos": [10.0, 0.02, -30.0], "size": [20.0, 12.0], "rot_y": -8.0}
+		]
+	},
+	"players": [
+		{"team": 1, "kind": "human", "faction": "houndar", "starting_gold": 500, "start": [-48.0, 0.0, 48.0]},
+		{"team": 2, "kind": "ai", "faction": "mirgath", "starting_gold": 500, "start": [48.0, 0.0, -48.0]}
+	],
+	"objects": [
+		{"type": "building", "id": "keep", "team": 1, "pos": [-48.0, 0.0, 48.0], "rot_y": 0.0, "instant": true},
+		{"type": "building", "id": "farm", "team": 1, "pos": [-40.0, 0.0, 42.0], "rot_y": 0.0, "instant": true},
+		{"type": "unit", "id": "pup_handler", "team": 1, "pos": [-44.0, 0.0, 42.0], "rot_y": 0.0},
+
+		{"type": "building", "id": "keep", "team": 2, "pos": [48.0, 0.0, -48.0], "rot_y": 180.0, "instant": true},
+		{"type": "building", "id": "farm", "team": 2, "pos": [40.0, 0.0, -42.0], "rot_y": 0.0, "instant": true},
+		{"type": "unit", "id": "mason", "team": 2, "pos": [44.0, 0.0, -42.0], "rot_y": 180.0},
+
+		{"type": "prop", "id": "totem_post", "pos": [0.0, 0.0, 0.0], "rot_y": 0.0, "scale": 1.2},
+		{"type": "prop", "id": "totem_post", "pos": [-18.0, 0.0, 14.0], "rot_y": 14.0, "scale": 1.0},
+		{"type": "prop", "id": "totem_post", "pos": [18.0, 0.0, -14.0], "rot_y": -22.0, "scale": 1.0},
+
+		{"type": "prop", "id": "bone_pile", "pos": [-6.0, 0.0, 8.0], "rot_y": 12.0, "scale": 1.0},
+		{"type": "prop", "id": "bone_pile", "pos": [8.0, 0.0, -6.0], "rot_y": -12.0, "scale": 1.1},
+		{"type": "prop", "id": "bone_pile", "pos": [-14.0, 0.0, -10.0], "rot_y": 22.0, "scale": 0.9},
+		{"type": "prop", "id": "bone_pile", "pos": [12.0, 0.0, 16.0], "rot_y": -18.0, "scale": 1.0},
+
+		{"type": "prop", "id": "bush", "pos": [-22.0, 0.0, 4.0], "rot_y": 14.0, "scale": 1.0},
+		{"type": "prop", "id": "bush", "pos": [22.0, 0.0, -4.0], "rot_y": -14.0, "scale": 1.1},
+		{"type": "prop", "id": "bush", "pos": [-4.0, 0.0, -22.0], "rot_y": 30.0, "scale": 1.0},
+		{"type": "prop", "id": "bush", "pos": [4.0, 0.0, 22.0], "rot_y": -30.0, "scale": 1.0},
+		{"type": "prop", "id": "bush", "pos": [-30.0, 0.0, -24.0], "rot_y": 0.0, "scale": 0.9},
+		{"type": "prop", "id": "bush", "pos": [30.0, 0.0, 26.0], "rot_y": 0.0, "scale": 0.9},
+
+		{"type": "prop", "id": "tree", "pos": [-26.0, 0.0, 26.0], "rot_y": 14.0, "scale": 1.0},
+		{"type": "prop", "id": "tree", "pos": [26.0, 0.0, -26.0], "rot_y": -14.0, "scale": 1.0},
+
+		{"type": "prop", "id": "rock", "pos": [-12.0, 0.0, 22.0], "rot_y": 20.0, "scale": 1.0},
+		{"type": "prop", "id": "rock", "pos": [12.0, 0.0, -22.0], "rot_y": -20.0, "scale": 1.0}
+	]
+}

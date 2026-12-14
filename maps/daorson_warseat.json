@@ -1,0 +1,54 @@
+{
+	"schema_version": 1,
+	"id": "daorson_warseat",
+	"display_name": "Daorson, War-Seat of the Mirgath",
+	"size": [168.0, 168.0],
+	"seed": 21404,
+	"ground": {
+		"base_color": "#3f4a3a",
+		"patches": [
+			{"color": "#2f3a2a", "pos": [0.0, 0.02, 0.0], "size": [48.0, 48.0], "rot_y": 12.0},
+			{"color": "#5a4a32", "pos": [-30.0, 0.02, -22.0], "size": [18.0, 14.0], "rot_y": -18.0},
+			{"color": "#5a4a32", "pos": [28.0, 0.02, 24.0], "size": [18.0, 14.0], "rot_y": 22.0},
+			{"color": "#33403a", "pos": [0.0, 0.02, -50.0], "size": [90.0, 22.0], "rot_y": 0.0}
+		]
+	},
+	"players": [
+		{"team": 1, "kind": "human", "faction": "mirgath", "starting_gold": 600, "start": [-60.0, 0.0, 60.0]},
+		{"team": 2, "kind": "ai", "faction": "dardanor", "starting_gold": 600, "start": [60.0, 0.0, -60.0]}
+	],
+	"objects": [
+		{"type": "prop", "id": "daorson_keep", "pos": [0.0, 0.0, 0.0], "rot_y": 0.0, "scale": 0.3},
+		{"type": "objective", "id": "daorson_fire_pit", "kind": "morale", "owner_team": 0, "pos": [-2.0, 0.0, -38.0], "rot_y": 0.0, "capture_radius": 8.0, "capture_time": 9.0, "morale_kind": "damage_mult", "morale_value": 1.10, "morale_duration": 3.5, "morale_radius": 12.0},
+
+		{"type": "building", "id": "keep", "team": 1, "pos": [-60.0, 0.0, 60.0], "rot_y": 0.0, "instant": true},
+		{"type": "building", "id": "farm", "team": 1, "pos": [-52.0, 0.0, 55.0], "rot_y": 0.0, "instant": true},
+		{"type": "unit", "id": "drudge", "team": 1, "pos": [-56.0, 0.0, 55.0], "rot_y": 0.0},
+
+		{"type": "building", "id": "keep", "team": 2, "pos": [60.0, 0.0, -60.0], "rot_y": 180.0, "instant": true},
+		{"type": "building", "id": "farm", "team": 2, "pos": [52.0, 0.0, -55.0], "rot_y": 0.0, "instant": true},
+		{"type": "unit", "id": "mason", "team": 2, "pos": [56.0, 0.0, -55.0], "rot_y": 180.0},
+
+		{"type": "prop", "id": "water_pool", "pos": [-20.0, 0.0, -8.0], "rot_y": 12.0, "scale": 2.4},
+		{"type": "prop", "id": "water_pool", "pos": [22.0, 0.0, 10.0], "rot_y": -22.0, "scale": 2.0},
+		{"type": "prop", "id": "water_pool", "pos": [-2.0, 0.0, -38.0], "rot_y": 0.0, "scale": 4.0},
+
+		{"type": "prop", "id": "dead_tree", "pos": [-12.0, 0.0, 14.0], "rot_y": 22.0, "scale": 1.0},
+		{"type": "prop", "id": "dead_tree", "pos": [16.0, 0.0, -8.0], "rot_y": -10.0, "scale": 1.1},
+		{"type": "prop", "id": "dead_tree", "pos": [-26.0, 0.0, -26.0], "rot_y": 18.0, "scale": 1.0},
+		{"type": "prop", "id": "dead_tree", "pos": [28.0, 0.0, -30.0], "rot_y": -18.0, "scale": 1.0},
+
+		{"type": "prop", "id": "bone_pile", "pos": [-8.0, 0.0, 22.0], "rot_y": 14.0, "scale": 1.1},
+		{"type": "prop", "id": "bone_pile", "pos": [10.0, 0.0, -24.0], "rot_y": -22.0, "scale": 0.9},
+		{"type": "prop", "id": "bone_pile", "pos": [-18.0, 0.0, 30.0], "rot_y": 0.0, "scale": 1.0},
+
+		{"type": "prop", "id": "rock", "pos": [-22.0, 0.0, 18.0], "rot_y": 18.0, "scale": 1.3},
+		{"type": "prop", "id": "rock", "pos": [22.0, 0.0, -16.0], "rot_y": -22.0, "scale": 1.1},
+
+		{"type": "prop", "id": "totem_post", "pos": [-32.0, 0.0, 8.0], "rot_y": 12.0, "scale": 1.0},
+		{"type": "prop", "id": "totem_post", "pos": [32.0, 0.0, -8.0], "rot_y": -12.0, "scale": 1.0},
+
+		{"type": "prop", "id": "tree", "pos": [-30.0, 0.0, 28.0], "rot_y": 0.0, "scale": 1.0},
+		{"type": "prop", "id": "tree", "pos": [32.0, 0.0, 30.0], "rot_y": 0.0, "scale": 1.0}
+	]
+}

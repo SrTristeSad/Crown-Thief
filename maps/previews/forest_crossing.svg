@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" width="640" height="360" font-family="Georgia, 'Times New Roman', serif">
+  <title>Forest Crossing tactical preview</title>
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#8fb7d4"/>
+      <stop offset="1" stop-color="#526b47"/>
+    </linearGradient>
+    <pattern id="trees" width="32" height="32" patternUnits="userSpaceOnUse">
+      <circle cx="8" cy="10" r="4" fill="#263b24" opacity="0.55"/>
+      <circle cx="23" cy="22" r="5" fill="#2f4a2b" opacity="0.55"/>
+    </pattern>
+  </defs>
+  <rect width="640" height="360" fill="url(#sky)"/>
+  <rect x="28" y="36" width="584" height="264" rx="8" fill="#526b47" stroke="#1d2618" stroke-width="4"/>
+  <path d="M42,86 C160,132 184,206 312,186 C438,166 494,224 600,272" fill="none" stroke="#385f73" stroke-width="24" opacity="0.72"/>
+  <path d="M40,266 C138,216 218,220 318,181 C438,133 520,99 602,76" fill="none" stroke="#d6c27a" stroke-width="12" opacity="0.85"/>
+  <rect x="58" y="54" width="524" height="228" fill="url(#trees)" opacity="0.65"/>
+  <circle cx="118" cy="242" r="20" fill="#2f5d34" stroke="#e8e0cf" stroke-width="3"/>
+  <circle cx="518" cy="92" r="20" fill="#2f5d34" stroke="#e8e0cf" stroke-width="3"/>
+  <rect x="286" y="156" width="68" height="34" rx="4" fill="#765d36" stroke="#1d2618" stroke-width="3"/>
+  <text x="320" y="326" text-anchor="middle" font-size="26" font-weight="bold" fill="#efe6c9" letter-spacing="2">FOREST CROSSING</text>
+  <text x="320" y="348" text-anchor="middle" font-size="13" fill="#d6c27a">Verdant route near Lothenor</text>
+</svg>

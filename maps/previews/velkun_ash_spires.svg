@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" width="640" height="360" font-family="Georgia, 'Times New Roman', serif">
+  <title>Velkun Ash-Spire tactical preview</title>
+  <rect width="640" height="360" fill="#8a7782"/>
+  <rect x="28" y="36" width="584" height="264" rx="8" fill="#4d3f46" stroke="#1f171c" stroke-width="4"/>
+  <path d="M58,252 C162,214 232,212 318,184 C418,152 500,108 586,76" fill="none" stroke="#2f2930" stroke-width="24"/>
+  <g fill="#2f2a2e" opacity="0.85">
+    <ellipse cx="164" cy="118" rx="80" ry="28"/>
+    <ellipse cx="468" cy="240" rx="98" ry="32"/>
+  </g>
+  <g fill="#2a1d22" stroke="#b48a72" stroke-width="4">
+    <path d="M300,224 L320,92 L340,224 Z"/>
+    <path d="M256,222 L274,134 L292,222 Z"/>
+    <path d="M348,222 L370,128 L392,222 Z"/>
+  </g>
+  <g fill="#b04a28" opacity="0.9">
+    <ellipse cx="222" cy="238" rx="42" ry="16"/>
+    <ellipse cx="438" cy="112" rx="36" ry="14"/>
+    <path d="M314,178 l10,-24 l10,24 z"/>
+  </g>
+  <g stroke="#d8b48a" stroke-width="3" opacity="0.75">
+    <path d="M116,98 l34,52"/>
+    <path d="M520,118 l-42,44"/>
+    <path d="M128,250 l38,-42"/>
+  </g>
+  <text x="320" y="326" text-anchor="middle" font-size="26" font-weight="bold" fill="#f1dcc8" letter-spacing="2">VELKUN ASH-SPIRES</text>
+  <text x="320" y="348" text-anchor="middle" font-size="13" fill="#d8b48a">Ashen bell-spires and ember pools on the capital plain</text>
+</svg>

@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="384" viewBox="0 0 256 384" role="img" aria-labelledby="title desc">
+  <title id="title">Granmar banner source asset</title>
+  <desc id="desc">Granmar, capital Edorath. Generated source vector with banner, sigil, unit silhouette, and producer marker.</desc>
+  <rect width="256" height="384" fill="#16161a"/>
+  <g id="banner">
+    <path d="M56 24h144v232l-72 52-72-52z" fill="#dcdacd" stroke="#5a6068" stroke-width="8"/>
+    <rect x="56" y="24" width="144" height="22" fill="#16161a"/>
+  </g>
+  <g id="sigil">
+    <path d="M128 72v92" stroke="#16161a" stroke-width="12" stroke-linecap="round"/>
+    <path d="M128 104c-36-30-48-2-52 28" stroke="#16161a" stroke-width="10" fill="none" stroke-linecap="round"/>
+    <path d="M128 104c36-30 48-2 52 28" stroke="#16161a" stroke-width="10" fill="none" stroke-linecap="round"/>
+  </g>
+  <g id="unit-silhouette">
+    <rect x="88" y="166" width="80" height="74" rx="8" fill="#16161a"/>
+    <rect x="104" y="126" width="48" height="46" rx="6" fill="#16161a"/>
+    <rect x="70" y="196" width="34" height="42" fill="#5a6068"/>
+    <rect x="152" y="196" width="34" height="42" fill="#5a6068"/>
+  </g>
+  <g id="producer-marker">
+    <rect x="112" y="250" width="32" height="80" fill="#16161a"/>
+    <rect x="94" y="244" width="68" height="16" fill="#5a6068"/>
+    <path d="M100 286h56" stroke="#dcdacd" stroke-width="6"/>
+  </g>
+  <text x="128" y="356" text-anchor="middle" font-family="serif" font-size="22" fill="#16161a">Granmar</text>
+  <text x="128" y="374" text-anchor="middle" font-family="serif" font-size="13" fill="#5a6068">Edorath</text>
+</svg>

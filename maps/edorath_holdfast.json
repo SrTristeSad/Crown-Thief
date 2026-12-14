@@ -1,0 +1,42 @@
+{
+	"schema_version": 1,
+	"id": "edorath_holdfast",
+	"display_name": "Edorath, Holdfast of Granmar",
+	"size": [168.0, 168.0],
+	"seed": 21408,
+	"ground": {
+		"base_color": "#a7b1ba",
+		"patches": [
+			{"color": "#d2dce2", "pos": [0.0, 0.02, 0.0], "size": [50.0, 50.0], "rot_y": 0.0},
+			{"color": "#7e878d", "pos": [-32.0, 0.02, -26.0], "size": [24.0, 18.0], "rot_y": 18.0},
+			{"color": "#7e878d", "pos": [30.0, 0.02, 28.0], "size": [24.0, 18.0], "rot_y": -18.0},
+			{"color": "#c7d3da", "pos": [0.0, 0.02, -52.0], "size": [90.0, 18.0], "rot_y": 0.0}
+		]
+	},
+	"players": [
+		{"team": 1, "kind": "human", "faction": "granmar", "starting_gold": 600, "start": [-60.0, 0.0, 60.0]},
+		{"team": 2, "kind": "ai", "faction": "sahanar", "starting_gold": 600, "start": [60.0, 0.0, -60.0]}
+	],
+	"objects": [
+		{"type": "prop", "id": "rock", "pos": [0.0, 0.0, 0.0], "rot_y": 0.0, "scale": 2.8},
+		{"type": "prop", "id": "snow_patch", "pos": [0.0, 0.0, 0.0], "rot_y": 0.0, "scale": 2.0},
+		{"type": "prop", "id": "pine_tree", "pos": [-12.0, 0.0, 8.0], "rot_y": 16.0, "scale": 1.4},
+		{"type": "prop", "id": "pine_tree", "pos": [12.0, 0.0, -8.0], "rot_y": -16.0, "scale": 1.4},
+		{"type": "objective", "id": "edorath_runic_cairn", "kind": "vision", "owner_team": 0, "pos": [0.0, 0.0, -36.0], "rot_y": 0.0, "capture_radius": 8.0, "capture_time": 8.0, "vision_range": 26.0},
+
+		{"type": "building", "id": "keep", "team": 1, "pos": [-60.0, 0.0, 60.0], "rot_y": 0.0, "instant": true},
+		{"type": "building", "id": "farm", "team": 1, "pos": [-52.0, 0.0, 55.0], "rot_y": 0.0, "instant": true},
+		{"type": "unit", "id": "hearthward", "team": 1, "pos": [-56.0, 0.0, 55.0], "rot_y": 0.0},
+
+		{"type": "building", "id": "keep", "team": 2, "pos": [60.0, 0.0, -60.0], "rot_y": 180.0, "instant": true},
+		{"type": "building", "id": "farm", "team": 2, "pos": [52.0, 0.0, -55.0], "rot_y": 0.0, "instant": true},
+		{"type": "unit", "id": "wayfarer", "team": 2, "pos": [56.0, 0.0, -55.0], "rot_y": 180.0},
+
+		{"type": "prop", "id": "snow_patch", "pos": [-30.0, 0.0, -20.0], "rot_y": 20.0, "scale": 1.4},
+		{"type": "prop", "id": "snow_patch", "pos": [32.0, 0.0, 22.0], "rot_y": -20.0, "scale": 1.5},
+		{"type": "prop", "id": "pine_tree", "pos": [-36.0, 0.0, 20.0], "rot_y": 0.0, "scale": 1.0},
+		{"type": "prop", "id": "pine_tree", "pos": [36.0, 0.0, -20.0], "rot_y": 0.0, "scale": 1.0},
+		{"type": "prop", "id": "rock", "pos": [-22.0, 0.0, 34.0], "rot_y": 18.0, "scale": 1.2},
+		{"type": "prop", "id": "ground_patch", "pos": [0.0, 0.0, -36.0], "rot_y": 0.0, "scale": 1.0}
+	]
+}

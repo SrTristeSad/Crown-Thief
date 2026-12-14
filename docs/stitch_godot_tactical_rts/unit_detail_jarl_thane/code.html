@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Unit Detail: Glacier-bound Jarl-thane</title>
+<!-- Google Fonts -->
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Text:ital,wght@0,400;0,700;1,400&amp;family=Work+Sans:wght@400;600;700&amp;display=swap" rel="stylesheet"/>
+<!-- Material Symbols -->
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<!-- Tailwind CSS -->
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<!-- Tailwind Config -->
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "surface-tint": "#eebf7a",
+                        "error-container": "#93000a",
+                        "on-secondary": "#3b2f13",
+                        "on-tertiary": "#2f312e",
+                        "on-surface-variant": "#d3c4b4",
+                        "on-tertiary-container": "#2a2c29",
+                        "surface-container-lowest": "#0e0e0e",
+                        "background": "#131313",
+                        "tertiary-container": "#92938f",
+                        "primary-container": "#b58b4c",
+                        "on-tertiary-fixed": "#1a1c19",
+                        "on-error-container": "#ffdad6",
+                        "surface": "#131313",
+                        "primary-fixed": "#ffddb1",
+                        "primary": "#eebf7a",
+                        "surface-variant": "#353535",
+                        "surface-container-low": "#1b1c1c",
+                        "on-surface": "#e4e2e1",
+                        "on-secondary-container": "#c6b38d",
+                        "inverse-on-surface": "#303030",
+                        "outline": "#9b8f80",
+                        "error": "#ffb4ab",
+                        "surface-container": "#1f2020",
+                        "on-tertiary-fixed-variant": "#454744",
+                        "inverse-primary": "#7b581e",
+                        "surface-bright": "#393939",
+                        "primary-fixed-dim": "#eebf7a",
+                        "on-error": "#690005",
+                        "inverse-surface": "#e4e2e1",
+                        "outline-variant": "#4f4539",
+                        "on-secondary-fixed-variant": "#534527",
+                        "secondary-fixed-dim": "#d8c49d",
+                        "on-primary-container": "#3d2700",
+                        "on-secondary-fixed": "#241a02",
+                        "on-background": "#e4e2e1",
+                        "tertiary-fixed-dim": "#c6c7c2",
+                        "tertiary": "#c6c7c2",
+                        "surface-dim": "#131313",
+                        "secondary-container": "#534527",
+                        "on-primary": "#442b00",
+                        "surface-container-high": "#2a2a2a",
+                        "secondary": "#d8c49d",
+                        "surface-container-highest": "#353535",
+                        "on-primary-fixed-variant": "#604006",
+                        "on-primary-fixed": "#291800",
+                        "secondary-fixed": "#f5e0b7",
+                        "tertiary-fixed": "#e3e3de"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.25rem",
+                        "lg": "0.5rem",
+                        "xl": "0.75rem",
+                        "full": "9999px"
+                    },
+                    "spacing": {
+                        "unit": "4px",
+                        "stack-sm": "8px",
+                        "stack-md": "16px",
+                        "gutter": "24px",
+                        "stack-lg": "32px",
+                        "panel-padding": "16px",
+                        "margin-edge": "40px"
+                    },
+                    "fontFamily": {
+                        "headline-lg-mobile": ["Libre Caslon Text"],
+                        "headline-sm": ["Libre Caslon Text"],
+                        "body-lg": ["Work Sans"],
+                        "body-md": ["Work Sans"],
+                        "label-caps": ["Work Sans"],
+                        "headline-md": ["Libre Caslon Text"],
+                        "headline-lg": ["Libre Caslon Text"]
+                    },
+                    "fontSize": {
+                        "headline-lg-mobile": ["32px", {"lineHeight": "40px", "fontWeight": "700"}],
+                        "headline-sm": ["24px", {"lineHeight": "32px", "fontWeight": "600"}],
+                        "body-lg": ["18px", {"lineHeight": "28px", "fontWeight": "400"}],
+                        "body-md": ["16px", {"lineHeight": "24px", "fontWeight": "400"}],
+                        "label-caps": ["12px", {"lineHeight": "16px", "letterSpacing": "0.1em", "fontWeight": "700"}],
+                        "headline-md": ["32px", {"lineHeight": "40px", "fontWeight": "600"}],
+                        "headline-lg": ["48px", {"lineHeight": "56px", "letterSpacing": "-0.02em", "fontWeight": "700"}]
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-background text-on-background min-h-screen overflow-x-hidden selection:bg-primary-container selection:text-on-primary-container">
+<!-- TopAppBar -->
+<header class="fixed top-0 w-full z-50 bg-surface-container-high dark:bg-surface-container-high shadow-[0_4px_0_0_rgba(0,0,0,0.5)] shadow-md flex justify-between items-center px-margin-edge h-20">
+<div class="font-headline-md text-headline-md text-primary tracking-tighter uppercase">
+            Banners of the Eight
+        </div>
+<nav class="hidden md:flex items-center gap-stack-lg">
+<a class="text-on-surface-variant font-label-caps hover:text-primary-fixed-dim transition-colors active:translate-y-[1px]" href="#">Factions</a>
+<a class="text-on-surface-variant font-label-caps hover:text-primary-fixed-dim transition-colors active:translate-y-[1px]" href="#">Atlas</a>
+<!-- Armory is semantically closest to a Unit Database, marking active -->
+<a class="text-primary border-b-2 border-primary pb-1 font-label-caps hover:text-primary-fixed-dim transition-colors active:translate-y-[1px]" href="#">Armory</a>
+</nav>
+<div class="flex items-center gap-stack-md">
+<button aria-label="settings" class="text-primary dark:text-primary hover:text-primary-fixed-dim transition-colors active:translate-y-[1px]">
+<span class="material-symbols-outlined text-[24px]">settings</span>
+</button>
+<button aria-label="help" class="text-primary dark:text-primary hover:text-primary-fixed-dim transition-colors active:translate-y-[1px]">
+<span class="material-symbols-outlined text-[24px]">help</span>
+</button>
+</div>
+</header>
+<!-- SideNavBar -->
+<aside class="hidden md:flex flex-col border-r border-outline-variant fixed left-0 top-20 h-[calc(100vh-80px)] w-64 bg-surface-container dark:bg-surface-container shadow-[4px_0_0_0_rgba(0,0,0,0.4)] shadow-lg z-40">
+<div class="p-panel-padding border-b border-outline-variant/30 flex flex-col gap-unit">
+<h2 class="font-headline-sm text-headline-sm text-on-surface">Briefing Room</h2>
+<p class="font-body-md text-body-md text-secondary dark:text-secondary opacity-80">Strategist Command</p>
+</div>
+<nav class="flex-1 overflow-y-auto py-stack-sm flex flex-col">
+<a class="text-on-surface-variant p-panel-padding flex items-center gap-stack-sm hover:bg-surface-bright hover:text-on-surface active:scale-[0.98] transition-all" href="#">
+<span class="material-symbols-outlined">book</span>
+<span class="font-body-md text-body-md">Lore</span>
+</a>
+<!-- Units is the Active screen -->
+<a class="bg-secondary-container text-on-secondary-container rounded-none border-l-4 border-primary p-panel-padding flex items-center gap-stack-sm hover:bg-surface-bright hover:text-on-surface active:scale-[0.98] transition-all" href="#">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">group</span>
+<span class="font-body-md text-body-md font-bold">Units</span>
+</a>
+<a class="text-on-surface-variant p-panel-padding flex items-center gap-stack-sm hover:bg-surface-bright hover:text-on-surface active:scale-[0.98] transition-all" href="#">
+<span class="material-symbols-outlined">fort</span>
+<span class="font-body-md text-body-md">Structures</span>
+</a>
+<a class="text-on-surface-variant p-panel-padding flex items-center gap-stack-sm hover:bg-surface-bright hover:text-on-surface active:scale-[0.98] transition-all" href="#">
+<span class="material-symbols-outlined">strategy</span>
+<span class="font-body-md text-body-md">Tactics</span>
+</a>
+<a class="text-on-surface-variant p-panel-padding flex items-center gap-stack-sm hover:bg-surface-bright hover:text-on-surface active:scale-[0.98] transition-all" href="#">
+<span class="material-symbols-outlined">history</span>
+<span class="font-body-md text-body-md">History</span>
+</a>
+</nav>
+<div class="p-panel-padding border-t border-outline-variant/30">
+<button class="w-full py-stack-sm px-panel-padding bg-surface-container-highest border-2 border-outline-variant text-on-surface font-label-caps uppercase tracking-widest shadow-[0_2px_4px_rgba(0,0,0,0.8)] active:translate-y-[1px] hover:border-outline transition-colors flex items-center justify-center gap-stack-sm">
+                Deploy Forces
+            </button>
+</div>
+</aside>
+<!-- Main Content Canvas -->
+<main class="md:ml-64 mt-20 p-margin-edge min-h-[calc(100vh-80px)]">
+<!-- Back Navigation / Breadcrumb -->
+<div class="flex items-center gap-stack-sm text-on-surface-variant mb-stack-lg cursor-pointer hover:text-primary transition-colors w-fit">
+<span class="material-symbols-outlined text-[20px]">arrow_back</span>
+<span class="font-label-caps">Return to Roster</span>
+</div>
+<!-- Master Bento Grid -->
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter">
+<!-- Hero / Portrait Column (Left 5 Cols) -->
+<div class="lg:col-span-5 flex flex-col gap-stack-md">
+<!-- Framed Portrait (Level 1 Table structure) -->
+<div class="relative bg-surface-container-low border-[3px] border-outline-variant p-unit shadow-[0_8px_16px_rgba(0,0,0,0.9)] group">
+<!-- Faction Ribbon -->
+<div class="absolute -top-unit -left-unit w-16 h-24 bg-secondary-container shadow-md z-10 flex flex-col items-center pt-stack-sm border border-outline-variant clip-ribbon">
+<span class="material-symbols-outlined text-on-secondary-container text-[32px]">shield</span>
+</div>
+<div class="aspect-[3/4] w-full bg-surface-container-highest relative overflow-hidden border border-surface-container-lowest">
+<img alt="Unit Portrait Placeholder" class="object-cover w-full h-full grayscale-[20%] contrast-125 mix-blend-luminosity opacity-80 group-hover:grayscale-0 group-hover:opacity-100 transition-all duration-500" data-alt="A gritty, highly detailed portrait of a massive elite shock trooper, the Glacier-bound Jarl-thane, designed for a medieval-fantasy RTS game. He wears thick, weathered silver plate armor deeply etched with glowing runic symbols, offset by a heavy, luxurious winter-ermine cloak. He grips an enormous, brutal runic warhammer with spiked iron detailing. The cinematic, cold lighting casts deep, realistic shadows, emphasizing the skeuomorphic textures of hammered metal, ancient wood, and thick fur within a dark, tactical war-room aesthetic." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDUf1yrGfX5CeUHHcrqSENuFKr91eOzgQflC-6kEeTf7UI4REZAwaccq1lKvl5tod3xKaWtkyomz1kAVL-VmILXnL2VERExz6DLNL0-WQ-0JSJTbzDPcbLQfvk4ZfiNWW6253q9n6m-OkVZpxFYkLwgO7J6WShBkjJgdAqFPm3656BB1jrfxr7Z-Nt0v4ydaB49R-M60p4ppYWqlkeOhrSRKSXrCyym94skSB64-uJE_xDP73klMLI4fnSnkBL3CqRZrJ1M7khYFg8"/>
+<!-- Runic overlay effect at bottom -->
+<div class="absolute bottom-0 left-0 w-full h-32 bg-gradient-to-t from-surface-container-lowest to-transparent flex items-end p-panel-padding">
+<span class="font-headline-sm text-headline-sm text-primary uppercase tracking-wider drop-shadow-[0_2px_2px_rgba(0,0,0,1)]">Rank: Elite</span>
+</div>
+</div>
+</div>
+</div>
+<!-- Details & Stats Column (Right 7 Cols) -->
+<div class="lg:col-span-7 flex flex-col gap-gutter">
+<!-- Header Title Block (Hanging Banner Style) -->
+<div class="bg-surface-container-high border-b-4 border-primary px-margin-edge py-stack-lg shadow-[0_4px_12px_rgba(0,0,0,0.6)] relative">
+<div class="absolute top-0 right-margin-edge opacity-10">
+<span class="material-symbols-outlined text-[120px] leading-none">flare</span>
+</div>
+<h1 class="font-headline-lg text-headline-lg text-on-surface mb-stack-sm relative z-10">
+                        Glacier-bound Jarl-thane
+                    </h1>
+<p class="font-body-lg text-body-lg text-secondary flex items-center gap-stack-sm relative z-10">
+<span class="material-symbols-outlined text-[20px]">military_tech</span>
+                        Signature Unit — Heavy Vanguard
+                    </p>
+</div>
+<!-- Lore & Description Block (Parchment Document - Level 2) -->
+<div class="bg-secondary-fixed text-on-secondary-fixed p-margin-edge shadow-[12px_12px_0_0_rgba(20,20,20,0.8)] border border-outline relative">
+<!-- Torn edge simulation via borders/colors -->
+<div class="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-transparent via-on-secondary-fixed/20 to-transparent"></div>
+<h3 class="font-label-caps text-on-secondary-fixed-variant mb-stack-md flex items-center gap-unit uppercase border-b border-on-secondary-fixed/20 pb-unit">
+<span class="material-symbols-outlined text-[16px]">history_edu</span>
+                        Tactical Overview
+                    </h3>
+<p class="font-body-md text-body-md leading-relaxed drop-shadow-sm">
+                        Massive elite shock troopers drawn from the highest peaks of the Frost-march. Clad in silver-runic etched plate and draped in thick winter-ermine cloaks, the Jarl-thanes serve as the unbreakable anvil of the northern armies. Wielding two-handed runic warhammers forged in geothermal vents, a single strike shatters both shield lines and morale with equal prejudice.
+                    </p>
+</div>
+<!-- Stats & Abilities Grid -->
+<div class="grid grid-cols-1 md:grid-cols-2 gap-gutter">
+<!-- Combat Statistics (Iron-bound Wood - Level 1) -->
+<div class="bg-surface-container border border-outline-variant p-panel-padding shadow-md flex flex-col gap-stack-md">
+<h3 class="font-label-caps text-outline mb-unit uppercase tracking-widest border-b border-outline-variant pb-unit">Combat Efficacy</h3>
+<div class="flex flex-col gap-stack-sm font-body-md text-body-md">
+<div class="flex justify-between items-center bg-surface-container-low p-unit border border-surface-variant">
+<span class="text-on-surface flex items-center gap-unit"><span class="material-symbols-outlined text-error text-[18px]">favorite</span> Vitality</span>
+<span class="text-on-surface font-bold">1,850</span>
+</div>
+<div class="flex justify-between items-center bg-surface-container-low p-unit border border-surface-variant">
+<span class="text-on-surface flex items-center gap-unit"><span class="material-symbols-outlined text-primary text-[18px]">swords</span> Melee Damage</span>
+<span class="text-on-surface font-bold">245</span>
+</div>
+<div class="flex justify-between items-center bg-surface-container-low p-unit border border-surface-variant">
+<span class="text-on-surface flex items-center gap-unit"><span class="material-symbols-outlined text-tertiary text-[18px]">shield</span> Plate Armor</span>
+<span class="text-on-surface font-bold">85</span>
+</div>
+<div class="flex justify-between items-center bg-surface-container-low p-unit border border-surface-variant">
+<span class="text-on-surface flex items-center gap-unit"><span class="material-symbols-outlined text-on-surface-variant text-[18px]">speed</span> Mobility</span>
+<span class="text-on-surface font-bold">Slow</span>
+</div>
+</div>
+</div>
+<!-- Unique Traits (Brass Highlighted - Level 3 Interaction ready) -->
+<div class="flex flex-col gap-stack-md">
+<!-- Trait 1: Knockback -->
+<div class="bg-surface-container-highest border-l-4 border-surface-tint p-panel-padding shadow-md flex gap-stack-md items-start group hover:bg-surface-bright transition-colors cursor-default">
+<div class="bg-surface-container p-unit rounded-sm border border-surface-tint flex-shrink-0 group-hover:scale-105 transition-transform">
+<span class="material-symbols-outlined text-surface-tint text-[28px]" style="font-variation-settings: 'FILL' 1;">front_hand</span>
+</div>
+<div>
+<h4 class="font-headline-sm text-headline-sm text-surface-tint mb-unit text-[18px]">Cratering Strike (Knockback)</h4>
+<p class="font-body-md text-body-md text-on-surface-variant text-[14px]">
+                                    Attacks with the runic warhammer emit localized seismic waves, forcefully pushing back lesser infantry and disrupting enemy formations.
+                                </p>
+</div>
+</div>
+<!-- Trait 2: Slow-immunity -->
+<div class="bg-surface-container-highest border-l-4 border-secondary p-panel-padding shadow-md flex gap-stack-md items-start group hover:bg-surface-bright transition-colors cursor-default">
+<div class="bg-surface-container p-unit rounded-sm border border-secondary flex-shrink-0 group-hover:scale-105 transition-transform">
+<span class="material-symbols-outlined text-secondary text-[28px]">directions_run</span>
+</div>
+<div>
+<h4 class="font-headline-sm text-headline-sm text-secondary mb-unit text-[18px]">Glacier-born (Slow-immunity)</h4>
+<p class="font-body-md text-body-md text-on-surface-variant text-[14px]">
+                                    Inured to absolute zero and magical frost. This unit cannot be slowed by environmental hazards, weather effects, or enemy cryomancy.
+                                </p>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</main>
+</body></html>

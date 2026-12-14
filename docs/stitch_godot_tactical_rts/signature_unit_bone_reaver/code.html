@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Bone Reaver - Unit Detail</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Text:ital,wght@0,400;0,700;1,400&amp;family=Work+Sans:wght@400;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "outline-variant": "#4f4539",
+                        "on-secondary-container": "#c6b38d",
+                        "surface-container-lowest": "#0e0e0e",
+                        "surface-container": "#1f2020",
+                        "surface": "#131313",
+                        "on-tertiary-fixed-variant": "#454744",
+                        "secondary-fixed": "#f5e0b7",
+                        "surface-dim": "#131313",
+                        "secondary-container": "#534527",
+                        "tertiary-fixed-dim": "#c6c7c2",
+                        "outline": "#9b8f80",
+                        "surface-tint": "#eebf7a",
+                        "on-surface": "#e4e2e1",
+                        "surface-container-highest": "#353535",
+                        "secondary-fixed-dim": "#d8c49d",
+                        "on-tertiary": "#2f312e",
+                        "inverse-on-surface": "#303030",
+                        "on-secondary-fixed": "#241a02",
+                        "on-primary-fixed": "#291800",
+                        "tertiary-fixed": "#e3e3de",
+                        "surface-container-high": "#2a2a2a",
+                        "primary-container": "#b58b4c",
+                        "on-primary-fixed-variant": "#604006",
+                        "on-secondary-fixed-variant": "#534527",
+                        "primary-fixed-dim": "#eebf7a",
+                        "on-error": "#690005",
+                        "inverse-surface": "#e4e2e1",
+                        "on-surface-variant": "#d3c4b4",
+                        "surface-bright": "#393939",
+                        "on-secondary": "#3b2f13",
+                        "surface-container-low": "#1b1c1c",
+                        "tertiary": "#c6c7c2",
+                        "inverse-primary": "#7b581e",
+                        "on-error-container": "#ffdad6",
+                        "on-background": "#e4e2e1",
+                        "surface-variant": "#353535",
+                        "on-primary-container": "#3d2700",
+                        "error-container": "#93000a",
+                        "primary": "#eebf7a",
+                        "on-tertiary-container": "#2a2c29",
+                        "on-tertiary-fixed": "#1a1c19",
+                        "primary-fixed": "#ffddb1",
+                        "tertiary-container": "#92938f",
+                        "on-primary": "#442b00",
+                        "error": "#ffb4ab",
+                        "secondary": "#d8c49d",
+                        "background": "#131313"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.25rem",
+                        "lg": "0.5rem",
+                        "xl": "0.75rem",
+                        "full": "9999px"
+                    },
+                    "spacing": {
+                        "stack-sm": "8px",
+                        "stack-md": "16px",
+                        "unit": "4px",
+                        "stack-lg": "32px",
+                        "margin-edge": "40px",
+                        "panel-padding": "16px",
+                        "gutter": "24px"
+                    },
+                    "fontFamily": {
+                        "label-caps": ["Work Sans"],
+                        "headline-md": ["Libre Caslon Text"],
+                        "headline-lg": ["Libre Caslon Text"],
+                        "headline-sm": ["Libre Caslon Text"],
+                        "body-lg": ["Work Sans"],
+                        "headline-lg-mobile": ["Libre Caslon Text"],
+                        "body-md": ["Work Sans"]
+                    },
+                    "fontSize": {
+                        "label-caps": ["12px", { "lineHeight": "16px", "letterSpacing": "0.1em", "fontWeight": "700" }],
+                        "headline-md": ["32px", { "lineHeight": "40px", "fontWeight": "600" }],
+                        "headline-lg": ["48px", { "lineHeight": "56px", "letterSpacing": "-0.02em", "fontWeight": "700" }],
+                        "headline-sm": ["24px", { "lineHeight": "32px", "fontWeight": "600" }],
+                        "body-lg": ["18px", { "lineHeight": "28px", "fontWeight": "400" }],
+                        "headline-lg-mobile": ["32px", { "lineHeight": "40px", "fontWeight": "700" }],
+                        "body-md": ["16px", { "lineHeight": "24px", "fontWeight": "400" }]
+                    }
+                }
+            }
+        }
+    </script>
+<style>
+        body {
+            background-color: theme('colors.background');
+            color: theme('colors.on-background');
+            /* Heavy basalt texture implication via radial gradient */
+            background-image: radial-gradient(circle at 50% 50%, theme('colors.surface-container') 0%, theme('colors.surface-container-lowest') 100%);
+            background-attachment: fixed;
+        }
+
+        /* Tactical/Skeuomorphic touches */
+        .wood-panel {
+            background-color: theme('colors.surface-container');
+            border: 2px solid theme('colors.surface-variant');
+            box-shadow: 0 8px 16px rgba(0,0,0,0.6);
+        }
+
+        .bone-card {
+            background-color: theme('colors.surface-variant');
+            border: 1px solid theme('colors.outline-variant');
+            box-shadow: 4px 4px 12px rgba(0,0,0,0.8);
+        }
+
+        .iron-border {
+            border: 2px solid theme('colors.outline');
+        }
+
+        .brass-accent {
+            color: theme('colors.primary');
+        }
+
+        .tactical-shadow {
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.8);
+        }
+    </style>
+</head>
+<body class="flex flex-col min-h-screen">
+<!-- TopAppBar JSON execution -->
+<header class="bg-surface-container-highest dark:bg-surface-container-highest text-primary dark:text-primary border-b-2 border-surface-variant shadow-md flex justify-between items-center w-full px-margin-edge py-stack-sm docked full-width top-0 z-50">
+<div class="flex items-center gap-stack-md">
+<span class="font-headline-sm text-headline-sm uppercase tracking-wider text-primary dark:text-primary">Banners of the Eight</span>
+<nav class="hidden md:flex gap-stack-lg ml-margin-edge">
+<a class="text-on-surface-variant hover:text-primary transition-colors font-headline-md text-headline-md hover:bg-surface-bright/10 px-unit py-unit rounded" href="#">Factions</a>
+<a class="text-on-surface-variant hover:text-primary transition-colors font-headline-md text-headline-md hover:bg-surface-bright/10 px-unit py-unit rounded" href="#">Atlas</a>
+<a class="text-on-surface-variant hover:text-primary transition-colors font-headline-md text-headline-md hover:bg-surface-bright/10 px-unit py-unit rounded" href="#">Armory</a>
+</nav>
+</div>
+<div class="flex items-center gap-stack-md">
+<button class="hover:bg-surface-bright/10 p-unit rounded text-on-surface-variant hover:text-primary transition-colors">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">settings</span>
+</button>
+<button class="hover:bg-surface-bright/10 p-unit rounded text-on-surface-variant hover:text-primary transition-colors">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">help</span>
+</button>
+</div>
+</header>
+<div class="flex flex-1 overflow-hidden">
+<!-- SideNavBar JSON execution -->
+<aside class="hidden md:flex flex-col h-full py-panel-padding bg-surface-container dark:bg-surface-container text-primary dark:text-primary border-r-4 border-surface-variant shadow-lg docked left-0 w-64 z-40 shrink-0">
+<div class="px-panel-padding mb-stack-lg flex flex-col items-center text-center">
+<div class="w-20 h-20 rounded-full bg-surface-variant border-2 border-outline mb-stack-sm flex items-center justify-center overflow-hidden">
+<img alt="Faction Banner Icon" class="w-full h-full object-cover" data-alt="A grim, stylized medieval banner emblem depicting a cracked skull over crossed iron gauntlets, rendered in deep mourning violet and pale bone cream. The emblem is painted on weathered, torn canvas. The lighting is harsh and directional, emphasizing the rough texture of the fabric. Tactical, dark fantasy RTS aesthetic." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDaTFAUKT4uFV2NBs5pFfE6ljIOj5Hke5mWxqy8ZBogqrgfxDbHiS3wyxmGHf-jfSthr96D2mjXhEhCLYDlj8-LzLBpLCcRBpQq33izMiffK4EN4bPxsXZgcuULAs6cunh-eoJnf9-DLPZArLT_CIcstW_uvjf5JktLnDDJXZSi9uIJnt_bDPsNhAVadCfvs3PdT_-vlhC4bYkqGAEo3GTXhL268-vzjuBOa3FfBFknXzyVjX2oYXL5F8NZcBkedvZ1zopUEaTZmR0"/>
+</div>
+<h2 class="font-headline-sm text-headline-sm text-on-surface">Faction Details</h2>
+<p class="font-body-md text-body-md text-on-surface-variant mt-unit">Ashen</p>
+</div>
+<nav class="flex-1 overflow-y-auto">
+<a class="text-on-surface-variant hover:bg-surface-variant m-2 p-3 rounded-lg flex items-center gap-stack-md transition-colors" href="#">
+<span class="material-symbols-outlined">book</span>
+<span class="font-label-caps text-label-caps">Lore</span>
+</a>
+<a class="bg-primary-container text-on-primary-container font-bold rounded-lg m-2 p-3 shadow-inner flex items-center gap-stack-md scale-95 transition-all duration-150" href="#">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">group</span>
+<span class="font-label-caps text-label-caps">Units</span>
+</a>
+<a class="text-on-surface-variant hover:bg-surface-variant m-2 p-3 rounded-lg flex items-center gap-stack-md transition-colors" href="#">
+<span class="material-symbols-outlined">fort</span>
+<span class="font-label-caps text-label-caps">Structures</span>
+</a>
+<a class="text-on-surface-variant hover:bg-surface-variant m-2 p-3 rounded-lg flex items-center gap-stack-md transition-colors" href="#">
+<span class="material-symbols-outlined">strategy</span>
+<span class="font-label-caps text-label-caps">Tactics</span>
+</a>
+<a class="text-on-surface-variant hover:bg-surface-variant m-2 p-3 rounded-lg flex items-center gap-stack-md transition-colors" href="#">
+<span class="material-symbols-outlined">history</span>
+<span class="font-label-caps text-label-caps">History</span>
+</a>
+</nav>
+<div class="px-panel-padding mt-auto">
+<button class="w-full bg-surface-variant border-2 border-outline text-on-surface font-label-caps text-label-caps py-stack-sm rounded shadow-md hover:bg-surface-container-highest active:translate-y-px transition-all">
+                    Deploy Forces
+                </button>
+</div>
+</aside>
+<!-- Main Content Area -->
+<main class="flex-1 overflow-y-auto p-margin-edge pb-32 md:pb-margin-edge relative">
+<!-- Content Container (The Canvas) -->
+<div class="max-w-6xl mx-auto space-y-stack-lg">
+<!-- Hero Banner -->
+<div class="wood-panel rounded-lg overflow-hidden relative">
+<div class="h-64 w-full bg-surface-variant relative">
+<div class="absolute inset-0 bg-gradient-to-r from-surface-container-lowest via-transparent to-surface-container-lowest z-10"></div>
+<img alt="Bone Reaver Hero Image" class="w-full h-full object-cover opacity-60" data-alt="A massive, heavily armored fantasy warrior figure standing in a desolate, ashen landscape. The armor is forged from dark basalt and pale bone, accented with mourning violet cloth. Chained gauntlets drag along the ground. The scene is lit by a pale, sickly moon, casting long, harsh shadows. Dark fantasy RTS tactical unit portrait." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCwrodIHdZLwRnRr860wgPO5c8_3HpQpNf7JbILYvka7nQz8f2QMXVodCS3xnmBR-GBjxS-Zjh5VeeIQHMkzUQa09IW93DCl3DT0J463XAe2SN7vbpSB77THEf_VQXxntkXbYN--MT91kaw61GgYZejRQor_LARQzj9UycPPQFtCZDM7ifYShJdh8dySddN_Ihs0daCgTBah3yjReJY4Lt0uBpaeCtGO89NOyUAxqYkDpFa8DDUybzwubBRIOxW37BrBvxOLvAGk_w"/>
+<div class="absolute bottom-0 left-0 p-panel-padding z-20 w-full flex items-end justify-between">
+<div>
+<h1 class="font-headline-lg text-headline-lg text-primary tactical-shadow">Bone Reaver</h1>
+<p class="font-body-lg text-body-lg text-on-surface-variant mt-unit">Elite Shock Infantry • The Ashen</p>
+</div>
+<div class="hidden sm:flex items-center gap-stack-sm bg-surface-container-highest/80 p-stack-sm rounded iron-border backdrop-blur-sm">
+<span class="material-symbols-outlined text-primary">swords</span>
+<span class="font-label-caps text-label-caps text-on-surface">Melee Specialist</span>
+</div>
+</div>
+</div>
+</div>
+<!-- Bento Grid Layout -->
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter">
+<!-- Stats Slab -->
+<div class="lg:col-span-8 space-y-gutter">
+<!-- Core Stats -->
+<div class="bone-card rounded p-panel-padding">
+<h2 class="font-headline-sm text-headline-sm text-on-surface border-b border-outline-variant pb-stack-sm mb-stack-md flex items-center gap-stack-sm">
+<span class="material-symbols-outlined text-primary">bar_chart</span>
+                                Combat Parameters
+                            </h2>
+<div class="grid grid-cols-2 sm:grid-cols-4 gap-stack-md">
+<div class="bg-surface-container p-stack-sm rounded iron-border text-center">
+<span class="material-symbols-outlined text-error mb-unit text-3xl">favorite</span>
+<div class="font-headline-md text-headline-md text-on-surface">320</div>
+<div class="font-label-caps text-label-caps text-on-surface-variant">Health</div>
+</div>
+<div class="bg-surface-container p-stack-sm rounded iron-border text-center">
+<span class="material-symbols-outlined text-primary mb-unit text-3xl">destruction</span>
+<div class="font-headline-md text-headline-md text-on-surface">28</div>
+<div class="font-label-caps text-label-caps text-on-surface-variant">Damage</div>
+</div>
+<div class="bg-surface-container p-stack-sm rounded iron-border text-center">
+<span class="material-symbols-outlined text-secondary mb-unit text-3xl">my_location</span>
+<div class="font-headline-md text-headline-md text-on-surface">1.6</div>
+<div class="font-label-caps text-label-caps text-on-surface-variant">Range</div>
+</div>
+<div class="bg-surface-container p-stack-sm rounded iron-border text-center">
+<span class="material-symbols-outlined text-tertiary mb-unit text-3xl">speed</span>
+<div class="font-headline-md text-headline-md text-on-surface">4.4</div>
+<div class="font-label-caps text-label-caps text-on-surface-variant">Speed</div>
+</div>
+</div>
+</div>
+<!-- Tactical Hook -->
+<div class="wood-panel rounded p-panel-padding relative overflow-hidden">
+<!-- Background accent -->
+<div class="absolute -right-10 -top-10 text-9xl text-surface-variant/30 select-none">
+<span class="material-symbols-outlined" style="font-size: 200px;">skull</span>
+</div>
+<h2 class="font-headline-sm text-headline-sm text-primary mb-stack-md relative z-10">Tactical Doctrine: Splitter</h2>
+<p class="font-body-md text-body-md text-on-surface-variant leading-relaxed relative z-10 mb-stack-md">
+                                The Bone Reaver is a terror weapon. Upon death, the binding runes woven into its basalt armor violently detonate, shattering the massive frame. From the wreckage, <strong class="text-on-surface">two Husk Bearers</strong> immediately spawn to continue the assault. This makes them ideal for breaking established shield walls, as their destruction only multiplies the threat surface for the defending commander.
+                            </p>
+<div class="flex items-center gap-stack-md p-stack-sm bg-surface-container-lowest rounded border border-outline-variant relative z-10">
+<span class="material-symbols-outlined text-secondary text-2xl">info</span>
+<span class="font-body-md text-body-md text-on-surface text-sm italic">Husk Bearers inherit 30% of the Reaver's base armor upgrades but lose the chained attack range.</span>
+</div>
+</div>
+</div>
+<!-- Sidebar -->
+<div class="lg:col-span-4 space-y-gutter">
+<!-- Upgrade Reliquary -->
+<div class="wood-panel rounded p-panel-padding">
+<h3 class="font-headline-sm text-headline-sm text-on-surface border-b border-outline-variant pb-stack-sm mb-stack-md flex items-center gap-stack-sm">
+<span class="material-symbols-outlined text-primary">upgrade</span>
+                                Crypt Reliquary
+                            </h3>
+<div class="bg-surface-container-highest rounded p-stack-sm border border-outline-variant mb-stack-md">
+<img alt="Crypt Reliquary Upgrade Icon" class="w-full h-32 object-cover rounded mb-stack-sm opacity-80" data-alt="A small, intricately carved stone reliquary box glowing with a faint, sickly violet light from within its cracks. It sits on a dark, scratched wooden surface surrounded by ancient parchment. Tactile RTS UI upgrade icon style." src="https://lh3.googleusercontent.com/aida-public/AB6AXuC298jPmyJi8AF9J9jwj__1fH__Wpds3LOirkop26NELPflJ4419Qbyvhm1IkvAUEB5_RtTl7wIU6pm0MniWeN9SJvzdYCcY0ze3boJYW3cQMgA_HVYc3s9ntYxkMcGfiAsvasiGE1GlvwPIMmxXrIcmXffREyWGkGkf86I_jUS1GBCv_AIMR7haalacrizaYwMZQKYQ6dCdhDcOPNApdUx7JlFFMEk-6oDihh5zNYcSGWgjL8ugiXMaT10nZRwbjQHG06GVxLAY00"/>
+<h4 class="font-label-caps text-label-caps text-primary mb-unit">Violet Mourning Chains</h4>
+<p class="font-body-md text-body-md text-on-surface-variant text-sm">
+                                    Upgrades the gauntlet chains with heavy basalt weights. Grants a sweeping area-of-effect attack every 3rd strike, damaging adjacent enemies for 50% weapon damage.
+                                </p>
+<div class="mt-stack-sm flex justify-between items-center text-sm">
+<span class="text-on-surface flex items-center gap-1"><span class="material-symbols-outlined text-[16px]">monetization_on</span> 150 Gold</span>
+<span class="text-on-surface flex items-center gap-1"><span class="material-symbols-outlined text-[16px]">hardware</span> 50 Stone</span>
+</div>
+</div>
+<button class="w-full bg-surface-variant border border-outline text-on-surface font-label-caps text-label-caps py-stack-sm rounded hover:bg-surface-bright/50 transition-colors">
+                                View Full Tech Tree
+                            </button>
+</div>
+</div>
+</div>
+</div>
+</main>
+</div>
+<!-- BottomNavBar JSON execution -->
+<nav class="fixed bottom-0 w-full z-50 h-20 bg-surface-container-highest dark:bg-surface-container-highest text-primary dark:text-primary border-t-4 border-surface-variant shadow-[0_-4px_10px_rgba(0,0,0,0.5)] flex justify-around items-center px-gutter pb-4 md:hidden">
+<a class="flex flex-col items-center justify-center text-on-surface-variant px-4 py-2 hover:text-primary" href="#">
+<span class="material-symbols-outlined">arrow_back</span>
+<span class="font-label-caps text-label-caps mt-1">Back to Menu</span>
+</a>
+<a class="flex flex-col items-center justify-center text-on-surface-variant px-4 py-2 hover:text-primary" href="#">
+<span class="material-symbols-outlined">dashboard</span>
+<span class="font-label-caps text-label-caps mt-1">Overview</span>
+</a>
+<a class="flex flex-col items-center justify-center bg-primary text-on-primary rounded-xl px-6 py-2 shadow-sm scale-90 duration-75" href="#">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">military_tech</span>
+<span class="font-label-caps text-label-caps mt-1">Units</span>
+</a>
+<a class="flex flex-col items-center justify-center text-on-surface-variant px-4 py-2 hover:text-primary" href="#">
+<span class="material-symbols-outlined">swords</span>
+<span class="font-label-caps text-label-caps mt-1">Deploy</span>
+</a>
+</nav>
+</body></html>

@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Steam Walker Tactical Report - Banners of the Eight</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@600;700&amp;family=Work+Sans:wght@400&amp;family=JetBrains+Mono:wght@500&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "on-secondary-fixed": "#221a13",
+                        "soot-black": "#2a221b",
+                        "background": "#17130e",
+                        "error-container": "#93000a",
+                        "on-error": "#690005",
+                        "on-surface": "#ebe1d9",
+                        "outline-variant": "#50453a",
+                        "on-background": "#ebe1d9",
+                        "surface": "#17130e",
+                        "surface-bright": "#3e3833",
+                        "on-tertiary-fixed": "#001e2e",
+                        "foundry-bronze": "#9a6b35",
+                        "error": "#ffb4ab",
+                        "outline": "#9d8e81",
+                        "on-tertiary-fixed-variant": "#144b69",
+                        "primary": "#f5bb7e",
+                        "secondary-fixed-dim": "#d2c4b9",
+                        "surface-container-lowest": "#120d09",
+                        "hammered-iron": "#5a5a5e",
+                        "tertiary-fixed-dim": "#9cccf0",
+                        "inverse-surface": "#ebe1d9",
+                        "surface-container-highest": "#39342f",
+                        "surface-tint": "#f5bb7e",
+                        "surface-variant": "#39342f",
+                        "tertiary-fixed": "#c8e6ff",
+                        "primary-fixed-dim": "#f5bb7e",
+                        "secondary-fixed": "#efe0d4",
+                        "tertiary": "#9cccf0",
+                        "secondary-container": "#4f453d",
+                        "surface-dim": "#17130e",
+                        "tertiary-container": "#4a7a9a",
+                        "inverse-primary": "#805521",
+                        "on-secondary-container": "#c1b3a8",
+                        "surface-container-high": "#2e2924",
+                        "primary-container": "#9a6b35",
+                        "sandstone": "#c2a679",
+                        "basalt": "#1a1a1c",
+                        "secondary": "#d2c4b9",
+                        "surface-container-low": "#1f1b16",
+                        "on-secondary": "#372f27",
+                        "on-primary": "#482900",
+                        "on-primary-fixed": "#2c1700",
+                        "on-primary-container": "#fffcff",
+                        "on-tertiary-container": "#fdfdff",
+                        "primary-fixed": "#ffdcbb",
+                        "inverse-on-surface": "#352f2b",
+                        "on-primary-fixed-variant": "#653e0a",
+                        "on-surface-variant": "#d4c4b5",
+                        "on-tertiary": "#00344d",
+                        "forge-glow": "#d68f3a",
+                        "on-error-container": "#ffdad6",
+                        "surface-container": "#241f1a",
+                        "on-secondary-fixed-variant": "#4f453d"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.25rem",
+                        "lg": "0.5rem",
+                        "xl": "0.75rem",
+                        "full": "9999px"
+                    },
+                    "spacing": {
+                        "gutter": "24px",
+                        "base": "8px",
+                        "margin": "32px",
+                        "rivet-offset": "4px"
+                    },
+                    "fontFamily": {
+                        "headline-xl": ["Space Grotesk"],
+                        "label-technical": ["JetBrains Mono"],
+                        "headline-lg": ["Space Grotesk"],
+                        "label-sm": ["JetBrains Mono"],
+                        "headline-md": ["Space Grotesk"],
+                        "body-lg": ["Work Sans"],
+                        "body-md": ["Work Sans"]
+                    },
+                    "fontSize": {
+                        "headline-xl": ["48px", { "lineHeight": "1.1", "letterSpacing": "-0.02em", "fontWeight": "700" }],
+                        "label-technical": ["14px", { "lineHeight": "1.4", "letterSpacing": "0.05em", "fontWeight": "500" }],
+                        "headline-lg": ["32px", { "lineHeight": "1.2", "fontWeight": "600" }],
+                        "label-sm": ["12px", { "lineHeight": "1.2", "fontWeight": "500" }],
+                        "headline-md": ["24px", { "lineHeight": "1.3", "fontWeight": "600" }],
+                        "body-lg": ["18px", { "lineHeight": "1.6", "fontWeight": "400" }],
+                        "body-md": ["16px", { "lineHeight": "1.5", "fontWeight": "400" }]
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-background text-on-surface font-body-md min-h-screen">
+<!-- TopAppBar -->
+<header class="bg-surface-container-high dark:bg-surface-container-high fixed top-0 w-full z-50 shadow-md">
+<div class="flex justify-between items-center px-margin h-20 w-full bg-surface-container-high shadow-[0_4px_0_0_rgba(0,0,0,0.5)]">
+<div class="flex items-center gap-gutter">
+<span class="font-headline-md text-headline-md text-primary tracking-tighter uppercase">Banners of the Eight</span>
+</div>
+<nav class="hidden md:flex gap-gutter">
+<a class="text-on-surface-variant font-label-caps hover:text-primary-fixed-dim transition-colors active:translate-y-[1px]" href="#">Factions</a>
+<a class="text-on-surface-variant font-label-caps hover:text-primary-fixed-dim transition-colors active:translate-y-[1px]" href="#">Atlas</a>
+<a class="text-on-surface-variant font-label-caps hover:text-primary-fixed-dim transition-colors active:translate-y-[1px]" href="#">Armory</a>
+</nav>
+<div class="flex gap-base">
+<button class="p-2 text-primary hover:text-primary-fixed-dim transition-colors active:translate-y-[1px]">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 0;">settings</span>
+</button>
+<button class="p-2 text-primary hover:text-primary-fixed-dim transition-colors active:translate-y-[1px]">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 0;">help</span>
+</button>
+</div>
+</div>
+</header>
+<!-- Main Layout Grid -->
+<div class="pt-[104px] pl-[288px] pr-margin pb-margin min-h-screen flex gap-gutter">
+<!-- SideNavBar -->
+<aside class="bg-surface-container dark:bg-surface-container fixed left-0 top-20 h-[calc(100vh-80px)] w-64 shadow-lg flex flex-col border-r border-outline-variant shadow-[4px_0_0_0_rgba(0,0,0,0.4)]">
+<div class="p-6 border-b border-outline-variant">
+<div class="w-12 h-12 bg-basalt border-2 border-hammered-iron mb-4 flex items-center justify-center">
+<span class="material-symbols-outlined text-foundry-bronze">military_tech</span>
+</div>
+<h2 class="font-headline-sm text-headline-sm text-on-surface mb-1">Briefing Room</h2>
+<p class="font-body-md text-body-md text-secondary dark:text-secondary">Strategist Command</p>
+<button class="mt-6 w-full bg-foundry-bronze border-2 border-soot-black relative p-3 font-label-technical text-label-technical text-on-primary-container uppercase hover:bg-forge-glow transition-colors active:translate-y-[2px]">
+<div class="absolute top-1 left-1 w-1 h-1 bg-soot-black"></div>
+<div class="absolute top-1 right-1 w-1 h-1 bg-soot-black"></div>
+<div class="absolute bottom-1 left-1 w-1 h-1 bg-soot-black"></div>
+<div class="absolute bottom-1 right-1 w-1 h-1 bg-soot-black"></div>
+                    Deploy Forces
+                </button>
+</div>
+<nav class="flex-1 py-4">
+<a class="text-on-surface-variant p-4 flex items-center gap-4 hover:bg-surface-bright hover:text-on-surface active:scale-[0.98] transition-all font-body-md text-body-md" href="#">
+<span class="material-symbols-outlined">book</span> Lore
+                </a>
+<a class="bg-secondary-container text-on-secondary-container rounded-none border-l-4 border-primary p-4 flex items-center gap-4 hover:bg-surface-bright hover:text-on-surface active:scale-[0.98] transition-all font-body-md text-body-md" href="#">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">group</span> Units
+                </a>
+<a class="text-on-surface-variant p-4 flex items-center gap-4 hover:bg-surface-bright hover:text-on-surface active:scale-[0.98] transition-all font-body-md text-body-md" href="#">
+<span class="material-symbols-outlined">fort</span> Structures
+                </a>
+<a class="text-on-surface-variant p-4 flex items-center gap-4 hover:bg-surface-bright hover:text-on-surface active:scale-[0.98] transition-all font-body-md text-body-md" href="#">
+<span class="material-symbols-outlined">strategy</span> Tactics
+                </a>
+<a class="text-on-surface-variant p-4 flex items-center gap-4 hover:bg-surface-bright hover:text-on-surface active:scale-[0.98] transition-all font-body-md text-body-md" href="#">
+<span class="material-symbols-outlined">history</span> History
+                </a>
+</nav>
+</aside>
+<!-- Main Content Area -->
+<main class="flex-1 flex flex-col gap-gutter">
+<!-- Hero / Header Panel -->
+<div class="bg-basalt border-2 border-hammered-iron relative p-8">
+<div class="absolute top-0 left-0 w-full h-full pointer-events-none border-[1px] border-foundry-bronze m-1 w-[calc(100%-8px)] h-[calc(100%-8px)]"></div>
+<div class="flex gap-8 relative z-10">
+<div class="w-64 h-80 bg-surface-container-lowest border-2 border-soot-black relative">
+<div class="absolute top-1 left-1 w-1.5 h-1.5 bg-foundry-bronze rounded-full"></div>
+<div class="absolute top-1 right-1 w-1.5 h-1.5 bg-foundry-bronze rounded-full"></div>
+<div class="absolute bottom-1 left-1 w-1.5 h-1.5 bg-foundry-bronze rounded-full"></div>
+<div class="absolute bottom-1 right-1 w-1.5 h-1.5 bg-foundry-bronze rounded-full"></div>
+<img alt="Steam Walker Portrait" class="w-full h-full object-cover opacity-80 mix-blend-luminosity" data-alt="A highly detailed illustration of a 3-meter tall bipedal mechanical walker in an industrial brutalist style. The mech features heavy bronze plating, exposed iron gears, and thick steam vents billowing white vapor. The lighting is harsh and directional, casting deep soot-black shadows. Set against a dark basalt-colored background, emphasizing the mechanical complexity and durability of the design." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDPzqiksQQmabQPnXO_92I9jXP42n2Yp42RecuW32ruc7syu2L-efH3u-wJ5eDE65r68QZnYD6DR4grzKOBuTi0Oa9lpNkTT6bFp1DhZ_EzD0dcCTFfk-MYkt0nlpG-oQvkjTIrBA5gG8ezT2AGMdTJ0qtHddAgq4Px2wA2fxAKXIFM4RKtDi8ohJ4lcAlqLzQyjvMhjvbtVkXUEP-1IsFmD3jIyUhaTpWYZDBIOurc8I42LAacL5lVVxBjYdKgmISaQ-jc-jcJGRM"/>
+</div>
+<div class="flex-1 flex flex-col justify-between">
+<div>
+<div class="flex items-center gap-2 mb-2">
+<span class="material-symbols-outlined text-forge-glow">warning</span>
+<span class="font-label-technical text-label-technical text-forge-glow uppercase">Classified Report // Tier 2</span>
+</div>
+<h1 class="font-headline-xl text-headline-xl text-sandstone mb-2">Steam Walker</h1>
+<p class="font-body-lg text-body-lg text-on-surface-variant">Splash Mech // Vanguard Designation</p>
+</div>
+<div class="grid grid-cols-3 gap-4 border-t border-outline-variant pt-6 mt-6">
+<div class="bg-surface-container p-4 border border-hammered-iron">
+<span class="font-label-sm text-label-sm text-outline uppercase block mb-1">Health</span>
+<div class="font-headline-md text-headline-md text-primary">240</div>
+</div>
+<div class="bg-surface-container p-4 border border-hammered-iron">
+<span class="font-label-sm text-label-sm text-outline uppercase block mb-1">Damage</span>
+<div class="font-headline-md text-headline-md text-forge-glow">24 <span class="text-label-sm font-label-technical text-on-surface-variant">(AoE)</span></div>
+</div>
+<div class="bg-surface-container p-4 border border-hammered-iron">
+<span class="font-label-sm text-label-sm text-outline uppercase block mb-1">Speed</span>
+<div class="font-headline-md text-headline-md text-secondary">5.0</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<!-- Bento Grid Content -->
+<div class="grid grid-cols-12 gap-gutter">
+<!-- Mechanic Highlight -->
+<div class="col-span-8 bg-sandstone border-2 border-soot-black relative">
+<div class="bg-basalt px-6 py-4 border-b-2 border-hammered-iron flex items-center justify-between">
+<h3 class="font-headline-md text-headline-md text-on-surface">Core Mechanic: Splash Damage on Kill</h3>
+<span class="material-symbols-outlined text-forge-glow">explosion</span>
+</div>
+<div class="p-6">
+<p class="font-body-lg text-body-lg text-soot-black mb-6">
+                            The Steam Walker is engineered to rupture under high pressure. Upon eliminating an enemy unit, the boiler vents excess thermal energy violently outwards, dealing secondary area-of-effect damage to adjacent hostile targets.
+                        </p>
+<div class="bg-surface-container-high p-4 border border-outline-variant">
+<div class="flex items-center gap-4">
+<div class="w-12 h-12 bg-basalt border border-hammered-iron flex items-center justify-center">
+<span class="material-symbols-outlined text-primary">local_fire_department</span>
+</div>
+<div>
+<div class="font-label-technical text-label-technical text-primary">Radius: 2.5 Tiles</div>
+<div class="font-label-sm text-label-sm text-on-surface-variant mt-1">Secondary Damage: 12 (50% of Base)</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<!-- Upgrades / Pressure Boiler -->
+<div class="col-span-4 bg-surface-container border-2 border-hammered-iron relative">
+<div class="absolute -top-3 left-1/2 -translate-x-1/2 bg-basalt border-2 border-foundry-bronze px-4 py-1 z-10">
+<span class="font-label-technical text-label-technical text-foundry-bronze uppercase">Patent Seal</span>
+</div>
+<div class="p-6 pt-10">
+<h3 class="font-headline-lg text-headline-lg text-sandstone border-b border-outline-variant pb-2 mb-4">Engineering Upgrades</h3>
+<div class="bg-surface-container-lowest border border-soot-black p-4 mt-4">
+<div class="flex justify-between items-start mb-2">
+<span class="font-label-technical text-label-technical text-primary">Pressure Boiler</span>
+<span class="material-symbols-outlined text-secondary" style="font-variation-settings: 'FILL' 1;">upgrade</span>
+</div>
+<p class="font-body-md text-body-md text-on-surface-variant mb-4">
+                                Reinforces the internal combustion chamber, allowing for higher operating temperatures. Increases movement speed by 1.5 and expands splash damage radius to 3.5 tiles.
+                            </p>
+<!-- Pressure Gauge -->
+<div class="flex gap-2 h-32 items-end justify-between px-2 bg-basalt border border-hammered-iron pt-2">
+<div class="w-4 bg-surface-bright h-full relative">
+<div class="absolute bottom-0 w-full bg-foundry-bronze h-[40%]"></div>
+</div>
+<div class="w-4 bg-surface-bright h-full relative">
+<div class="absolute bottom-0 w-full bg-foundry-bronze h-[60%]"></div>
+</div>
+<div class="w-4 bg-surface-bright h-full relative">
+<div class="absolute bottom-0 w-full bg-forge-glow h-[90%]"></div>
+</div>
+</div>
+<div class="text-center font-label-sm text-label-sm text-outline mt-2 uppercase">Steam Pressure Output</div>
+</div>
+</div>
+</div>
+</div>
+</main>
+</div>
+</body></html>

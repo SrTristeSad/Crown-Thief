@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Lance Knight - Tactical Unit Detail</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Text:ital,wght@0,400;0,700;1,400&amp;family=Work+Sans:wght@400;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+  tailwind.config = {
+    darkMode: "class",
+    theme: {
+      extend: {
+        "colors": {
+                "secondary-container": "#534527",
+                "on-secondary-fixed-variant": "#534527",
+                "inverse-on-surface": "#303030",
+                "on-error-container": "#ffdad6",
+                "inverse-primary": "#7b581e",
+                "outline": "#9b8f80",
+                "secondary": "#d8c49d",
+                "secondary-fixed-dim": "#d8c49d",
+                "tertiary": "#c6c7c2",
+                "surface-bright": "#393939",
+                "on-primary-container": "#3d2700",
+                "secondary-fixed": "#f5e0b7",
+                "on-tertiary-fixed": "#1a1c19",
+                "on-error": "#690005",
+                "surface-container-low": "#1b1c1c",
+                "surface-container-lowest": "#0e0e0e",
+                "surface-container": "#1f2020",
+                "on-surface": "#e4e2e1",
+                "surface-tint": "#eebf7a",
+                "on-surface-variant": "#d3c4b4",
+                "on-primary-fixed": "#291800",
+                "background": "#131313",
+                "tertiary-fixed-dim": "#c6c7c2",
+                "surface-container-high": "#2a2a2a",
+                "surface-container-highest": "#353535",
+                "primary": "#eebf7a",
+                "on-primary-fixed-variant": "#604006",
+                "on-tertiary": "#2f312e",
+                "error-container": "#93000a",
+                "on-tertiary-container": "#2a2c29",
+                "surface": "#131313",
+                "on-secondary": "#3b2f13",
+                "primary-container": "#b58b4c",
+                "error": "#ffb4ab",
+                "surface-variant": "#353535",
+                "on-secondary-container": "#c6b38d",
+                "primary-fixed": "#ffddb1",
+                "surface-dim": "#131313",
+                "on-secondary-fixed": "#241a02",
+                "inverse-surface": "#e4e2e1",
+                "primary-fixed-dim": "#eebf7a",
+                "on-background": "#e4e2e1",
+                "tertiary-container": "#92938f",
+                "on-tertiary-fixed-variant": "#454744",
+                "on-primary": "#442b00",
+                "tertiary-fixed": "#e3e3de",
+                "outline-variant": "#4f4539"
+        },
+        "borderRadius": {
+                "DEFAULT": "0.25rem",
+                "lg": "0.5rem",
+                "xl": "0.75rem",
+                "full": "9999px"
+        },
+        "spacing": {
+                "stack-sm": "8px",
+                "stack-lg": "32px",
+                "margin-edge": "40px",
+                "unit": "4px",
+                "panel-padding": "16px",
+                "stack-md": "16px",
+                "gutter": "24px"
+        },
+        "fontFamily": {
+                "body-lg": [
+                        "Work Sans"
+                ],
+                "label-caps": [
+                        "Work Sans"
+                ],
+                "body-md": [
+                        "Work Sans"
+                ],
+                "headline-lg-mobile": [
+                        "Libre Caslon Text"
+                ],
+                "headline-lg": [
+                        "Libre Caslon Text"
+                ],
+                "headline-sm": [
+                        "Libre Caslon Text"
+                ],
+                "headline-md": [
+                        "Libre Caslon Text"
+                ]
+        },
+        "fontSize": {
+                "body-lg": [
+                        "18px",
+                        {
+                                "lineHeight": "28px",
+                                "fontWeight": "400"
+                        }
+                ],
+                "label-caps": [
+                        "12px",
+                        {
+                                "lineHeight": "16px",
+                                "letterSpacing": "0.1em",
+                                "fontWeight": "700"
+                        }
+                ],
+                "body-md": [
+                        "16px",
+                        {
+                                "lineHeight": "24px",
+                                "fontWeight": "400"
+                        }
+                ],
+                "headline-lg-mobile": [
+                        "32px",
+                        {
+                                "lineHeight": "40px",
+                                "fontWeight": "700"
+                        }
+                ],
+                "headline-lg": [
+                        "48px",
+                        {
+                                "lineHeight": "56px",
+                                "letterSpacing": "-0.02em",
+                                "fontWeight": "700"
+                        }
+                ],
+                "headline-sm": [
+                        "24px",
+                        {
+                                "lineHeight": "32px",
+                                "fontWeight": "600"
+                        }
+                ],
+                "headline-md": [
+                        "32px",
+                        {
+                                "lineHeight": "40px",
+                                "fontWeight": "600"
+                        }
+                ]
+        }
+},
+    },
+  }
+</script>
+<style>
+    body {
+        background-color: theme('colors.background');
+        color: theme('colors.on-background');
+        background-image: radial-gradient(circle at center, rgba(31, 32, 32, 0.8) 0%, rgba(19, 19, 19, 1) 100%);
+        background-attachment: fixed;
+    }
+
+    .texture-wood-dark {
+        background-image: linear-gradient(rgba(27, 28, 28, 0.95), rgba(27, 28, 28, 0.95)), url('data:image/svg+xml;utf8,<svg width="100" height="100" xmlns="http://www.w3.org/2000/svg"><filter id="noise"><feTurbulence type="fractalNoise" baseFrequency="0.05" numOctaves="3" stitchTiles="stitch"/></filter><rect width="100" height="100" filter="url(%23noise)" opacity="0.1"/></svg>');
+    }
+
+    .texture-parchment {
+        background-image: linear-gradient(rgba(216, 196, 157, 0.9), rgba(216, 196, 157, 0.9)), url('data:image/svg+xml;utf8,<svg width="100" height="100" xmlns="http://www.w3.org/2000/svg"><filter id="noise"><feTurbulence type="fractalNoise" baseFrequency="0.01" numOctaves="5" stitchTiles="stitch"/></filter><rect width="100" height="100" filter="url(%23noise)" opacity="0.15"/></svg>');
+    }
+
+    .border-hammered {
+        border: 2px solid theme('colors.outline');
+        box-shadow: inset 0 0 4px rgba(0,0,0,0.5);
+    }
+
+    .shadow-heavy {
+        box-shadow: 10px 10px 15px rgba(0,0,0,0.8);
+    }
+</style>
+</head>
+<body class="min-h-screen flex flex-col font-body-md text-body-md">
+<!-- Top Navigation Container -->
+<header class="fixed top-0 w-full z-50 flex justify-between items-center px-margin-edge py-stack-md bg-gradient-to-b from-surface/80 to-transparent flat no shadows">
+<div class="font-headline-lg text-headline-lg text-primary uppercase tracking-widest font-bold">
+            Banners of the Eight
+        </div>
+<div class="flex items-center gap-stack-sm">
+<button class="text-primary hover:text-primary-fixed-dim transition-colors scale-95 duration-100 flex items-center justify-center w-12 h-12 rounded-full hover:bg-surface-variant/50">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">history_edu</span>
+</button>
+</div>
+</header>
+<!-- Side Navigation -->
+<aside class="fixed left-0 top-0 h-full z-40 flex flex-col p-panel-padding gap-stack-lg bg-surface-container-low/90 h-screen w-80 docked left-0 border-r-2 border-outline-variant shadow-[10px_0_15px_rgba(0,0,0,0.5)] hidden md:flex">
+<div class="mt-20 px-panel-padding">
+<h2 class="font-headline-md text-headline-md text-primary">Year 214 of the Compact</h2>
+<p class="font-body-md text-body-md text-on-surface-variant mt-unit">The Continent of Calenmark</p>
+</div>
+<nav class="flex-1 flex flex-col gap-stack-sm px-panel-padding">
+<a class="text-on-surface-variant hover:text-on-surface hover:bg-surface-variant/50 rounded-lg flex items-center gap-stack-sm p-3 transition-all duration-200" href="#">
+<span class="material-symbols-outlined">fort</span>
+<span class="font-headline-sm text-headline-sm">Campaign</span>
+</a>
+<a class="bg-primary-container text-on-primary-container border-2 border-outline rounded-lg translate-x-2 shadow-md flex items-center gap-stack-sm p-3 transition-all duration-200 brightness-90" href="#">
+<span class="material-symbols-outlined">swords</span>
+<span class="font-headline-sm text-headline-sm">Skirmish</span>
+</a>
+<a class="text-on-surface-variant hover:text-on-surface hover:bg-surface-variant/50 rounded-lg flex items-center gap-stack-sm p-3 transition-all duration-200" href="#">
+<span class="material-symbols-outlined">map</span>
+<span class="font-headline-sm text-headline-sm">Map Editor</span>
+</a>
+<a class="text-on-surface-variant hover:text-on-surface hover:bg-surface-variant/50 rounded-lg flex items-center gap-stack-sm p-3 transition-all duration-200 mt-auto mb-20" href="#">
+<span class="material-symbols-outlined">settings</span>
+<span class="font-headline-sm text-headline-sm">Settings</span>
+</a>
+</nav>
+</aside>
+<!-- Main Content Canvas -->
+<main class="flex-1 ml-0 md:ml-80 pt-32 pb-32 px-margin-edge">
+<div class="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-gutter">
+<!-- Left Column: Visuals & Lore -->
+<div class="lg:col-span-5 flex flex-col gap-stack-lg">
+<!-- Unit Portrait Frame -->
+<div class="relative bg-surface-container border-hammered p-unit shadow-heavy group">
+<img alt="Knight in full silver plate armor with a cobalt surcoat, holding a 3.5m oak lance with a swallow-tail pennant. The knight sits atop a dark-brown destrier warhorse. The setting is a misty battlefield at dawn, establishing a gritty medieval tactical atmosphere." class="w-full h-96 object-cover object-top border border-outline-variant grayscale-[20%] group-hover:grayscale-0 transition-all duration-500" data-alt="A detailed portrait of a heavily armored medieval knight sitting on a massive dark-brown warhorse. The knight wears shining silver plate armor adorned with a rich cobalt blue surcoat. He firmly grips a long, weathered oak lance flying a swallow-tail pennant. The background is a moody, mist-filled battlefield at dawn with atmospheric lighting, capturing a gritty, realistic tactical warfare aesthetic." src="https://lh3.googleusercontent.com/aida-public/AB6AXuD4yYdAd6gJ90xrp2APmgbWmTiMzYP4wFGkpNyPv5ds0LbpmY6uJ3oO0nKJDZ67k2rMIWltJQnT8bCi_AFmvCEQalWAfJfqq_G_yGRCuYDWcXA_4TnxtPknqYs2xAiWfBOgCaqzXruz4GMXTh-Teg4ZcI9hTHDBWkRi2koWrOvLuBAQnOoCGtmbeko9HYor_m3qp72G1oC31i-XNmxF0Q-rwCNBO5PHraSXXM0CtYppSKIxxh1K9mQpegUyXeD8ToH9WBswtfbE2X4"/>
+<div class="absolute bottom-0 left-0 w-full bg-gradient-to-t from-surface-container-highest to-transparent p-panel-padding pt-16">
+<div class="flex items-center gap-stack-sm text-primary">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">shield</span>
+<span class="font-label-caps text-label-caps tracking-widest uppercase">Dardanor</span>
+</div>
+</div>
+</div>
+<!-- Unit Lore Slab -->
+<div class="texture-wood-dark border-hammered p-panel-padding shadow-heavy relative">
+<!-- Brass corners -->
+<div class="absolute top-1 left-1 w-2 h-2 rounded-full bg-outline shadow-inner"></div>
+<div class="absolute top-1 right-1 w-2 h-2 rounded-full bg-outline shadow-inner"></div>
+<div class="absolute bottom-1 left-1 w-2 h-2 rounded-full bg-outline shadow-inner"></div>
+<div class="absolute bottom-1 right-1 w-2 h-2 rounded-full bg-outline shadow-inner"></div>
+<h3 class="font-headline-sm text-headline-sm text-primary mb-stack-sm flex items-center gap-stack-sm">
+<span class="material-symbols-outlined">menu_book</span>
+                        Unit History
+                    </h3>
+<p class="font-body-md text-body-md text-on-surface-variant leading-relaxed">
+                        Professional heavy cavalry mounted on dark-brown destriers. They are the hammer to the Footguard's anvil, trained to break enemy formations with a single devastating charge.
+                    </p>
+</div>
+</div>
+<!-- Right Column: Stats & Tactics -->
+<div class="lg:col-span-7 flex flex-col gap-stack-lg">
+<!-- Header Banner -->
+<div class="border-b-2 border-outline-variant pb-stack-sm relative">
+<h1 class="font-headline-lg text-headline-lg text-on-surface">Lance Knight</h1>
+<p class="font-headline-sm text-headline-sm text-primary-container italic mt-unit">Tier II Heavy Cavalry</p>
+<!-- Faction Seal -->
+<div class="absolute right-0 top-0 w-16 h-16 rounded-full bg-surface-variant border-2 border-primary flex items-center justify-center shadow-lg opacity-80">
+<span class="material-symbols-outlined text-primary text-3xl">chess_knight</span>
+</div>
+</div>
+<!-- Tactical Stats Bento -->
+<div class="grid grid-cols-2 sm:grid-cols-4 gap-unit">
+<div class="texture-wood-dark border border-outline-variant p-panel-padding flex flex-col items-center justify-center gap-unit shadow-md">
+<span class="material-symbols-outlined text-error" style="font-variation-settings: 'FILL' 1;">favorite</span>
+<span class="font-headline-md text-headline-md text-on-surface">180</span>
+<span class="font-label-caps text-label-caps text-on-surface-variant">Health</span>
+</div>
+<div class="texture-wood-dark border border-outline-variant p-panel-padding flex flex-col items-center justify-center gap-unit shadow-md">
+<span class="material-symbols-outlined text-primary" style="font-variation-settings: 'FILL' 1;">swords</span>
+<span class="font-headline-md text-headline-md text-on-surface">16</span>
+<span class="font-label-caps text-label-caps text-on-surface-variant">Damage</span>
+</div>
+<div class="texture-wood-dark border border-outline-variant p-panel-padding flex flex-col items-center justify-center gap-unit shadow-md">
+<span class="material-symbols-outlined text-tertiary" style="font-variation-settings: 'FILL' 1;">straighten</span>
+<span class="font-headline-md text-headline-md text-on-surface">1.8</span>
+<span class="font-label-caps text-label-caps text-on-surface-variant">Range</span>
+</div>
+<div class="texture-wood-dark border border-outline-variant p-panel-padding flex flex-col items-center justify-center gap-unit shadow-md">
+<span class="material-symbols-outlined text-secondary" style="font-variation-settings: 'FILL' 1;">speed</span>
+<span class="font-headline-md text-headline-md text-on-surface">7.0</span>
+<span class="font-label-caps text-label-caps text-on-surface-variant">Speed</span>
+</div>
+</div>
+<!-- Special Ability Parchment -->
+<div class="texture-parchment p-gutter border-y border-outline shadow-[0_10px_15px_-3px_rgba(0,0,0,0.5)] transform -rotate-1 relative">
+<div class="absolute -top-3 left-1/2 transform -translate-x-1/2 w-8 h-8 rounded-full bg-[#8B0000] shadow-inner flex items-center justify-center border border-outline-variant">
+<span class="material-symbols-outlined text-[#3b2f13] text-sm">stars</span>
+</div>
+<h3 class="font-headline-sm text-headline-sm text-on-secondary-fixed-variant mb-unit mt-2">Special Ability</h3>
+<h4 class="font-headline-md text-headline-md text-on-secondary-container font-bold mb-stack-sm">'Dardanor Stirrup'</h4>
+<p class="font-body-lg text-body-lg text-on-secondary-fixed-variant">
+                        Grants a heavy <span class="font-bold text-[#8B0000]">+50% charge bonus damage</span> on the first hit when moving fast into melee.
+                    </p>
+</div>
+<!-- Matchups -->
+<div class="grid grid-cols-1 md:grid-cols-2 gap-gutter mt-stack-sm">
+<!-- Strong Against -->
+<div class="texture-wood-dark border border-[#3d5c3d] p-panel-padding shadow-heavy">
+<h3 class="font-headline-sm text-headline-sm text-[#8fbc8f] mb-stack-sm flex items-center gap-stack-sm border-b border-[#3d5c3d] pb-unit">
+<span class="material-symbols-outlined">trending_up</span>
+                            Strong Against
+                        </h3>
+<ul class="space-y-unit mt-stack-sm">
+<li class="flex items-center gap-stack-sm text-on-surface-variant">
+<span class="w-1.5 h-1.5 rounded-full bg-[#8fbc8f]"></span>
+                                Longbow Marshals
+                            </li>
+<li class="flex items-center gap-stack-sm text-on-surface-variant">
+<span class="w-1.5 h-1.5 rounded-full bg-[#8fbc8f]"></span>
+                                Bone Slingers
+                            </li>
+<li class="flex items-center gap-stack-sm text-on-surface-variant">
+<span class="w-1.5 h-1.5 rounded-full bg-[#8fbc8f]"></span>
+                                Crossbow Goblins
+                            </li>
+</ul>
+</div>
+<!-- Weak Against -->
+<div class="texture-wood-dark border border-[#5c3d3d] p-panel-padding shadow-heavy">
+<h3 class="font-headline-sm text-headline-sm text-error mb-stack-sm flex items-center gap-stack-sm border-b border-[#5c3d3d] pb-unit">
+<span class="material-symbols-outlined">trending_down</span>
+                            Weak Against
+                        </h3>
+<ul class="space-y-unit mt-stack-sm">
+<li class="flex items-center gap-stack-sm text-on-surface-variant">
+<span class="w-1.5 h-1.5 rounded-full bg-error"></span>
+                                Footguard
+                            </li>
+<li class="flex items-center gap-stack-sm text-on-surface-variant">
+<span class="w-1.5 h-1.5 rounded-full bg-error"></span>
+                                Pit Reavers
+                            </li>
+<li class="flex items-center gap-stack-sm text-on-surface-variant">
+<span class="w-1.5 h-1.5 rounded-full bg-error"></span>
+                                Berserk-skins
+                            </li>
+</ul>
+</div>
+</div>
+</div>
+</div>
+</main>
+<!-- Bottom Roster Selector -->
+<div class="fixed bottom-0 left-0 md:left-80 right-0 bg-surface-container-highest border-t-2 border-outline-variant p-panel-padding z-30 shadow-[0_-10px_20px_rgba(0,0,0,0.5)]">
+<div class="max-w-7xl mx-auto flex overflow-x-auto gap-unit pb-2 snap-x scrollbar-hide items-center">
+<button class="flex-none w-32 h-24 texture-wood-dark border border-outline-variant flex flex-col items-center justify-center gap-unit opacity-50 hover:opacity-100 transition-opacity snap-center">
+<span class="material-symbols-outlined text-on-surface-variant">construction</span>
+<span class="font-label-caps text-label-caps text-on-surface-variant text-center">Mason</span>
+</button>
+<button class="flex-none w-32 h-24 texture-wood-dark border border-outline-variant flex flex-col items-center justify-center gap-unit opacity-50 hover:opacity-100 transition-opacity snap-center">
+<span class="material-symbols-outlined text-on-surface-variant">security</span>
+<span class="font-label-caps text-label-caps text-on-surface-variant text-center">Footguard</span>
+</button>
+<button class="flex-none w-32 h-24 texture-wood-dark border border-outline-variant flex flex-col items-center justify-center gap-unit opacity-50 hover:opacity-100 transition-opacity snap-center">
+<span class="material-symbols-outlined text-on-surface-variant">sports_martial_arts</span>
+<span class="font-label-caps text-label-caps text-on-surface-variant text-center leading-tight">Longbow Marshal</span>
+</button>
+<!-- Active Unit -->
+<button class="flex-none w-36 h-28 bg-primary-container border-2 border-primary flex flex-col items-center justify-center gap-unit snap-center shadow-lg relative -translate-y-2">
+<div class="absolute inset-0 bg-gradient-to-t from-black/40 to-transparent"></div>
+<span class="material-symbols-outlined text-on-primary-container text-3xl relative z-10" style="font-variation-settings: 'FILL' 1;">chess_knight</span>
+<span class="font-label-caps text-label-caps text-on-primary-container text-center font-bold relative z-10">Lance Knight</span>
+</button>
+<button class="flex-none w-32 h-24 texture-wood-dark border border-outline-variant flex flex-col items-center justify-center gap-unit opacity-50 hover:opacity-100 transition-opacity snap-center">
+<span class="material-symbols-outlined text-on-surface-variant">brightness_high</span>
+<span class="font-label-caps text-label-caps text-on-surface-variant text-center leading-tight">Sunward Templar</span>
+</button>
+</div>
+</div>
+</body></html>

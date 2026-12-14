@@ -1,0 +1,94 @@
+extends RefCounted
+class_name ArrowProjectileFx
+## Cosmetic ranged-attack tracer: a small arrow that arcs from the
+## shooter's bow height to the (already-resolved) hit position, then
+## spawns the impact spark on arrival and frees itself.
+##
+## PRESENTATION ONLY — damage is applied instantly by the simulation in
+## Unit._perform_attack; this never touches gameplay state, so lockstep
+## determinism is unaffected by its tweens.
+
+const HitFxScript: Script = preload("res://scripts/scenes/hit_fx.gd")
+
+const FLIGHT_SPEED := 26.0          # m/s — fast enough to read as an arrow
+const MIN_FLIGHT_TIME := 0.10
+const MAX_FLIGHT_TIME := 0.55
+const ARC_HEIGHT_PER_METER := 0.06  # subtle lob, not a mortar
+const SHAFT_COLOR := Color(0.62, 0.48, 0.30)   # ashwood
+const HEAD_COLOR := Color(0.78, 0.80, 0.78)    # steel
+const FLETCH_ALPHA := 0.9
+
+
+static func spawn(parent: Node, from: Vector3, to: Vector3, fletch_color: Color) -> void:
+	if parent == null or not is_instance_valid(parent):
+		return
+	var distance: float = from.distance_to(to)
+	# Headless runs (probes, soaks) get the pre-tracer behavior: the spark
+	# lands immediately and no flight node is spawned.
+	if distance < 0.5 or DisplayServer.get_name().to_lower() == "headless":
+		HitFxScript.spawn(parent, to)
+		return
+
+	var arrow := Node3D.new()
+	arrow.name = "ArrowFx"
+	parent.add_child(arrow)
+	arrow.global_position = from
+
+	var shaft := MeshInstance3D.new()
+	var shaft_mesh := BoxMesh.new()
+	shaft_mesh.size = Vector3(0.035, 0.035, 0.62)
+	shaft.mesh = shaft_mesh
+	shaft.material_override = _flat_material(SHAFT_COLOR)
+	arrow.add_child(shaft)
+
+	var head := MeshInstance3D.new()
+	var head_mesh := BoxMesh.new()
+	head_mesh.size = Vector3(0.07, 0.07, 0.14)
+	head.mesh = head_mesh
+	head.position = Vector3(0, 0, 0.36)
+	head.material_override = _flat_material(HEAD_COLOR)
+	arrow.add_child(head)
+
+	var fletch := MeshInstance3D.new()
+	var fletch_mesh := BoxMesh.new()
+	fletch_mesh.size = Vector3(0.12, 0.02, 0.14)
+	fletch.mesh = fletch_mesh
+	fletch.position = Vector3(0, 0, -0.26)
+	var fc: Color = fletch_color
+	fc.a = FLETCH_ALPHA
+	fletch.material_override = _flat_material(fc)
+	arrow.add_child(fletch)
+
+	var flight_time: float = clampf(distance / FLIGHT_SPEED, MIN_FLIGHT_TIME, MAX_FLIGHT_TIME)
+	var arc_peak: float = distance * ARC_HEIGHT_PER_METER
+
+	var tween := arrow.create_tween()
+	tween.tween_method(
+		func(t: float) -> void:
+			if not is_instance_valid(arrow):
+				return
+			var pos: Vector3 = from.lerp(to, t)
+			pos.y += sin(t * PI) * arc_peak
+			# Aim along the flight direction (sampled slightly ahead).
+			var ahead: float = minf(1.0, t + 0.05)
+			var next: Vector3 = from.lerp(to, ahead)
+			next.y += sin(ahead * PI) * arc_peak
+			arrow.global_position = pos
+			if next.distance_to(pos) > 0.001:
+				arrow.look_at(next, Vector3.UP)
+	, 0.0, 1.0, flight_time)
+	tween.tween_callback(func() -> void:
+		if is_instance_valid(parent):
+			HitFxScript.spawn(parent, to)
+		if is_instance_valid(arrow):
+			arrow.queue_free()
+	)
+
+
+static func _flat_material(color: Color) -> StandardMaterial3D:
+	var mat := StandardMaterial3D.new()
+	mat.albedo_color = color
+	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	if color.a < 1.0:
+		mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	return mat

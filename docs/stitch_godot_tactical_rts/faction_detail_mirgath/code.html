@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Faction Overview - Mirgath</title>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500&amp;family=Space+Grotesk:wght@600;700&amp;family=Work+Sans:wght@400&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "on-primary-fixed": "#2c1700",
+                        "foundry-bronze": "#9a6b35",
+                        "on-tertiary": "#00344d",
+                        "surface-tint": "#f5bb7e",
+                        "on-secondary-container": "#c1b3a8",
+                        "on-error": "#690005",
+                        "on-background": "#ebe1d9",
+                        "outline-variant": "#50453a",
+                        "surface-container-low": "#1f1b16",
+                        "tertiary-fixed-dim": "#9cccf0",
+                        "secondary-fixed-dim": "#d2c4b9",
+                        "on-surface": "#ebe1d9",
+                        "on-primary-container": "#fffcff",
+                        "surface-container-high": "#2e2924",
+                        "tertiary-container": "#4a7a9a",
+                        "basalt": "#1a1a1c",
+                        "hammered-iron": "#5a5a5e",
+                        "surface-bright": "#3e3833",
+                        "surface-dim": "#17130e",
+                        "on-error-container": "#ffdad6",
+                        "sandstone": "#c2a679",
+                        "on-tertiary-container": "#fdfdff",
+                        "inverse-on-surface": "#352f2b",
+                        "secondary": "#d2c4b9",
+                        "background": "#17130e",
+                        "forge-glow": "#d68f3a",
+                        "primary-fixed-dim": "#f5bb7e",
+                        "on-primary-fixed-variant": "#653e0a",
+                        "surface-container": "#241f1a",
+                        "surface-variant": "#39342f",
+                        "primary-fixed": "#ffdcbb",
+                        "on-secondary-fixed": "#221a13",
+                        "surface-container-highest": "#39342f",
+                        "error": "#ffb4ab",
+                        "surface": "#17130e",
+                        "surface-container-lowest": "#120d09",
+                        "tertiary": "#9cccf0",
+                        "primary-container": "#9a6b35",
+                        "secondary-fixed": "#efe0d4",
+                        "on-secondary-fixed-variant": "#4f453d",
+                        "on-secondary": "#372f27",
+                        "soot-black": "#2a221b",
+                        "primary": "#f5bb7e",
+                        "inverse-primary": "#805521",
+                        "on-tertiary-fixed-variant": "#144b69",
+                        "secondary-container": "#4f453d",
+                        "on-primary": "#482900",
+                        "inverse-surface": "#ebe1d9",
+                        "tertiary-fixed": "#c8e6ff",
+                        "outline": "#9d8e81",
+                        "on-tertiary-fixed": "#001e2e",
+                        "on-surface-variant": "#d4c4b5",
+                        "error-container": "#93000a"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.25rem",
+                        "lg": "0.5rem",
+                        "xl": "0.75rem",
+                        "full": "9999px"
+                    },
+                    "spacing": {
+                        "rivet-offset": "4px",
+                        "gutter": "24px",
+                        "margin": "32px",
+                        "base": "8px"
+                    },
+                    "fontFamily": {
+                        "headline-lg": ["Space Grotesk"],
+                        "headline-md": ["Space Grotesk"],
+                        "body-lg": ["Work Sans"],
+                        "label-sm": ["JetBrains Mono"],
+                        "headline-xl": ["Space Grotesk"],
+                        "label-technical": ["JetBrains Mono"],
+                        "body-md": ["Work Sans"]
+                    },
+                    "fontSize": {
+                        "headline-lg": ["32px", { "lineHeight": "1.2", "fontWeight": "600" }],
+                        "headline-md": ["24px", { "lineHeight": "1.3", "fontWeight": "600" }],
+                        "body-lg": ["18px", { "lineHeight": "1.6", "fontWeight": "400" }],
+                        "label-sm": ["12px", { "lineHeight": "1.2", "fontWeight": "500" }],
+                        "headline-xl": ["48px", { "lineHeight": "1.1", "letterSpacing": "-0.02em", "fontWeight": "700" }],
+                        "label-technical": ["14px", { "lineHeight": "1.4", "letterSpacing": "0.05em", "fontWeight": "500" }],
+                        "body-md": ["16px", { "lineHeight": "1.5", "fontWeight": "400" }]
+                    }
+                }
+            }
+        }
+    </script>
+<style>
+        /* Force explicit overrides for right angles in Brutalist theme except where overridden by JSON */
+        .brutalist-block { border-radius: 0; }
+    </style>
+</head>
+<body class="bg-background text-on-background min-h-screen flex flex-col antialiased brutalist-block selection:bg-forge-glow selection:text-basalt">
+<!-- TopAppBar (Web Only) -->
+<header class="bg-surface-container-high border-b-4 border-double border-outline-variant shadow-[0_4px_10px_rgba(0,0,0,0.5)] shadow-2xl flex justify-between items-center w-full px-margin py-base sticky top-0 z-50">
+<div class="font-headline-lg text-headline-lg text-primary uppercase tracking-wider drop-shadow-[0_2px_0_rgba(0,0,0,0.8)]">
+            Banners of the Eight
+        </div>
+<nav class="hidden md:flex gap-8">
+<a class="text-on-surface-variant hover:text-primary transition-colors hover:bg-primary-container/20 px-4 py-2 font-label-technical text-label-technical uppercase" href="#">Campaign</a>
+<a class="text-on-surface-variant hover:text-primary transition-colors hover:bg-primary-container/20 px-4 py-2 font-label-technical text-label-technical uppercase" href="#">Skirmish</a>
+<a class="text-on-surface-variant hover:text-primary transition-colors hover:bg-primary-container/20 px-4 py-2 font-label-technical text-label-technical uppercase" href="#">Chronicles</a>
+</nav>
+<div class="flex gap-gutter hidden md:flex">
+<button class="hover:bg-primary-container/20 hover:text-primary active:translate-y-0.5 transition-all duration-150 ease-in-out p-2 flex items-center justify-center brutalist-block">
+<span class="material-symbols-outlined text-on-surface-variant">settings</span>
+</button>
+<button class="hover:bg-primary-container/20 hover:text-primary active:translate-y-0.5 transition-all duration-150 ease-in-out p-2 flex items-center justify-center brutalist-block">
+<span class="material-symbols-outlined text-on-surface-variant">help</span>
+</button>
+</div>
+</header>
+<!-- Main Canvas -->
+<main class="flex-grow w-full max-w-7xl mx-auto px-gutter py-margin pb-32 md:pb-margin grid grid-cols-1 md:grid-cols-12 gap-margin">
+<!-- Hero Banner (Full Width) -->
+<section class="md:col-span-12 h-64 md:h-96 border-2 border-soot-black relative bg-error-container overflow-hidden shadow-2xl group brutalist-block">
+<!-- Brass Reinforcement Grid -->
+<div class="absolute inset-[2px] border-2 border-foundry-bronze z-10 pointer-events-none mix-blend-overlay"></div>
+<div class="absolute inset-[8px] border border-hammered-iron/30 z-10 pointer-events-none"></div>
+<img class="w-full h-full object-cover opacity-70 mix-blend-multiply group-hover:scale-105 transition-transform duration-1000 ease-out" data-alt="A brutal, weathered military banner displaying a stark bone-cream sun-disc over crossed bones, set against a deeply saturated rust-red fabric field with frayed and burnt edges. The image embodies an Industrial Brutalist aesthetic, with heavy contrast, dark dramatic lighting, and a palpable sense of physical weight and ancient warfare. Shadows are pitch black, and the texture suggests coarse, blood-stained canvas bound by invisible iron clamps." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCjwl6pxPHqmBHRvoBLeJzpDxafwGZPmoEWtUsvob_fv3AfTlOCOhfQM9LV9gOd-iTUlKfmddZjpwt9sG9VJXEyM_ZNS6qAew5HhdQPGYQT8ZNzOk5xVo90QoI6SaB5jl1SArOet6TVTEcT1YUEUNEj_Xy3w3WNy5M8322oZRiNPej-yFdpggpNL4hER2pJ3eutykBnYHXftw0CWKrfI71-IQqZp7ZOiRUheobyKt9rh9qihbs8AxEkRANF2bVnKOhT3RJ31OdbbiQ"/>
+<!-- Patent Seal Overlay -->
+<div class="absolute top-0 right-margin w-16 h-24 bg-foundry-bronze border-2 border-soot-black flex flex-col items-center justify-start py-2 shadow-lg z-20 brutalist-block">
+<div class="w-3 h-3 bg-soot-black rounded-full mb-2 shadow-[inset_0_1px_2px_rgba(255,255,255,0.4)]"></div>
+<span class="material-symbols-outlined text-soot-black">engineering</span>
+<span class="font-label-sm text-label-sm text-soot-black mt-auto writing-vertical-lr tracking-widest font-bold">IH-99</span>
+</div>
+<div class="absolute inset-0 z-20 flex flex-col items-center justify-center bg-gradient-to-t from-basalt via-transparent to-transparent">
+<h1 class="font-headline-xl text-headline-xl text-on-primary-container uppercase tracking-[0.2em] drop-shadow-[0_4px_0_#2a221b]">Mirgath</h1>
+<p class="font-label-technical text-label-technical text-foundry-bronze uppercase tracking-widest mt-2 border-t border-foundry-bronze pt-2">Sector: Marshlands of Brand</p>
+</div>
+</section>
+<!-- Lore & Strategy Card (Bento 8-col) -->
+<section class="md:col-span-8 border-2 border-hammered-iron relative bg-sandstone brutalist-block shadow-[8px_8px_0px_#1a1a1c]">
+<!-- Inner brass banding -->
+<div class="absolute inset-[2px] border border-foundry-bronze pointer-events-none"></div>
+<!-- Basalt Header -->
+<header class="bg-basalt border-b-2 border-hammered-iron p-base px-gutter flex items-center justify-between">
+<h2 class="font-headline-md text-headline-md text-primary uppercase tracking-wider">Territorial Doctrine</h2>
+<span class="material-symbols-outlined text-primary-fixed-dim">map</span>
+</header>
+<!-- Sandstone Content -->
+<div class="p-gutter text-on-primary-fixed-variant">
+<p class="font-body-lg text-body-lg mb-6 leading-relaxed">
+                    The <strong class="text-on-primary-fixed font-bold">Marshlands of Brand</strong> are less a geographic feature and more a vast, mechanized slaughterhouse. Sinking into the toxic sludge are the colossal gears of ancient siege engines, repurposed by the Mirgath as processing foundries. The air is thick with the smell of rust and oxidized blood, lit only by the intermittent forge-glow of deep subterranean exhaust vents.
+                </p>
+<!-- Inset Panel -->
+<div class="border-l-4 border-error border-y border-r border-hammered-iron bg-surface-tint/10 p-gutter relative brutalist-block">
+<!-- Rivets -->
+<div class="absolute top-2 right-2 w-2 h-2 bg-basalt border border-foundry-bronze rounded-full"></div>
+<div class="absolute bottom-2 right-2 w-2 h-2 bg-basalt border border-foundry-bronze rounded-full"></div>
+<h3 class="font-headline-md text-headline-md text-on-primary-fixed flex items-center gap-2 mb-2 uppercase">
+<span class="material-symbols-outlined text-error">balance</span>
+                        Throng Wages
+                    </h3>
+<p class="font-body-md text-body-md text-on-primary-fixed-variant leading-relaxed">
+                        A brutal economic hook defining the Mirgath's momentum. Every casualty suffered is fed into the marrow-grinders. For every three units lost in a standard engagement cycle, the Foundry automatically generates a 'Throng Token', deployable as immediate reinforcement mass without impacting the primary reserve economy.
+                    </p>
+</div>
+</div>
+</section>
+<!-- Mechanical Stats Card (Bento 4-col) -->
+<section class="md:col-span-4 border-2 border-hammered-iron relative bg-surface-container-high brutalist-block shadow-[8px_8px_0px_#1a1a1c]">
+<!-- Inner brass banding -->
+<div class="absolute inset-[2px] border border-foundry-bronze pointer-events-none"></div>
+<header class="bg-basalt border-b-2 border-hammered-iron p-base px-gutter flex items-center justify-between">
+<h2 class="font-headline-md text-headline-md text-tertiary-fixed-dim uppercase tracking-wider">Metric Output</h2>
+<span class="material-symbols-outlined text-tertiary-fixed-dim">speed</span>
+</header>
+<div class="p-gutter flex flex-row justify-around items-end h-[320px] pb-margin">
+<!-- Gauge 1: Swarm Density -->
+<div class="flex flex-col items-center gap-4 relative w-full h-full justify-end">
+<!-- Gauge Label -->
+<span class="font-label-technical text-label-technical text-on-surface text-center absolute top-0 uppercase text-[10px] tracking-widest text-outline">Swarm Density</span>
+<span class="font-headline-md text-headline-md text-foundry-bronze absolute top-6">85%</span>
+<!-- Cylinder -->
+<div class="w-12 h-48 border-2 border-hammered-iron bg-surface-container-low relative shadow-[inset_0_4px_10px_rgba(0,0,0,0.8)] brutalist-block overflow-hidden">
+<!-- Measurement marks -->
+<div class="absolute left-0 top-0 h-full w-2 border-r border-outline-variant/30 flex flex-col justify-between py-2 z-10">
+<div class="w-full h-[1px] bg-outline-variant/50"></div>
+<div class="w-full h-[1px] bg-outline-variant/50"></div>
+<div class="w-full h-[1px] bg-outline-variant/50"></div>
+</div>
+<!-- Piston -->
+<div class="absolute bottom-0 left-0 w-full bg-foundry-bronze border-t-2 border-soot-black shadow-[inset_0_0_8px_rgba(42,34,27,0.5)] transition-all duration-1000 ease-out z-20" style="height: 85%;"></div>
+<!-- Hot Glow Threshold -->
+<div class="absolute bottom-[83%] left-0 w-full h-[3px] bg-forge-glow shadow-[0_0_15px_rgba(214,143,58,0.9)] z-30"></div>
+</div>
+</div>
+<!-- Gauge 2: Kill-Economy -->
+<div class="flex flex-col items-center gap-4 relative w-full h-full justify-end">
+<span class="font-label-technical text-label-technical text-on-surface text-center absolute top-0 uppercase text-[10px] tracking-widest text-outline">Kill-Econ Mult</span>
+<span class="font-headline-md text-headline-md text-error absolute top-6">x2.4</span>
+<div class="w-12 h-48 border-2 border-hammered-iron bg-surface-container-low relative shadow-[inset_0_4px_10px_rgba(0,0,0,0.8)] brutalist-block overflow-hidden">
+<div class="absolute left-0 top-0 h-full w-2 border-r border-outline-variant/30 flex flex-col justify-between py-2 z-10">
+<div class="w-full h-[1px] bg-outline-variant/50"></div>
+<div class="w-full h-[1px] bg-outline-variant/50"></div>
+<div class="w-full h-[1px] bg-outline-variant/50"></div>
+</div>
+<!-- Piston -->
+<div class="absolute bottom-0 left-0 w-full bg-error-container border-t-2 border-soot-black shadow-[inset_0_0_8px_rgba(42,34,27,0.5)] transition-all duration-1000 ease-out z-20" style="height: 60%;"></div>
+<div class="absolute bottom-[58%] left-0 w-full h-[3px] bg-forge-glow shadow-[0_0_15px_rgba(214,143,58,0.9)] z-30"></div>
+</div>
+</div>
+</div>
+</section>
+<!-- Council of Brand (Full Width Stack) -->
+<section class="md:col-span-12 border-2 border-hammered-iron relative bg-surface-container-high mt-base brutalist-block">
+<!-- Inner brass banding -->
+<div class="absolute inset-[2px] border border-foundry-bronze pointer-events-none"></div>
+<header class="bg-basalt border-b-2 border-hammered-iron p-base px-gutter flex items-center gap-4">
+<span class="material-symbols-outlined text-foundry-bronze text-3xl">gavel</span>
+<h2 class="font-headline-lg text-headline-lg text-primary uppercase tracking-wider">Council of Brand</h2>
+</header>
+<div class="p-gutter grid grid-cols-1 md:grid-cols-2 gap-margin">
+<!-- Portrait Card: Warlord Kazran -->
+<article class="bg-basalt border-2 border-soot-black p-base flex gap-gutter items-start relative group brutalist-block hover:border-foundry-bronze transition-colors">
+<!-- Structural corner joins -->
+<div class="absolute top-0 left-0 w-2 h-2 bg-hammered-iron"></div>
+<div class="absolute top-0 right-0 w-2 h-2 bg-hammered-iron"></div>
+<div class="absolute bottom-0 left-0 w-2 h-2 bg-hammered-iron"></div>
+<div class="absolute bottom-0 right-0 w-2 h-2 bg-hammered-iron"></div>
+<div class="w-24 h-32 md:w-32 md:h-40 bg-surface-container-lowest border-2 border-soot-black relative shrink-0 overflow-hidden brutalist-block">
+<img class="w-full h-full object-cover grayscale mix-blend-luminosity opacity-80 group-hover:grayscale-0 group-hover:opacity-100 transition-all duration-500" data-alt="A grim, heavily armored warlord character portrait, rendered in dark monochrome with stark lighting. The figure wears angular, brutalist plate armor that looks like hammered iron and rusted machinery parts. The expression is stern and uncompromising. The visual style uses a stark Industrial Brutalist aesthetic, with heavy contrasts between absolute black and stark white highlights, reinforcing the rigid, immovable nature of the Mirgath." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDBSZavWjWllk1AoaowG-26vGr0tnausgg8FlQg2O3IqRviiru-GP0a8Z23imLmuyOTAQKD8cBTGDaYwpPIgW_S6gVwWyYaQYsaGahY85dixOIANpLnfD4Czo9NquNSS4s_Tai33_ii4qoyVDksuAejrNTuKiPE2TIT-dEwt_dRLL6sCdEdI4Iyyn-uvPCyCTnq2TfuRmIMYnlDepTg1QHcrP-4K_MQ9NvgT8wjtRFHxmCKWcW-uB6OwfBLJZL_m-JNuEM0Q692EYE"/>
+<div class="absolute inset-0 border-[4px] border-double border-foundry-bronze/50 pointer-events-none"></div>
+</div>
+<div class="pt-2 flex flex-col h-full">
+<h3 class="font-headline-md text-headline-md text-on-surface">Warlord Kazran</h3>
+<div class="flex items-center gap-2 mb-3 border-b border-hammered-iron pb-2">
+<span class="w-3 h-3 bg-error inline-block brutalist-block shadow-[0_0_5px_rgba(255,180,171,0.5)]"></span>
+<span class="font-label-technical text-label-technical text-error uppercase tracking-widest">Supreme Commander</span>
+</div>
+<p class="font-body-md text-body-md text-on-surface-variant line-clamp-3">
+                            Forged in the blood pits of the lower marsh, Kazran rules through absolute terror and brutal arithmetic. He sees no soldiers, only raw tonnage of organic resource to be applied to the grinder.
+                        </p>
+</div>
+</article>
+<!-- Portrait Card: Khorga -->
+<article class="bg-basalt border-2 border-soot-black p-base flex gap-gutter items-start relative group brutalist-block hover:border-foundry-bronze transition-colors">
+<div class="absolute top-0 left-0 w-2 h-2 bg-hammered-iron"></div>
+<div class="absolute top-0 right-0 w-2 h-2 bg-hammered-iron"></div>
+<div class="absolute bottom-0 left-0 w-2 h-2 bg-hammered-iron"></div>
+<div class="absolute bottom-0 right-0 w-2 h-2 bg-hammered-iron"></div>
+<div class="w-24 h-32 md:w-32 md:h-40 bg-surface-container-lowest border-2 border-soot-black relative shrink-0 overflow-hidden brutalist-block">
+<img class="w-full h-full object-cover grayscale mix-blend-luminosity opacity-80 group-hover:grayscale-0 group-hover:opacity-100 transition-all duration-500" data-alt="A sinister, calculating strategist character portrait, characterized by skeletal facial features and clad in dark, layered robes interwoven with brass tubing and iron chains. The figure holds an abacus made of bone. The lighting is harsh and directional from below, creating deep, menacing shadows. The overall aesthetic is strictly Industrial Brutalist, relying on a palette of scorched black, bone cream, and cold iron gray." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDHcHzY8qjQUM_t3vceobcX7cbX5AyvfiiNKWINQDClCQknM40TFsaqbA3SPSFIIb8UHtXgqPSaHCyNFlAZvo8cOFr4coC4O2Dp2NDZWYTmkKwobYN90frlnwwWmwvheVWlunw9V-gs4KrKgZJzsUVWj2Ezo97Q_GlnryxBuo0XNwhIcMZEnz7dqVEb1Dho3B0MTQpaScL2ELMrLvvjrEJAG12Sl8UcoqOBc9R9YSztEXYQa9AH_BgD3t39k-atutmxmvD_PTiZBa8"/>
+<div class="absolute inset-0 border-[4px] border-double border-foundry-bronze/50 pointer-events-none"></div>
+</div>
+<div class="pt-2 flex flex-col h-full">
+<h3 class="font-headline-md text-headline-md text-on-surface">Khorga</h3>
+<div class="flex items-center gap-2 mb-3 border-b border-hammered-iron pb-2">
+<span class="w-3 h-3 bg-secondary-fixed-dim inline-block brutalist-block"></span>
+<span class="font-label-technical text-label-technical text-secondary-fixed-dim uppercase tracking-widest">Marshal of Bone</span>
+</div>
+<p class="font-body-md text-body-md text-on-surface-variant line-clamp-3">
+                            The architect of the Throng Wages. Khorga calculates the exact breaking point of enemy morale and ensures every fallen warrior pays out in raw material for the Mirgath's sustained march.
+                        </p>
+</div>
+</article>
+</div>
+</section>
+</main>
+<!-- BottomNavBar (Mobile Only) -->
+<nav class="md:hidden fixed bottom-0 left-0 w-full z-50 flex justify-around items-center px-gutter pb-4 bg-surface-container-lowest border-t-4 border-outline shadow-[0_-8px_20px_rgba(0,0,0,0.6)] shadow-inner shadow-black/50 h-24">
+<!-- Inactive -->
+<a class="flex flex-col items-center justify-center text-outline hover:text-primary-fixed-dim px-6 py-2 hover:bg-surface-container-highest transition-colors active:scale-95 transform duration-100 brutalist-block" href="#">
+<span class="material-symbols-outlined mb-1 text-2xl">menu</span>
+<span class="font-label-caps text-label-sm uppercase tracking-wider">Main Menu</span>
+</a>
+<!-- Active Tab: Factions -->
+<a class="flex flex-col items-center justify-center bg-primary text-on-primary px-6 py-2 shadow-[inset_0_2px_4px_rgba(0,0,0,0.5)] active:scale-95 transform transition-transform duration-100 rounded-lg" href="#">
+<span class="material-symbols-outlined mb-1 text-2xl" style="font-variation-settings: 'FILL' 1;">groups</span>
+<span class="font-label-caps text-label-sm uppercase tracking-wider font-bold">Factions</span>
+</a>
+<!-- Inactive -->
+<a class="flex flex-col items-center justify-center text-outline hover:text-primary-fixed-dim px-6 py-2 hover:bg-surface-container-highest transition-colors active:scale-95 transform duration-100 brutalist-block" href="#">
+<span class="material-symbols-outlined mb-1 text-2xl">shield</span>
+<span class="font-label-caps text-label-sm uppercase tracking-wider">Army</span>
+</a>
+<!-- Inactive -->
+<a class="flex flex-col items-center justify-center text-outline hover:text-primary-fixed-dim px-6 py-2 hover:bg-surface-container-highest transition-colors active:scale-95 transform duration-100 brutalist-block" href="#">
+<span class="material-symbols-outlined mb-1 text-2xl">swords</span>
+<span class="font-label-caps text-label-sm uppercase tracking-wider">Deploy</span>
+</a>
+</nav>
+</body></html>

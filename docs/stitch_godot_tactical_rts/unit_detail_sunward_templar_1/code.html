@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Sunward Templar - Unit Details</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Text:wght@400;700&amp;family=Work+Sans:wght@400;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "tertiary-container": "#92938f",
+                        "surface": "#131313",
+                        "on-tertiary-container": "#2a2c29",
+                        "primary": "#eebf7a",
+                        "secondary": "#d8c49d",
+                        "secondary-container": "#534527",
+                        "secondary-fixed-dim": "#d8c49d",
+                        "on-error": "#690005",
+                        "inverse-surface": "#e4e2e1",
+                        "tertiary": "#c6c7c2",
+                        "on-primary": "#442b00",
+                        "surface-variant": "#353535",
+                        "outline-variant": "#4f4539",
+                        "background": "#131313",
+                        "on-secondary-fixed-variant": "#534527",
+                        "surface-bright": "#393939",
+                        "tertiary-fixed-dim": "#c6c7c2",
+                        "secondary-fixed": "#f5e0b7",
+                        "on-primary-container": "#3d2700",
+                        "surface-container": "#1f2020",
+                        "on-surface-variant": "#d3c4b4",
+                        "tertiary-fixed": "#e3e3de",
+                        "on-tertiary-fixed": "#1a1c19",
+                        "on-primary-fixed": "#291800",
+                        "error-container": "#93000a",
+                        "on-background": "#e4e2e1",
+                        "on-secondary-container": "#c6b38d",
+                        "on-tertiary-fixed-variant": "#454744",
+                        "on-secondary-fixed": "#241a02",
+                        "surface-container-high": "#2a2a2a",
+                        "on-primary-fixed-variant": "#604006",
+                        "primary-fixed-dim": "#eebf7a",
+                        "on-secondary": "#3b2f13",
+                        "surface-container-highest": "#353535",
+                        "inverse-on-surface": "#303030",
+                        "error": "#ffb4ab",
+                        "primary-fixed": "#ffddb1",
+                        "on-tertiary": "#2f312e",
+                        "inverse-primary": "#7b581e",
+                        "surface-container-lowest": "#0e0e0e",
+                        "surface-dim": "#131313",
+                        "on-surface": "#e4e2e1",
+                        "surface-container-low": "#1b1c1c",
+                        "outline": "#9b8f80",
+                        "on-error-container": "#ffdad6",
+                        "surface-tint": "#eebf7a",
+                        "primary-container": "#b58b4c"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.25rem",
+                        "lg": "0.5rem",
+                        "xl": "0.75rem",
+                        "full": "9999px"
+                    },
+                    "spacing": {
+                        "stack-sm": "8px",
+                        "panel-padding": "16px",
+                        "gutter": "24px",
+                        "stack-md": "16px",
+                        "stack-lg": "32px",
+                        "margin-edge": "40px",
+                        "unit": "4px"
+                    },
+                    "fontFamily": {
+                        "headline-lg": ["Libre Caslon Text"],
+                        "headline-md": ["Libre Caslon Text"],
+                        "body-md": ["Work Sans"],
+                        "body-lg": ["Work Sans"],
+                        "label-caps": ["Work Sans"],
+                        "headline-sm": ["Libre Caslon Text"],
+                        "headline-lg-mobile": ["Libre Caslon Text"]
+                    },
+                    "fontSize": {
+                        "headline-lg": ["48px", { "lineHeight": "56px", "letterSpacing": "-0.02em", "fontWeight": "700" }],
+                        "headline-md": ["32px", { "lineHeight": "40px", "fontWeight": "600" }],
+                        "body-md": ["16px", { "lineHeight": "24px", "fontWeight": "400" }],
+                        "body-lg": ["18px", { "lineHeight": "28px", "fontWeight": "400" }],
+                        "label-caps": ["12px", { "lineHeight": "16px", "letterSpacing": "0.1em", "fontWeight": "700" }],
+                        "headline-sm": ["24px", { "lineHeight": "32px", "fontWeight": "600" }],
+                        "headline-lg-mobile": ["32px", { "lineHeight": "40px", "fontWeight": "700" }]
+                    }
+                }
+            }
+        }
+    </script>
+<style>
+        .texture-wood { background-image: url('data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" width="100" height="100" viewBox="0 0 100 100"%3E%3Cfilter id="noise"%3E%3CfeTurbulence type="fractalNoise" baseFrequency="0.05" numOctaves="4" stitchTiles="stitch"/%3E%3C/filter%3E%3Crect width="100" height="100" fill="%231a1510" filter="url(%23noise)" opacity="0.3"/%3E%3C/svg%3E'); }
+        .texture-iron { background-image: url('data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" width="100" height="100" viewBox="0 0 100 100"%3E%3Cfilter id="noise"%3E%3CfeTurbulence type="fractalNoise" baseFrequency="0.8" numOctaves="2" stitchTiles="stitch"/%3E%3C/filter%3E%3Crect width="100" height="100" fill="%231a1a1a" filter="url(%23noise)" opacity="0.1"/%3E%3C/svg%3E'); }
+        .texture-parchment { background-image: url('data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" width="100" height="100" viewBox="0 0 100 100"%3E%3Cfilter id="noise"%3E%3CfeTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="3" stitchTiles="stitch"/%3E%3C/filter%3E%3Crect width="100" height="100" fill="%23e3e3de" filter="url(%23noise)" opacity="0.5"/%3E%3C/svg%3E'); }
+    </style>
+</head>
+<body class="bg-background text-on-background antialiased h-screen overflow-hidden flex flex-col font-body-md texture-wood">
+<!-- TopAppBar -->
+<header class="fixed top-0 w-full z-50 flex justify-between items-center px-margin-edge py-stack-md bg-transparent bg-gradient-to-b from-surface/80 to-transparent flat no shadows docked full-width top-0">
+<div class="font-headline-lg text-headline-lg text-primary uppercase tracking-widest">Banners of the Eight</div>
+<div class="flex gap-4">
+<button class="text-primary hover:text-primary-fixed-dim transition-colors active:scale-95 duration-100 flex items-center justify-center h-10 w-10 rounded-full hover:bg-surface-variant/30">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">history_edu</span>
+</button>
+</div>
+</header>
+<div class="flex h-full pt-24 pb-20 px-margin-edge gap-gutter max-w-[1600px] mx-auto w-full">
+<!-- Left Column: Portrait & Cycle -->
+<div class="w-1/3 flex flex-col gap-stack-md h-full">
+<div class="relative flex-grow rounded-lg overflow-hidden border-2 border-outline-variant shadow-[5px_5px_15px_rgba(0,0,0,0.8)] bg-surface-container-low texture-iron">
+<img alt="Sunward Templar" class="w-full h-full object-cover mix-blend-luminosity opacity-80" data-alt="A highly detailed portrait of a heavily armored medieval fantasy templar knight standing proudly. The knight wears thick, weathered steel plate armor adorned with tarnished brass detailing and a striking, saturated cobalt blue plume on their helm. The setting is a dimly lit, atmospheric armory with dusty shafts of light piercing the gloom, emphasizing a gritty, tactical, and grounded fantasy aesthetic. The color palette favors deep shadows, metallic greys, and warm ambient light." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAS7MzYW11WcYLlwvqA-Fti-OGbbiFSQxxH28NzFXkgT_eGDM1lh4kF8Swz-LE9illCVLVH1sniSoYGAlvUJmzsDZQHa6SDL3MtD-SIP2CvB5SeWWqj4gCiBuIrVMjA8c_JrUGKH4OIAzKxEic-LNUvqU8k2QkSVqxQtZhuUCap0F5Ut9sWyGKCaXHxD2k9cTdVfO3_n30eRQobjqlEEdk5iNO0Agxesd78FTmKeAwjaKNclPPZlBoo9Oe2X0J6xgzn9VGrLaKVR7Y"/>
+<div class="absolute bottom-0 w-full p-stack-md bg-gradient-to-t from-black via-black/80 to-transparent">
+<h1 class="font-headline-lg text-headline-lg text-primary">Sunward Templar</h1>
+<p class="font-body-lg text-body-lg text-secondary-container mt-1">Dardanor • Elite Infantry</p>
+</div>
+</div>
+<!-- Unit Navigation -->
+<div class="bg-surface-container border border-outline-variant rounded-lg p-stack-sm flex justify-between items-center texture-iron">
+<button class="flex items-center gap-2 text-on-surface-variant hover:text-primary transition-colors p-2 rounded hover:bg-surface-variant/50">
+<span class="material-symbols-outlined">chevron_left</span>
+<span class="font-label-caps text-label-caps">Footguard</span>
+</button>
+<span class="font-label-caps text-label-caps text-tertiary">Unit Database</span>
+<button class="flex items-center gap-2 text-on-surface-variant hover:text-primary transition-colors p-2 rounded hover:bg-surface-variant/50">
+<span class="font-label-caps text-label-caps">Longbow Marshal</span>
+<span class="material-symbols-outlined">chevron_right</span>
+</button>
+</div>
+</div>
+<!-- Right Column: Stats & Lore -->
+<div class="w-2/3 flex flex-col gap-stack-md overflow-y-auto pr-2 custom-scrollbar">
+<!-- Tactical Briefing -->
+<div class="bg-surface-container-low border-2 border-outline-variant rounded-lg p-stack-lg shadow-[5px_5px_15px_rgba(0,0,0,0.8)] relative overflow-hidden texture-wood">
+<div class="absolute top-0 left-0 w-full h-1 bg-primary/30"></div>
+<h2 class="font-headline-md text-headline-md text-secondary border-b border-outline-variant pb-stack-sm mb-stack-md flex items-center gap-3">
+<span class="material-symbols-outlined text-primary">analytics</span>
+                    Tactical Briefing
+                </h2>
+<div class="grid grid-cols-4 gap-gutter mb-stack-lg">
+<div class="bg-surface-variant/50 border border-outline/30 p-stack-md rounded flex flex-col items-center justify-center text-center">
+<span class="material-symbols-outlined text-error mb-2 text-3xl" style="font-variation-settings: 'FILL' 1;">favorite</span>
+<span class="font-headline-sm text-headline-sm text-on-surface">300</span>
+<span class="font-label-caps text-label-caps text-tertiary-container mt-1">Hit Points</span>
+</div>
+<div class="bg-surface-variant/50 border border-outline/30 p-stack-md rounded flex flex-col items-center justify-center text-center">
+<span class="material-symbols-outlined text-primary mb-2 text-3xl" style="font-variation-settings: 'FILL' 1;">swords</span>
+<span class="font-headline-sm text-headline-sm text-on-surface">30</span>
+<span class="font-label-caps text-label-caps text-tertiary-container mt-1">Damage</span>
+</div>
+<div class="bg-surface-variant/50 border border-outline/30 p-stack-md rounded flex flex-col items-center justify-center text-center">
+<span class="material-symbols-outlined text-secondary mb-2 text-3xl">radar</span>
+<span class="font-headline-sm text-headline-sm text-on-surface">1.8</span>
+<span class="font-label-caps text-label-caps text-tertiary-container mt-1">Range</span>
+</div>
+<div class="bg-surface-variant/50 border border-outline/30 p-stack-md rounded flex flex-col items-center justify-center text-center">
+<span class="material-symbols-outlined text-tertiary mb-2 text-3xl">speed</span>
+<span class="font-headline-sm text-headline-sm text-on-surface">4.6</span>
+<span class="font-label-caps text-label-caps text-tertiary-container mt-1">Speed</span>
+</div>
+</div>
+<!-- Signature Ability -->
+<div class="bg-tertiary-fixed border border-outline p-stack-md rounded-sm shadow-[2px_2px_10px_rgba(0,0,0,0.5)] texture-parchment relative">
+<div class="absolute -left-2 top-1/2 -translate-y-1/2 w-4 h-8 bg-error-container border border-outline-variant shadow-md"></div>
+<div class="flex items-start gap-4 pl-4">
+<div class="bg-surface-container p-2 rounded border border-outline-variant shadow-inner">
+<span class="material-symbols-outlined text-primary text-4xl" style="font-variation-settings: 'FILL' 1;">local_fire_department</span>
+</div>
+<div>
+<h3 class="font-headline-sm text-headline-sm text-on-tertiary-fixed mb-1">Sunward Strike</h3>
+<p class="font-body-md text-body-md text-on-tertiary-fixed-variant leading-relaxed">Passive Ability: Weapons blessed by the high clerics deal an additional <strong class="text-error-container font-bold">+50% damage</strong> against units of the Ashen faction. Attacks cause brief illumination, revealing stealthed enemies in a small radius.</p>
+</div>
+</div>
+</div>
+</div>
+<!-- Counters -->
+<div class="grid grid-cols-2 gap-gutter">
+<div class="bg-surface-container border border-outline-variant rounded-lg p-stack-md texture-iron">
+<h3 class="font-headline-sm text-headline-sm text-primary flex items-center gap-2 mb-stack-sm border-b border-outline/30 pb-2">
+<span class="material-symbols-outlined">trending_up</span> Strong Against
+                    </h3>
+<ul class="space-y-2">
+<li class="flex items-center gap-3 bg-surface-variant/30 p-2 rounded">
+<img alt="Ashen" class="w-10 h-10 rounded border border-outline grayscale" data-alt="A small square icon showing a dark, hooded figure surrounded by embers. The style is gritty medieval fantasy with high contrast and dark tones." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCOVoOec7iNNbUYblbzQN7tzC0-9z7WY2K9ehBYuo9QdyBH2yUf4ITts3ysBA3s2FT_v6DzjyYaj16dr1tkTIsY9PsIzL4nhti_c1aX0_A63eUKT4bCjXYF7LDoVuLlGaRQso1gUoLfd1ZjoUSOhldhuIxE_1tgP6VxeQka3uOydK6WpfA9A6xuMwUy5RsGAUDPu6qitjj4DR7R4EacwJfaUvoe_7jUV7TsAGfJq8XR7kt6GvX9vs8grEDBSHXl1r6YOprTlw2ywMY"/>
+<span class="font-body-md text-body-md text-on-surface">Ashen</span>
+</li>
+<li class="flex items-center gap-3 bg-surface-variant/30 p-2 rounded">
+<img alt="Mirgath" class="w-10 h-10 rounded border border-outline grayscale" data-alt="A small square icon showing a rough, spiked iron shield. The style is gritty medieval fantasy with heavy textures and a dark palette." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBzJOPA5hn5NVCb2KcgzX3LaBWW0eaoPV_iHWKOHmvD3zW6wmsm5Ws37senEW4JX-yVpFFGYdhZGmtcyEQtBx614sN6EgoCksAVe-Akd_dKS4WlZCqOCna1WcUcQvEWjGMrOBQjGa8I4ZnI-KoCh7XZ5TArLg3uw7RSEZt769UdF5ruDWJgReZlqzicjW6DzKeexFI3sYhT3fVY5o5yJ_HU-fEaxX7cDZX3QtdjElbdmLIpG_TI28C7H1FmNEn09OT8A4qGUpCu8h4"/>
+<span class="font-body-md text-body-md text-on-surface">Mirgath</span>
+</li>
+</ul>
+</div>
+<div class="bg-surface-container border border-outline-variant rounded-lg p-stack-md texture-iron">
+<h3 class="font-headline-sm text-headline-sm text-error flex items-center gap-2 mb-stack-sm border-b border-outline/30 pb-2">
+<span class="material-symbols-outlined">trending_down</span> Weak Against
+                    </h3>
+<ul class="space-y-2">
+<li class="flex items-center gap-3 bg-surface-variant/30 p-2 rounded">
+<img alt="Falcon Riders" class="w-10 h-10 rounded border border-outline grayscale" data-alt="A small square icon showing a stylized falcon silhouette against a desert background. The style is gritty medieval fantasy." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCyqLczF__xZnA1GLdvto5BIKXGz44Rvn7A4U3Khc7hyUa6BbVeZ1FaRBHU859jO7UsCyTLBY2MAl7_EHx5DsL1OqIWSwoqxXeQDEjFEfd-l7eAWJP_Zsfun2nwgf4H9bwgh3LjS7wNAlWOgfGl7jxKQYhxDjYWksysgqeMVNbLgUKp-GS4aqIXo8YANsQgUlmfavrncYVB5-Jy-hH__z8MXYXCyTlv3xfKg4ZEFp10wb4UV5hFj3PSfmxqlNQkqT2Xhb36foVKKfM"/>
+<span class="font-body-md text-body-md text-on-surface">Sahanar Falcon Riders</span>
+</li>
+</ul>
+</div>
+</div>
+<!-- Lore -->
+<div class="bg-surface-container-low border-2 border-outline-variant rounded-lg p-stack-lg shadow-[5px_5px_15px_rgba(0,0,0,0.8)] texture-wood">
+<h2 class="font-headline-md text-headline-md text-secondary border-b border-outline-variant pb-stack-sm mb-stack-md flex items-center gap-3">
+<span class="material-symbols-outlined text-primary">menu_book</span>
+                    Unit History
+                </h2>
+<div class="font-body-md text-body-md text-on-surface-variant space-y-4">
+<p>The Sunward Templars are not merely soldiers; they are the militant expression of the Dardanor's civic faith. Drawn exclusively from the lesser nobility, each recruit must swear the 'Vow of the Eclipse'—a lifelong commitment to stand between the light of the realm and the encroaching darkness.</p>
+<p>Their armor, forged in the solar kilns of Highreach, is exceptionally heavy but allows for terrifying momentum once moving. The distinct cobalt plumes denote their rank and their dedication to the 'Blue Sun' prophecy. They are often deployed as the unyielding anvil against which enemy waves crash and break.</p>
+</div>
+</div>
+</div>
+</div>
+<!-- Footer -->
+<footer class="fixed bottom-0 w-full z-50 flex justify-between items-end px-margin-edge pb-stack-sm bg-transparent bg-gradient-to-t from-surface/90 to-transparent flat no shadows docked full-width bottom-0">
+<div class="font-label-caps text-label-caps text-on-surface">© 214 Compact Era - Calenmark Cartography Guild</div>
+<div class="flex gap-4">
+<a class="font-label-caps text-label-caps text-tertiary-container hover:text-on-tertiary-fixed transition-colors" href="#">Terms of War</a>
+<a class="font-label-caps text-label-caps text-tertiary-container hover:text-on-tertiary-fixed transition-colors" href="#">Empire Privacy</a>
+</div>
+</footer>
+<style>
+        .custom-scrollbar::-webkit-scrollbar { width: 8px; }
+        .custom-scrollbar::-webkit-scrollbar-track { background: #1f2020; border-radius: 4px; border: 1px solid #4f4539; }
+        .custom-scrollbar::-webkit-scrollbar-thumb { background: #4f4539; border-radius: 4px; }
+        .custom-scrollbar::-webkit-scrollbar-thumb:hover { background: #eebf7a; }
+    </style>
+</body></html>

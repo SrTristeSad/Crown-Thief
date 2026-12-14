@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Unit Detail - Skull-paint Berserker</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@600;700&amp;family=Work+Sans:wght@400&amp;family=JetBrains+Mono:wght@500&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "on-primary-fixed": "#2c1700",
+                        "foundry-bronze": "#9a6b35",
+                        "on-tertiary": "#00344d",
+                        "surface-tint": "#f5bb7e",
+                        "on-secondary-container": "#c1b3a8",
+                        "on-error": "#690005",
+                        "on-background": "#ebe1d9",
+                        "outline-variant": "#50453a",
+                        "surface-container-low": "#1f1b16",
+                        "tertiary-fixed-dim": "#9cccf0",
+                        "secondary-fixed-dim": "#d2c4b9",
+                        "on-surface": "#ebe1d9",
+                        "on-primary-container": "#fffcff",
+                        "surface-container-high": "#2e2924",
+                        "tertiary-container": "#4a7a9a",
+                        "basalt": "#1a1a1c",
+                        "hammered-iron": "#5a5a5e",
+                        "surface-bright": "#3e3833",
+                        "surface-dim": "#17130e",
+                        "on-error-container": "#ffdad6",
+                        "sandstone": "#c2a679",
+                        "on-tertiary-container": "#fdfdff",
+                        "inverse-on-surface": "#352f2b",
+                        "secondary": "#d2c4b9",
+                        "background": "#17130e",
+                        "forge-glow": "#d68f3a",
+                        "primary-fixed-dim": "#f5bb7e",
+                        "on-primary-fixed-variant": "#653e0a",
+                        "surface-container": "#241f1a",
+                        "surface-variant": "#39342f",
+                        "primary-fixed": "#ffdcbb",
+                        "on-secondary-fixed": "#221a13",
+                        "surface-container-highest": "#39342f",
+                        "error": "#ffb4ab",
+                        "surface": "#17130e",
+                        "surface-container-lowest": "#120d09",
+                        "tertiary": "#9cccf0",
+                        "primary-container": "#9a6b35",
+                        "secondary-fixed": "#efe0d4",
+                        "on-secondary-fixed-variant": "#4f453d",
+                        "on-secondary": "#372f27",
+                        "soot-black": "#2a221b",
+                        "primary": "#f5bb7e",
+                        "inverse-primary": "#805521",
+                        "on-tertiary-fixed-variant": "#144b69",
+                        "secondary-container": "#4f453d",
+                        "on-primary": "#482900",
+                        "inverse-surface": "#ebe1d9",
+                        "tertiary-fixed": "#c8e6ff",
+                        "outline": "#9d8e81",
+                        "on-tertiary-fixed": "#001e2e",
+                        "on-surface-variant": "#d4c4b5",
+                        "error-container": "#93000a"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.25rem",
+                        "lg": "0.5rem",
+                        "xl": "0.75rem",
+                        "full": "9999px"
+                    },
+                    "spacing": {
+                        "rivet-offset": "4px",
+                        "gutter": "24px",
+                        "margin": "32px",
+                        "base": "8px"
+                    },
+                    "fontFamily": {
+                        "headline-lg": ["Space Grotesk"],
+                        "headline-md": ["Space Grotesk"],
+                        "body-lg": ["Work Sans"],
+                        "label-sm": ["JetBrains Mono"],
+                        "headline-xl": ["Space Grotesk"],
+                        "label-technical": ["JetBrains Mono"],
+                        "body-md": ["Work Sans"]
+                    },
+                    "fontSize": {
+                        "headline-lg": ["32px", { "lineHeight": "1.2", "fontWeight": "600" }],
+                        "headline-md": ["24px", { "lineHeight": "1.3", "fontWeight": "600" }],
+                        "body-lg": ["18px", { "lineHeight": "1.6", "fontWeight": "400" }],
+                        "label-sm": ["12px", { "lineHeight": "1.2", "fontWeight": "500" }],
+                        "headline-xl": ["48px", { "lineHeight": "1.1", "letterSpacing": "-0.02em", "fontWeight": "700" }],
+                        "label-technical": ["14px", { "lineHeight": "1.4", "letterSpacing": "0.05em", "fontWeight": "500" }],
+                        "body-md": ["16px", { "lineHeight": "1.5", "fontWeight": "400" }]
+                    }
+                }
+            }
+        }
+    </script>
+<style>
+        .material-symbols-outlined {
+            font-family: 'Material Symbols Outlined';
+            font-weight: normal;
+            font-style: normal;
+            font-size: 24px;
+            line-height: 1;
+            letter-spacing: normal;
+            text-transform: none;
+            display: inline-block;
+            white-space: nowrap;
+            word-wrap: normal;
+            direction: ltr;
+            -webkit-font-feature-settings: 'liga';
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* Industrial Grid Pattern Utility */
+        .bg-industrial-grid {
+            background-image: linear-gradient(to right, rgba(90, 90, 94, 0.1) 1px, transparent 1px),
+                              linear-gradient(to bottom, rgba(90, 90, 94, 0.1) 1px, transparent 1px);
+            background-size: 20px 20px;
+        }
+
+        .bg-double-grid {
+            background-image: linear-gradient(to right, rgba(154, 107, 53, 0.2) 2px, transparent 2px),
+                              linear-gradient(to bottom, rgba(154, 107, 53, 0.2) 2px, transparent 2px);
+            background-size: 40px 40px;
+        }
+    </style>
+</head>
+<body class="bg-background text-on-background min-h-screen flex flex-col font-body-md selection:bg-forge-glow selection:text-soot-black">
+<!-- Contextual Header (Sub-page navigation suppression applied) -->
+<header class="w-full bg-basalt border-b-2 border-soot-black px-margin py-base flex items-center justify-between shadow-[0_4px_10px_rgba(0,0,0,0.5)] z-40 relative">
+<button class="flex items-center gap-2 text-foundry-bronze hover:text-forge-glow transition-colors group">
+<span class="material-symbols-outlined group-hover:-translate-x-1 transition-transform">arrow_back</span>
+<span class="font-label-technical text-label-technical uppercase">Return to Army Roster</span>
+</button>
+<div class="text-right flex flex-col items-end">
+<h1 class="font-headline-lg text-headline-lg text-sandstone uppercase tracking-wider drop-shadow-[0_2px_0_rgba(0,0,0,0.8)]">Skull-paint Berserker</h1>
+<div class="flex items-center gap-2 mt-1">
+<div class="w-2 h-2 bg-forge-glow rounded-none border border-soot-black shadow-[0_0_4px_#d68f3a]"></div>
+<span class="font-label-sm text-label-sm text-outline-variant uppercase">Tier 3 Elite Infantry</span>
+</div>
+</div>
+</header>
+<!-- Main Content Canvas -->
+<main class="flex-1 w-full max-w-7xl mx-auto p-gutter md:p-margin grid grid-cols-1 lg:grid-cols-12 gap-margin items-start relative bg-industrial-grid">
+<!-- Left Column: Portrait & Tier Indication -->
+<div class="lg:col-span-5 relative">
+<!-- Double-grid Reinforcement Container (Tier 3 specific) -->
+<div class="relative bg-surface-container-low border-2 border-hammered-iron p-2 shadow-[8px_8px_0_rgba(26,26,28,1)]">
+<!-- Patent Overlay / Brass Banding -->
+<div class="absolute inset-2 border border-foundry-bronze pointer-events-none z-20"></div>
+<!-- Double Grid Overlay -->
+<div class="absolute inset-0 bg-double-grid pointer-events-none z-10"></div>
+<!-- Inner Image Frame -->
+<div class="relative aspect-[3/4] w-full overflow-hidden bg-surface-container-lowest border-2 border-soot-black">
+<img alt="Skull-paint Berserker" class="w-full h-full object-cover object-top mix-blend-luminosity opacity-90 scale-105" data-alt="A grim, low-angle portrait of a lean human warrior in a brutalist industrial setting. The warrior wears full bone-cream skull face paint and rust-streaked body paint over pale skin, holding dual rust-red, heavy cleaver-axes. The background is a dark, stratified foundry environment with steam vents and heavy iron machinery, lit by harsh, warm forge-glow from below. The overall aesthetic is dark, gritty, and mechanically intimidating, utilizing a palette of scorched black, hammered iron, and glowing rust red." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDkMhmWi20ahd3nDg8TsF6YkaTU0AmG0rWm9FUnMu_nyZ0Zwal1U29G23QqoY8kIswWGjGfUIDggR_hvfLKAmJx7k0tB47BsS_vSb8O4AHjyA9wDZEF0iS93dpijn01SucJB36IWZQDtLnDfESZtL2JI7spQx2eerc4m6-4QGSsW-TRtNp5lgtYHUp_IRBdvK_aFJ1qMvZoMHSnaZKcC_SzZCXt6pZN0VSIhMOceFGQWyaEZptu9yILju46LQcSf_D7J1tA1YAkZr0"/>
+<!-- Atmospheric Gradients -->
+<div class="absolute inset-0 bg-gradient-to-t from-basalt via-transparent to-transparent opacity-80"></div>
+<div class="absolute inset-0 bg-gradient-to-br from-foundry-bronze/10 to-transparent mix-blend-overlay"></div>
+</div>
+<!-- Tier Badge Overlay (Patent Document Style Clamp) -->
+<div class="absolute -top-4 left-1/2 -translate-x-1/2 z-30 bg-basalt border-2 border-foundry-bronze px-4 py-1 flex items-center justify-center gap-2 shadow-[0_4px_6px_rgba(0,0,0,0.6)] min-w-[200px]">
+<span class="material-symbols-outlined text-forge-glow text-[18px]" style="font-variation-settings: 'FILL' 1;">military_tech</span>
+<span class="font-label-technical text-label-technical text-sandstone uppercase tracking-widest">Tier III Classification</span>
+</div>
+</div>
+</div>
+<!-- Right Column: Data & Mechanics -->
+<div class="lg:col-span-7 flex flex-col gap-margin">
+<!-- Stats Bento Grid -->
+<div class="grid grid-cols-1 sm:grid-cols-3 gap-base">
+<!-- HP Block -->
+<div class="bg-basalt border-2 border-soot-black p-4 relative flex flex-col justify-between h-32 shadow-[inset_0_0_15px_rgba(0,0,0,0.8)]">
+<!-- Rivets -->
+<div class="absolute top-1.5 left-1.5 w-1 h-1 bg-hammered-iron rounded-none"></div>
+<div class="absolute top-1.5 right-1.5 w-1 h-1 bg-hammered-iron rounded-none"></div>
+<div class="absolute bottom-1.5 left-1.5 w-1 h-1 bg-hammered-iron rounded-none"></div>
+<div class="absolute bottom-1.5 right-1.5 w-1 h-1 bg-hammered-iron rounded-none"></div>
+<div class="flex items-center gap-2 text-outline-variant">
+<span class="material-symbols-outlined text-[16px]">favorite</span>
+<h3 class="font-label-sm text-label-sm uppercase tracking-wider">Base Integrity (HP)</h3>
+</div>
+<div class="flex items-baseline gap-1 mt-auto">
+<span class="font-headline-xl text-headline-xl text-sandstone">220</span>
+<span class="font-label-technical text-label-technical text-hammered-iron">pts</span>
+</div>
+</div>
+<!-- Damage Block -->
+<div class="bg-basalt border-2 border-soot-black p-4 relative flex flex-col justify-between h-32 shadow-[inset_0_0_15px_rgba(0,0,0,0.8)]">
+<div class="absolute top-1.5 left-1.5 w-1 h-1 bg-hammered-iron rounded-none"></div>
+<div class="absolute top-1.5 right-1.5 w-1 h-1 bg-hammered-iron rounded-none"></div>
+<div class="absolute bottom-1.5 left-1.5 w-1 h-1 bg-hammered-iron rounded-none"></div>
+<div class="absolute bottom-1.5 right-1.5 w-1 h-1 bg-hammered-iron rounded-none"></div>
+<div class="flex items-center gap-2 text-outline-variant">
+<span class="material-symbols-outlined text-[16px]">swords</span>
+<h3 class="font-label-sm text-label-sm uppercase tracking-wider">Force Yield (DMG)</h3>
+</div>
+<div class="flex items-baseline gap-1 mt-auto">
+<span class="font-headline-xl text-headline-xl text-sandstone">24</span>
+<span class="font-label-technical text-label-technical text-hammered-iron">/ strike</span>
+</div>
+</div>
+<!-- Speed Block -->
+<div class="bg-basalt border-2 border-soot-black p-4 relative flex flex-col justify-between h-32 shadow-[inset_0_0_15px_rgba(0,0,0,0.8)]">
+<div class="absolute top-1.5 left-1.5 w-1 h-1 bg-hammered-iron rounded-none"></div>
+<div class="absolute top-1.5 right-1.5 w-1 h-1 bg-hammered-iron rounded-none"></div>
+<div class="absolute bottom-1.5 left-1.5 w-1 h-1 bg-hammered-iron rounded-none"></div>
+<div class="absolute bottom-1.5 right-1.5 w-1 h-1 bg-hammered-iron rounded-none"></div>
+<div class="flex items-center gap-2 text-outline-variant">
+<span class="material-symbols-outlined text-[16px]">speed</span>
+<h3 class="font-label-sm text-label-sm uppercase tracking-wider">Cycle Rate (SPD)</h3>
+</div>
+<div class="flex items-baseline gap-1 mt-auto">
+<span class="font-headline-xl text-headline-xl text-sandstone">5.2</span>
+<span class="font-label-technical text-label-technical text-hammered-iron">Hz</span>
+</div>
+</div>
+</div>
+<!-- The "Frenzy" Passive Card -->
+<div class="bg-sandstone border-2 border-hammered-iron shadow-[6px_6px_0_rgba(26,26,28,1)] flex flex-col md:flex-row relative mt-8">
+<!-- Structural Header -->
+<div class="absolute -top-5 left-6 bg-basalt border-2 border-hammered-iron px-4 py-1 flex items-center gap-2">
+<span class="material-symbols-outlined text-error" style="font-variation-settings: 'FILL' 1;">local_fire_department</span>
+<span class="font-label-technical text-label-technical text-error uppercase tracking-widest">Passive Override: Frenzy</span>
+</div>
+<!-- Text Area (Sandstone background for content) -->
+<div class="p-gutter pt-10 flex-1 border-b-2 md:border-b-0 md:border-r-2 border-hammered-iron bg-sandstone">
+<h2 class="font-headline-md text-headline-md text-on-primary-fixed mb-4">Critical Damage Protocol</h2>
+<p class="font-body-md text-body-md text-on-primary-fixed-variant mb-6 leading-relaxed">
+                        When structural integrity drops below the 50% threshold, internal safety limiters are forcibly disengaged. The unit enters a hyper-kinetic state, immediately increasing attack cycle rate by +50%.
+                    </p>
+<!-- Recessed Status Input/Display -->
+<div class="bg-surface-container-lowest border border-soot-black p-4 flex items-center gap-4 shadow-[inset_0_2px_8px_rgba(0,0,0,0.6)]">
+<span class="material-symbols-outlined text-hammered-iron text-3xl">warning</span>
+<div>
+<p class="font-label-sm text-label-sm text-outline uppercase mb-1">Current Protocol Status</p>
+<p class="font-label-technical text-label-technical text-on-background">Limiters Active. Awaiting trauma input.</p>
+</div>
+</div>
+</div>
+<!-- Blood-lust Meter (Steam Pressure Regulator) -->
+<div class="p-gutter bg-surface-container-high flex flex-col items-center justify-center min-w-[220px]">
+<p class="font-label-sm text-label-sm text-outline-variant uppercase mb-4 text-center tracking-widest">Blood-Lust Pressure</p>
+<!-- Regulator Vertical Cylinder -->
+<div class="relative w-16 h-48 bg-surface-container-lowest border-2 border-soot-black rounded-sm shadow-[inset_0_4px_10px_rgba(0,0,0,0.9)] overflow-hidden">
+<!-- 50% Threshold Mark -->
+<div class="absolute left-0 top-1/2 w-full border-t-2 border-dashed border-forge-glow z-20"></div>
+<span class="absolute -right-8 top-[calc(50%-8px)] text-[10px] text-forge-glow font-label-technical z-20">50%</span>
+<!-- The Piston Fill (Simulating partial damage state) -->
+<div class="absolute bottom-0 w-full h-[35%] bg-error border-t-4 border-foundry-bronze shadow-[0_-5px_20px_rgba(255,180,171,0.5)] transition-all duration-1000 z-10 flex flex-col justify-end">
+<!-- Mechanical texture inside piston -->
+<div class="w-full h-full opacity-30" style="background-image: repeating-linear-gradient(45deg, transparent, transparent 4px, #690005 4px, #690005 8px);"></div>
+</div>
+<!-- Glass Reflection Overlay -->
+<div class="absolute inset-0 bg-gradient-to-r from-white/10 via-transparent to-black/40 pointer-events-none z-30"></div>
+</div>
+</div>
+</div>
+<!-- Action Area -->
+<div class="flex justify-end mt-4">
+<button class="bg-foundry-bronze border-2 border-soot-black px-10 py-4 font-label-technical text-label-technical text-on-primary uppercase tracking-widest relative group transition-all active:translate-y-[2px] shadow-[4px_4px_0_rgba(26,26,28,1)] active:shadow-[2px_2px_0_rgba(26,26,28,1)] overflow-hidden">
+<!-- Corner Rivets -->
+<div class="absolute top-1.5 left-1.5 w-1.5 h-1.5 bg-soot-black rounded-none"></div>
+<div class="absolute top-1.5 right-1.5 w-1.5 h-1.5 bg-soot-black rounded-none"></div>
+<div class="absolute bottom-1.5 left-1.5 w-1.5 h-1.5 bg-soot-black rounded-none"></div>
+<div class="absolute bottom-1.5 right-1.5 w-1.5 h-1.5 bg-soot-black rounded-none"></div>
+<!-- Forge glow hover effect -->
+<div class="absolute inset-0 bg-forge-glow opacity-0 group-hover:opacity-30 transition-opacity duration-300"></div>
+<span class="relative flex items-center gap-3">
+<span class="material-symbols-outlined">add_circle</span>
+                        Deploy to Vanguard
+                    </span>
+</button>
+</div>
+</div>
+</main>
+</body></html>

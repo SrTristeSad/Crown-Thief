@@ -1,0 +1,1037 @@
+extends RefCounted
+class_name MapWorldBuilder
+## Builds the runtime world from a validated map dictionary.
+##
+## Two entry points:
+##   build_match_world(parent, map)   — full skirmish: registers players in
+##                                      GameState, spawns Buildings/Units,
+##                                      bakes navmesh.
+##   build_editor_preview_world(...)  — same terrain/props/preview meshes,
+##                                      but does NOT register players or
+##                                      spawn live Buildings/Units. Editor
+##                                      uses simple meshes via
+##                                      `map_editor_preview.gd` instead.
+
+# Navmesh bake parameters. agent_radius shrinks the walkable surface
+# by this much from every collider edge — set it just above the unit's
+# physical capsule radius (0.4) so gaps narrower than ~0.85m are still
+# traversable (otherwise paths between adjacent buildings disappear
+# entirely and units freeze against the walls). cell_size sets edge
+# precision; tighter = better gap detection at higher bake cost.
+const NAVMESH_CELL_SIZE := 0.18
+const NAVMESH_AGENT_RADIUS := 0.42
+const NAVMESH_AGENT_HEIGHT := 1.6
+const NAVMESH_AGENT_MAX_CLIMB := 0.4
+const TREE_BLOCKER_COLLISION_LAYER := 0b1000000
+
+const MapCatalogScript := preload("res://scripts/data/map_catalog.gd")
+
+
+static func build_match_world(parent: Node3D, map: Dictionary) -> Dictionary:
+	var ctx: Dictionary = _build_environment(parent, map)
+	if not ctx.ok:
+		return ctx
+	# Build the AStar3D nav grid sized to the map. Buildings spawned in
+	# the next step will register their footprint cells as obstacles
+	# during their own _ready, so no rebake is needed for the initial
+	# layout — every path query after this point already sees the keeps,
+	# farms, and props as blocked.
+	var size: Vector2 = _map_size_from(map)
+	NavSystem.build_grid(size.x * 0.5, size.y * 0.5)
+	_register_players(map)
+	_spawn_objects(parent, map, ctx, true)
+	# Re-bake the navmesh now that the keeps / starting farms / props
+	# are in the tree. SYNCHRONOUS (on_thread = false) so the bake is
+	# finished before the first unit gets a path query — otherwise the
+	# threaded bake races against the unit's first move command and
+	# the path is planned against the pre-spawn (empty) mesh.
+	var nav_region: NavigationRegion3D = ctx.get("nav_region")
+	if nav_region != null:
+		var src_group_size: int = parent.get_tree().get_nodes_in_group(&"navmesh_source").size()
+		nav_region.bake_navigation_mesh(false)
+		var verts: PackedVector3Array = nav_region.navigation_mesh.get_vertices()
+		var polys: int = nav_region.navigation_mesh.get_polygon_count()
+		print("[nav] post-spawn bake: verts=%d polygons=%d (group_size=%d)" % [
+			verts.size(), polys, src_group_size,
+		])
+	return ctx
+
+
+static func build_match_environment(parent: Node3D, map: Dictionary) -> Dictionary:
+	var ctx: Dictionary = _build_environment(parent, map)
+	if bool(ctx.get("ok", false)):
+		_spawn_objects(parent, map, ctx, false)
+	return ctx
+
+
+static func build_editor_preview_world(parent: Node3D, map: Dictionary) -> Dictionary:
+	var ctx: Dictionary = _build_environment(parent, map)
+	# Editor doesn't spawn live actors. The editor scene populates previews
+	# via `MapEditorPreview` from its own state model.
+	_build_editor_overlay(parent, map)
+	return ctx
+
+
+static func _build_editor_overlay(parent: Node3D, map: Dictionary) -> void:
+	# Bounds rectangle + sparse grid so designers can see map extents.
+	var size: Array = map.get("size", [140.0, 140.0])
+	var sx: float = float(size[0])
+	var sz: float = float(size[1])
+	var hx: float = sx * 0.5
+	var hz: float = sz * 0.5
+
+	var bounds := MeshInstance3D.new()
+	bounds.name = "MapBoundsRect"
+	var im := ImmediateMesh.new()
+	im.surface_begin(Mesh.PRIMITIVE_LINES)
+	var y := 0.05
+	im.surface_add_vertex(Vector3(-hx, y, -hz))
+	im.surface_add_vertex(Vector3(hx, y, -hz))
+	im.surface_add_vertex(Vector3(hx, y, -hz))
+	im.surface_add_vertex(Vector3(hx, y, hz))
+	im.surface_add_vertex(Vector3(hx, y, hz))
+	im.surface_add_vertex(Vector3(-hx, y, hz))
+	im.surface_add_vertex(Vector3(-hx, y, hz))
+	im.surface_add_vertex(Vector3(-hx, y, -hz))
+	# Grid every 10 units.
+	var step := 10.0
+	var x := -hx + step
+	while x < hx:
+		im.surface_add_vertex(Vector3(x, y, -hz))
+		im.surface_add_vertex(Vector3(x, y, hz))
+		x += step
+	var zz := -hz + step
+	while zz < hz:
+		im.surface_add_vertex(Vector3(-hx, y, zz))
+		im.surface_add_vertex(Vector3(hx, y, zz))
+		zz += step
+	im.surface_end()
+	bounds.mesh = im
+	var mat := StandardMaterial3D.new()
+	mat.albedo_color = Color(0.96, 0.78, 0.34, 0.7)
+	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	mat.vertex_color_use_as_albedo = false
+	bounds.material_override = mat
+	parent.add_child(bounds)
+
+
+static func map_bounds(map: Dictionary) -> Dictionary:
+	var size: Array = map.get("size", [140.0, 140.0])
+	var sx: float = float(size[0])
+	var sz: float = float(size[1])
+	return {
+		"min": Vector2(-sx * 0.5 + 4.0, -sz * 0.5 + 4.0),
+		"max": Vector2(sx * 0.5 - 4.0, sz * 0.5 - 4.0),
+		"size": Vector2(sx, sz)
+	}
+
+
+# --- Internals ---
+
+
+static func _build_environment(parent: Node3D, map: Dictionary) -> Dictionary:
+	var size: Array = map.get("size", [140.0, 140.0])
+	var sx: float = float(size[0])
+	var sz: float = float(size[1])
+	var catalog_entry: Dictionary = MapCatalogScript.builtin_map(String(map.get("id", "")))
+	var asset_set: Dictionary = catalog_entry.get("asset_set", {}) as Dictionary
+	var climate: String = String(catalog_entry.get("climate", "forest"))
+
+	var sun := DirectionalLight3D.new()
+	sun.rotation_degrees = Vector3(-55, 35, 0)
+	sun.light_energy = 1.1
+	sun.shadow_enabled = true
+	parent.add_child(sun)
+
+	var env_holder := WorldEnvironment.new()
+	var env := Environment.new()
+	# Try HDRI sky for this climate; fall back to colored background.
+	var hdri_path: String = _hdri_path_for_climate(climate)
+	if hdri_path != "" and ResourceLoader.exists(hdri_path):
+		var hdri: Texture2D = load(hdri_path)
+		if hdri != null:
+			var sky := Sky.new()
+			var pano := PanoramaSkyMaterial.new()
+			pano.panorama = hdri
+			sky.sky_material = pano
+			env.sky = sky
+			env.background_mode = Environment.BG_SKY
+			env.ambient_light_source = Environment.AMBIENT_SOURCE_SKY
+		else:
+			env.background_mode = Environment.BG_COLOR
+			env.background_color = _color_from_hex(String(asset_set.get("sky_color", "#8caed1")))
+	else:
+		env.background_mode = Environment.BG_COLOR
+		env.background_color = _color_from_hex(String(asset_set.get("sky_color", "#8caed1")))
+	env.ambient_light_energy = 0.5
+	env.ambient_light_color = _color_from_hex(String(asset_set.get("ambient_color", "#a7aaa8")))
+	env.tonemap_mode = Environment.TONE_MAPPER_FILMIC
+	env_holder.environment = env
+	parent.add_child(env_holder)
+
+	var nav_region := NavigationRegion3D.new()
+	parent.add_child(nav_region)
+
+	var ground_body := StaticBody3D.new()
+	ground_body.collision_layer = 0b1
+	ground_body.collision_mask = 0
+	nav_region.add_child(ground_body)
+
+	var ground_shape := CollisionShape3D.new()
+	var box := BoxShape3D.new()
+	box.size = Vector3(sx, 1.0, sz)
+	ground_shape.shape = box
+	ground_shape.position.y = -0.5
+	ground_body.add_child(ground_shape)
+
+	var ground_mesh := MeshInstance3D.new()
+	var pm := PlaneMesh.new()
+	pm.size = Vector2(sx, sz)
+	ground_mesh.mesh = pm
+	var ground_mat := StandardMaterial3D.new()
+	var ground: Dictionary = map.get("ground", {})
+	var ground_fallback: String = String(asset_set.get("ground_color", "#526b47"))
+	var ground_tint: Color = _color_from_hex(String(ground.get("base_color", ground_fallback)))
+	ground_mat.albedo_color = ground_tint
+	ground_mat.roughness = 1.0
+	# Climate-themed albedo texture, tiled every ~8 m so detail reads at RTS camera.
+	var ground_tex_path: String = _ground_texture_for_climate(climate)
+	if ground_tex_path != "" and ResourceLoader.exists(ground_tex_path):
+		var ground_tex: Texture2D = load(ground_tex_path)
+		if ground_tex != null:
+			ground_mat.albedo_texture = ground_tex
+			ground_mat.uv1_scale = Vector3(sx / 8.0, sz / 8.0, 1.0)
+	ground_mesh.material_override = ground_mat
+	ground_body.add_child(ground_mesh)
+
+	var nav_mesh := NavigationMesh.new()
+	nav_mesh.cell_size = NAVMESH_CELL_SIZE
+	nav_mesh.agent_radius = NAVMESH_AGENT_RADIUS
+	nav_mesh.agent_height = NAVMESH_AGENT_HEIGHT
+	nav_mesh.agent_max_climb = NAVMESH_AGENT_MAX_CLIMB
+	nav_mesh.geometry_parsed_geometry_type = NavigationMesh.PARSED_GEOMETRY_STATIC_COLLIDERS
+	nav_mesh.geometry_collision_mask = 0b1
+	# Scan an *explicit* group of nodes for source geometry. The default
+	# ROOT_NODE_CHILDREN mode only sees children of the NavigationRegion3D
+	# (we'd miss every building, which sits under the world parent). The
+	# WITH_CHILDREN variant was supposed to walk a group's subtree but
+	# returned 0 polygons in practice, so we add every navmesh-relevant
+	# node (ground + buildings) to the group ourselves on spawn and use
+	# GROUPS_EXPLICIT for a deterministic walk.
+	nav_mesh.geometry_source_geometry_mode = NavigationMesh.SOURCE_GEOMETRY_GROUPS_EXPLICIT
+	nav_mesh.geometry_source_group_name = &"navmesh_source"
+	# Ground gets tagged here; buildings tag themselves in _ready.
+	if not ground_body.is_in_group(&"navmesh_source"):
+		ground_body.add_to_group(&"navmesh_source")
+	nav_mesh.filter_baking_aabb = AABB(Vector3(-sx * 0.5, -2, -sz * 0.5), Vector3(sx, 4, sz))
+	nav_region.navigation_mesh = nav_mesh
+	# Synchronous: this ground-only bake is cheap, and a threaded bake here
+	# is still running when the post-spawn bake fires ("already baking").
+	nav_region.bake_navigation_mesh(false)
+
+	# Ground patches (decorative tint quads).
+	for patch in ground.get("patches", []):
+		_spawn_ground_patch(parent, patch)
+
+	return {
+		"ok": true,
+		"nav_region": nav_region,
+		"asset_set": asset_set.duplicate(true),
+		"map_asset_status": String(asset_set.get("source", "code_built_map_world_builder")),
+		"human_keep": null,
+		"ai_keep": null,
+		"errors": []
+	}
+
+
+static func _register_players(map: Dictionary) -> void:
+	GameState.reset_match()
+	var multiplayer_active: bool = MultiplayerState.has_multiplayer_match()
+	if multiplayer_active:
+		MultiplayerState.apply_match_to_game_state()
+	var human_team: int = 0
+	var ai_team: int = 0
+	for p in map.get("players", []):
+		var team: int = int(p.get("team", 0))
+		var kind_name: StringName = StringName(String(p.get("kind", "human")))
+		var kind: int = GameState.HUMAN if kind_name == &"human" else GameState.AI
+		var faction: StringName = FactionDB.normalize_faction_id(StringName(String(p.get("faction", "dardanor"))))
+		if multiplayer_active:
+			kind = MultiplayerState.player_kind_for_team(team)
+			var multiplayer_faction: StringName = MultiplayerState.faction_for_team(team)
+			if multiplayer_faction != &"":
+				faction = FactionDB.normalize_faction_id(multiplayer_faction)
+		else:
+			# If setup screens picked factions, override map defaults with the
+			# canonical human/AI selections.
+			if kind == GameState.HUMAN and MapSession.selected_faction_gameplay != &"":
+				faction = FactionDB.normalize_faction_id(MapSession.selected_faction_gameplay)
+			elif kind == GameState.AI and MapSession.selected_ai_faction_gameplay != &"":
+				faction = FactionDB.normalize_faction_id(MapSession.selected_ai_faction_gameplay)
+		var gold: int = int(p.get("starting_gold", 500))
+		GameState.register_player(team, kind, faction, gold)
+		if multiplayer_active:
+			if team == MultiplayerState.local_team:
+				human_team = team
+			elif team == MultiplayerState.remote_team:
+				ai_team = team
+		elif kind_name == &"human":
+			human_team = team
+		else:
+			ai_team = team
+	if human_team > 0:
+		GameState.human_team = human_team
+	if ai_team > 0:
+		GameState.ai_team = ai_team
+
+
+static var _squad_counter: int = 0
+
+
+static func _spawn_objects(parent: Node3D, map: Dictionary, ctx: Dictionary, gameplay: bool) -> void:
+	var BuildingScript: GDScript = load("res://scripts/core/building.gd")
+	var UnitScript: GDScript = load("res://scripts/core/unit.gd")
+	var MapObjectiveScript: GDScript = load("res://scripts/maps/map_objective.gd")
+	_squad_counter = 0
+	for obj in map.get("objects", []):
+		var t: String = String(obj.get("type", ""))
+		match t:
+			"building":
+				if not gameplay:
+					continue
+				var b: Node3D = BuildingScript.new()
+				b.setup(StringName(String(obj.get("id", ""))), int(obj.get("team", 0)), bool(obj.get("instant", false)))
+				parent.add_child(b)
+				b.global_position = _v3(obj.get("pos", [0, 0, 0]))
+				b.rotation.y = deg_to_rad(float(obj.get("rot_y", 0.0)))
+				if String(obj.get("id", "")) == "keep":
+					if int(obj.get("team", 0)) == GameState.human_team:
+						ctx.human_keep = b
+					elif int(obj.get("team", 0)) == GameState.ai_team:
+						ctx.ai_keep = b
+			"unit":
+				if not gameplay:
+					continue
+				var team: int = int(obj.get("team", 0))
+				var unit_id: StringName = _resolve_unit_id_for_team(StringName(String(obj.get("id", ""))), team)
+				var base_pos: Vector3 = _v3(obj.get("pos", [0, 0, 0]))
+				var rot_y: float = deg_to_rad(float(obj.get("rot_y", 0.0)))
+				var count: int = maxi(1, int(obj.get("count", 1)))
+				var group_idx: int = int(obj.get("group", 0))
+				var is_squad: bool = bool(obj.get("squad", false)) and count > 1
+				var spawned: Array = []
+				var squad_id: StringName = StringName("squad_t%d_%s_%d" % [team, String(unit_id), _squad_counter]) if is_squad else &""
+				if is_squad:
+					_squad_counter += 1
+				for i in count:
+					var u: Node3D = UnitScript.new()
+					u.setup(unit_id, team)
+					parent.add_child(u)
+					u.global_position = _formation_offset(base_pos, i, count)
+					u.rotation.y = rot_y
+					if squad_id != &"":
+						u.squad_id = squad_id
+					spawned.append(u)
+				if group_idx >= 1 and group_idx <= 9 and team == GameState.human_team:
+					Selection.groups[group_idx] = spawned
+			"prop":
+				_spawn_prop(parent, obj)
+			"objective":
+				_spawn_objective(parent, obj, MapObjectiveScript)
+
+
+static func _spawn_objective(parent: Node3D, obj: Dictionary, MapObjectiveScript: GDScript) -> void:
+	var objective: Node3D = MapObjectiveScript.new()
+	objective.setup(obj)
+	parent.add_child(objective)
+
+
+static func _formation_offset(center: Vector3, idx: int, total: int) -> Vector3:
+	if total <= 1:
+		return center
+	var ring: int = int(ceil(sqrt(float(total))))
+	var step: float = 2.0
+	var col: int = idx % ring
+	@warning_ignore("integer_division")
+	var row: int = idx / ring
+	return center + Vector3(float(col) * step - float(ring - 1) * step * 0.5, 0.0, float(row) * step)
+
+
+static func _resolve_unit_id_for_team(unit_id: StringName, team: int) -> StringName:
+	var normalized: StringName = FactionDB.normalize_unit_id(unit_id)
+	var unit_data: Dictionary = FactionDB.unit(normalized)
+	if unit_data.is_empty():
+		return normalized
+	var p = GameState.get_player(team)
+	if p == null:
+		return normalized
+	var player_faction: StringName = FactionDB.normalize_faction_id(p.faction_id)
+	if unit_data.get("faction", &"") == player_faction:
+		return normalized
+	var replacement: StringName = _unit_for_archetype(player_faction, unit_data.get("archetype", &""))
+	return replacement if replacement != &"" else normalized
+
+
+static func _unit_for_archetype(faction_id: StringName, archetype: StringName) -> StringName:
+	for building_id: StringName in [&"keep", &"barracks", &"archery", &"stable"]:
+		for candidate: StringName in FactionDB.producer_units(faction_id, building_id):
+			var data: Dictionary = FactionDB.unit(candidate)
+			if data.get("archetype", &"") == archetype:
+				return candidate
+	return &""
+
+
+static func _spawn_prop(parent: Node3D, obj: Dictionary) -> void:
+	var id: StringName = StringName(String(obj.get("id", "")))
+	match id:
+		&"tree":
+			_spawn_tree(parent, obj)
+		&"rock":
+			_spawn_rock(parent, obj)
+		&"ground_patch":
+			_spawn_ground_patch(parent, obj)
+		&"ulpian_castle":
+			_spawn_glb_landmark(parent, obj, "res://assets/factions/dardanor/landmarks/ulpian_castle.blend", "UlpianCastle")
+		&"daorson_keep":
+			_spawn_glb_landmark(parent, obj, "res://assets/factions/mirgath/landmarks/daorson_keep.blend", "DaorsonKeep")
+		&"palm_tree":
+			_spawn_palm_tree(parent, obj)
+		&"pine_tree":
+			_spawn_pine_tree(parent, obj)
+		&"dead_tree":
+			_spawn_dead_tree(parent, obj)
+		&"lava_pool":
+			_spawn_lava_pool(parent, obj)
+		&"water_pool":
+			_spawn_water_pool(parent, obj)
+		&"snow_patch":
+			_spawn_snow_patch(parent, obj)
+		&"bone_pile":
+			_spawn_bone_pile(parent, obj)
+		&"ruins_column":
+			_spawn_ruins_column(parent, obj)
+		&"brass_pipe":
+			_spawn_brass_pipe(parent, obj)
+		&"bush":
+			_spawn_bush(parent, obj)
+		&"cactus":
+			_spawn_cactus(parent, obj)
+		&"dune":
+			_spawn_dune(parent, obj)
+		&"totem_post":
+			_spawn_totem_post(parent, obj)
+
+
+static func _hdri_path_for_climate(climate: String) -> String:
+	match climate:
+		"desert": return "res://assets/textures/skies/desert.hdr"
+		"snow", "glacial": return "res://assets/textures/skies/snow.hdr"
+		"oceanic", "temperate", "coastal": return "res://assets/textures/skies/oceanic.hdr"
+		"forest": return "res://assets/textures/skies/forest.hdr"
+		"marsh": return "res://assets/textures/skies/marsh.hdr"
+		"ash", "volcanic": return "res://assets/textures/skies/ash.hdr"
+		"alpine", "mountain": return "res://assets/textures/skies/alpine.hdr"
+		"interior_wild": return "res://assets/textures/skies/interior.hdr"
+	return ""
+
+
+static func _ground_texture_for_climate(climate: String) -> String:
+	match climate:
+		"desert": return "res://assets/textures/ground/sand.jpg"
+		"snow", "glacial": return "res://assets/textures/ground/snow.jpg"
+		"oceanic", "temperate", "coastal": return "res://assets/textures/ground/grass.jpg"
+		"forest": return "res://assets/textures/ground/forest.jpg"
+		"marsh": return "res://assets/textures/ground/marsh.jpg"
+		"ash", "volcanic": return "res://assets/textures/ground/ash.jpg"
+		"alpine", "mountain": return "res://assets/textures/ground/alpine.jpg"
+		"interior_wild": return "res://assets/textures/ground/dirt.jpg"
+	return "res://assets/textures/ground/grass.jpg"
+
+
+static func _set_albedo(mat_target: MeshInstance3D, color: Color, roughness: float = 1.0, metallic: float = 0.0, emission: Color = Color(0, 0, 0, 0)) -> void:
+	var mat := StandardMaterial3D.new()
+	mat.albedo_color = color
+	mat.roughness = roughness
+	mat.metallic = metallic
+	if emission.a > 0.0:
+		mat.emission_enabled = true
+		mat.emission = emission
+		mat.emission_energy_multiplier = 1.5
+	mat_target.material_override = mat
+
+
+static func _spawn_palm_tree(parent: Node3D, obj: Dictionary) -> void:
+	var pos: Vector3 = _v3(obj.get("pos", [0, 0, 0]))
+	var rot_y: float = deg_to_rad(float(obj.get("rot_y", 0.0)))
+	var s: float = float(obj.get("scale", 1.0))
+	var body := Node3D.new()
+	body.name = "PalmTree"
+	parent.add_child(body)
+	body.global_position = pos
+	body.rotation.y = rot_y
+	var trunk_h: float = 4.2 * s
+	var trunk := MeshInstance3D.new()
+	var tm := CylinderMesh.new()
+	tm.top_radius = 0.16 * s
+	tm.bottom_radius = 0.26 * s
+	tm.height = trunk_h
+	trunk.mesh = tm
+	trunk.position.y = trunk_h * 0.5
+	_set_albedo(trunk, Color(0.42, 0.30, 0.18))
+	body.add_child(trunk)
+	# 5 fronds — flat green discs angled outward
+	for i in range(5):
+		var frond := MeshInstance3D.new()
+		var bm := BoxMesh.new()
+		bm.size = Vector3(1.4 * s, 0.06 * s, 0.32 * s)
+		frond.mesh = bm
+		frond.position.y = trunk_h + 0.05
+		frond.rotation.y = (TAU / 5.0) * i
+		frond.rotation.z = deg_to_rad(-18.0)
+		_set_albedo(frond, Color(0.30, 0.46, 0.18))
+		body.add_child(frond)
+	var nav := NavigationObstacle3D.new()
+	nav.radius = 0.55 * s
+	nav.height = trunk_h
+	nav.position.y = trunk_h * 0.5
+	body.add_child(nav)
+
+
+static func _spawn_pine_tree(parent: Node3D, obj: Dictionary) -> void:
+	var pos: Vector3 = _v3(obj.get("pos", [0, 0, 0]))
+	var rot_y: float = deg_to_rad(float(obj.get("rot_y", 0.0)))
+	var s: float = float(obj.get("scale", 1.0))
+	var body := Node3D.new()
+	body.name = "PineTree"
+	parent.add_child(body)
+	body.global_position = pos
+	body.rotation.y = rot_y
+	var trunk_h: float = 2.0 * s
+	var trunk := MeshInstance3D.new()
+	var tm := CylinderMesh.new()
+	tm.top_radius = 0.22 * s
+	tm.bottom_radius = 0.32 * s
+	tm.height = trunk_h
+	trunk.mesh = tm
+	trunk.position.y = trunk_h * 0.5
+	_set_albedo(trunk, Color(0.30, 0.20, 0.12))
+	body.add_child(trunk)
+	# Three stacked cones for layered pine canopy
+	for i in range(3):
+		var cone_layer := MeshInstance3D.new()
+		var cm := CylinderMesh.new()
+		cm.top_radius = 0.05 * s
+		cm.bottom_radius = (1.4 - 0.32 * i) * s
+		cm.height = 1.4 * s
+		cone_layer.mesh = cm
+		cone_layer.position.y = trunk_h + 0.7 * s + 1.1 * s * i
+		_set_albedo(cone_layer, Color(0.16, 0.30, 0.18))
+		body.add_child(cone_layer)
+	var nav := NavigationObstacle3D.new()
+	nav.radius = 0.7 * s
+	nav.height = trunk_h + 3.0 * s
+	nav.position.y = (trunk_h + 3.0 * s) * 0.5
+	body.add_child(nav)
+
+
+static func _spawn_dead_tree(parent: Node3D, obj: Dictionary) -> void:
+	var pos: Vector3 = _v3(obj.get("pos", [0, 0, 0]))
+	var rot_y: float = deg_to_rad(float(obj.get("rot_y", 0.0)))
+	var s: float = float(obj.get("scale", 1.0))
+	var body := Node3D.new()
+	body.name = "DeadTree"
+	parent.add_child(body)
+	body.global_position = pos
+	body.rotation.y = rot_y
+	var trunk_h: float = 3.0 * s
+	var trunk := MeshInstance3D.new()
+	var tm := CylinderMesh.new()
+	tm.top_radius = 0.18 * s
+	tm.bottom_radius = 0.32 * s
+	tm.height = trunk_h
+	trunk.mesh = tm
+	trunk.position.y = trunk_h * 0.5
+	_set_albedo(trunk, Color(0.34, 0.28, 0.22))
+	body.add_child(trunk)
+	# 3 bare branches as small angled cylinders
+	for i in range(3):
+		var branch := MeshInstance3D.new()
+		var bm := CylinderMesh.new()
+		bm.top_radius = 0.04 * s
+		bm.bottom_radius = 0.10 * s
+		bm.height = 1.4 * s
+		branch.mesh = bm
+		branch.position.y = trunk_h * 0.75
+		branch.rotation.y = (TAU / 3.0) * i
+		branch.rotation.z = deg_to_rad(55.0)
+		_set_albedo(branch, Color(0.32, 0.26, 0.20))
+		body.add_child(branch)
+	var nav := NavigationObstacle3D.new()
+	nav.radius = 0.5 * s
+	nav.height = trunk_h
+	nav.position.y = trunk_h * 0.5
+	body.add_child(nav)
+
+
+static func _spawn_lava_pool(parent: Node3D, obj: Dictionary) -> void:
+	var pos: Vector3 = _v3(obj.get("pos", [0, 0.03, 0]))
+	pos.y = max(pos.y, 0.03)
+	var s: float = float(obj.get("scale", 1.0))
+	var rot_y: float = deg_to_rad(float(obj.get("rot_y", 0.0)))
+	var body := Node3D.new()
+	body.name = "LavaPool"
+	parent.add_child(body)
+	body.global_position = pos
+	body.rotation.y = rot_y
+	# Outer charred rim
+	var rim := MeshInstance3D.new()
+	var rm := CylinderMesh.new()
+	rm.top_radius = 1.8 * s
+	rm.bottom_radius = 1.8 * s
+	rm.height = 0.08
+	rim.mesh = rm
+	_set_albedo(rim, Color(0.14, 0.10, 0.08))
+	body.add_child(rim)
+	# Glowing lava center
+	var pool := MeshInstance3D.new()
+	var pm := CylinderMesh.new()
+	pm.top_radius = 1.4 * s
+	pm.bottom_radius = 1.4 * s
+	pm.height = 0.1
+	pool.mesh = pm
+	pool.position.y = 0.04
+	_set_albedo(pool, Color(1.0, 0.45, 0.10), 0.55, 0.0, Color(1.0, 0.30, 0.05, 1.0))
+	body.add_child(pool)
+
+
+static func _spawn_water_pool(parent: Node3D, obj: Dictionary) -> void:
+	var pos: Vector3 = _v3(obj.get("pos", [0, 0.03, 0]))
+	pos.y = max(pos.y, 0.03)
+	var s: float = float(obj.get("scale", 1.0))
+	var rot_y: float = deg_to_rad(float(obj.get("rot_y", 0.0)))
+	var body := Node3D.new()
+	body.name = "WaterPool"
+	parent.add_child(body)
+	body.global_position = pos
+	body.rotation.y = rot_y
+	var pool := MeshInstance3D.new()
+	var pm := CylinderMesh.new()
+	pm.top_radius = 2.2 * s
+	pm.bottom_radius = 2.2 * s
+	pm.height = 0.05
+	pool.mesh = pm
+	_set_albedo(pool, Color(0.20, 0.42, 0.58), 0.15)
+	body.add_child(pool)
+
+
+static func _spawn_snow_patch(parent: Node3D, obj: Dictionary) -> void:
+	var pos: Vector3 = _v3(obj.get("pos", [0, 0.025, 0]))
+	pos.y = max(pos.y, 0.025)
+	var s: float = float(obj.get("scale", 1.0))
+	var rot_y: float = deg_to_rad(float(obj.get("rot_y", 0.0)))
+	var body := Node3D.new()
+	body.name = "SnowPatch"
+	parent.add_child(body)
+	body.global_position = pos
+	body.rotation.y = rot_y
+	var patch := MeshInstance3D.new()
+	var qm := QuadMesh.new()
+	qm.size = Vector2(8.0 * s, 6.0 * s)
+	patch.mesh = qm
+	patch.rotation.x = -PI * 0.5
+	_set_albedo(patch, Color(0.92, 0.95, 0.98), 0.5)
+	body.add_child(patch)
+
+
+static func _spawn_bone_pile(parent: Node3D, obj: Dictionary) -> void:
+	var pos: Vector3 = _v3(obj.get("pos", [0, 0, 0]))
+	var rot_y: float = deg_to_rad(float(obj.get("rot_y", 0.0)))
+	var s: float = float(obj.get("scale", 1.0))
+	var body := Node3D.new()
+	body.name = "BonePile"
+	parent.add_child(body)
+	body.global_position = pos
+	body.rotation.y = rot_y
+	for i in range(5):
+		var bone := MeshInstance3D.new()
+		var bm := BoxMesh.new()
+		bm.size = Vector3(0.18 * s, 0.10 * s, 0.55 * s)
+		bone.mesh = bm
+		bone.position.x = (float(i) - 2.0) * 0.18 * s + randf_range(-0.06, 0.06) * s
+		bone.position.y = 0.06 * s + randf_range(0.0, 0.08) * s
+		bone.position.z = randf_range(-0.10, 0.10) * s
+		bone.rotation.y = randf_range(-0.6, 0.6)
+		_set_albedo(bone, Color(0.85, 0.82, 0.72))
+		body.add_child(bone)
+
+
+static func _spawn_ruins_column(parent: Node3D, obj: Dictionary) -> void:
+	var pos: Vector3 = _v3(obj.get("pos", [0, 0, 0]))
+	var rot_y: float = deg_to_rad(float(obj.get("rot_y", 0.0)))
+	var s: float = float(obj.get("scale", 1.0))
+	var body := Node3D.new()
+	body.name = "RuinsColumn"
+	parent.add_child(body)
+	body.global_position = pos
+	body.rotation.y = rot_y
+	# Tall weathered cylinder, broken at top
+	var col := MeshInstance3D.new()
+	var cm := CylinderMesh.new()
+	cm.top_radius = 0.55 * s
+	cm.bottom_radius = 0.62 * s
+	cm.height = 3.6 * s
+	col.mesh = cm
+	col.position.y = 1.8 * s
+	col.rotation.z = deg_to_rad(2.5)  # slight lean
+	_set_albedo(col, Color(0.66, 0.62, 0.55))
+	body.add_child(col)
+	# Broken top fragment lying beside it
+	var frag := MeshInstance3D.new()
+	var fm := BoxMesh.new()
+	fm.size = Vector3(0.9 * s, 0.4 * s, 0.7 * s)
+	frag.mesh = fm
+	frag.position = Vector3(0.9 * s, 0.2 * s, 0.4 * s)
+	frag.rotation.z = deg_to_rad(35.0)
+	_set_albedo(frag, Color(0.62, 0.58, 0.51))
+	body.add_child(frag)
+	var nav := NavigationObstacle3D.new()
+	nav.radius = 0.7 * s
+	nav.height = 3.6 * s
+	nav.position.y = 1.8 * s
+	body.add_child(nav)
+
+
+static func _spawn_brass_pipe(parent: Node3D, obj: Dictionary) -> void:
+	var pos: Vector3 = _v3(obj.get("pos", [0, 0, 0]))
+	var rot_y: float = deg_to_rad(float(obj.get("rot_y", 0.0)))
+	var s: float = float(obj.get("scale", 1.0))
+	var body := Node3D.new()
+	body.name = "BrassPipe"
+	parent.add_child(body)
+	body.global_position = pos
+	body.rotation.y = rot_y
+	# Two upright supports
+	for sx in [-1.0, 1.0]:
+		var post := MeshInstance3D.new()
+		var pm := CylinderMesh.new()
+		pm.top_radius = 0.10 * s
+		pm.bottom_radius = 0.10 * s
+		pm.height = 1.4 * s
+		post.mesh = pm
+		post.position = Vector3(sx * 1.8 * s, 0.7 * s, 0.0)
+		_set_albedo(post, Color(0.36, 0.36, 0.38), 0.55, 0.6)
+		body.add_child(post)
+	# Horizontal brass pipe
+	var pipe := MeshInstance3D.new()
+	var pmm := CylinderMesh.new()
+	pmm.top_radius = 0.16 * s
+	pmm.bottom_radius = 0.16 * s
+	pmm.height = 4.0 * s
+	pipe.mesh = pmm
+	pipe.position = Vector3(0.0, 1.4 * s, 0.0)
+	pipe.rotation.z = deg_to_rad(90.0)
+	_set_albedo(pipe, Color(0.72, 0.58, 0.28), 0.4, 0.85)
+	body.add_child(pipe)
+	# Steam pressure valve in the middle
+	var valve := MeshInstance3D.new()
+	var vm := SphereMesh.new()
+	vm.radius = 0.22 * s
+	vm.height = 0.44 * s
+	valve.mesh = vm
+	valve.position = Vector3(0.0, 1.6 * s, 0.0)
+	_set_albedo(valve, Color(0.84, 0.65, 0.30), 0.35, 0.9)
+	body.add_child(valve)
+
+
+static func _spawn_bush(parent: Node3D, obj: Dictionary) -> void:
+	var pos: Vector3 = _v3(obj.get("pos", [0, 0, 0]))
+	var rot_y: float = deg_to_rad(float(obj.get("rot_y", 0.0)))
+	var s: float = float(obj.get("scale", 1.0))
+	var body := Node3D.new()
+	body.name = "Bush"
+	parent.add_child(body)
+	body.global_position = pos
+	body.rotation.y = rot_y
+	for i in range(3):
+		var lobe := MeshInstance3D.new()
+		var sm := SphereMesh.new()
+		sm.radius = (0.55 - 0.07 * i) * s
+		sm.height = (0.95 - 0.10 * i) * s
+		lobe.mesh = sm
+		lobe.position = Vector3(randf_range(-0.20, 0.20) * s, (0.45 - 0.05 * i) * s, randf_range(-0.20, 0.20) * s)
+		_set_albedo(lobe, Color(0.24, 0.40, 0.22))
+		body.add_child(lobe)
+
+
+static func _spawn_cactus(parent: Node3D, obj: Dictionary) -> void:
+	var pos: Vector3 = _v3(obj.get("pos", [0, 0, 0]))
+	var rot_y: float = deg_to_rad(float(obj.get("rot_y", 0.0)))
+	var s: float = float(obj.get("scale", 1.0))
+	var body := Node3D.new()
+	body.name = "Cactus"
+	parent.add_child(body)
+	body.global_position = pos
+	body.rotation.y = rot_y
+	var trunk := MeshInstance3D.new()
+	var tm := CylinderMesh.new()
+	tm.top_radius = 0.32 * s
+	tm.bottom_radius = 0.34 * s
+	tm.height = 2.4 * s
+	trunk.mesh = tm
+	trunk.position.y = 1.2 * s
+	_set_albedo(trunk, Color(0.30, 0.46, 0.30))
+	body.add_child(trunk)
+	# 2 raised arms
+	for off in [-1, 1]:
+		var arm := MeshInstance3D.new()
+		var am := CylinderMesh.new()
+		am.top_radius = 0.22 * s
+		am.bottom_radius = 0.22 * s
+		am.height = 1.0 * s
+		arm.mesh = am
+		arm.position = Vector3(off * 0.45 * s, 1.5 * s, 0)
+		arm.rotation.z = deg_to_rad(-30.0 * off)
+		_set_albedo(arm, Color(0.30, 0.46, 0.30))
+		body.add_child(arm)
+
+
+static func _spawn_dune(parent: Node3D, obj: Dictionary) -> void:
+	var pos: Vector3 = _v3(obj.get("pos", [0, 0, 0]))
+	var rot_y: float = deg_to_rad(float(obj.get("rot_y", 0.0)))
+	var s: float = float(obj.get("scale", 1.0))
+	var body := Node3D.new()
+	body.name = "Dune"
+	parent.add_child(body)
+	body.global_position = pos
+	body.rotation.y = rot_y
+	var hump := MeshInstance3D.new()
+	var sm := SphereMesh.new()
+	sm.radius = 4.0 * s
+	sm.height = 1.4 * s
+	hump.mesh = sm
+	hump.scale = Vector3(1.2, 0.3, 0.7)
+	hump.position.y = -0.5 * s
+	_set_albedo(hump, Color(0.78, 0.66, 0.42))
+	body.add_child(hump)
+
+
+static func _spawn_totem_post(parent: Node3D, obj: Dictionary) -> void:
+	var pos: Vector3 = _v3(obj.get("pos", [0, 0, 0]))
+	var rot_y: float = deg_to_rad(float(obj.get("rot_y", 0.0)))
+	var s: float = float(obj.get("scale", 1.0))
+	var body := Node3D.new()
+	body.name = "TotemPost"
+	parent.add_child(body)
+	body.global_position = pos
+	body.rotation.y = rot_y
+	# Tall wooden post
+	var post := MeshInstance3D.new()
+	var pm := CylinderMesh.new()
+	pm.top_radius = 0.16 * s
+	pm.bottom_radius = 0.20 * s
+	pm.height = 2.6 * s
+	post.mesh = pm
+	post.position.y = 1.3 * s
+	_set_albedo(post, Color(0.42, 0.28, 0.16))
+	body.add_child(post)
+	# Three stacked totem heads (different colors)
+	var head_colors := [Color(0.6, 0.3, 0.2), Color(0.78, 0.61, 0.29), Color(0.85, 0.82, 0.72)]
+	for i in range(3):
+		var head := MeshInstance3D.new()
+		var bm := BoxMesh.new()
+		bm.size = Vector3(0.55 * s, 0.45 * s, 0.55 * s)
+		head.mesh = bm
+		head.position.y = 0.45 * s + 0.55 * s * i
+		_set_albedo(head, head_colors[i])
+		body.add_child(head)
+
+
+static func _spawn_glb_landmark(parent: Node3D, obj: Dictionary, glb_path: String, node_name: String) -> void:
+	var packed: PackedScene = load(glb_path)
+	if packed == null:
+		push_warning("%s not importable yet — open editor once to trigger import." % glb_path)
+		return
+	var landmark: Node3D = packed.instantiate()
+	parent.add_child(landmark)
+	landmark.name = node_name
+	landmark.global_position = _v3(obj.get("pos", [0, 0, 0]))
+	landmark.rotation.y = deg_to_rad(float(obj.get("rot_y", 0.0)))
+	var s: float = float(obj.get("scale", 1.0))
+	if s != 1.0:
+		landmark.scale = Vector3.ONE * s
+
+
+static func _spawn_tree(parent: Node3D, obj: Dictionary) -> void:
+	var pos: Vector3 = _v3(obj.get("pos", [0, 0, 0]))
+	var rot_y: float = deg_to_rad(float(obj.get("rot_y", 0.0)))
+	var scale: float = float(obj.get("scale", 1.0))
+	spawn_tree_prop(parent, pos, rot_y, scale, false, GameState.TEAM_NEUTRAL)
+
+
+static func spawn_tree_prop(parent: Node3D, pos: Vector3, rot_y: float = 0.0,
+		scale: float = 1.0, regrown: bool = false, team: int = 0) -> Node3D:
+	var trunk_h: float = 2.6 * scale
+	var foliage_radius: float = 1.4 * scale
+
+	var body := Node3D.new()
+	body.name = "RegrownTree" if regrown else "Tree"
+	parent.add_child(body)
+	body.add_to_group("trees")
+	if regrown:
+		body.add_to_group("regrown_trees")
+		body.add_to_group("tree_team_%d" % team)
+		body.set_meta("id", "regrown_tree")
+		body.set_meta("regrown_tree", true)
+		body.set_meta("team", team)
+		body.set_meta("scale", scale)
+	body.global_position = pos
+	body.rotation.y = rot_y
+
+	var trunk_mesh := MeshInstance3D.new()
+	var tm := CylinderMesh.new()
+	tm.top_radius = 0.30
+	tm.bottom_radius = 0.42
+	tm.height = trunk_h
+	trunk_mesh.mesh = tm
+	trunk_mesh.position.y = trunk_h * 0.5
+	var tmat := StandardMaterial3D.new()
+	tmat.albedo_color = Color(0.30, 0.21, 0.13)
+	tmat.roughness = 1.0
+	var bark_tex: Texture2D = load("res://assets/textures/props/bark.jpg") if ResourceLoader.exists("res://assets/textures/props/bark.jpg") else null
+	if bark_tex != null:
+		tmat.albedo_texture = bark_tex
+		tmat.uv1_scale = Vector3(1.5, 1.5, 1.0)
+	trunk_mesh.material_override = tmat
+	body.add_child(trunk_mesh)
+
+	var foliage := MeshInstance3D.new()
+	var fm := SphereMesh.new()
+	fm.radius = foliage_radius
+	fm.height = foliage_radius * 1.85
+	foliage.mesh = fm
+	foliage.position.y = trunk_h + foliage_radius * 0.55
+	var fmat := StandardMaterial3D.new()
+	fmat.albedo_color = Color(0.5, 0.7, 0.4)  # tints the leaves texture
+	fmat.roughness = 1.0
+	var leaves_tex: Texture2D = load("res://assets/textures/props/leaves.jpg") if ResourceLoader.exists("res://assets/textures/props/leaves.jpg") else null
+	if leaves_tex != null:
+		fmat.albedo_texture = leaves_tex
+		fmat.uv1_scale = Vector3(2.0, 2.0, 1.0)
+	else:
+		fmat.albedo_color = Color(0.18, 0.42, 0.20)
+	foliage.material_override = fmat
+	body.add_child(foliage)
+
+	var nav := NavigationObstacle3D.new()
+	nav.radius = 0.65 * scale
+	nav.height = trunk_h + foliage_radius
+	nav.position.y = (trunk_h + foliage_radius) * 0.5
+	nav.affect_navigation_mesh = true
+	nav.avoidance_enabled = regrown
+	body.add_child(nav)
+
+	if regrown:
+		var blocker := StaticBody3D.new()
+		blocker.name = "TreeBlocker"
+		blocker.collision_layer = TREE_BLOCKER_COLLISION_LAYER
+		blocker.collision_mask = 0
+		var blocker_shape := CollisionShape3D.new()
+		var cylinder := CylinderShape3D.new()
+		cylinder.radius = max(0.75, 0.70 * scale)
+		cylinder.height = max(1.0, trunk_h)
+		blocker_shape.shape = cylinder
+		blocker_shape.position.y = cylinder.height * 0.5
+		blocker.add_child(blocker_shape)
+		body.add_child(blocker)
+	return body
+
+
+static func _spawn_rock(parent: Node3D, obj: Dictionary) -> void:
+	var pos: Vector3 = _v3(obj.get("pos", [0, 0, 0]))
+	var rot_y: float = deg_to_rad(float(obj.get("rot_y", 0.0)))
+	var scale: float = float(obj.get("scale", 1.0))
+	var size_xy: float = 1.2 * scale
+	var size_y: float = 0.8 * scale
+
+	var body := Node3D.new()
+	body.name = "Rock"
+	parent.add_child(body)
+	body.global_position = pos
+	body.rotation.y = rot_y
+
+	var mesh := MeshInstance3D.new()
+	var bm := BoxMesh.new()
+	bm.size = Vector3(size_xy, size_y, size_xy * 0.85)
+	mesh.mesh = bm
+	mesh.position.y = size_y * 0.5
+	var mat := StandardMaterial3D.new()
+	mat.albedo_color = Color(0.55, 0.54, 0.52)
+	mat.roughness = 1.0
+	var rock_tex: Texture2D = load("res://assets/textures/props/rock.jpg") if ResourceLoader.exists("res://assets/textures/props/rock.jpg") else null
+	if rock_tex != null:
+		mat.albedo_texture = rock_tex
+		mat.uv1_scale = Vector3(1.0, 1.0, 1.0)
+	mesh.material_override = mat
+	body.add_child(mesh)
+
+	var nav := NavigationObstacle3D.new()
+	nav.radius = max(size_xy * 0.55, 0.6)
+	nav.height = max(size_y, 0.8)
+	nav.position.y = size_y * 0.5
+	nav.affect_navigation_mesh = true
+	nav.avoidance_enabled = false
+	body.add_child(nav)
+
+
+static func _spawn_ground_patch(parent: Node3D, obj: Dictionary) -> void:
+	var pos: Vector3 = _v3(obj.get("pos", [0, 0.02, 0]))
+	pos.y = max(pos.y, 0.02)
+	var size_arr: Array = obj.get("size", [8.0, 8.0])
+	var size := Vector2(float(size_arr[0]), float(size_arr[1]))
+	var rot_y: float = deg_to_rad(float(obj.get("rot_y", 0.0)))
+	var color: Color = _color_from_hex(String(obj.get("color", "#5b6f48")))
+
+	var patch := MeshInstance3D.new()
+	patch.name = "GroundPatch"
+	var qm := QuadMesh.new()
+	qm.size = size
+	patch.mesh = qm
+	# Lay flat on the ground, rotated about Y for variety.
+	patch.rotation = Vector3(deg_to_rad(-90.0), rot_y, 0.0)
+	patch.position = pos
+	var mat := StandardMaterial3D.new()
+	color.a = 0.55
+	mat.albedo_color = color
+	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	patch.material_override = mat
+	parent.add_child(patch)
+
+
+static func _map_size_from(map: Dictionary) -> Vector2:
+	var size: Array = map.get("size", [140.0, 140.0])
+	return Vector2(float(size[0]) if size.size() > 0 else 140.0,
+		float(size[1]) if size.size() > 1 else 140.0)
+
+
+static func _all_descendants(root: Node) -> Array:
+	var out: Array = []
+	if root == null:
+		return out
+	for c in root.get_children():
+		out.append(c)
+		out.append_array(_all_descendants(c))
+	return out
+
+
+static func _v3(arr: Variant) -> Vector3:
+	if arr is Array and arr.size() >= 3:
+		return Vector3(float(arr[0]), float(arr[1]), float(arr[2]))
+	return Vector3.ZERO
+
+
+static func _color_from_hex(hex: String) -> Color:
+	if hex.is_empty():
+		return Color(0.32, 0.42, 0.28)
+	return Color.html(hex) if Color.html_is_valid(hex) else Color(0.32, 0.42, 0.28)

@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>The Unspeaker - Hero Profile</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Text:ital,wght@0,400;0,700;1,400&amp;family=Work+Sans:ital,wght@0,100..900;1,100..900&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "on-secondary-container": "#c6b38d",
+                        "primary-fixed": "#ffddb1",
+                        "surface-dim": "#131313",
+                        "surface": "#131313",
+                        "on-secondary": "#3b2f13",
+                        "primary-container": "#b58b4c",
+                        "error": "#ffb4ab",
+                        "surface-variant": "#353535",
+                        "on-tertiary": "#2f312e",
+                        "error-container": "#93000a",
+                        "on-tertiary-container": "#2a2c29",
+                        "surface-container-highest": "#353535",
+                        "primary": "#eebf7a",
+                        "on-primary-fixed-variant": "#604006",
+                        "on-tertiary-fixed-variant": "#454744",
+                        "on-primary": "#442b00",
+                        "tertiary-fixed": "#e3e3de",
+                        "outline-variant": "#4f4539",
+                        "tertiary-container": "#92938f",
+                        "primary-fixed-dim": "#eebf7a",
+                        "on-background": "#e4e2e1",
+                        "on-secondary-fixed": "#241a02",
+                        "inverse-surface": "#e4e2e1",
+                        "on-primary-container": "#3d2700",
+                        "secondary-fixed-dim": "#d8c49d",
+                        "tertiary": "#c6c7c2",
+                        "surface-bright": "#393939",
+                        "outline": "#9b8f80",
+                        "secondary": "#d8c49d",
+                        "secondary-container": "#534527",
+                        "on-secondary-fixed-variant": "#534527",
+                        "inverse-on-surface": "#303030",
+                        "on-error-container": "#ffdad6",
+                        "inverse-primary": "#7b581e",
+                        "background": "#131313",
+                        "tertiary-fixed-dim": "#c6c7c2",
+                        "surface-container-high": "#2a2a2a",
+                        "on-surface-variant": "#d3c4b4",
+                        "on-primary-fixed": "#291800",
+                        "surface-container-low": "#1b1c1c",
+                        "surface-container-lowest": "#0e0e0e",
+                        "surface-container": "#1f2020",
+                        "on-surface": "#e4e2e1",
+                        "surface-tint": "#eebf7a",
+                        "secondary-fixed": "#f5e0b7",
+                        "on-tertiary-fixed": "#1a1c19",
+                        "on-error": "#690005"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.25rem",
+                        "lg": "0.5rem",
+                        "xl": "0.75rem",
+                        "full": "9999px"
+                    },
+                    "spacing": {
+                        "stack-sm": "8px",
+                        "stack-lg": "32px",
+                        "margin-edge": "40px",
+                        "unit": "4px",
+                        "panel-padding": "16px",
+                        "stack-md": "16px",
+                        "gutter": "24px"
+                    },
+                    "fontFamily": {
+                        "headline-md": ["Libre Caslon Text"],
+                        "headline-lg-mobile": ["Libre Caslon Text"],
+                        "headline-lg": ["Libre Caslon Text"],
+                        "headline-sm": ["Libre Caslon Text"],
+                        "body-lg": ["Work Sans"],
+                        "label-caps": ["Work Sans"],
+                        "body-md": ["Work Sans"]
+                    },
+                    "fontSize": {
+                        "headline-md": ["32px", { "lineHeight": "40px", "fontWeight": "600" }],
+                        "headline-lg-mobile": ["32px", { "lineHeight": "40px", "fontWeight": "700" }],
+                        "headline-lg": ["48px", { "lineHeight": "56px", "letterSpacing": "-0.02em", "fontWeight": "700" }],
+                        "headline-sm": ["24px", { "lineHeight": "32px", "fontWeight": "600" }],
+                        "body-lg": ["18px", { "lineHeight": "28px", "fontWeight": "400" }],
+                        "label-caps": ["12px", { "lineHeight": "16px", "letterSpacing": "0.1em", "fontWeight": "700" }],
+                        "body-md": ["16px", { "lineHeight": "24px", "fontWeight": "400" }]
+                    }
+                }
+            }
+        }
+    </script>
+<style>
+        .texture-wood { background-image: linear-gradient(rgba(0,0,0,0.8), rgba(0,0,0,0.8)), url('data:image/svg+xml;utf8,<svg width="100" height="100" xmlns="http://www.w3.org/2000/svg"><filter id="wood"><feTurbulence type="fractalNoise" baseFrequency="0.05 0.9" numOctaves="3" result="noise"/><feColorMatrix type="matrix" values="1 0 0 0 0.2  0 1 0 0 0.1  0 0 1 0 0.05  0 0 0 1 0" in="noise" result="coloredNoise"/></filter><rect width="100" height="100" filter="url(%23wood)"/></svg>'); }
+        .texture-parchment { background-image: url('data:image/svg+xml;utf8,<svg width="100" height="100" xmlns="http://www.w3.org/2000/svg"><filter id="paper"><feTurbulence type="fractalNoise" baseFrequency="0.01" numOctaves="5" result="noise"/><feColorMatrix type="matrix" values="1 0 0 0 0.95  0 1 0 0 0.9  0 0 1 0 0.8  0 0 0 0.5 0" in="noise" result="coloredNoise"/></filter><rect width="100" height="100" filter="url(%23paper)"/></svg>'); }
+        .border-hammered { border: 2px solid #3b2f13; box-shadow: inset 0 0 4px #0e0e0e, 0 2px 4px rgba(0,0,0,0.8); }
+        .scroll-edge { border-top: 1px dashed #4f4539; border-bottom: 1px dashed #4f4539; }
+        .basalt-texture { background-image: linear-gradient(to bottom, #1f2020, #0e0e0e); border-left: 4px solid #b58b4c; }
+    </style>
+</head>
+<body class="bg-background text-on-surface font-body-md min-h-screen flex flex-col md:flex-row">
+<!-- TopAppBar (Visible only on Web) -->
+<header class="hidden md:flex justify-between items-center w-full px-margin-edge py-stack-sm bg-surface-container-highest border-b-2 border-surface-variant shadow-md fixed top-0 z-40">
+<div class="flex items-center gap-stack-lg">
+<h1 class="font-headline-sm text-headline-sm text-primary uppercase tracking-wider">Banners of the Eight</h1>
+<nav class="flex gap-gutter">
+<a class="text-on-surface-variant hover:text-primary transition-colors font-label-caps text-label-caps py-2" href="#">Factions</a>
+<a class="text-on-surface-variant hover:text-primary transition-colors font-label-caps text-label-caps py-2" href="#">Atlas</a>
+<a class="text-on-surface-variant hover:text-primary transition-colors font-label-caps text-label-caps py-2" href="#">Armory</a>
+</nav>
+</div>
+<div class="flex gap-stack-sm">
+<button class="p-2 text-primary hover:bg-surface-bright/10 rounded-full transition-colors"><span class="material-symbols-outlined">settings</span></button>
+<button class="p-2 text-primary hover:bg-surface-bright/10 rounded-full transition-colors"><span class="material-symbols-outlined">help</span></button>
+</div>
+</header>
+<!-- SideNavBar (Visible only on Web) -->
+<aside class="hidden md:flex flex-col h-screen w-64 bg-surface-container border-r-4 border-surface-variant shadow-lg pt-24 pb-panel-padding fixed left-0 z-30">
+<div class="px-4 pb-stack-lg border-b border-surface-variant">
+<div class="w-16 h-16 rounded-full border-hammered overflow-hidden mb-4">
+<img alt="Faction Banner Icon" class="w-full h-full object-cover" data-alt="A dark, weathered medieval banner featuring a stylized, abstract crest resembling ash and bone against a deep violet background. The texture is rough and frayed at the edges, lit by dim, flickering torchlight, conveying a grim and ancient ritualistic tone." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDhrVynu9mj9tf1bH0UJb00VPIJ89k6EJCuIGIr6dkcw3mLti21ydFAJE53xRL0ThLguqy5lEuQlKGlXzO0UEN9EhDD1xODRUBWEc6O4PL7rbKVhzpwN4nzEQBqwZY-2jbVVVMDM6MrrgkEUxt6MAncrrmxpDz3ZKxWf0fNGfTH4eOUD52sGnLgXceKk9NJo3c3_5c9Nqy-4Wz0Q_IpmkfMlE_q6ph6Y2dmyCEFN2VdAn2xxN4M_Vu6jMKxMCUwL-blMV2jWjCkeDQ"/>
+</div>
+<h2 class="font-headline-sm text-headline-sm text-on-surface">Faction Details</h2>
+<p class="font-body-md text-body-md text-on-surface-variant">Ashen</p>
+</div>
+<nav class="flex-grow flex flex-col pt-4 overflow-y-auto">
+<a class="text-on-surface-variant hover:bg-surface-variant m-2 p-3 rounded-lg flex items-center gap-3 font-label-caps text-label-caps" href="#">
+<span class="material-symbols-outlined">book</span> Lore
+            </a>
+<a class="bg-primary-container text-on-primary-container font-bold rounded-lg m-2 p-3 shadow-inner flex items-center gap-3 font-label-caps text-label-caps scale-95 transition-all duration-150" href="#">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">group</span> Units
+            </a>
+<a class="text-on-surface-variant hover:bg-surface-variant m-2 p-3 rounded-lg flex items-center gap-3 font-label-caps text-label-caps" href="#">
+<span class="material-symbols-outlined">fort</span> Structures
+            </a>
+<a class="text-on-surface-variant hover:bg-surface-variant m-2 p-3 rounded-lg flex items-center gap-3 font-label-caps text-label-caps" href="#">
+<span class="material-symbols-outlined">strategy</span> Tactics
+            </a>
+<a class="text-on-surface-variant hover:bg-surface-variant m-2 p-3 rounded-lg flex items-center gap-3 font-label-caps text-label-caps" href="#">
+<span class="material-symbols-outlined">history</span> History
+            </a>
+</nav>
+<div class="px-4 mt-auto">
+<button class="w-full bg-surface-container-high border-hammered text-primary font-label-caps text-label-caps py-3 rounded hover:bg-surface-variant transition-colors active:translate-y-px">Deploy Forces</button>
+</div>
+</aside>
+<!-- Main Canvas -->
+<main class="flex-grow md:ml-64 pt-0 md:pt-20 pb-24 md:pb-8 px-gutter md:px-margin-edge flex flex-col items-center">
+<!-- The Scroll (Central Container) -->
+<div class="w-full max-w-5xl mt-stack-lg relative">
+<!-- Hero Banner -->
+<div class="w-full h-64 md:h-96 rounded-t-lg relative overflow-hidden border-hammered mb-stack-md basalt-texture shadow-[0_10px_20px_rgba(0,0,0,0.8)]">
+<img alt="The Unspeaker" class="absolute inset-0 w-full h-full object-cover mix-blend-overlay opacity-60" data-alt="A towering, fully cloaked figure standing vertically against a stark basalt background. The figure wears a pale, featureless tuff mask and holds two bone-fettered staves topped with faintly glowing ember lamps. The color palette is dominated by deep violets, charcoal blacks, and stark bone whites. The atmosphere is silent, ritualistic, and heavy with ancient power." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDlH-YUZt-1q8chEeFybO6OZyCK23sugsIBTVgLfdazNs45oAR4WjQLbpIkBcZ17oPcT7wAiAsbERIbziaC4CrQ1DRVvKWMBuj9cgf4YAWILhbMSP7Ki1CS9ZVN7pEzEKEHJNCWuburyg4N6eJGeO5nX8FdxAUeBFwEvzgiMetgT_1n25grHgJGrEySPppOs5RHf8Ap9qaKnlAz-FoOsZP3myGNzYfZV-G4rP1YYFCsEIy22WuFtNIUdbG3TLoMYnz2NthLm789ygE"/>
+<div class="absolute inset-0 bg-gradient-to-t from-surface to-transparent"></div>
+<div class="absolute bottom-stack-md left-stack-md">
+<span class="inline-block px-3 py-1 bg-surface-container-highest border border-primary text-primary font-label-caps text-label-caps rounded-sm mb-2 uppercase">Ultimate Tier 3</span>
+<h2 class="font-headline-lg text-headline-lg text-inverse-surface m-0 tracking-tight">The Unspeaker</h2>
+<p class="font-body-lg text-body-lg text-primary-container italic flex items-center gap-2 mt-1">
+<span class="material-symbols-outlined">notifications</span> <span class="text-sm opacity-80">(A low, resonant bell chime echoes)</span>
+</p>
+</div>
+</div>
+<!-- Content Grid (Bento Style) -->
+<div class="grid grid-cols-1 md:grid-cols-3 gap-stack-md">
+<!-- Lore/Description Panel (The Slab) -->
+<div class="col-span-1 md:col-span-2 bg-surface-container-low border-hammered p-stack-md rounded shadow-lg">
+<h3 class="font-headline-sm text-headline-sm text-primary mb-stack-sm flex items-center gap-2 border-b border-surface-variant pb-2">
+<span class="material-symbols-outlined">history_edu</span> Ritual Presence
+                    </h3>
+<p class="font-body-md text-body-md text-on-surface-variant leading-relaxed">
+                        A towering vertical silhouette wrapped in heavy, ashen robes. The Unspeaker bears no mortal face, only a pale mask carved from volcanic tuff. Walking in absolute silence, they carry twin bone-fetter staves that swing with low-burning ember lamps, casting long, violet-tinged shadows across the battlefield. Where they tread, the earth remembers the fallen.
+                    </p>
+</div>
+<!-- Stats/Tier Panel -->
+<div class="col-span-1 texture-parchment bg-secondary p-stack-md rounded shadow-[0_8px_16px_rgba(0,0,0,0.6)] scroll-edge text-on-secondary relative">
+<h3 class="font-headline-sm text-headline-sm text-on-secondary-fixed-variant mb-stack-sm flex items-center gap-2">
+<span class="material-symbols-outlined text-secondary-container">shield</span> Combat Stats
+                    </h3>
+<ul class="space-y-3 font-body-md text-body-md font-medium">
+<li class="flex justify-between items-center border-b border-outline-variant/30 pb-1">
+<span>Health</span> <span class="text-error-container">High</span>
+</li>
+<li class="flex justify-between items-center border-b border-outline-variant/30 pb-1">
+<span>Armor</span> <span>Heavy (Basalt)</span>
+</li>
+<li class="flex justify-between items-center border-b border-outline-variant/30 pb-1">
+<span>Speed</span> <span>Slow</span>
+</li>
+<li class="flex justify-between items-center">
+<span>Role</span> <span>Support / Anchor</span>
+</li>
+</ul>
+</div>
+<!-- Abilities Cards -->
+<div class="col-span-1 md:col-span-3 grid grid-cols-1 md:grid-cols-2 gap-stack-md mt-stack-sm">
+<!-- Ability 1 -->
+<div class="bg-surface-container-high border-hammered p-stack-md rounded flex gap-4 items-start shadow-md hover:bg-surface-bright/10 transition-colors">
+<div class="w-16 h-16 rounded-full bg-surface border-2 border-primary-container flex items-center justify-center shrink-0 shadow-inner">
+<span class="material-symbols-outlined text-primary text-3xl" style="font-variation-settings: 'FILL' 1;">volume_off</span>
+</div>
+<div>
+<h4 class="font-headline-sm text-headline-sm text-inverse-surface mb-1">Ash-Voice</h4>
+<span class="inline-block px-2 py-0.5 bg-surface-variant text-on-surface-variant font-label-caps text-label-caps text-[10px] rounded mb-2">Mass Debuff</span>
+<p class="font-body-md text-body-md text-on-surface-variant text-sm">
+                                Releases a silent shockwave of ritualistic ash. Enemies caught within the radius lose their will to fight, significantly reducing their attack speed and armor for a duration.
+                            </p>
+</div>
+</div>
+<!-- Ability 2 -->
+<div class="bg-surface-container-high border-hammered p-stack-md rounded flex gap-4 items-start shadow-md hover:bg-surface-bright/10 transition-colors">
+<div class="w-16 h-16 rounded-full bg-surface border-2 border-primary-container flex items-center justify-center shrink-0 shadow-inner">
+<span class="material-symbols-outlined text-primary text-3xl" style="font-variation-settings: 'FILL' 1;">brightness_empty</span>
+</div>
+<div>
+<h4 class="font-headline-sm text-headline-sm text-inverse-surface mb-1">Mourning's End</h4>
+<span class="inline-block px-2 py-0.5 bg-surface-variant text-on-surface-variant font-label-caps text-label-caps text-[10px] rounded mb-2">Mass Resurrection</span>
+<p class="font-body-md text-body-md text-on-surface-variant text-sm">
+                                The Unspeaker strikes both ember lamps against the basalt earth. Calls forth fallen allied units within a wide area, returning them to the field as ash-bound specters to fight once more.
+                            </p>
+</div>
+</div>
+</div>
+</div>
+</div>
+</main>
+<!-- BottomNavBar (Visible only on Mobile) -->
+<nav class="fixed bottom-0 left-0 w-full flex justify-around items-center px-gutter pb-4 md:hidden bg-surface-container-highest border-t-4 border-surface-variant shadow-[0_-4px_10px_rgba(0,0,0,0.5)] z-50 h-20">
+<a class="flex flex-col items-center justify-center text-on-surface-variant px-4 py-2 hover:text-primary" href="#">
+<span class="material-symbols-outlined mb-1">arrow_back</span>
+<span class="font-label-caps text-label-caps text-[10px]">Back to Menu</span>
+</a>
+<a class="flex flex-col items-center justify-center text-on-surface-variant px-4 py-2 hover:text-primary" href="#">
+<span class="material-symbols-outlined mb-1">dashboard</span>
+<span class="font-label-caps text-label-caps text-[10px]">Overview</span>
+</a>
+<a class="flex flex-col items-center justify-center bg-primary text-on-primary rounded-xl px-6 py-2 shadow-sm scale-90 duration-75" href="#">
+<span class="material-symbols-outlined mb-1" style="font-variation-settings: 'FILL' 1;">military_tech</span>
+<span class="font-label-caps text-label-caps text-[10px]">Units</span>
+</a>
+<a class="flex flex-col items-center justify-center text-on-surface-variant px-4 py-2 hover:text-primary" href="#">
+<span class="material-symbols-outlined mb-1">swords</span>
+<span class="font-label-caps text-label-caps text-[10px]">Deploy</span>
+</a>
+</nav>
+</body></html>

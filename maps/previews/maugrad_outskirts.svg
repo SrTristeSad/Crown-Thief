@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" width="640" height="360" font-family="Georgia, 'Times New Roman', serif">
+  <title>Maugrad Outskirts tactical preview</title>
+  <rect width="640" height="360" fill="#9ca678"/>
+  <rect x="28" y="36" width="584" height="264" rx="8" fill="#5a4a32" stroke="#2a1810" stroke-width="4"/>
+  <path d="M58,256 C138,224 204,216 292,178 C406,130 500,122 584,82" fill="none" stroke="#c8a878" stroke-width="14" opacity="0.82"/>
+  <g fill="#3f321e" opacity="0.8">
+    <ellipse cx="158" cy="126" rx="66" ry="24"/>
+    <ellipse cx="432" cy="230" rx="88" ry="30"/>
+    <ellipse cx="318" cy="104" rx="58" ry="20"/>
+  </g>
+  <g fill="#c8a878">
+    <circle cx="290" cy="178" r="8"/>
+    <circle cx="274" cy="166" r="5"/>
+    <circle cx="306" cy="166" r="5"/>
+    <circle cx="520" cy="126" r="8"/>
+    <circle cx="504" cy="114" r="5"/>
+    <circle cx="536" cy="114" r="5"/>
+  </g>
+  <rect x="312" y="160" width="18" height="44" rx="4" fill="#2a1810" stroke="#c8a878" stroke-width="3"/>
+  <circle cx="118" cy="244" r="20" fill="#5a3a1e" stroke="#c8a878" stroke-width="3"/>
+  <circle cx="520" cy="94" r="20" fill="#5a3a1e" stroke="#c8a878" stroke-width="3"/>
+  <text x="320" y="326" text-anchor="middle" font-size="26" font-weight="bold" fill="#f0d5a8" letter-spacing="2">MAUGRAD OUTSKIRTS</text>
+  <text x="320" y="348" text-anchor="middle" font-size="13" fill="#c8a878">Houndar waystone fields near Maugrad</text>
+</svg>

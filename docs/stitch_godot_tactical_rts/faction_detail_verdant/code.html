@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Banners of the Eight - Verdant</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Text:wght@400;700&amp;family=Work+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "secondary-fixed": "#f5e0b7",
+                        "primary-fixed-dim": "#eebf7a",
+                        "on-secondary-fixed": "#241a02",
+                        "tertiary": "#c6c7c2",
+                        "error-container": "#93000a",
+                        "background": "#131313",
+                        "tertiary-container": "#92938f",
+                        "surface-dim": "#131313",
+                        "secondary-container": "#534527",
+                        "outline-variant": "#4f4539",
+                        "on-surface": "#e4e2e1",
+                        "on-error": "#690005",
+                        "inverse-primary": "#7b581e",
+                        "on-background": "#e4e2e1",
+                        "surface-bright": "#393939",
+                        "surface": "#131313",
+                        "on-tertiary-fixed": "#1a1c19",
+                        "surface-container-high": "#2a2a2a",
+                        "on-secondary-container": "#c6b38d",
+                        "error": "#ffb4ab",
+                        "primary-container": "#b58b4c",
+                        "outline": "#9b8f80",
+                        "on-tertiary-fixed-variant": "#454744",
+                        "surface-container-low": "#1b1c1c",
+                        "secondary": "#d8c49d",
+                        "secondary-fixed-dim": "#d8c49d",
+                        "on-secondary": "#3b2f13",
+                        "primary": "#eebf7a",
+                        "on-primary": "#442b00",
+                        "surface-container-lowest": "#0e0e0e",
+                        "on-primary-fixed": "#291800",
+                        "tertiary-fixed-dim": "#c6c7c2",
+                        "on-primary-container": "#3d2700",
+                        "on-tertiary-container": "#2a2c29",
+                        "primary-fixed": "#ffddb1",
+                        "surface-container-highest": "#353535",
+                        "inverse-surface": "#e4e2e1",
+                        "inverse-on-surface": "#303030",
+                        "surface-tint": "#eebf7a",
+                        "on-primary-fixed-variant": "#604006",
+                        "surface-variant": "#353535",
+                        "on-surface-variant": "#d3c4b4",
+                        "surface-container": "#1f2020",
+                        "on-error-container": "#ffdad6",
+                        "on-tertiary": "#2f312e",
+                        "on-secondary-fixed-variant": "#534527",
+                        "tertiary-fixed": "#e3e3de"
+                    },
+                    borderRadius: {
+                        "DEFAULT": "0.25rem",
+                        "lg": "0.5rem",
+                        "xl": "0.75rem",
+                        "full": "9999px"
+                    },
+                    spacing: {
+                        "unit": "4px",
+                        "stack-sm": "8px",
+                        "panel-padding": "16px",
+                        "margin-edge": "40px",
+                        "gutter": "24px",
+                        "stack-lg": "32px",
+                        "stack-md": "16px"
+                    },
+                    fontFamily: {
+                        "headline-sm": ["Libre Caslon Text"],
+                        "headline-lg": ["Libre Caslon Text"],
+                        "headline-md": ["Libre Caslon Text"],
+                        "label-caps": ["Work Sans"],
+                        "headline-lg-mobile": ["Libre Caslon Text"],
+                        "body-md": ["Work Sans"],
+                        "body-lg": ["Work Sans"]
+                    },
+                    fontSize: {
+                        "headline-sm": ["24px", { lineHeight: "32px", fontWeight: "600" }],
+                        "headline-lg": ["48px", { lineHeight: "56px", letterSpacing: "-0.02em", fontWeight: "700" }],
+                        "headline-md": ["32px", { lineHeight: "40px", fontWeight: "600" }],
+                        "label-caps": ["12px", { lineHeight: "16px", letterSpacing: "0.1em", fontWeight: "700" }],
+                        "headline-lg-mobile": ["32px", { lineHeight: "40px", fontWeight: "700" }],
+                        "body-md": ["16px", { lineHeight: "24px", fontWeight: "400" }],
+                        "body-lg": ["18px", { lineHeight: "28px", fontWeight: "400" }]
+                    }
+                }
+            }
+        }
+    </script>
+<style>
+        .parchment-texture {
+            background-color: #e4e2e1;
+            background-image: url("data:image/svg+xml,%3Csvg width='100' height='100' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100' height='100' filter='url(%23noise)' opacity='0.15'/%3E%3C/svg%3E");
+        }
+        .wood-texture {
+            background-color: #2a2a2a;
+            background-image: linear-gradient(90deg, rgba(0,0,0,0.1) 1px, transparent 1px),
+                              linear-gradient(rgba(0,0,0,0.1) 1px, transparent 1px);
+            background-size: 20px 20px;
+            border: 2px solid #4f4539;
+        }
+        .iron-border {
+            border: 2px solid #1b1c1c;
+            box-shadow: inset 0 0 5px rgba(0,0,0,0.8), 0 4px 6px -1px rgba(0,0,0,0.5);
+        }
+    </style>
+</head>
+<body class="bg-background text-on-background min-h-screen overflow-x-hidden relative flex flex-col font-body-md text-body-md">
+<!-- Atmospheric Background -->
+<div class="fixed inset-0 z-[-1] pointer-events-none">
+<img alt="" class="w-full h-full object-cover opacity-30 object-center" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCdqLXWqKd9GXCIxULFH52r35KL18UuOSQHIufuBWSbZkeY356aBuPXT3oJB3iIVgW45DMY6utYnr2-ar1Vi5L2w6pgkynYOm5mK1ATY-onQkKDXZR3a23ppDrSbaXhy2L3V10X5RE3QUc_sA2A2s_FqZ14OVhdEYWB29JCkfsBO-TZSBBMCuHWpAS9ls_c11VhsVtCNQHz5N6jdtJKbVv_IYExQjS34CMAdlmg3dHZXEe6fgq6wsxl0yyFgu5bAjafpqdMjlN1S1o"/>
+<div class="absolute inset-0 bg-gradient-to-t from-background via-background/80 to-background/40"></div>
+</div>
+<!-- TopAppBar -->
+<header class="fixed top-0 w-full z-50 flex justify-between items-center px-margin-edge py-stack-md bg-gradient-to-b from-surface/80 to-transparent">
+<div class="font-headline-lg text-headline-lg text-primary uppercase tracking-widest drop-shadow-[0_2px_4px_rgba(0,0,0,0.8)]">
+            Banners of the Eight
+        </div>
+<div class="flex gap-stack-md items-center">
+<button class="text-on-surface-variant hover:text-primary-fixed-dim transition-colors active:scale-95 duration-100 flex items-center justify-center p-unit iron-border bg-surface-container rounded">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 0;">history_edu</span>
+</button>
+</div>
+</header>
+<!-- Main Layout Grid -->
+<div class="flex-1 flex mt-[100px] mb-[80px]">
+<!-- SideNavBar -->
+<nav class="fixed left-0 top-0 h-full z-40 flex flex-col p-panel-padding gap-stack-lg bg-surface-container-low/90 border-r-2 border-outline-variant shadow-[10px_0_15px_rgba(0,0,0,0.5)] w-80 pt-[120px]">
+<div class="flex flex-col gap-unit mb-stack-md items-center border-b border-outline-variant pb-stack-sm">
+<div class="w-16 h-16 rounded-full iron-border bg-surface overflow-hidden mb-unit flex items-center justify-center">
+<span class="material-symbols-outlined text-4xl text-primary">fort</span>
+</div>
+<h2 class="font-headline-md text-headline-md text-primary text-center">Year 214 of the Compact</h2>
+<p class="font-label-caps text-label-caps text-on-surface-variant text-center">The Continent of Calenmark</p>
+</div>
+<div class="flex flex-col gap-unit">
+<a class="flex items-center gap-stack-sm p-stack-sm text-on-surface-variant hover:text-on-surface hover:bg-surface-variant/50 rounded-lg hover:bg-secondary-container/30 transition-all duration-200" href="#">
+<span class="material-symbols-outlined">fort</span>
+<span class="font-headline-sm text-headline-sm">Campaign</span>
+</a>
+<a class="flex items-center gap-stack-sm p-stack-sm bg-primary-container text-on-primary-container border-2 border-outline rounded-lg translate-x-2 shadow-md active:translate-y-0.5 active:brightness-90 transition-all duration-200" href="#">
+<span class="material-symbols-outlined">swords</span>
+<span class="font-headline-sm text-headline-sm">Skirmish</span>
+</a>
+<a class="flex items-center gap-stack-sm p-stack-sm text-on-surface-variant hover:text-on-surface hover:bg-surface-variant/50 rounded-lg hover:bg-secondary-container/30 transition-all duration-200" href="#">
+<span class="material-symbols-outlined">map</span>
+<span class="font-headline-sm text-headline-sm">Map Editor</span>
+</a>
+<a class="flex items-center gap-stack-sm p-stack-sm text-on-surface-variant hover:text-on-surface hover:bg-surface-variant/50 rounded-lg hover:bg-secondary-container/30 transition-all duration-200" href="#">
+<span class="material-symbols-outlined">settings</span>
+<span class="font-headline-sm text-headline-sm">Settings</span>
+</a>
+</div>
+</nav>
+<!-- Canvas -->
+<main class="flex-1 ml-80 p-margin-edge">
+<!-- Faction Header Banner -->
+<div class="mb-stack-lg relative rounded-lg overflow-hidden iron-border group">
+<div class="absolute inset-0 bg-surface-container-high/60 z-10"></div>
+<img alt="" class="w-full h-48 object-cover object-center absolute inset-0 z-0" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCdqLXWqKd9GXCIxULFH52r35KL18UuOSQHIufuBWSbZkeY356aBuPXT3oJB3iIVgW45DMY6utYnr2-ar1Vi5L2w6pgkynYOm5mK1ATY-onQkKDXZR3a23ppDrSbaXhy2L3V10X5RE3QUc_sA2A2s_FqZ14OVhdEYWB29JCkfsBO-TZSBBMCuHWpAS9ls_c11VhsVtCNQHz5N6jdtJKbVv_IYExQjS34CMAdlmg3dHZXEe6fgq6wsxl0yyFgu5bAjafpqdMjlN1S1o"/>
+<div class="relative z-20 p-panel-padding flex items-end h-48 bg-gradient-to-t from-background/90 to-transparent">
+<div>
+<h1 class="font-headline-lg text-headline-lg text-primary drop-shadow-[0_4px_4px_rgba(0,0,0,1)]">Verdant - Wardens of Lothenor</h1>
+<p class="font-body-lg text-body-lg text-on-surface mt-unit drop-shadow-[0_2px_2px_rgba(0,0,0,1)]">Monastic Forest-Village Federation</p>
+</div>
+</div>
+</div>
+<!-- Faction Sub-Nav (The Documents level) -->
+<div class="flex gap-unit mb-stack-lg border-b border-outline-variant pb-unit">
+<button class="px-stack-sm py-unit text-primary border-b-2 border-primary font-headline-sm text-headline-sm">Lore</button>
+<button class="px-stack-sm py-unit text-on-surface-variant hover:text-on-surface font-headline-sm text-headline-sm transition-colors">Units</button>
+<button class="px-stack-sm py-unit text-on-surface-variant hover:text-on-surface font-headline-sm text-headline-sm transition-colors">Structures</button>
+<button class="px-stack-sm py-unit text-on-surface-variant hover:text-on-surface font-headline-sm text-headline-sm transition-colors">Tactics</button>
+<button class="px-stack-sm py-unit text-on-surface-variant hover:text-on-surface font-headline-sm text-headline-sm transition-colors">History</button>
+</div>
+<!-- Content Grid -->
+<div class="grid grid-cols-1 lg:grid-cols-3 gap-gutter">
+<!-- Main Lore Content (Level 2 - The Documents) -->
+<div class="lg:col-span-2 space-y-stack-md">
+<div class="parchment-texture text-on-secondary p-panel-padding rounded shadow-[4px_4px_10px_rgba(0,0,0,0.6)] relative overflow-hidden">
+<!-- Decorative torn edge top -->
+<div class="absolute top-0 left-0 w-full h-2 bg-background" style="clip-path: polygon(0% 0%, 5% 100%, 10% 0%, 15% 100%, 20% 0%, 25% 100%, 30% 0%, 35% 100%, 40% 0%, 45% 100%, 50% 0%, 55% 100%, 60% 0%, 65% 100%, 70% 0%, 75% 100%, 80% 0%, 85% 100%, 90% 0%, 95% 100%, 100% 0%);"></div>
+<h2 class="font-headline-md text-headline-md text-on-secondary mb-stack-sm pt-unit border-b border-outline/30 pb-unit flex items-center gap-unit">
+<span class="material-symbols-outlined text-inverse-primary" style="font-variation-settings: 'FILL' 1;">nature_people</span>
+                            The Forest Walk
+                        </h2>
+<div class="font-body-lg text-body-lg space-y-stack-sm leading-relaxed text-[#2a2c29]">
+<p><span class="float-left text-5xl font-headline-lg text-inverse-primary pr-unit pt-unit">T</span>he Wardens do not merely live within Lothenor; they are bound to its very root and canopy. The 'Forest Walk' is not a mere traversal, but a state of being where the line between flesh and flora blurs. Initiates of the Pact spend decades in silent communion with the elder trees, learning the subtle language of rustling leaves and shifting earth.</p>
+<p>This deep connection grants them unparalleled mobility within their domain. Where an invading army sees impassable undergrowth and treacherous roots, the Verdant sees high-speed thoroughfares. Their settlements are not built, but grown—monastic enclaves woven directly into the living architecture of the ancient forest.</p>
+</div>
+</div>
+<div class="wood-texture p-panel-padding rounded shadow-[0_8px_16px_rgba(0,0,0,0.8)]">
+<h3 class="font-headline-sm text-headline-sm text-primary mb-stack-sm flex items-center gap-unit">
+<span class="material-symbols-outlined text-tertiary">temple_buddhist</span>
+                            Monastic Enclaves
+                        </h3>
+<p class="font-body-md text-body-md text-on-surface-variant">Their societal structure is a flat federation of individual groves, each led by an Elder Warden. Decisions affecting the entire Pact are made during the rare Gatherings of the Deep Roots, held only when external threats demand a unified front. Until such times, each grove operates autonomously, focusing on cultivation, contemplation, and the perfection of their defensive martial arts.</p>
+</div>
+</div>
+<!-- Side Panel (Level 1 - The Table) -->
+<div class="space-y-stack-md">
+<div class="bg-surface-container-highest iron-border rounded p-panel-padding shadow-[0_4px_12px_rgba(0,0,0,0.7)]">
+<h3 class="font-headline-md text-headline-md text-secondary mb-stack-md text-center border-b border-outline-variant pb-unit uppercase tracking-wider">Grove Wisdom</h3>
+<div class="space-y-stack-sm">
+<!-- Metric Item -->
+<div class="flex items-center gap-stack-sm bg-surface-container-low p-stack-sm rounded border border-outline-variant/50">
+<div class="w-10 h-10 rounded-full bg-surface-container iron-border flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-primary" style="font-variation-settings: 'FILL' 1;">visibility</span>
+</div>
+<div>
+<h4 class="font-headline-sm text-headline-sm text-on-surface text-sm">Map Vision</h4>
+<div class="w-full bg-surface-dim h-2 rounded mt-1 overflow-hidden iron-border">
+<div class="bg-primary h-full w-[85%]"></div>
+</div>
+</div>
+</div>
+<!-- Metric Item -->
+<div class="flex items-center gap-stack-sm bg-surface-container-low p-stack-sm rounded border border-outline-variant/50">
+<div class="w-10 h-10 rounded-full bg-surface-container iron-border flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-tertiary" style="font-variation-settings: 'FILL' 1;">visibility_off</span>
+</div>
+<div class="w-full">
+<h4 class="font-headline-sm text-headline-sm text-on-surface text-sm">Stealth</h4>
+<div class="w-full bg-surface-dim h-2 rounded mt-1 overflow-hidden iron-border">
+<div class="bg-tertiary h-full w-[95%]"></div>
+</div>
+</div>
+</div>
+<!-- Metric Item -->
+<div class="flex items-center gap-stack-sm bg-surface-container-low p-stack-sm rounded border border-outline-variant/50">
+<div class="w-10 h-10 rounded-full bg-surface-container iron-border flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-secondary" style="font-variation-settings: 'FILL' 1;">landscape</span>
+</div>
+<div class="w-full">
+<h4 class="font-headline-sm text-headline-sm text-on-surface text-sm">Terrain Control</h4>
+<div class="w-full bg-surface-dim h-2 rounded mt-1 overflow-hidden iron-border">
+<div class="bg-secondary h-full w-[70%]"></div>
+</div>
+</div>
+</div>
+</div>
+<!-- Action Button -->
+<div class="mt-stack-lg flex justify-center">
+<button class="w-16 h-16 rounded-full bg-gradient-to-br from-[#c0995b] to-[#7b581e] border-2 border-[#ffddb1] shadow-[0_4px_8px_rgba(0,0,0,0.6),inset_0_2px_4px_rgba(255,255,255,0.3)] flex items-center justify-center active:scale-95 transition-transform group relative">
+<span class="material-symbols-outlined text-on-primary text-3xl group-active:text-on-primary-fixed" style="font-variation-settings: 'FILL' 1;">grass</span>
+<span class="absolute -bottom-8 font-label-caps text-label-caps text-secondary whitespace-nowrap opacity-0 group-hover:opacity-100 transition-opacity bg-surface px-2 py-1 rounded iron-border shadow-lg z-50">Invoke Growth</span>
+</button>
+</div>
+</div>
+<!-- Faction Quote -->
+<div class="bg-transparent border-l-4 border-primary pl-panel-padding py-stack-sm italic text-on-surface-variant font-headline-sm text-headline-sm text-sm">
+                        "The stone crumbles, the iron rusts, but the root endures. We are the root."
+                        <div class="text-right text-xs font-label-caps text-label-caps mt-unit not-italic text-tertiary">- Elder Oakhart</div>
+</div>
+</div>
+</div>
+</main>
+</div>
+<!-- Footer -->
+<footer class="fixed bottom-0 w-full z-50 flex justify-between items-end px-margin-edge pb-stack-sm bg-gradient-to-t from-surface/90 to-transparent">
+<div class="font-label-caps text-label-caps text-tertiary">
+            © 214 Compact Era - Calenmark Cartography Guild
+        </div>
+<div class="flex gap-stack-md">
+<a class="font-label-caps text-label-caps text-tertiary-container hover:text-on-tertiary-fixed transition-colors" href="#">Terms of War</a>
+<a class="font-label-caps text-label-caps text-tertiary-container hover:text-on-tertiary-fixed transition-colors" href="#">Empire Privacy</a>
+</div>
+</footer>
+</body></html>

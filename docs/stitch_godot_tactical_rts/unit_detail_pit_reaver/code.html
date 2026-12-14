@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Pit Reaver - Unit Detail</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@600;700&amp;family=Work+Sans:wght@400&amp;family=JetBrains+Mono:wght@500&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "on-primary-fixed": "#2c1700",
+                        "foundry-bronze": "#9a6b35",
+                        "on-tertiary": "#00344d",
+                        "surface-tint": "#f5bb7e",
+                        "on-secondary-container": "#c1b3a8",
+                        "on-error": "#690005",
+                        "on-background": "#ebe1d9",
+                        "outline-variant": "#50453a",
+                        "surface-container-low": "#1f1b16",
+                        "tertiary-fixed-dim": "#9cccf0",
+                        "secondary-fixed-dim": "#d2c4b9",
+                        "on-surface": "#ebe1d9",
+                        "on-primary-container": "#fffcff",
+                        "surface-container-high": "#2e2924",
+                        "tertiary-container": "#4a7a9a",
+                        "basalt": "#1a1a1c",
+                        "hammered-iron": "#5a5a5e",
+                        "surface-bright": "#3e3833",
+                        "surface-dim": "#17130e",
+                        "on-error-container": "#ffdad6",
+                        "sandstone": "#c2a679",
+                        "on-tertiary-container": "#fdfdff",
+                        "inverse-on-surface": "#352f2b",
+                        "secondary": "#d2c4b9",
+                        "background": "#17130e",
+                        "forge-glow": "#d68f3a",
+                        "primary-fixed-dim": "#f5bb7e",
+                        "on-primary-fixed-variant": "#653e0a",
+                        "surface-container": "#241f1a",
+                        "surface-variant": "#39342f",
+                        "primary-fixed": "#ffdcbb",
+                        "on-secondary-fixed": "#221a13",
+                        "surface-container-highest": "#39342f",
+                        "error": "#ffb4ab",
+                        "surface": "#17130e",
+                        "surface-container-lowest": "#120d09",
+                        "tertiary": "#9cccf0",
+                        "primary-container": "#9a6b35",
+                        "secondary-fixed": "#efe0d4",
+                        "on-secondary-fixed-variant": "#4f453d",
+                        "on-secondary": "#372f27",
+                        "soot-black": "#2a221b",
+                        "primary": "#f5bb7e",
+                        "inverse-primary": "#805521",
+                        "on-tertiary-fixed-variant": "#144b69",
+                        "secondary-container": "#4f453d",
+                        "on-primary": "#482900",
+                        "inverse-surface": "#ebe1d9",
+                        "tertiary-fixed": "#c8e6ff",
+                        "outline": "#9d8e81",
+                        "on-tertiary-fixed": "#001e2e",
+                        "on-surface-variant": "#d4c4b5",
+                        "error-container": "#93000a"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.25rem",
+                        "lg": "0.5rem",
+                        "xl": "0.75rem",
+                        "full": "9999px"
+                    },
+                    "spacing": {
+                        "rivet-offset": "4px",
+                        "gutter": "24px",
+                        "margin": "32px",
+                        "base": "8px"
+                    },
+                    "fontFamily": {
+                        "headline-lg": ["Space Grotesk"],
+                        "headline-md": ["Space Grotesk"],
+                        "body-lg": ["Work Sans"],
+                        "label-sm": ["JetBrains Mono"],
+                        "headline-xl": ["Space Grotesk"],
+                        "label-technical": ["JetBrains Mono"],
+                        "body-md": ["Work Sans"]
+                    },
+                    "fontSize": {
+                        "headline-lg": ["32px", {"lineHeight": "1.2", "fontWeight": "600"}],
+                        "headline-md": ["24px", {"lineHeight": "1.3", "fontWeight": "600"}],
+                        "body-lg": ["18px", {"lineHeight": "1.6", "fontWeight": "400"}],
+                        "label-sm": ["12px", {"lineHeight": "1.2", "fontWeight": "500"}],
+                        "headline-xl": ["48px", {"lineHeight": "1.1", "letterSpacing": "-0.02em", "fontWeight": "700"}],
+                        "label-technical": ["14px", {"lineHeight": "1.4", "letterSpacing": "0.05em", "fontWeight": "500"}],
+                        "body-md": ["16px", {"lineHeight": "1.5", "fontWeight": "400"}]
+                    }
+                }
+            }
+        }
+    </script>
+<style>
+        .brass-banding {
+            box-shadow: inset 0 0 0 1px theme('colors.foundry-bronze');
+        }
+        .double-grid {
+            background-image:
+                linear-gradient(theme('colors.foundry-bronze') 1px, transparent 1px),
+                linear-gradient(90deg, theme('colors.foundry-bronze') 1px, transparent 1px);
+            background-size: 20px 20px;
+            background-color: transparent;
+            opacity: 0.1;
+        }
+    </style>
+</head>
+<body class="bg-background text-on-background min-h-screen flex flex-col font-body-md">
+<!-- TopAppBar -->
+<header class="bg-surface-container-high dark:bg-surface-container-high text-primary dark:text-primary-fixed-dim docked full-width top-0 border-b-2 border-outline-variant bg-surface-container-high border-b-4 border-double border-outline-variant shadow-[0_4px_10px_rgba(0,0,0,0.5)] shadow-2xl flex justify-between items-center w-full px-margin-edge py-stack-md hidden md:flex">
+<div class="font-headline-lg text-primary uppercase tracking-wider drop-shadow-[0_2px_0_rgba(0,0,0,0.8)]">Banners of the Eight</div>
+<nav class="flex space-x-6 font-label-caps text-label-caps">
+<a class="text-on-surface-variant hover:text-primary transition-colors hover:bg-primary-container/20 hover:text-primary active:translate-y-0.5 transition-all duration-150 ease-in-out" href="#">Campaign</a>
+<a class="text-on-surface-variant hover:text-primary transition-colors hover:bg-primary-container/20 hover:text-primary active:translate-y-0.5 transition-all duration-150 ease-in-out" href="#">Skirmish</a>
+<a class="text-on-surface-variant hover:text-primary transition-colors hover:bg-primary-container/20 hover:text-primary active:translate-y-0.5 transition-all duration-150 ease-in-out" href="#">Chronicles</a>
+<a class="text-primary border-b-2 border-primary pb-1 active:translate-y-0.5 transition-all duration-150 ease-in-out" href="#">Army</a>
+</nav>
+<div class="flex space-x-4 text-on-surface-variant">
+<button class="hover:text-primary transition-colors hover:bg-primary-container/20 active:translate-y-0.5 transition-all duration-150 ease-in-out">
+<span class="material-symbols-outlined" data-icon="settings">settings</span>
+</button>
+<button class="hover:text-primary transition-colors hover:bg-primary-container/20 active:translate-y-0.5 transition-all duration-150 ease-in-out">
+<span class="material-symbols-outlined" data-icon="help">help</span>
+</button>
+</div>
+</header>
+<!-- Main Content Canvas -->
+<main class="flex-grow p-gutter md:p-margin pb-32">
+<div class="max-w-6xl mx-auto space-y-gutter">
+<!-- Breadcrumbs / Back -->
+<div class="flex items-center space-x-2 text-on-surface-variant font-label-technical text-label-technical">
+<a class="hover:text-primary transition-colors flex items-center" href="#">
+<span class="material-symbols-outlined mr-1" data-icon="arrow_back">arrow_back</span>
+                    Army Roster
+                </a>
+<span>/</span>
+<span class="text-primary">Unit Detail</span>
+</div>
+<!-- Unit Header & Image Grid -->
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter">
+<!-- Hero Image Card -->
+<div class="lg:col-span-5 bg-sandstone border-2 border-soot-black relative group overflow-hidden">
+<div class="absolute inset-0 brass-banding z-10 pointer-events-none"></div>
+<div class="h-96 w-full bg-basalt relative">
+<img alt="Pit Reaver" class="w-full h-full object-cover object-top opacity-80 group-hover:opacity-100 transition-opacity duration-300" data-alt="A gritty, industrial brutalist portrait of a bare-armed raider warrior, the Pit Reaver, rendered in deep rust reds, scorched blacks, and marsh iron tones. The figure has aggressive rust-paint slashes across their face and wields a heavy, single-edged bog-iron cleaver-axe. The lighting is harsh, reminiscent of a blazing forge against deep shadows, emphasizing the rough textures of hammered metal and scarred skin. The overall aesthetic is dark fantasy meets ancient mechanical guild." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCSLsdc3wtZ_-DEXhs32lt8wco6rvP55QHQ8_HDVroAZMu7Eu2PeRswe0XcbA3RAItDNgXasx2ORlsTRrdxQCw5-IFDhC9WaoxhcOycVfSUUFkL98kqr92UhzOpmEcsxDd9vUIXVpX8TXQpxJDnvBEEmn-bZVQiHLiOXTb6Q76h2ZXjnuhWdZytSBranv1V_L--ADlpxFNQ9hbrJKK6H8MNBj9d8zkEf9pTSRN2yDxvbu_en-nYKAA3bagrNGnP_XhAMPGLnDpITes"/>
+<!-- Patent Seal Overlay -->
+<div class="absolute top-4 right-4 bg-basalt border-2 border-foundry-bronze p-2 transform rotate-3 shadow-lg z-20 flex items-center justify-center">
+<span class="material-symbols-outlined text-forge-glow" data-icon="verified">verified</span>
+<span class="font-label-technical text-label-technical text-sandstone ml-2">TIER 1</span>
+</div>
+</div>
+<div class="bg-basalt border-t-2 border-hammered-iron p-4 flex justify-between items-center relative z-20">
+<h1 class="font-headline-lg text-headline-lg text-sandstone tracking-wider">PIT REAVER</h1>
+<div class="bg-surface-container-low px-3 py-1 border border-hammered-iron font-label-technical text-label-technical text-on-surface-variant">
+                             MELEE
+                         </div>
+</div>
+</div>
+<!-- Stats & Mechanics -->
+<div class="lg:col-span-7 space-y-gutter flex flex-col">
+<!-- Core Stats Bento -->
+<div class="grid grid-cols-3 gap-base">
+<!-- Stat Box: HP -->
+<div class="bg-basalt border-2 border-soot-black p-4 relative brass-banding">
+<div class="font-label-technical text-label-technical text-outline-variant mb-2 flex items-center">
+<span class="material-symbols-outlined mr-2 text-on-error" data-icon="favorite">favorite</span> VITALITY
+                            </div>
+<div class="font-headline-xl text-headline-xl text-sandstone text-center">55</div>
+<!-- Pressure Gauge representation of HP base -->
+<div class="mt-4 h-2 bg-surface-container-low border border-hammered-iron relative overflow-hidden">
+<div class="absolute top-0 left-0 h-full bg-on-error w-[55%]"></div>
+</div>
+</div>
+<!-- Stat Box: Damage -->
+<div class="bg-basalt border-2 border-soot-black p-4 relative brass-banding">
+<div class="font-label-technical text-label-technical text-outline-variant mb-2 flex items-center">
+<span class="material-symbols-outlined mr-2 text-forge-glow" data-icon="swords">swords</span> DAMAGE
+                            </div>
+<div class="font-headline-xl text-headline-xl text-sandstone text-center">9</div>
+<!-- Pressure Gauge -->
+<div class="mt-4 h-2 bg-surface-container-low border border-hammered-iron relative overflow-hidden">
+<div class="absolute top-0 left-0 h-full bg-forge-glow w-[30%]"></div>
+</div>
+</div>
+<!-- Stat Box: Speed -->
+<div class="bg-basalt border-2 border-soot-black p-4 relative brass-banding">
+<div class="font-label-technical text-label-technical text-outline-variant mb-2 flex items-center">
+<span class="material-symbols-outlined mr-2 text-tertiary-fixed-dim" data-icon="speed">speed</span> SPEED
+                            </div>
+<div class="font-headline-xl text-headline-xl text-sandstone text-center">5.0</div>
+<!-- Pressure Gauge -->
+<div class="mt-4 h-2 bg-surface-container-low border border-hammered-iron relative overflow-hidden">
+<div class="absolute top-0 left-0 h-full bg-tertiary-fixed-dim w-[50%]"></div>
+</div>
+</div>
+</div>
+<!-- Mechanics Details -->
+<div class="bg-sandstone flex-grow border-2 border-soot-black relative">
+<div class="absolute inset-0 brass-banding pointer-events-none z-10"></div>
+<div class="absolute inset-0 double-grid pointer-events-none"></div>
+<div class="bg-basalt border-b-2 border-hammered-iron p-3 relative z-20">
+<h2 class="font-headline-md text-headline-md text-on-surface">COMBAT PROTOCOLS</h2>
+</div>
+<div class="p-6 space-y-6 relative z-20 text-soot-black bg-sandstone">
+<!-- Mechanic: Cleave -->
+<div class="bg-surface-container-high text-on-surface p-4 border border-hammered-iron flex items-start">
+<div class="bg-basalt p-2 border border-foundry-bronze mr-4 shrink-0">
+<span class="material-symbols-outlined text-forge-glow text-3xl" data-icon="hardware">hardware</span>
+</div>
+<div>
+<h3 class="font-headline-md text-headline-md text-primary mb-1">Cleave</h3>
+<p class="font-body-md text-body-md text-on-surface-variant">Standard attacks with the bog-iron cleaver-axe hit up to two targets within a 1m arc in front of the Reaver.</p>
+</div>
+</div>
+<!-- Mechanic: Throng Wages -->
+<div class="bg-surface-container-high text-on-surface p-4 border border-hammered-iron flex items-start">
+<div class="bg-basalt p-2 border border-foundry-bronze mr-4 shrink-0">
+<span class="material-symbols-outlined text-secondary-fixed-dim text-3xl" data-icon="groups">groups</span>
+</div>
+<div>
+<h3 class="font-headline-md text-headline-md text-primary mb-1">Throng Wages</h3>
+<p class="font-body-md text-body-md text-on-surface-variant">Cost reduction applied when deploying multiple Pit Reavers in a single battle group. Cheap fodder for the industrial machine.</p>
+</div>
+</div>
+<!-- Deployment Button -->
+<div class="pt-4 flex justify-end">
+<button class="bg-foundry-bronze text-on-primary-fixed font-headline-md text-headline-md py-3 px-8 border-2 border-soot-black relative hover:brightness-110 active:translate-y-[2px] transition-all flex items-center group">
+<div class="absolute top-1 left-1 w-1 h-1 bg-soot-black rounded-full"></div>
+<div class="absolute top-1 right-1 w-1 h-1 bg-soot-black rounded-full"></div>
+<div class="absolute bottom-1 left-1 w-1 h-1 bg-soot-black rounded-full"></div>
+<div class="absolute bottom-1 right-1 w-1 h-1 bg-soot-black rounded-full"></div>
+<span class="material-symbols-outlined mr-2 group-hover:text-forge-glow transition-colors" data-icon="add_circle">add_circle</span>
+                                    DRAFT UNIT
+                                </button>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</main>
+<!-- BottomNavBar -->
+<nav class="bg-surface-container-lowest dark:bg-surface-container-lowest text-primary dark:text-primary font-label-caps text-label-caps docked full-width bottom-0 h-24 bg-surface-container-lowest border-t-4 border-outline shadow-[0_-8px_20px_rgba(0,0,0,0.6)] shadow-inner shadow-black/50 fixed bottom-0 left-0 w-full z-50 flex justify-around items-center px-gutter pb-4 md:hidden">
+<a class="flex flex-col items-center justify-center text-outline hover:text-primary-fixed-dim px-6 py-2 hover:bg-surface-container-highest transition-colors active:scale-95 transform transition-transform duration-100" href="#">
+<span class="material-symbols-outlined mb-1" data-icon="menu">menu</span>
+            Main Menu
+        </a>
+<a class="flex flex-col items-center justify-center text-outline hover:text-primary-fixed-dim px-6 py-2 hover:bg-surface-container-highest transition-colors active:scale-95 transform transition-transform duration-100" href="#">
+<span class="material-symbols-outlined mb-1" data-icon="groups">groups</span>
+            Factions
+        </a>
+<a class="flex flex-col items-center justify-center bg-primary text-on-primary rounded-lg px-6 py-2 shadow-[inset_0_2px_4px_rgba(0,0,0,0.5)] hover:bg-surface-container-highest transition-colors active:scale-95 transform transition-transform duration-100" href="#">
+<span class="material-symbols-outlined mb-1" data-icon="shield">shield</span>
+            Army
+        </a>
+<a class="flex flex-col items-center justify-center text-outline hover:text-primary-fixed-dim px-6 py-2 hover:bg-surface-container-highest transition-colors active:scale-95 transform transition-transform duration-100" href="#">
+<span class="material-symbols-outlined mb-1" data-icon="swords">swords</span>
+            Deploy
+        </a>
+</nav>
+</body></html>
