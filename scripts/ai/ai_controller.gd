@@ -47,6 +47,14 @@ var _interior_breach: Vector3 = Vector3.ZERO
 var _interior_target: Building = null
 var _siege_wave_units: Array[Unit] = []
 var _siege_escorts: Dictionary = {} # soldier ID -> escort, machine and flank
+var _siege_recovery_orders: Dictionary = {}
+var _siege_recovery_retry: Dictionary = {}
+const SIEGE_RETREAT_HP := 0.35
+const SIEGE_CRITICAL_HP := 0.20
+const SIEGE_RETURN_HP := 0.80
+const SIEGE_RECOVERY_MAX := 2
+const SIEGE_RECOVERY_WAIT := 45.0
+const SIEGE_RECOVERY_COOLDOWN := 30.0
 var _crossing_pending: Array[Dictionary] = []
 var _crossing_assembled: Array[Dictionary] = []
 var _crossing_reform: bool = false
@@ -366,6 +374,7 @@ func _think() -> void:
 		_clear_crossing(null)
 		_breach_site.clear()
 		_reset_interior_assault()
+		_clear_siege_recovery(null)
 		_siege_wave_units.clear()
 		_siege_escorts.clear()
 		_wave_members.clear()
@@ -401,6 +410,7 @@ func _think() -> void:
 	_refresh_interior_orders(enemy_keep)
 	_tick_formation(enemy_keep)
 	_tick_crossing(enemy_keep)
+	_manage_siege_recovery(enemy_keep)
 	_manage_wave_recovery(enemy_keep)
 	_manage_siege_escorts(enemy_keep)
 	_manage_wave_combat(enemy_keep)
@@ -1189,11 +1199,13 @@ func _send_attack_wave(enemy_keep: Building, defenses: Array[Building]) -> void:
 		if not is_instance_valid(node) or not node is Unit:
 			continue
 		var unit: Unit = node
-		if unit.dead or unit.can_build() or not unit.can_attack() or _is_guard(unit) or _is_retreating(unit):
+		if unit.dead or unit.can_build() or not unit.can_attack() or _is_guard(unit):
+			continue
+		if unit.is_siege() and (_siege_recovery_orders.has(unit.get_instance_id()) or not _is_retreating(unit)):
+			_siege_wave_units.append(unit)
+		if _is_retreating(unit):
 			continue
 		attackers.append(unit)
-		if unit.is_siege():
-			_siege_wave_units.append(unit)
 		if p.kind == GameState.AI and CrownBattlePlanner.eligible(unit):
 			_wave_members[unit.get_instance_id()] = true
 		if _breach_active:
@@ -1231,7 +1243,7 @@ func _send_attack_wave(enemy_keep: Building, defenses: Array[Building]) -> void:
 
 
 func _is_retreating(unit: Node) -> bool:
-	return is_instance_valid(unit) and _retreat_orders.has(unit.get_instance_id())
+	return is_instance_valid(unit) and (_retreat_orders.has(unit.get_instance_id()) or _siege_recovery_orders.has(unit.get_instance_id()))
 
 
 func _current_wave_objective(enemy_keep: Building) -> Building:
@@ -1422,6 +1434,161 @@ func _manage_reinforcements(p: Player, members: Array[Unit], home: Vector3, enem
 		unit.attack_move_to(anchor.global_position)
 	_wave_peak = maxi(_wave_peak, members.size() + reserve.size())
 	_reinforce_next_at = GameState.match_time + CrownRecoveryPlanner.REINFORCE_INTERVAL
+
+
+func _siege_repair_worker(order: Dictionary, machine: Unit) -> Unit:
+	var worker: Variant = order.get("worker")
+	if is_instance_valid(worker) and worker is Unit and not worker.dead and worker.state == Unit.STATE_REPAIR and worker._repair_target == machine:
+		return worker
+	return null
+
+
+func _release_siege_repair_worker(order: Dictionary, machine: Variant) -> void:
+	var worker: Variant = order.get("worker")
+	if is_instance_valid(worker) and worker is Unit and not worker.dead and worker.state == Unit.STATE_REPAIR and is_instance_valid(machine) and worker._repair_target == machine:
+		worker._finish_repair()
+	order["worker"] = null
+
+
+func _finish_siege_recovery(id: int, objective: Building, cooldown: bool = true) -> void:
+	var order: Dictionary = _siege_recovery_orders.get(id, {})
+	if order.is_empty():
+		return
+	var machine: Variant = order.get("unit")
+	_release_siege_repair_worker(order, machine)
+	_siege_recovery_orders.erase(id)
+	if not is_instance_valid(machine) or not machine is Unit or machine.dead:
+		_siege_recovery_retry.erase(id)
+		return
+	if cooldown:
+		_siege_recovery_retry[id] = GameState.match_time + SIEGE_RECOVERY_COOLDOWN
+	else:
+		_siege_recovery_retry.erase(id)
+	if is_instance_valid(objective) and not objective.dead and not _is_guard(machine) and not _in_formation(machine):
+		_order_wave_unit(machine, objective)
+
+
+func _clear_siege_recovery(objective: Building) -> void:
+	for id: int in _siege_recovery_orders.keys():
+		_finish_siege_recovery(id, objective, false)
+	_siege_recovery_retry.clear()
+
+
+func _find_siege_repair_worker(p: Player, machine: Unit, enemy_index: Dictionary) -> Unit:
+	# Use the same single-worker repair budget as ordinary building repair.
+	# Never divert harvesters, builders or workers repairing the base.
+	for node in p.buildings:
+		if is_instance_valid(node) and node is Building and node.team == team and CrownEconomyPlanner.repair_priority(node) >= 2:
+			return null
+	var best: Unit = null
+	var best_distance: float = INF
+	var workers: Array[Unit] = CrownEconomyPlanner.workers(p)
+	for worker: Unit in workers:
+		if worker.state == Unit.STATE_REPAIR:
+			return null
+		if worker.state != Unit.STATE_IDLE or worker.get_effective_move_speed() <= 0.1 or worker.global_position.distance_to(machine.global_position) > 25.0:
+			continue
+		if not CrownRecoveryPlanner.is_safe(worker.global_position, enemy_index):
+			continue
+		var distance: float = CrownEconomyPlanner.route_length(worker.global_position, machine.global_position)
+		if distance < best_distance and distance <= 35.0:
+			best_distance = distance
+			best = worker
+	return best
+
+
+func _manage_siege_recovery(enemy_keep: Building) -> void:
+	var p := GameState.get_player(team) as Player
+	if p == null or p.kind != GameState.AI or MultiplayerState.has_multiplayer_match() or not is_instance_valid(_keep) or not is_instance_valid(enemy_keep) or enemy_keep.dead:
+		_clear_siege_recovery(null)
+		return
+	if _siege_wave_units.is_empty() and _siege_recovery_orders.is_empty():
+		_siege_recovery_retry.clear()
+		return
+	var objective: Building = _current_wave_objective(enemy_keep)
+	var now: float = GameState.match_time
+	var enemy := GameState.get_player(GameState.enemy_team_of(team)) as Player
+	var foes: Array[Unit] = []
+	if enemy != null:
+		for node in enemy.units:
+			if is_instance_valid(node) and node is Unit and not node.dead:
+				foes.append(node)
+	var enemy_index: Dictionary = CrownBattlePlanner.index_units(foes)
+	var occupied: Array[Vector3] = []
+	for order: Dictionary in _siege_recovery_orders.values():
+		occupied.append(order["point"])
+	for id: int in _siege_recovery_orders.keys():
+		var order: Dictionary = _siege_recovery_orders[id]
+		var node: Variant = order.get("unit")
+		if not is_instance_valid(node) or not node is Unit or node.dead or _is_guard(node):
+			_finish_siege_recovery(id, null, false)
+			continue
+		var machine: Unit = node
+		if CrownRecoveryPlanner.health_ratio(machine) >= SIEGE_RETURN_HP:
+			_finish_siege_recovery(id, objective, false)
+			continue
+		if now >= float(order["deadline"]):
+			_finish_siege_recovery(id, objective)
+			continue
+		var point: Vector3 = order["point"]
+		var safe: bool = NavSystem.is_ready_for_queries() and NavSystem.has_line_of_sight(point, point) and CrownRecoveryPlanner.is_safe(point, enemy_index)
+		var at_post: bool = machine.global_position.distance_to(point) <= CrownRecoveryPlanner.ARRIVAL_RADIUS
+		if at_post and safe:
+			if machine.state != Unit.STATE_IDLE:
+				machine.stop()
+			if not bool(order.get("arrived", false)):
+				order["arrived"] = true
+				order["deadline"] = now + SIEGE_RECOVERY_WAIT
+			if _siege_repair_worker(order, machine) == null:
+				order["worker"] = null
+				var worker: Unit = _find_siege_repair_worker(p, machine, enemy_index)
+				if is_instance_valid(worker):
+					worker.start_repair(machine)
+					if worker.state == Unit.STATE_REPAIR:
+						order["worker"] = worker
+			_siege_recovery_orders[id] = order
+			continue
+		_release_siege_repair_worker(order, machine)
+		if now < float(order["retry_at"]):
+			continue
+		order["retry_at"] = now + CrownRecoveryPlanner.RETRY_SECONDS
+		if not safe or machine.state != Unit.STATE_MOVE:
+			var others: Array[Vector3] = occupied.duplicate()
+			others.erase(point)
+			var replacement: Vector3 = CrownRecoveryPlanner.safe_post(machine, _keep.global_position, enemy_index, others)
+			if not replacement.is_finite():
+				_finish_siege_recovery(id, objective)
+				continue
+			occupied.erase(point)
+			occupied.append(replacement)
+			order["point"] = replacement
+			machine.move_to(replacement)
+		_siege_recovery_orders[id] = order
+	var live_ids: Dictionary = {}
+	for machine: Unit in _siege_wave_units:
+		if not is_instance_valid(machine) or machine.dead or machine.team != team or not machine.is_siege():
+			continue
+		var id: int = machine.get_instance_id()
+		live_ids[id] = true
+		if _siege_recovery_orders.size() >= SIEGE_RECOVERY_MAX or _is_retreating(machine) or _is_guard(machine) or _in_formation(machine) or machine.get_effective_move_speed() <= 0.1:
+			continue
+		if now < float(_siege_recovery_retry.get(id, 0.0)):
+			continue
+		var health: float = CrownRecoveryPlanner.health_ratio(machine)
+		if health > SIEGE_RETREAT_HP:
+			continue
+		if health > SIEGE_CRITICAL_HP and CrownRecoveryPlanner.is_safe(machine.global_position, enemy_index):
+			continue
+		var point: Vector3 = CrownRecoveryPlanner.safe_post(machine, _keep.global_position, enemy_index, occupied)
+		if not point.is_finite():
+			_siege_recovery_retry[id] = now + SIEGE_RECOVERY_COOLDOWN
+			continue
+		occupied.append(point)
+		_siege_recovery_orders[id] = {"unit": machine, "point": point, "deadline": now + CrownRecoveryPlanner.TRAVEL_LIMIT, "retry_at": now + CrownRecoveryPlanner.RETRY_SECONDS, "arrived": false, "worker": null}
+		machine.move_to(point)
+	for id: int in _siege_recovery_retry.keys():
+		if not live_ids.has(id) or now >= float(_siege_recovery_retry[id]):
+			_siege_recovery_retry.erase(id)
 
 
 func _escort_eligible(unit: Unit) -> bool:
