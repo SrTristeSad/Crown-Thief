@@ -39,8 +39,8 @@ env:
   LOG_DIR: build/validation/ci
 jobs:
   validate:
-    runs-on: ubuntu-latest
-    timeout-minutes: 35
+    runs-on: ubuntu-24.04
+    timeout-minutes: 50
     steps:
       - uses: actions/checkout@v4
         with:
@@ -71,12 +71,40 @@ jobs:
           fi
           /tmp/godot/godot --version | tee "$LOG_DIR/godot-version.log"
       - name: Install Blender and software graphics dependencies
-        timeout-minutes: 8
+        timeout-minutes: 16
         run: |
           set -euo pipefail
           {
-            timeout 180 sudo apt-get -o Acquire::Retries=2 -o Acquire::http::Timeout=30 -o Acquire::https::Timeout=30 update -qq
-            timeout 240 sudo apt-get -o Acquire::Retries=2 -o Acquire::http::Timeout=30 -o Acquire::https::Timeout=30 install -y -qq blender xvfb xauth libgl1-mesa-dri
+            # Skip downloads when the runner image already has the packages.
+            packages=()
+            for package in blender xvfb xauth libgl1-mesa-dri; do
+              if ! dpkg-query -W -f='${Status}' "$package" 2>/dev/null | grep -qx 'install ok installed'; then
+                packages+=("$package")
+              fi
+            done
+            if (( ${#packages[@]} > 0 )); then
+              installed=0
+              for attempt in 1 2; do
+                echo "[dependencies] Attempt $attempt: ${packages[*]}"
+                if timeout --kill-after=15s 120s sudo apt-get -o Acquire::Retries=1 -o Acquire::http::Timeout=20 -o Acquire::https::Timeout=20 update &&
+                   timeout --kill-after=15s 240s sudo apt-get -o Acquire::Retries=1 -o Acquire::http::Timeout=20 -o Acquire::https::Timeout=20 install -y --no-install-recommends "${packages[@]}"; then
+                  installed=1
+                  break
+                fi
+                echo "[dependencies] APT attempt $attempt failed or timed out"
+                if (( attempt == 1 )); then
+                  sudo dpkg --configure -a
+                  sleep 5
+                fi
+              done
+              if (( installed != 1 )); then
+                echo "::error::Could not install required graphics and Blender dependencies"
+                exit 1
+              fi
+            fi
+            command -v blender
+            blender --version
+            command -v xvfb-run
             mkdir -p ~/.config/godot
             printf '[gd_resource type="EditorSettings" format=3]\n[resource]\nfilesystem/import/blender/blender_path = "/usr/bin/blender"\n' > ~/.config/godot/editor_settings-4.6.tres
           } 2>&1 | tee "$LOG_DIR/dependencies.log"
@@ -84,7 +112,7 @@ jobs:
         env:
           VALIDATION_SUITE: ${{ inputs.suite || 'full' }}
         run: |
-          python3 tools/validate_crown_thief.py --godot /tmp/godot/godot --suite "$VALIDATION_SUITE" --software-graphics --log-dir "$LOG_DIR"
+          python3 tools/validate_crown_thief.py --godot /tmp/godot/godot --suite "$VALIDATION_SUITE" --software-graphics --keep-going --log-dir "$LOG_DIR"
       - name: Preserve validation logs
         if: always()
         uses: actions/upload-artifact@v4
