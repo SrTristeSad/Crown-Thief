@@ -347,6 +347,7 @@ static func _spawn_objects(parent: Node3D, map: Dictionary, ctx: Dictionary, gam
 			"objective":
 				_spawn_objective(parent, obj, MapObjectiveScript)
 	_batch_bone_piles(parent)
+	_batch_bush_lobes(parent)
 
 
 static func _spawn_objective(parent: Node3D, obj: Dictionary, MapObjectiveScript: GDScript) -> void:
@@ -758,6 +759,7 @@ static func _spawn_bush(parent: Node3D, obj: Dictionary, climate: String = "fore
 		sm.radius = (0.55 - 0.07 * i) * s
 		sm.height = (0.95 - 0.10 * i) * s
 		lobe.mesh = sm
+		lobe.set_meta("static_bush_lobe", i)
 		lobe.position = Vector3(randf_range(-0.20, 0.20) * s, (0.45 - 0.05 * i) * s, randf_range(-0.20, 0.20) * s)
 		_set_albedo(lobe, Color(0.24, 0.40, 0.22))
 		body.add_child(lobe)
@@ -1090,5 +1092,53 @@ static func _batch_bone_piles(parent: Node3D) -> void:
 			var part: MeshInstance3D = parts[i]
 			var local: Transform3D = batch.global_transform.affine_inverse() * part.global_transform
 			local.basis = local.basis * Basis.from_scale((part.mesh as BoxMesh).size)
+			multimesh.set_instance_transform(i, local)
+			part.free()
+
+
+# Each lobe profile retains its original radius/height ratio and sphere
+# tessellation. Imported grass remains independent until its materials
+# and shadow behaviour can be verified.
+static func _batch_bush_lobes(parent: Node3D) -> void:
+	var buckets: Dictionary = {}
+	for child: Node in parent.get_children():
+		if not child is Node3D or not child.is_in_group(CrownNatureVisualBudget.GROUP):
+			continue
+		for part: Node in child.get_children():
+			if not part is MeshInstance3D or not part.has_meta("static_bush_lobe") or not part.mesh is SphereMesh or not part.visible:
+				continue
+			var point: Vector3 = parent.to_local(part.global_position)
+			var cell := Vector2i(floori(point.x / 24.0), floori(point.z / 24.0))
+			var key := Vector3i(cell.x, cell.y, int(part.get_meta("static_bush_lobe")))
+			if not buckets.has(key):
+				buckets[key] = []
+			buckets[key].append(part)
+	for key: Vector3i in buckets:
+		var parts: Array = buckets[key]
+		if parts.size() < 3:
+			continue
+		var first: MeshInstance3D = parts[0]
+		var source := first.mesh as SphereMesh
+		var radius: float = source.radius
+		var height: float = source.height
+		if radius <= 0.0 or height <= 0.0:
+			continue
+		var batch := MultiMeshInstance3D.new()
+		batch.name = "BushBatch"
+		batch.position = Vector3(float(key.x) * 24.0 + 12.0, 0.0, float(key.y) * 24.0 + 12.0)
+		var multimesh := MultiMesh.new()
+		multimesh.transform_format = MultiMesh.TRANSFORM_3D
+		multimesh.mesh = source
+		multimesh.instance_count = parts.size()
+		batch.multimesh = multimesh
+		batch.material_override = first.material_override
+		batch.cast_shadow = first.cast_shadow
+		parent.add_child(batch)
+		batch.add_to_group(CrownNatureVisualBudget.GROUP)
+		for i: int in range(parts.size()):
+			var part: MeshInstance3D = parts[i]
+			var sphere := part.mesh as SphereMesh
+			var local: Transform3D = batch.global_transform.affine_inverse() * part.global_transform
+			local.basis = local.basis * Basis.from_scale(Vector3(sphere.radius / radius, sphere.height / height, sphere.radius / radius))
 			multimesh.set_instance_transform(i, local)
 			part.free()
