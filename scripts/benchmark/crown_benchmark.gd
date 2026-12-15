@@ -12,6 +12,16 @@ const PHASE_MEASURE := 3
 const PHASE_DONE := 4
 var _phase: int = PHASE_CONFIG
 var _arena = null
+var _memory_before_measurement: Dictionary = {}
+
+
+func _memory_snapshot() -> Dictionary:
+	var headless: bool = DisplayServer.get_name().to_lower() == "headless"
+	return {"static_mib": float(Performance.get_monitor(Performance.MEMORY_STATIC)) / 1048576.0,
+		"resources": int(Performance.get_monitor(Performance.OBJECT_RESOURCE_COUNT)),
+		"nodes": int(Performance.get_monitor(Performance.OBJECT_NODE_COUNT)),
+		"video_mib": -1.0 if headless else float(Performance.get_monitor(Performance.RENDER_VIDEO_MEM_USED)) / 1048576.0}
+
 var _metrics = Metrics.new()
 var _engine_sampler = PerformanceReport.new()
 var _count: int = 100
@@ -206,6 +216,7 @@ func _process(_delta: float) -> void:
 func _begin_measurement() -> void:
 	_simulation_start = GameState.match_time
 	_engine_sampler.reset()
+	_memory_before_measurement = _memory_snapshot()
 	var now: int = Time.get_ticks_usec()
 	_metrics.begin(now, NavSystem.path_metrics(), CombatIndex.metrics())
 	_arena.issue_orders()
@@ -232,11 +243,12 @@ func _finish(status: String) -> void:
 		"fps_limit": Engine.max_fps,
 		"simulation_seconds": maxf(0.0, GameState.match_time - _simulation_start),
 		"setup_seconds": _setup_seconds, "order_ms": _order_ms, "headless": headless,
+		"memory_start": _memory_before_measurement.duplicate(), "memory_end": _memory_snapshot(),
 		"ending": _arena.counts(), "metrics": _metrics.finish(NavSystem.path_metrics(), not headless, CombatIndex.metrics())}
 	_arena.freeze()
 	_phase = PHASE_DONE
 	_status.text = "Benchmark " + status.to_lower() + "."
-	_output.text = Metrics.format_report(_result)
+	_output.text = _format_full_report()
 	_abort_button.disabled = true
 	_again_button.disabled = false
 	_copy_button.disabled = false
@@ -278,4 +290,15 @@ func _back() -> void:
 
 func _copy_report() -> void:
 	if not _result.is_empty() and DisplayServer.get_name().to_lower() != "headless":
-		DisplayServer.clipboard_set(Metrics.format_report(_result))
+		DisplayServer.clipboard_set(_format_full_report())
+
+
+func _format_full_report() -> String:
+	var report: String = Metrics.format_report(_result)
+	for phase: String in ["start", "end"]:
+		var snapshot: Dictionary = _result.get("memory_" + phase, {})
+		if snapshot.is_empty():
+			continue
+		var video: float = float(snapshot["video_mib"])
+		report += "\nMemory %s: static %.2f MiB | resources %d | nodes %d | video %s" % [phase, float(snapshot["static_mib"]), int(snapshot["resources"]), int(snapshot["nodes"]), "N/A" if video < 0.0 else "%.2f MiB" % video]
+	return report
