@@ -182,6 +182,7 @@ func _ready() -> void:
 		actor.free()
 
 	_test_melee_distribution()
+	_test_melee_approach()
 
 	for failure: String in failures:
 		push_error(failure)
@@ -234,3 +235,49 @@ func _test_melee_distribution() -> void:
 	_expect(not attacker._uses_melee_distribution(), "idle defenders preserve existing acquisition")
 	for unit: Unit in [attacker, ally_a, ally_b, nearest, alternate, archer]:
 		unit.free()
+
+
+func _test_melee_approach() -> void:
+	# Isolated patch of the existing map: the two attackers approach the
+	# same enemy from almost the same direction, without advancing time.
+	var center := Vector3(-35, 0, -20)
+	var foe: Unit = _unit(&"pit_reaver", 2, center)
+	var first: Unit = _unit(&"footguard", 1, center + Vector3(-3.5, 0, 0))
+	var second: Unit = _unit(&"footguard", 1, center + Vector3(-4.0, 0, 0.1))
+	var reach: float = float(first.data["attack_range"])
+	var initial: Vector3 = first.global_position
+	CombatIndex.reset_metrics()
+	NavSystem.reset_path_metrics()
+	first.attack_target(foe)
+	first._attack_tick(0.0)
+	var point_a: Vector3 = first._melee_approach_point
+	_expect(point_a.is_finite() and point_a.distance_to(center) < reach and NavSystem.has_line_of_sight(initial, point_a), "melee attacker chooses directly reachable position within reach")
+	second.attack_target(foe)
+	second._attack_tick(0.0)
+	var point_b: Vector3 = second._melee_approach_point
+	var clearance: float = first._agent.radius + second._agent.radius + Unit.MELEE_APPROACH_CLEARANCE
+	_expect(point_b.is_finite() and point_b.distance_to(center) < float(second.data["attack_range"]) and point_a.distance_to(point_b) >= clearance - 0.001, "second attacker avoids ally approach reservation")
+	_expect(first.target == foe and second.target == foe and first.move_target == center and first.global_position == initial, "manual attack target and actor position preserved")
+	_expect(first._agent.avoidance_enabled and second._agent.avoidance_enabled, "approach retains normal RVO")
+	_expect(CombatIndex.metrics().melee_approach_planned == 2 and NavSystem.path_metrics().queries == 0, "direct approaches require no A-star path request")
+	# Moving enemy invalidates its previous approach location.
+	foe.global_position = center + Vector3(1.25, 0, 0)
+	first._attack_tick(0.0)
+	_expect(first.target == foe and first.move_target == foe.global_position and first._melee_approach_point.is_finite() and first._melee_approach_point.distance_to(foe.global_position) < reach and first._melee_approach_point != point_a, "moving enemy refreshes approach without changing attack target")
+	# Block the entire approach ring; no speculative point may cross
+	# an obstacle. The existing attack planner remains the fallback.
+	NavSystem.reserve_area(18001, foe.global_position, 4.0, 4.0)
+	_expect(not first._remaining_route_clear(), "blocked approach invalidates existing shortcut")
+	_expect(not first._choose_melee_approach(foe, reach).is_finite(), "blocked perimeter yields no direct approach")
+	first._plan_attack_path(reach)
+	_expect(not first._melee_approach_point.is_finite() and first.target == foe and first.state == Unit.STATE_ATTACK and NavSystem.path_metrics().queries > 0, "unavailable perimeter falls back to normal attack routing")
+	NavSystem.release_area(18001)
+	first._plan_attack_path(reach)
+	_expect(first._melee_approach_point.is_finite(), "reopened approach can be chosen again")
+	first.stop()
+	_expect(not first._melee_approach_point.is_finite() and first._melee_approach_target_id == 0, "stop clears approach reservation")
+	foe.state = Unit.STATE_DEAD
+	second._attack_tick(0.0)
+	_expect(second.target == null and second.state == Unit.STATE_IDLE and not second._melee_approach_point.is_finite(), "invalid target clears approach reservation")
+	for actor: Unit in [first, second, foe]:
+		actor.free()
