@@ -7,6 +7,7 @@ extends Node
 
 const CrownSiegePlanner = preload("res://scripts/ai/crown_siege_planner.gd")
 const CrownDefensePlanner = preload("res://scripts/ai/crown_defense_planner.gd")
+const CrownGuardPlanner = preload("res://scripts/ai/crown_guard_planner.gd")
 const CrownBarrierScript = preload("res://scripts/maps/crown_barriers.gd")
 
 @export var team: int = 2
@@ -20,6 +21,7 @@ var _wave_timer: float = 0.0
 var _income_handicap_timer: float = 0.0
 var _spending_floor: int = 0
 var _defense_plan: Array[Dictionary] = []
+var _guard_orders: Dictionary = {}  # instance id -> patrol cursor and retry state
 var _breach_active: bool = false
 var _active_breach: Building = null
 var _breach_units: Array[Unit] = []
@@ -330,6 +332,7 @@ func _think() -> void:
 
 	var enemy_keep: Building = _enemy_keep()
 	_manage_defense_gates()
+	_manage_base_guards(enemy_keep)
 	var defenses: Array[Building] = _enemy_barriers(enemy_keep)
 	var score: int = CrownSiegePlanner.threat_score(defenses)
 	var built: bool = false
@@ -803,10 +806,10 @@ func _maybe_send_wave() -> void:
 		return
 	comp = difficulty_adjusted_wave_composition(comp, _difficulty_id())
 
-	# Check if our army roughly meets the wave target. Count idle units we own.
+	# Count offensive troops only; defenders must not satisfy attack quotas.
 	var idle_by_arch: Dictionary = {}
 	for u in p.units:
-		if not is_instance_valid(u) or u.state == Unit.STATE_DEAD:
+		if not is_instance_valid(u) or u.state == Unit.STATE_DEAD or _is_guard(u):
 			continue
 		var udata: Dictionary = FactionDB.unit(u.unit_id)
 		if udata.is_empty():
@@ -928,6 +931,121 @@ func _manage_defense_gates() -> void:
 			gate.set_gate_open(order == 1)
 
 
+func _is_guard(unit: Node) -> bool:
+	return is_instance_valid(unit) and _guard_orders.has(unit.get_instance_id())
+
+
+func _guard_wave_requirements(faction_id: StringName) -> Dictionary:
+	var waves: Array = wave_table_for_faction(faction_id)
+	var comp: Array = []
+	if not waves.is_empty():
+		comp = waves[0].comp
+	for entry in waves:
+		if GameState.match_time >= float(entry.at):
+			comp = entry.comp
+	var required: Dictionary = {}
+	for need in difficulty_adjusted_wave_composition(comp, _difficulty_id()):
+		required[StringName(need[0])] = int(need[1])
+	return required
+
+
+func _manage_base_guards(enemy_keep: Building) -> void:
+	var p := GameState.get_player(team) as Player
+	if p == null or p.kind != GameState.AI or not is_instance_valid(_keep) or _keep.dead:
+		_guard_orders.clear()
+		return
+	var home: Vector3 = _keep.global_position
+	var enemy_position: Vector3 = enemy_keep.global_position if is_instance_valid(enemy_keep) else home + Vector3.FORWARD
+	var assets: Array[Building] = CrownGuardPlanner.protected_assets(p, _keep, enemy_position)
+	var enemy := GameState.get_player(GameState.enemy_team_of(team)) as Player
+	var threats: Array[Unit] = CrownGuardPlanner.nearby_threats(enemy, home, assets)
+	var threatened: bool = not threats.is_empty()
+	var counts: Dictionary = {}
+	var regular: Array[Unit] = []
+	for node in p.units:
+		if not is_instance_valid(node) or not node is Unit or node.team != team:
+			continue
+		var unit: Unit = node
+		if not CrownGuardPlanner.eligible(unit):
+			continue
+		regular.append(unit)
+		var arch: StringName = unit.get_archetype()
+		counts[arch] = int(counts.get(arch, 0)) + 1
+	var limit: int = CrownGuardPlanner.quota(_difficulty_id(), regular.size(), threatened)
+	var required: Dictionary = _guard_wave_requirements(p.faction_id)
+	var next: Dictionary = {}
+	# Keep existing assignments before taking an idle local soldier.
+	# During calm periods never reserve an archetype needed by the wave.
+	for retain: bool in [true, false]:
+		for unit: Unit in regular:
+			if next.size() >= limit:
+				break
+			var id: int = unit.get_instance_id()
+			if _guard_orders.has(id) != retain:
+				continue
+			if not retain:
+				if unit.state != Unit.STATE_IDLE or unit.global_position.distance_to(home) > CrownGuardPlanner.POST_RADIUS:
+					continue
+				if _breach_units.has(unit):
+					continue
+			var arch: StringName = unit.get_archetype()
+			if not threatened and int(counts.get(arch, 0)) <= int(required.get(arch, 0)):
+				continue
+			counts[arch] = int(counts[arch]) - 1
+			next[id] = _guard_orders.get(id, {"cursor": 0, "post": -1, "retry": -1.0})
+	_guard_orders = next
+	var index: int = 0
+	for unit: Unit in regular:
+		var id: int = unit.get_instance_id()
+		if not _guard_orders.has(id):
+			continue
+		var order: Dictionary = _guard_orders[id]
+		var threat: Unit = CrownGuardPlanner.nearest_threat(unit, threats)
+		if threat != null and unit.global_position.distance_to(home) <= CrownGuardPlanner.LEASH_RADIUS:
+			# Do not restart the path or attack every think tick.
+			if unit.state != Unit.STATE_ATTACK or unit.target != threat:
+				unit.attack_target(threat)
+		else:
+			_patrol_guard(unit, order, assets, index, home, enemy_position)
+		_guard_orders[id] = order
+		index += 1
+
+
+func _patrol_guard(unit: Unit, order: Dictionary, assets: Array[Building], index: int, home: Vector3, enemy: Vector3) -> void:
+	if assets.is_empty():
+		return
+	var first: Building = assets[index % assets.size()]
+	var current_post: int = first.get_instance_id()
+	var current_point: Vector3 = unit.move_target
+	if int(order.get("post", -1)) == current_post and unit.state == Unit.STATE_MOVE and GameState.match_time < float(order.get("retry", -1.0)) and NavSystem.is_ready_for_queries() and NavSystem.has_line_of_sight(current_point, current_point):
+		return
+	# Select a valid, reachable post. Never issue a move into a blocked
+	# destination merely because the original unit API has a direct fallback.
+	for offset: int in range(assets.size()):
+		var asset: Building = assets[(index + offset) % assets.size()]
+		var points: Array[Vector3] = CrownGuardPlanner.patrol_points(asset, home, enemy)
+		if points.is_empty():
+			continue
+		if int(order.get("post", -1)) != asset.get_instance_id():
+			order["cursor"] = 0
+		var cursor: int = int(order.get("cursor", 0))
+		for i: int in range(points.size()):
+			var point: Vector3 = points[(cursor + i) % points.size()]
+			if unit.global_position.distance_to(point) < 0.75 and points.size() > 1:
+				continue
+			if NavSystem.find_path(unit.global_position, point).is_empty():
+				continue
+			unit.move_to(point)
+			order["cursor"] = (cursor + i + 1) % points.size()
+			order["post"] = asset.get_instance_id()
+			order["retry"] = GameState.match_time + CrownGuardPlanner.RETRY_SECONDS
+			return
+	# No reachable post. Drop an obsolete chase instead of following an
+	# enemy beyond the protected area.
+	if unit.state == Unit.STATE_ATTACK:
+		unit.stop()
+
+
 func _needs_siege_workshop(score: int) -> bool:
 	var p := GameState.get_player(team) as Player
 	if p == null or score < 2 or GameState.match_time < CrownSiegePlanner.earliest_workshop_time(_difficulty_id()):
@@ -998,7 +1116,7 @@ func _send_attack_wave(enemy_keep: Building, defenses: Array[Building]) -> void:
 		if not is_instance_valid(node) or not node is Unit:
 			continue
 		var unit: Unit = node
-		if unit.dead or unit.can_build() or not unit.can_attack():
+		if unit.dead or unit.can_build() or not unit.can_attack() or _is_guard(unit):
 			continue
 		_order_wave_unit(unit, objective)
 		if _breach_active:
@@ -1030,7 +1148,7 @@ func _refresh_breach_orders(enemy_keep: Building, defenses: Array[Building]) -> 
 		if not is_instance_valid(node) or not node is Unit:
 			continue
 		var unit: Unit = node
-		if unit.dead:
+		if unit.dead or _is_guard(unit):
 			continue
 		# Let escorts finish an ongoing fight with another troop.
 		if not unit.is_siege() and unit.state == Unit.STATE_ATTACK and is_instance_valid(unit.target) and unit.target != previous:

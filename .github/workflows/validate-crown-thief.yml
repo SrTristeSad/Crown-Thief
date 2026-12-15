@@ -109,3 +109,9 @@ jobs:
           timeout 180 /tmp/godot/godot --headless --path . --scene res://scenes/tests/crown_defense_ai_probe.tscn 2>&1 | tee /tmp/crown-defense-ai.log
           grep -F '[Crown Defense AI] PASS' /tmp/crown-defense-ai.log
           if grep -E 'SCRIPT ERROR:|Parse Error:|Failed to load script' /tmp/crown-defense-ai.log; then exit 1; fi
+      - name: Test mobile guards, patrol paths and offensive wave preservation
+        run: |
+          set -euo pipefail
+          timeout 180 /tmp/godot/godot --headless --path . --scene res://scenes/tests/crown_guard_ai_probe.tscn 2>&1 | tee /tmp/crown-guard-ai.log
+          grep -F '[Crown Guard AI] PASS' /tmp/crown-guard-ai.log
+          if grep -E 'SCRIPT ERROR:|Parse Error:|Failed to load script' /tmp/crown-guard-ai.log; then exit 1; fi
