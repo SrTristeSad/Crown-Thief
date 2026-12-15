@@ -189,6 +189,8 @@ var _stuck_check_pos: Vector3 = Vector3.ZERO
 var _stuck_check_time: float = 0.0
 var _stuck_retries: int = 0
 var _crowd_rejoin_pending: bool = false
+# Remember the passage axis even when the next waypoint turns sideways.
+var _passage_axis: Vector3 = Vector3.ZERO
 var _route_waiting: bool = false
 var _route_retry_left: float = 0.0
 var _route_revision: int = -1
@@ -1297,6 +1299,7 @@ func _step_along_path_impl() -> void:
 			if _route_waiting:
 				_halt_navigation_velocity()
 				return
+	_refresh_passage_route()
 	var speed: float = get_march_move_speed()
 	_agent.max_speed = speed
 	var next_pos: Vector3 = _current_custom_waypoint()
@@ -1329,6 +1332,41 @@ func _step_along_path_impl() -> void:
 		desired_velocity = dir * travel_speed
 		_face(global_position + dir)
 	_apply_or_request_navigation_velocity(desired_velocity)
+
+
+func _refresh_passage_route() -> void:
+	# This only shortens the navigation path to the actor's existing
+	# assigned endpoint. It never swaps formation slots or issues a
+	# new command; attack acquisition and RVO remain authoritative.
+	if state not in [STATE_MOVE, STATE_ATTACK_MOVE] or _route_waiting or _custom_path_index >= _custom_path.size() or _route_goal != move_target or _route_revision != NavSystem.path_revision() or not NavSystem.is_ready_for_queries():
+		_passage_axis = Vector3.ZERO
+		return
+	if _crowd_rejoin_pending:
+		return
+	var origin: Vector3 = global_position
+	if _passage_axis == Vector3.ZERO:
+		var heading: Vector3 = _current_custom_waypoint() - origin
+		heading.y = 0.0
+		if heading.length_squared() > 0.01:
+			heading = heading.normalized()
+			if NavSystem.is_narrow_passage(origin, heading):
+				_passage_axis = Vector3.RIGHT if absf(heading.x) >= absf(heading.z) else Vector3.FORWARD
+		return
+	# Do not mistake a turn toward a formation slot for leaving the
+	# corridor. Its original travel axis is the reference.
+	if NavSystem.is_narrow_passage(origin, _passage_axis):
+		return
+	_passage_axis = Vector3.ZERO
+	if not NavSystem.has_line_of_sight(origin, origin):
+		return
+	var shortcut: bool = false
+	var last: int = _custom_path.size() - 1
+	# Use the actual walkable endpoint, which can differ from the
+	# requested click when the destination was snapped around a wall.
+	if _custom_path_index < last and NavSystem.has_line_of_sight(origin, _custom_path[last]):
+		_custom_path_index = last
+		shortcut = true
+	NavSystem.record_passage_exit(shortcut)
 
 
 func _passage_follow_speed(forward: Vector3, speed: float) -> float:
@@ -1398,6 +1436,7 @@ func _plan_custom_path(world_pos: Vector3) -> void:
 	_custom_path.clear()
 	_custom_path_index = 0
 	_crowd_rejoin_pending = false
+	_passage_axis = Vector3.ZERO
 	_route_goal = world_pos
 	_route_revision = NavSystem.path_revision()
 	_route_waiting = false
@@ -1626,6 +1665,7 @@ func _reset_route_retry() -> void:
 	_clear_stuck_tracker()
 
 func _clear_stuck_tracker() -> void:
+	_passage_axis = Vector3.ZERO
 	_stuck_check_pos = global_position
 	_stuck_check_time = 0.0
 	_stuck_retries = 0
