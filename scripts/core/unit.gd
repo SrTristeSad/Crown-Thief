@@ -267,6 +267,7 @@ var _hpbar_bg: MeshInstance3D
 var _hpbar_fg: MeshInstance3D
 var _shape: CollisionShape3D
 var _nav_velocity_pending: bool = false
+var _nav_resting: bool = false
 var _motion_trail_accum: float = 0.0
 var _pass_through_distance_mult: float = 1.0
 
@@ -843,6 +844,8 @@ func _physics_process(delta: float) -> void:
 		return
 
 	_route_retry_left = maxf(0.0, _route_retry_left - delta)
+	if state != STATE_IDLE:
+		_set_nav_resting(false)
 	match state:
 		STATE_IDLE:
 			_idle_tick(delta)
@@ -1178,7 +1181,19 @@ func _tick_cold_endurance(delta: float) -> void:
 
 
 func _idle_tick(_delta: float) -> void:
+	# Idle actors remain registered as obstacles for moving neighbours.
+	# Their own RVO result is never consumed, so skip their neighbour scan.
+	_set_nav_resting(true)
 	_try_auto_acquire_enemy()
+
+
+func _set_nav_resting(resting: bool) -> void:
+	if _agent == null or _nav_resting == resting:
+		return
+	_nav_resting = resting
+	_agent.max_neighbors = 0 if resting else NAV_AGENT_MAX_NEIGHBORS
+	if resting:
+		_halt_navigation_velocity()
 
 
 func _move_tick(delta: float) -> void:
@@ -1369,6 +1384,7 @@ const CELL_NEAR_START := 0.6
 
 func _apply_or_request_navigation_velocity(desired_velocity: Vector3) -> void:
 	desired_velocity.y = 0.0
+	_set_nav_resting(false)
 	if _agent.avoidance_enabled:
 		_nav_velocity_pending = true
 		_agent.velocity = desired_velocity
