@@ -168,6 +168,15 @@ func _test_formation_pace(actors: Array[Node], layout: Array[Dictionary], rider:
 		_expect(unit.state == Unit.STATE_MOVE and unit.move_target == entry["point"] and is_equal_approx(unit._formation_march_limit, pace), "line movement preserves slot and pace")
 	catapult.stop()
 	_expect(catapult._formation_march_limit == 0.0, "stop releases shared pace")
+	catapult.add_status_effect(&"root", 0.0, 1.0)
+	var mobile_pace: float = INF
+	for entry: Dictionary in layout:
+		var unit: Unit = entry["unit"]
+		if unit != catapult:
+			mobile_pace = minf(mobile_pace, unit.get_effective_move_speed())
+	_expect(catapult.get_effective_move_speed() == 0.0 and is_equal_approx(Formation.march_speed(layout), mobile_pace), "rooted actor does not immobilize the formation")
+	catapult._tick_status_effects(2.0)
+	_expect(catapult.get_effective_move_speed() > 0.0, "temporary immobilization expires normally")
 	var single: Array[Dictionary] = [{"unit": rider}]
 	_expect(Formation.march_speed(single) == 0.0, "single actor has no shared pace")
 	var empty: Array[Dictionary] = []
