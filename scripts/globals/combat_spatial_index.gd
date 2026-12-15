@@ -28,6 +28,9 @@ var _melee_approach_planned: int = 0
 var _ranged_approach_checks: int = 0
 var _ranged_approach_planned: int = 0
 var _ranged_screened_approaches: int = 0
+var _siege_approach_checks: int = 0
+var _ram_approach_planned: int = 0
+var _catapult_approach_planned: int = 0
 var _epoch: int = 0
 
 
@@ -58,6 +61,9 @@ func reset_metrics() -> void:
 	_ranged_approach_checks = 0
 	_ranged_approach_planned = 0
 	_ranged_screened_approaches = 0
+	_siege_approach_checks = 0
+	_ram_approach_planned = 0
+	_catapult_approach_planned = 0
 	_epoch += 1
 
 
@@ -68,7 +74,8 @@ func metrics() -> Dictionary:
 		"bucket_snapshot_builds": _bucket_snapshot_builds, "melee_distribution_checks": _melee_distribution_checks,
 		"melee_redirects": _melee_redirects, "melee_approach_checks": _melee_approach_checks,
 		"melee_approach_planned": _melee_approach_planned, "ranged_approach_checks": _ranged_approach_checks,
-		"ranged_approach_planned": _ranged_approach_planned, "ranged_screened_approaches": _ranged_screened_approaches, "epoch": _epoch}
+		"ranged_approach_planned": _ranged_approach_planned, "ranged_screened_approaches": _ranged_screened_approaches, "siege_approach_checks": _siege_approach_checks,
+		"ram_approach_planned": _ram_approach_planned, "catapult_approach_planned": _catapult_approach_planned, "epoch": _epoch}
 
 
 func record_melee_distribution() -> void:
@@ -91,6 +98,15 @@ func record_ranged_approach(planned: bool, screened: bool) -> void:
 		_ranged_approach_planned += 1
 		if screened:
 			_ranged_screened_approaches += 1
+
+
+func record_siege_approach(kind: StringName, planned: bool) -> void:
+	_siege_approach_checks += 1
+	if planned:
+		if kind == &"ram":
+			_ram_approach_planned += 1
+		elif kind == &"catapult":
+			_catapult_approach_planned += 1
 
 
 func tracked_count() -> int:
