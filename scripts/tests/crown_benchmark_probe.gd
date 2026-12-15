@@ -13,6 +13,7 @@ func _expect(condition: bool, message: String) -> void:
 
 
 func _ready() -> void:
+	await _test_scene_preload()
 	# Verify all workload sizes without allocating 400 models in CI.
 	for count: int in Plan.COUNTS:
 		for mode: StringName in Plan.MODES:
@@ -194,3 +195,34 @@ func _ready() -> void:
 		push_error(failure)
 	print("[Crown Benchmark] ", "PASS" if failures.is_empty() else "FAIL")
 	get_tree().quit(0 if failures.is_empty() else 1)
+
+
+func _test_scene_preload() -> void:
+	var path: String = "res://scenes/game.tscn"
+	_expect(SceneTransition.request_scene_preload(path) == OK, "threaded scene request accepted")
+	# Cancellation does not leak or issue a duplicate engine request if
+	# the player immediately returns to the loading screen.
+	SceneTransition.discard_scene_preload(path)
+	_expect(SceneTransition.request_scene_preload(path) == OK, "cancelled request can be reclaimed")
+	var report: Dictionary = {}
+	var deadline: int = Time.get_ticks_msec() + 20000
+	while Time.get_ticks_msec() < deadline:
+		report = SceneTransition.poll_scene_preload(path)
+		if int(report.get("status", -1)) != ResourceLoader.THREAD_LOAD_IN_PROGRESS:
+			break
+		await get_tree().process_frame
+	var loaded: PackedScene = report.get("scene") as PackedScene
+	_expect(int(report.get("status", -1)) == ResourceLoader.THREAD_LOAD_LOADED and loaded != null and loaded.can_instantiate(), "preloader returns actual instantiable PackedScene")
+	_expect(float(report.get("progress", -1.0)) == 1.0 and not SceneTransition._scene_requests.has(path), "complete request consumed at real 100 percent")
+	# Opening and closing the real screen must abandon its request safely.
+	var loading = preload("res://scripts/scenes/loading_screen.gd").new()
+	add_child(loading)
+	loading.set_process(false)
+	_expect(loading._master_label.text.contains("loading scene resources"), "loading screen reports actual resource phase")
+	_expect(loading._milestone_bars.size() == 3, "only real resource milestones shown")
+	loading.free()
+	deadline = Time.get_ticks_msec() + 20000
+	while SceneTransition._scene_requests.has(path) and Time.get_ticks_msec() < deadline:
+		await get_tree().process_frame
+	_expect(not SceneTransition._scene_requests.has(path), "abandoned request drained by transition owner")
+	_expect(int(SceneTransition.poll_scene_preload(path)["status"]) == ResourceLoader.THREAD_LOAD_INVALID_RESOURCE, "no stale request after cancellation")
