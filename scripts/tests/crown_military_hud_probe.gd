@@ -118,10 +118,10 @@ func _ready() -> void:
 	tree.position = Vector3(10, 0, 5)
 	tree.add_to_group(&"trees")
 	_expect(minimap._refresh_tree_cache(), "new tree invalidates static projection")
-	_expect(minimap._tree_points.size() == baseline + 1 and minimap._tree_points.has(Vector2(120, 90)), "tree projected into map bounds")
+	_expect(minimap._tree_points.size() == baseline + 1 and _contains_approx(minimap._tree_points, Vector2(120, 90)), "tree projected into map bounds")
 	_expect(not minimap._refresh_tree_cache(), "unchanged terrain needs no redraw")
 	tree.position.x += 10.0
-	_expect(minimap._refresh_tree_cache() and minimap._tree_points.has(Vector2(140, 90)), "tree relocation updates projection")
+	_expect(minimap._refresh_tree_cache() and _contains_approx(minimap._tree_points, Vector2(140, 90)), "tree relocation updates projection")
 	tree.free()
 	_expect(minimap._refresh_tree_cache() and minimap._tree_points.size() == baseline, "removed tree invalidates static projection")
 	minimap.free()
@@ -129,3 +129,10 @@ func _ready() -> void:
 		push_error(failure)
 	print("[Crown Military HUD] ", "PASS" if failures.is_empty() else "FAIL")
 	get_tree().quit(0 if failures.is_empty() else 1)
+
+
+func _contains_approx(points: PackedVector2Array, expected: Vector2) -> bool:
+	for point: Vector2 in points:
+		if point.is_equal_approx(expected):
+			return true
+	return false
