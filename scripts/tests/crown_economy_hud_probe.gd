@@ -104,6 +104,44 @@ func _ready() -> void:
 	_expect(Selection.building == barracks, "enemy building cannot be selected from economy panel")
 	_expect(enemy.team != player.team and soldier.can_build() == false, "probe includes excluded units")
 	_expect(player.gold == initial_gold + 20, "report and selection do not spend gold")
+	# Matching foundations and indicator geometry are immutable resources.
+	var mine_foundation := mine.get_node("VisualRoot/Foundation") as MeshInstance3D
+	var hostile_foundation := hostile.get_node("VisualRoot/Foundation") as MeshInstance3D
+	_expect(mine_foundation.mesh == hostile_foundation.mesh, "matching foundation geometry shared")
+	_expect(mine._ring.mesh == hostile._ring.mesh and mine._build_ring.mesh == hostile._build_ring.mesh, "matching rings share geometry")
+	_expect(mine._hpbar_bg.mesh == hostile._hpbar_bg.mesh and mine._hpbar_fg.mesh != hostile._hpbar_fg.mesh, "background shared and health fill individual")
+	var hostile_mat: StandardMaterial3D = hostile_foundation.material_override
+	var hostile_color: Color = hostile_mat.albedo_color
+	mine._apply_construction_look(true)
+	_expect(mine_foundation.material_override != hostile_mat and hostile_mat.albedo_color == hostile_color and hostile_mat.transparency == BaseMaterial3D.TRANSPARENCY_DISABLED, "construction appearance isolated per building")
+	mine._apply_construction_look(false)
+	mine.set_selected(false)
+	mine._update_hpbar()
+	hostile._update_hpbar()
+	var old_width: float = hostile._hpbar_fg.mesh.size.x
+	var original_hp: int = mine.hp
+	mine.hp = maxi(1, int(mine.max_hp * 0.5))
+	mine._update_hpbar()
+	_expect(mine._hpbar_fg.mesh.size.x < old_width and hostile._hpbar_fg.mesh.size.x == old_width, "health damage only changes local fill")
+	var cached_ratio: float = mine._hpbar_last_ratio
+	mine._update_hpbar()
+	_expect(mine._hpbar_last_ratio == cached_ratio, "unchanged health keeps cached ratio")
+	mine.hp = original_hp
+	mine._update_hpbar()
+	_expect(not mine._hpbar_fg.visible, "restored full HP hides unselected bar")
+	mine.set_selected(true)
+	mine._update_hpbar()
+	_expect(mine._hpbar_fg.visible and mine._hpbar_bg.visible, "selection updates visibility at same health ratio")
+	mine.set_selected(false)
+	mine._update_hpbar()
+	_expect(not mine._hpbar_fg.visible, "deselection restores hidden bar")
+	mine.under_construction = true
+	mine._update_hpbar()
+	_expect(mine._hpbar_fg.visible, "construction shows bar without HP change")
+	mine.under_construction = false
+	mine._update_hpbar()
+	_expect(not mine._hpbar_fg.visible, "completed construction hides full-health bar")
+
 	Selection.clear()
 	for failure: String in failures:
 		push_error(failure)
