@@ -43,3 +43,25 @@ static func snapshot() -> Dictionary:
 			"peak_usec": _peak_usec[i] if count > 0 else -1,
 		}
 	return result
+
+
+static func format_report(result: Dictionary) -> String:
+	if not bool(result.get("unit_timing_enabled", false)):
+		return "Detailed unit timing: disabled."
+	var seconds: float = float(result.get("metrics", {}).get("seconds", 0.0))
+	var timing: Dictionary = result.get("unit_timing", {})
+	var lines: Array[String] = ["DETAILED UNIT SCRIPT TIMING | opt-in instrumentation"]
+	for key: String in KEYS:
+		var row: Dictionary = timing.get(key, {})
+		var calls: int = int(row.get("calls", 0))
+		if calls <= 0:
+			lines.append(key + ": no timed calls")
+			continue
+		var total: float = float(row["total_usec"]) / 1000.0
+		var share: String = "%.1f%% of real duration" % (total / (seconds * 10.0)) if seconds > 0.0 else "duration unavailable"
+		lines.append("%s: %d calls | %.2f ms total | %.3f ms/call | %.3f ms peak | %s" % [
+			key, calls, total, float(row["mean_usec"]) / 1000.0, float(row["peak_usec"]) / 1000.0, share])
+	if bool(result.get("headless", true)):
+		lines.append("Headless: visual script updates are not timed.")
+	lines.append("Includes timing overhead and nested work (including navigation). Do not sum the rows. Presentation excludes automatic AnimationPlayer evaluation, skeleton processing and GPU work.")
+	return "\n".join(lines)
