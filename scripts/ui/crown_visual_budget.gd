@@ -89,7 +89,7 @@ static func capture_shadows(root: Node) -> Array[Dictionary]:
 static func _collect_shadows(node: Node, records: Array[Dictionary]) -> void:
 	if not is_instance_valid(node):
 		return
-	if node is MeshInstance3D:
+	if node is MeshInstance3D or node is MultiMeshInstance3D:
 		records.append({"mesh": node, "mode": node.cast_shadow})
 	for child: Node in node.get_children():
 		_collect_shadows(child, records)
@@ -98,7 +98,7 @@ static func _collect_shadows(node: Node, records: Array[Dictionary]) -> void:
 static func set_shadows(records: Array[Dictionary], enabled: bool) -> void:
 	for record: Dictionary in records:
 		var node: Variant = record.get("mesh")
-		if is_instance_valid(node) and node is MeshInstance3D:
+		if is_instance_valid(node) and (node is MeshInstance3D or node is MultiMeshInstance3D):
 			node.cast_shadow = record["mode"] if enabled else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 
 
