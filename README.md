@@ -229,3 +229,23 @@ CombatIndex mantém células XZ de 8m, separadas pelos grupos de unidades e cons
 Grupos pequenos (até oito membros), grupos com membros não indexados detectados pela contagem e consultas muito amplas usam a lista original; isso preserva compatibilidade e evita percorrer uma grade enorme. Objetos são registrados durante sua vida na árvore; reset da partida reinicia as métricas, não apaga registros de atores ainda presentes. A implementação considera centros dos atores e mapas estáticos como antes; não é uma nova colisão espacial ou teste de linha de visão. Não substitui as demais consultas globais de poderes de facção e IA.
 
 O benchmark passa a registrar consultas, candidatos examinados, quantidade equivalente de candidatos da busca global, fallbacks e mudanças de célula durante o intervalo medido. As métricas não influenciam a simulação e ficam no relatório local do benchmark, sem detalhar posições de inimigos. Teste scenes/tests/crown_combat_index_probe.tscn compara a busca indexada com a original, verifica empates, mudança de hierarquia, teleporte, eixo vertical, morte, liberação de registros, armas de cerco, compatibilidade e cenário de 100 consultas repetidas. No cenário disperso, a expectativa é 300 candidatos contra 10000 da busca anterior; isso não é uma medida de FPS, nem representa o pior caso em que todos os inimigos estão concentrados na mesma área. O ganho real depende da distribuição, custo das atualizações e hardware.
+
+
+## Validacao local e CI — 0.1.59
+
+A mesma lista de 24 cenas de teste e usada pelo GitHub Actions e pelo executor local. O modo rapido (smoke) prioriza navegacao, indice espacial de combate e benchmark; o modo full inclui os testes de arte, IA, economia, HUD e apresentacao, incluindo o teste grafico da paisagem. Cada cena roda em um processo separado, com tempo limite, codigo de saida, marcador PASS e verificacao de erros de script/shader. Nao e um teste de FPS de hardware.
+
+No Windows, abra um terminal na pasta do projeto. Requer Python 3 e Godot 4.6.2 (preferencialmente o executavel `_console.exe` da distribuicao do Godot). Blender pode ser necessario para a importacao dos modelos originais; configure-o no editor caso ainda nao esteja configurado.
+
+```bat
+VALIDAR.bat --godot "C:\Godot\Godot_v4.6.2-stable_win64_console.exe"
+VALIDAR.bat --godot "C:\Godot\Godot_v4.6.2-stable_win64_console.exe" --suite full
+```
+
+O caminho acima e um exemplo: substitua pelo caminho real da sua instalacao. Caso Godot ja esteja no PATH, basta executar `VALIDAR.bat` ou `VALIDAR.bat --suite full`. Use `--skip-import` somente se a pasta .godot ja contiver os recursos importados da revisao em teste. Use `--keep-going` para coletar falhas dos outros testes mesmo quando um deles falhar. Feche o editor antes da validacao para evitar importacoes simultaneas.
+
+No Linux, execute `python3 tools/validate_crown_thief.py --godot /caminho/godot --suite full`. O parametro `--software-graphics` e destinado a Linux com Xvfb/Mesa instalado.
+
+Os arquivos de log e o summary.json ficam em `build/validation/run-*` (pasta ignorada pelo Git). A saida do programa e zero apenas quando todos os testes solicitados passam. A CI preserva os logs em um artefato quando o executor chega a iniciar a tarefa. Falhas antes da atribuicao de um executor continuam dependendo da infraestrutura, disponibilidade e limites da conta GitHub.
+
+A CI cancela validacoes obsoletas na mesma branch, evitando que cada commit intermediario consuma um executor simultaneamente. A validacao de commits de importacao de arte explicitamente selecionados continua independente. Uma execucao cancelada nao conta como aprovada.
