@@ -74,7 +74,7 @@ func finish(nav: Dictionary, graphical: bool = true, combat: Dictionary = {}) ->
 		var valid: bool = nav.get("epoch", -1) == _nav_start.get("epoch", -2) and int(nav.get(key, 0)) >= int(_nav_start.get(key, 0))
 		deltas[key] = int(nav.get(key, 0)) - int(_nav_start.get(key, 0)) if valid else -1
 	var combat_deltas: Dictionary = {}
-	for key: String in ["queries", "candidates", "full_scan", "fallbacks", "cell_changes"]:
+	for key: String in ["queries", "candidates", "full_scan", "fallbacks", "cell_changes", "empty_cache_hits", "cell_probes"]:
 		var valid: bool = combat.get("epoch", -1) == _combat_start.get("epoch", -2) and int(combat.get(key, 0)) >= int(_combat_start.get(key, 0))
 		combat_deltas[key] = int(combat.get(key, 0)) - int(_combat_start.get(key, 0)) if valid else -1
 	return {"seconds": seconds, "frames": _frames,
@@ -121,6 +121,7 @@ static func format_report(result: Dictionary) -> String:
 	if int(combat.get("queries", -1)) >= 0:
 		lines.append("Combat broad phase: %d queries | %d candidates vs %d full-scan equivalent" % [int(combat["queries"]), int(combat["candidates"]), int(combat["full_scan"])])
 		lines.append("Combat index: %d fallback queries | %d cell updates" % [int(combat["fallbacks"]), int(combat["cell_changes"])])
+		lines.append("Combat empty-cache hits: %s | Cell probes: %s" % [_display(combat.get("empty_cache_hits", -1), 0), _display(combat.get("cell_probes", -1), 0)])
 	if bool(stats["sample_truncated"]):
 		lines.append("Percentiles use the first %d intervals (bounded sample)." % int(stats["interval_samples"]))
 	if bool(result["headless"]):
