@@ -1642,7 +1642,7 @@ func _plan_breach_crossing(previous: Building, enemy_keep: Building) -> Array[Di
 		if not is_instance_valid(node) or not node is Unit:
 			continue
 		var unit: Unit = node
-		if unit.dead or unit.is_siege() or _is_guard(unit) or _is_retreating(unit):
+		if unit.dead or unit.is_siege() or unit.can_build() or not unit.can_attack() or _is_guard(unit) or _is_retreating(unit):
 			continue
 		if unit.state == Unit.STATE_ATTACK and is_instance_valid(unit.target) and unit.target != previous:
 			continue
