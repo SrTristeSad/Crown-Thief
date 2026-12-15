@@ -113,18 +113,25 @@ func _compact_building(emit_changed: bool) -> bool:
 
 
 func _compact_units(emit_changed: bool = true) -> bool:
+	# HUD calls this every frame. Allocate a replacement only when an
+	# invalid entry actually appears; preserve order and signal semantics.
 	var live: Array = []
 	var changed: bool = false
-	for u in units:
+	for i: int in range(units.size()):
+		var u: Variant = units[i]
 		if _is_available_unit(u):
-			live.append(u)
+			if changed:
+				live.append(u)
 		else:
+			if not changed:
+				live = units.slice(0, i)
+				changed = true
 			if is_instance_valid(u) and u.has_method("set_selected"):
 				u.set_selected(false)
-			changed = true
-	units = live
-	if changed and emit_changed:
-		_emit_selection_changed()
+	if changed:
+		units = live
+		if emit_changed:
+			_emit_selection_changed()
 	return changed
 
 
