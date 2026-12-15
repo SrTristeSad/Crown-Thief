@@ -346,6 +346,7 @@ static func _spawn_objects(parent: Node3D, map: Dictionary, ctx: Dictionary, gam
 				_spawn_prop(parent, obj, String(ctx.get("climate", "forest")))
 			"objective":
 				_spawn_objective(parent, obj, MapObjectiveScript)
+	_batch_bone_piles(parent)
 
 
 static func _spawn_objective(parent: Node3D, obj: Dictionary, MapObjectiveScript: GDScript) -> void:
@@ -646,6 +647,7 @@ static func _spawn_bone_pile(parent: Node3D, obj: Dictionary) -> void:
 	var s: float = float(obj.get("scale", 1.0))
 	var body := Node3D.new()
 	body.name = "BonePile"
+	body.set_meta("static_bone_pile", true)
 	parent.add_child(body)
 	body.global_position = pos
 	body.rotation.y = rot_y
@@ -1050,3 +1052,43 @@ static func _color_from_hex(hex: String) -> Color:
 	if hex.is_empty():
 		return Color(0.32, 0.42, 0.28)
 	return Color.html(hex) if Color.html_is_valid(hex) else Color(0.32, 0.42, 0.28)
+
+
+# Only static, visual-only bone piles are eligible. Keep the authored
+# roots and RNG-generated transforms; leave trees, rocks and shaders alone.
+static func _batch_bone_piles(parent: Node3D) -> void:
+	var buckets: Dictionary = {}
+	for child: Node in parent.get_children():
+		if not child is Node3D or not child.has_meta("static_bone_pile"):
+			continue
+		for part: Node in child.get_children():
+			if not part is MeshInstance3D or not part.mesh is BoxMesh or not part.visible:
+				continue
+			var point: Vector3 = parent.to_local(part.global_position)
+			var cell := Vector2i(floori(point.x / 24.0), floori(point.z / 24.0))
+			if not buckets.has(cell):
+				buckets[cell] = []
+			buckets[cell].append(part)
+	for cell: Vector2i in buckets:
+		var parts: Array = buckets[cell]
+		if parts.size() < 5:
+			continue
+		var batch := MultiMeshInstance3D.new()
+		batch.name = "BoneBatch"
+		batch.position = Vector3(float(cell.x) * 24.0, 0.0, float(cell.y) * 24.0)
+		var multimesh := MultiMesh.new()
+		multimesh.transform_format = MultiMesh.TRANSFORM_3D
+		var mesh := BoxMesh.new()
+		mesh.size = Vector3.ONE
+		multimesh.mesh = mesh
+		multimesh.instance_count = parts.size()
+		batch.multimesh = multimesh
+		batch.material_override = parts[0].material_override
+		batch.cast_shadow = parts[0].cast_shadow
+		parent.add_child(batch)
+		for i: int in range(parts.size()):
+			var part: MeshInstance3D = parts[i]
+			var local: Transform3D = batch.global_transform.affine_inverse() * part.global_transform
+			local.basis = local.basis * Basis.from_scale((part.mesh as BoxMesh).size)
+			multimesh.set_instance_transform(i, local)
+			part.free()
