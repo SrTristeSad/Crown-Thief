@@ -103,6 +103,44 @@ func _ready() -> void:
 	World._batch_bush_lobes(vegetation)
 	_expect(vegetation.get_child_count() == 7, "bush batching is idempotent")
 	vegetation.free()
+	# Deterministic fixture independent of optional imported packs.
+	var grass_root := Node3D.new()
+	add_child(grass_root)
+	var shared := BoxMesh.new()
+	var opaque := StandardMaterial3D.new()
+	shared.material = opaque
+	var transparent := StandardMaterial3D.new()
+	transparent.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	var grass_poses: Array[Transform3D] = []
+	var excluded: MeshInstance3D
+	for i: int in range(4):
+		var bush := Node3D.new()
+		grass_root.add_child(bush)
+		bush.add_to_group(&"crown_nature_visual")
+		bush.position = Vector3(3 + i * 2, 0, 5)
+		var tuft := Node3D.new()
+		tuft.set_meta("static_grass", true)
+		bush.add_child(tuft)
+		var blade := MeshInstance3D.new()
+		blade.mesh = shared
+		blade.scale = Vector3.ONE * (0.5 + i * 0.2)
+		blade.rotation.y = float(i) * 0.2
+		tuft.add_child(blade)
+		if i == 3:
+			blade.material_override = transparent
+			excluded = blade
+		else:
+			grass_poses.append(blade.global_transform)
+	World._batch_grass(grass_root)
+	var grass_batch := grass_root.get_node_or_null("GrassBatch") as MultiMeshInstance3D
+	_expect(grass_batch != null and is_instance_valid(excluded), "compatible grass grouped, transparent grass retained")
+	if grass_batch != null:
+		_expect(grass_batch.multimesh.mesh == shared and grass_batch.multimesh.instance_count == 3, "grass retains original mesh and material")
+		for i: int in range(grass_batch.multimesh.instance_count):
+			_expect((grass_batch.global_transform * grass_batch.multimesh.get_instance_transform(i)).is_equal_approx(grass_poses[i]), "grass world transform preserved")
+	World._batch_grass(grass_root)
+	_expect(grass_root.get_child_count() == 5, "grass batching is idempotent")
+	grass_root.free()
 	for failure: String in failures:
 		push_error(failure)
 	root.free()
