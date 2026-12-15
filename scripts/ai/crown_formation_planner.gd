@@ -5,6 +5,7 @@ extends RefCounted
 const SPACING := 2.4
 const ROW_SPACING := 2.8
 const MAX_COLUMNS := 5
+const BREACH_LANE_HALF_WIDTH := 3.0
 const MAX_MEMBERS := 24
 const MIN_MEMBERS := 4
 const LOCAL_RADIUS := 32.0
@@ -29,7 +30,7 @@ static func eligible(unit: Unit, home: Vector3) -> bool:
 	return is_instance_valid(unit) and not unit.dead and unit.can_attack() and not unit.can_build() and unit.state == Unit.STATE_IDLE and unit.get_effective_move_speed() > 0.1 and unit.global_position.distance_to(home) <= LOCAL_RADIUS and not unit.has_meta("temporary_summon") and not unit.has_meta("mirage_decoy")
 
 
-static func slots(units: Array[Unit]) -> Array[Dictionary]:
+static func slots(units: Array[Unit], breach_lane: bool = false) -> Array[Dictionary]:
 	var output: Array[Dictionary] = []
 	var groups: Dictionary = {&"front": [], &"ram": [], &"ranged": [], &"artillery": [], &"flank": []}
 	var present: Dictionary = {}
@@ -41,25 +42,39 @@ static func slots(units: Array[Unit]) -> Array[Dictionary]:
 		present[kind] = true
 	if units.size() < MIN_MEMBERS or present.size() < 2 or groups[&"front"].is_empty():
 		return output
+	# A dedicated central approach is only useful if there is a ram.
+	# Catapult-only and ordinary field formations keep the old layout.
+	var lane: bool = breach_lane and not groups[&"ram"].is_empty()
 	var depth: float = 0.0
 	var widest: float = 0.0
 	for kind: StringName in [&"front", &"ram", &"ranged", &"artillery"]:
 		var group: Array = groups[kind]
 		if group.is_empty():
 			continue
-		var row_count: int = ceili(float(group.size()) / MAX_COLUMNS)
+		# Rams advance in single file. Infantry and ranged troops form
+		# two wings instead of occupying the central siege approach.
+		var row_width: int = 1 if lane and kind == &"ram" else MAX_COLUMNS
+		var row_count: int = ceili(float(group.size()) / float(row_width))
 		for row: int in range(row_count):
-			var columns: int = mini(MAX_COLUMNS, group.size() - row * MAX_COLUMNS)
-			widest = maxf(widest, float(columns - 1) * SPACING * 0.5)
+			var columns: int = mini(row_width, group.size() - row * row_width)
 			for col: int in range(columns):
 				var lateral: float = (float(col) - float(columns - 1) * 0.5) * SPACING
-				output.append({"unit": group[row * MAX_COLUMNS + col], "role": kind, "offset": Vector2(lateral, -depth - float(row) * ROW_SPACING)})
+				if lane and kind in [&"front", &"ranged"]:
+					# Alternate the extra member of an odd row between
+					# wings, keeping the lane centred on the objective.
+					var left_count: int = ceili(float(columns) * 0.5) if row % 2 == 0 else floori(float(columns) * 0.5)
+					if col < left_count:
+						lateral = -(BREACH_LANE_HALF_WIDTH + float(left_count - col - 1) * SPACING)
+					else:
+						lateral = BREACH_LANE_HALF_WIDTH + float(col - left_count) * SPACING
+				widest = maxf(widest, absf(lateral))
+				output.append({"unit": group[row * row_width + col], "role": kind, "offset": Vector2(lateral, -depth - float(row) * ROW_SPACING), "breach_lane": lane})
 		depth += float(row_count) * ROW_SPACING
 	var flanks: Array = groups[&"flank"]
 	for i: int in range(flanks.size()):
 		var side: float = -1.0 if i % 2 == 0 else 1.0
 		var rear: float = float(i / 2) * ROW_SPACING
-		output.append({"unit": flanks[i], "role": &"flank", "offset": Vector2(side * (widest + SPACING), -rear)})
+		output.append({"unit": flanks[i], "role": &"flank", "offset": Vector2(side * (widest + SPACING), -rear), "breach_lane": lane})
 	# Center the complete formation around its anchor without changing the
 	# relative front/rear order. Artillery never occupies the infantry row.
 	var min_depth: float = 0.0
@@ -99,7 +114,7 @@ static func _valid_points(layout: Array[Dictionary], anchor: Vector3, forward: V
 	return result
 
 
-static func plan(units: Array[Unit], home: Vector3, objective: Vector3, objective_radius: float) -> Array[Dictionary]:
+static func plan(units: Array[Unit], home: Vector3, objective: Vector3, objective_radius: float, breach_lane: bool = false) -> Array[Dictionary]:
 	if not NavSystem.is_ready_for_queries():
 		return []
 	var direction: Vector3 = objective - home
@@ -109,7 +124,7 @@ static func plan(units: Array[Unit], home: Vector3, objective: Vector3, objectiv
 		return []
 	var forward: Vector3 = direction.normalized()
 	var right := Vector3(forward.z, 0, -forward.x)
-	var layout: Array[Dictionary] = slots(units)
+	var layout: Array[Dictionary] = slots(units, breach_lane)
 	if layout.is_empty():
 		return []
 	var forward_extent: float = 0.0
