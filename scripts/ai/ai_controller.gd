@@ -588,10 +588,13 @@ func _try_next_build_step() -> bool:
 	var p = GameState.get_player(team)
 	if p == null:
 		return false
+	# No yields or orders occur before selecting a step, so one pending
+	# count snapshot is sufficient for the entire build-order search.
+	var pending: Dictionary = _pending_build_counts()
 	for step in build_order_for_faction(p.faction_id):
 		var bid: StringName = step[0]
 		var target: int = step[1]
-		var have: int = p.count_buildings_of(bid) + _pending_build_count(bid)
+		var have: int = p.count_buildings_of(bid) + int(pending.get(bid, 0))
 		if have >= target:
 			continue
 		var bdata := FactionDB.building(bid)
@@ -606,15 +609,21 @@ func _try_next_build_step() -> bool:
 	return false
 
 
-func _pending_build_count(bid: StringName) -> int:
+func _pending_build_counts() -> Dictionary:
+	var counts: Dictionary = {}
 	var p = GameState.get_player(team)
 	if p == null:
-		return 0
-	var count: int = 0
+		return counts
 	for node in p.units:
-		if is_instance_valid(node) and node is Unit and node.pending_structure_id() == bid:
-			count += 1
-	return count
+		if is_instance_valid(node) and node is Unit:
+			var bid: StringName = node.pending_structure_id()
+			if bid != &"":
+				counts[bid] = int(counts.get(bid, 0)) + 1
+	return counts
+
+
+func _pending_build_count(bid: StringName) -> int:
+	return int(_pending_build_counts().get(bid, 0))
 
 
 func _pending_build_cost() -> int:
@@ -668,34 +677,30 @@ func _find_free_spot(footprint: Vector2) -> Vector3:
 	var origin := _keep.global_position
 	var fp: Vector2 = footprint
 	var half := Vector2(fp.x * 0.5, fp.y * 0.5)
+	# Build an immutable local footprint snapshot once per search. There
+	# are no yields or gameplay changes until the chosen site is returned.
+	var blocked: Array[Vector4] = _placement_footprints()
 	# Spiral outward from the keep.
 	for r in range(8, 32, 4):
 		for a in range(0, 360, 25):
 			var rad := deg_to_rad(float(a))
 			var pos := origin + Vector3(cos(rad) * float(r), 0, sin(rad) * float(r))
-			if _spot_clear(pos, half):
+			if _spot_clear_with_footprints(pos, half, blocked):
 				return pos
 	# No legal site: try again later instead of overlapping a building.
 	return Vector3.INF
 
 
-func _spot_clear(pos: Vector3, half: Vector2) -> bool:
-	if not NavSystem.area_inside_grid(pos, half * 2.0):
-		return false
-	var candidate: Rect2 = CrownBarrierScript.rect_at(pos, half * 2.0).grow(0.5)
-	for slot: Dictionary in _defense_plan:
-		var planned: Vector2 = FactionDB.building(slot["id"]).footprint
-		if candidate.intersects(CrownBarrierScript.rect_at(slot["position"], planned)):
-			return false
+func _placement_footprints() -> Array[Vector4]:
+	# x/z centre and x/z half extents. Preserve existing inclusion rules
+	# for every live building and pending construction from our workers.
+	var blocked: Array[Vector4] = []
 	for b in get_tree().get_nodes_in_group("buildings"):
 		if not is_instance_valid(b):
 			continue
-		var other_fp: Vector2 = b.get_footprint() if b.has_method("get_footprint") else Vector2(2, 2)
-		var oh := Vector2(other_fp.x * 0.5, other_fp.y * 0.5)
-		var dx: float = abs(pos.x - b.global_position.x)
-		var dz: float = abs(pos.z - b.global_position.z)
-		if dx < (half.x + oh.x + 1.0) and dz < (half.y + oh.y + 1.0):
-			return false
+		var fp: Vector2 = b.get_footprint() if b.has_method("get_footprint") else Vector2(2, 2)
+		var point: Vector3 = b.global_position
+		blocked.append(Vector4(point.x, point.z, fp.x * 0.5, fp.y * 0.5))
 	var p = GameState.get_player(team)
 	if p != null:
 		for node in p.units:
@@ -705,9 +710,26 @@ func _spot_clear(pos: Vector3, half: Vector2) -> bool:
 			if id == &"":
 				continue
 			var fp: Vector2 = FactionDB.building(id).footprint
-			var pending_pos: Vector3 = node.pending_structure_position()
-			if absf(pos.x - pending_pos.x) < half.x + fp.x * 0.5 + 1.0 and absf(pos.z - pending_pos.z) < half.y + fp.y * 0.5 + 1.0:
-				return false
+			var point: Vector3 = node.pending_structure_position()
+			blocked.append(Vector4(point.x, point.z, fp.x * 0.5, fp.y * 0.5))
+	return blocked
+
+
+func _spot_clear(pos: Vector3, half: Vector2) -> bool:
+	return _spot_clear_with_footprints(pos, half, _placement_footprints())
+
+
+func _spot_clear_with_footprints(pos: Vector3, half: Vector2, blocked: Array[Vector4]) -> bool:
+	if not NavSystem.area_inside_grid(pos, half * 2.0):
+		return false
+	var candidate: Rect2 = CrownBarrierScript.rect_at(pos, half * 2.0).grow(0.5)
+	for slot: Dictionary in _defense_plan:
+		var planned: Vector2 = FactionDB.building(slot["id"]).footprint
+		if candidate.intersects(CrownBarrierScript.rect_at(slot["position"], planned)):
+			return false
+	for footprint: Vector4 in blocked:
+		if absf(pos.x - footprint.x) < half.x + footprint.z + 1.0 and absf(pos.z - footprint.y) < half.y + footprint.w + 1.0:
+			return false
 	return true
 
 
