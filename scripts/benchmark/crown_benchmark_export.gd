@@ -166,3 +166,34 @@ static func format_comparison(baseline: Dictionary, current: Dictionary) -> Stri
 	lines.append("Sampled mean alive: %.1f -> %.1f | fighting: %.1f -> %.1f" % [float(a_avg.get("alive", -1)), float(b_avg.get("alive", -1)), float(a_avg.get("fighting", -1)), float(b_avg.get("fighting", -1))])
 	lines.append("Higher FPS and lower frame times are better. Workload, hardware load and build differences can affect results; this is not a causal isolation test.")
 	return "\n".join(lines)
+
+
+static func format_suite(runs: Array[Dictionary], status: String) -> String:
+	var lines: Array[String] = ["CROWN THIEF | GRAPHICS SUITE | " + status, "%d/3 recorded runs" % runs.size()]
+	var reference: Dictionary = {}
+	for report: Dictionary in runs:
+		var stats: Dictionary = report.get("metrics", {})
+		var average: Dictionary = stats.get("engine_average", {})
+		var profile: String = String(report.get("graphics_profile", "Unknown"))
+		lines.append("%s | %s | FPS %s | P95 %s ms | mean alive %s | mean fighting %s" % [
+			profile, String(report.get("status", "")), _suite_value(stats.get("fps")), _suite_value(stats.get("p95_ms")),
+			_suite_value(average.get("alive")), _suite_value(average.get("fighting"))])
+		if reference.is_empty() and eligible(report):
+			reference = report
+		elif not reference.is_empty():
+			lines.append(format_comparison(reference, report))
+	lines.append("Fixed order: Performance, Balanced, Quality. Each run rebuilds the arena and warms up for 3 seconds. Shared engine/resource caches and thermal state may differ across runs.")
+	if not runs.is_empty():
+		var first: Dictionary = runs.front()
+		lines.append("Workload: %s | %d initial units | %ss per profile" % [String(first.get("mode", "")), int(first.get("initial", 0)), str(first.get("target_seconds", 0))])
+	return "\n".join(lines)
+
+
+static func _suite_value(value: Variant) -> String:
+	if not (value is int or value is float) or not is_finite(float(value)) or float(value) < 0.0:
+		return "N/A"
+	return "%.2f" % float(value)
+
+
+static func suite_report(runs: Array[Dictionary], status: String) -> Dictionary:
+	return {"kind": "graphics_suite", "status": status, "runs": runs.duplicate(true)}
