@@ -206,7 +206,8 @@ func apply_command(command: Dictionary) -> Dictionary:
 		KIND_STOP:
 			result["applied"] = _apply_stop(actors)
 		KIND_RALLY:
-			result["applied"] = _apply_rally(target, world_pos)
+			if target != null and _node_team(target) == team and world_pos.is_finite():
+				result["applied"] = _apply_rally(target, world_pos)
 		KIND_TRAIN_UNIT:
 			result["applied"] = _apply_train_unit(target, StringName(String(data.get("unit_id", ""))))
 		KIND_UPGRADE_TOWER:

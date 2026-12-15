@@ -16,24 +16,25 @@ const COLOR_ATTACK := Color(0.94, 0.30, 0.26)    # ember red
 
 
 static func spawn(parent: Node, at: Vector3, color: Color) -> void:
-	if parent == null or not is_instance_valid(parent):
+	if parent == null or not is_instance_valid(parent) or not at.is_finite() or DisplayServer.get_name().to_lower() == "headless":
 		return
 	var fx := MeshInstance3D.new()
 	var torus := TorusMesh.new()
 	torus.inner_radius = max(0.05, START_RADIUS - THICKNESS)
 	torus.outer_radius = START_RADIUS
 	fx.mesh = torus
+	fx.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	var mat := StandardMaterial3D.new()
 	mat.albedo_color = color
 	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	# Don't depth-test against the ground — keep the ring visible even
-	# when partially clipped by terrain micro-bumps.
-	mat.no_depth_test = true
+	# Preserve occlusion by scenery; ground feedback must not expose
+	# a target through an opaque building.
+	mat.no_depth_test = false
 	mat.render_priority = 1
 	fx.material_override = mat
-	fx.position = Vector3(at.x, 0.05, at.z)
 	parent.add_child(fx)
+	fx.global_position = Vector3(at.x, 0.16, at.z)
 
 	# Animate radius + alpha in parallel, then free.
 	var tween := fx.create_tween()

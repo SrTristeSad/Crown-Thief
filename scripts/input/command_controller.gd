@@ -12,6 +12,8 @@ extends Node
 ## Owns a reference to the camera (for raycasts) and the SelectionBox (for input).
 
 const CommandPingScript: Script = preload("res://scripts/scenes/command_ping.gd")
+const CrownOrderOverlay = preload("res://scripts/ui/crown_order_overlay.gd")
+const CrownOrderReport = preload("res://scripts/ui/crown_order_report.gd")
 
 @export var camera_path: NodePath
 @export var selection_box_path: NodePath
@@ -23,6 +25,9 @@ var _power_targeter: Node = null  # set when hero-power cast is armed
 
 
 func _ready() -> void:
+	var indicators := CrownOrderOverlay.new()
+	add_child(indicators)
+	CommandBus.command_applied.connect(_on_command_applied)
 	if camera_path != NodePath(""):
 		var rig := get_node_or_null(camera_path)
 		if rig != null and rig.has_method("get_camera"):
@@ -260,7 +265,7 @@ func _on_right_click(pos: Vector2) -> void:
 	# Building selected, friendly: set rally
 	if Selection.has_building():
 		var b: Building = Selection.building
-		if b != null and b.team == GameState.human_team and b.is_producer():
+		if b != null and b.team == GameState.human_team and (b.is_producer() or b.is_keep()):
 			var rally_ground := _raycast_ground(pos)
 			if rally_ground.size() > 0:
 				print("[trace] command: SET RALLY at ", rally_ground.position)
@@ -317,18 +322,24 @@ func _formation_command_data() -> Dictionary:
 
 func _command_move(world_pos: Vector3) -> void:
 	CommandBus.submit_local_command(&"move", GameState.human_team, _commandable_units(), null, world_pos, _formation_command_data())
-	CommandPingScript.spawn(_effect_parent(), world_pos, CommandPingScript.COLOR_MOVE)
 
 
 func _command_attack_move(world_pos: Vector3) -> void:
 	CommandBus.submit_local_command(&"attack_move", GameState.human_team, _commandable_units(), null, world_pos, _formation_command_data())
-	CommandPingScript.spawn(_effect_parent(), world_pos, CommandPingScript.COLOR_ATTACK_MOVE)
 
 
 func _command_attack(target: Node3D) -> void:
 	CommandBus.submit_local_command(&"attack_target", GameState.human_team, _commandable_units(), target, target.global_position)
-	if target != null and is_instance_valid(target):
-		CommandPingScript.spawn(_effect_parent(), target.global_position, CommandPingScript.COLOR_ATTACK)
+
+
+
+func _on_command_applied(command: Dictionary, result: Dictionary) -> void:
+	if not GameState.match_active:
+		return
+	var feedback: Dictionary = CrownOrderReport.accepted_feedback(command, result, GameState.human_team)
+	if feedback.is_empty():
+		return
+	CommandPingScript.spawn(_effect_parent(), feedback.point, feedback.color)
 
 
 func _effect_parent() -> Node:

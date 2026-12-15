@@ -5,6 +5,7 @@ extends Node
 ## (mutually exclusive). HUD subscribes to selection_changed.
 
 signal selection_changed
+signal order_indicators_changed
 
 var units: Array = []          # Array of Unit nodes
 var building: Object = null    # single Building node, or null
@@ -13,6 +14,12 @@ var _building_was_selected: bool = false
 var groups: Dictionary = {}
 # Local UI preference. Explicitly serialized in movement commands only.
 var command_formation: StringName = &"classic"
+var show_order_indicators: bool = true:
+	set(value):
+		if show_order_indicators == value:
+			return
+		show_order_indicators = value
+		order_indicators_changed.emit()
 
 
 func clear() -> void:

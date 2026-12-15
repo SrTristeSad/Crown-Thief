@@ -151,3 +151,9 @@ jobs:
           timeout 180 /tmp/godot/godot --headless --path . --scene res://scenes/tests/crown_military_hud_probe.tscn 2>&1 | tee /tmp/crown-military-hud.log
           grep -F '[Crown Military HUD] PASS' /tmp/crown-military-hud.log
           if grep -E 'SCRIPT ERROR:|Parse Error:|Failed to load script' /tmp/crown-military-hud.log; then exit 1; fi
+      - name: Test selected order indicators, visibility and accepted feedback
+        run: |
+          set -euo pipefail
+          timeout 180 /tmp/godot/godot --headless --path . --scene res://scenes/tests/crown_order_indicators_probe.tscn 2>&1 | tee /tmp/crown-order-indicators.log
+          grep -F '[Crown Order Indicators] PASS' /tmp/crown-order-indicators.log
+          if grep -E 'SCRIPT ERROR:|Parse Error:|Failed to load script' /tmp/crown-order-indicators.log; then exit 1; fi

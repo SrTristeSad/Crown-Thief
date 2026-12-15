@@ -161,8 +161,6 @@ var _in_fog: bool = false
 var _fog_layer_cache: int = 0
 
 var _agent: NavigationAgent3D
-var _path_debug_mesh: MeshInstance3D = null
-var _path_debug_mat: StandardMaterial3D = null
 # Custom AStar3D pathing. NavigationAgent3D's pathfinding never reliably
 # picked up our buildings during the navmesh debugging arc, so we use
 # the global NavSystem grid for the actual route and only keep the
@@ -304,8 +302,7 @@ func _setup_nav() -> void:
 	_agent.velocity_computed.connect(_on_nav_velocity_computed)
 	# NavigationAgent3D's debug line shows the *baked-navmesh* path, which
 	# we no longer use for steering (we replaced it with NavSystem AStar3D).
-	# Keeping it on just confuses what we see on screen; the real path is
-	# drawn by _refresh_path_visual() below.
+	# The selected-order overlay reads the actual remaining AStar path.
 	_agent.debug_enabled = false
 	add_child(_agent)
 
@@ -1175,29 +1172,19 @@ func _plan_custom_path(world_pos: Vector3) -> void:
 	# closest grid cell to our current position — we're already there).
 	if _custom_path.size() > 1 and _custom_path[0].distance_to(global_position) < CELL_NEAR_START:
 		_custom_path_index = 1
-	_refresh_path_visual()
 
 
-func _refresh_path_visual() -> void:
-	if _path_debug_mesh == null:
-		_path_debug_mesh = MeshInstance3D.new()
-		_path_debug_mesh.name = "PathDebug"
-		_path_debug_mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		_path_debug_mesh.top_level = true
-		var mat := StandardMaterial3D.new()
-		mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-		mat.albedo_color = Color(0.2, 1.0, 0.4)
-		mat.no_depth_test = true
-		_path_debug_mat = mat
-		add_child(_path_debug_mesh)
-	var im := ImmediateMesh.new()
-	_path_debug_mesh.mesh = im
-	if _custom_path.size() < 2:
-		return
-	im.surface_begin(Mesh.PRIMITIVE_LINE_STRIP, _path_debug_mat)
-	for p in _custom_path:
-		im.surface_add_vertex(p + Vector3(0.0, 0.2, 0.0))
-	im.surface_end()
+func remaining_order_path(destination: Vector3, limit: int = 16) -> Array[Vector3]:
+	# Visual read-only copy. A stale path for a previous target must not
+	# be displayed as the current route.
+	var result: Array[Vector3] = []
+	if not destination.is_finite() or not move_target.is_finite() or move_target.distance_to(destination) > CUSTOM_WAYPOINT_REACHED:
+		return result
+	var start: int = clampi(_custom_path_index, 0, _custom_path.size())
+	for i: int in range(start, mini(_custom_path.size(), start + clampi(limit, 0, 32))):
+		if _custom_path[i].is_finite():
+			result.append(_custom_path[i])
+	return result
 
 
 func _current_custom_waypoint() -> Vector3:

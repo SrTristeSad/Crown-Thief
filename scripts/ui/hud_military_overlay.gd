@@ -11,6 +11,7 @@ var _recall_buttons: Dictionary = {}
 var _assign_buttons: Dictionary = {}
 var _formation_buttons: Dictionary = {}
 var _formation_note: Label = null
+var _indicators: CheckButton = null
 
 
 func _ready() -> void:
@@ -101,6 +102,13 @@ func _ready() -> void:
 	_formation_note = _label("", 13, true)
 	_formation_note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	content.add_child(_formation_note)
+	_indicators = CheckButton.new()
+	_indicators.text = "Show selected orders and rally points"
+	_indicators.toggled.connect(_set_indicators)
+	content.add_child(_indicators)
+	var legend: Label = _label("Blue: move | Orange: attack-move | Red: attack | Green: gather | Cyan: repair | Gold: build | Purple: rally", 12, true)
+	legend.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	content.add_child(legend)
 	refresh_now()
 
 
@@ -166,6 +174,7 @@ func refresh_now() -> void:
 	for mode: StringName in Formation.MODES:
 		var btn: Button = _formation_buttons[mode]
 		btn.set_pressed_no_signal(Selection.command_formation == mode)
+	_indicators.set_pressed_no_signal(Selection.show_order_indicators)
 	_formation_note.text = "Mode: %s. Applied to right-click move and attack-move destinations (up to 64 units). If the layout does not fit, normal movement is used." % String(Selection.command_formation).capitalize()
 
 
@@ -193,3 +202,7 @@ func _set_formation(mode: StringName) -> void:
 	if Formation.valid_mode(mode):
 		Selection.command_formation = mode
 	refresh_now()
+
+
+func _set_indicators(enabled: bool) -> void:
+	Selection.show_order_indicators = enabled
