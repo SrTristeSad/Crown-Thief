@@ -136,6 +136,7 @@ func _ready() -> void:
 	_test_narrow_breach_fallback(troops[0], troops[1], troops[4], ram)
 	_test_interior_targets(ai, gate, enemy, troops[0], ram, catapult)
 	_test_siege_escorts(ai, enemy, troops, ram, guard, worker)
+	_test_siege_recovery(ai, enemy, worker)
 	for failure: String in failures:
 		push_error(failure)
 	print("[Crown Formation AI] ", "PASS" if failures.is_empty() else "FAIL")
@@ -428,4 +429,58 @@ func _test_siege_escorts(ai: Node, enemy: Building, troops: Array[Unit], ram: Un
 	_expect(escort.target == attacker, "release preserves an active infantry fight")
 	ai._clear_formation()
 	ai._retreat_orders.clear()
+	ai._siege_wave_units.clear()
+
+
+func _test_siege_recovery(ai: Node, enemy: Building, worker: Unit) -> void:
+	ai._clear_formation()
+	ai._clear_crossing(null)
+	ai._clear_siege_recovery(null)
+	ai._reset_interior_assault()
+	ai._siege_wave_units.clear()
+	NavSystem.build_grid(75, 50)
+	var machine: Unit = _unit(Catalog.siege_unit_id(&"dardanor", &"ram"), 1, Vector3(-10, 0, -25))
+	var attacker: Unit = _unit(&"pit_reaver", 2, Vector3(-8, 0, -25))
+	var healthy: Unit = _unit(Catalog.siege_unit_id(&"dardanor", &"catapult"), 1, Vector3(-10, 0, -22))
+	machine.hp = maxi(1, int(float(machine.max_hp) * 0.25))
+	machine.attack_target(enemy)
+	healthy.attack_target(enemy)
+	attacker.attack_target(machine)
+	ai._siege_wave_units.append(machine)
+	ai._siege_wave_units.append(healthy)
+	var id: int = machine.get_instance_id()
+	var before: int = machine.hp
+	ai._manage_siege_recovery(enemy)
+	_expect(ai._siege_recovery_orders.has(id) and ai._is_retreating(machine), "damaged threatened machine retreats")
+	_expect(not ai._is_retreating(healthy), "healthy machine stays in battle")
+	_expect(machine.hp == before, "retreat does not grant free healing")
+	if not ai._siege_recovery_orders.has(id):
+		return
+	var point: Vector3 = ai._siege_recovery_orders[id]["point"]
+	_expect(machine.state == Unit.STATE_MOVE and machine.move_target == point, "machine moves normally to safe post")
+	machine.global_position = point
+	machine.stop()
+	worker.stop()
+	worker.global_position = point + Vector3(1, 0, 0)
+	ai._manage_siege_recovery(enemy)
+	_expect(ai._siege_recovery_orders[id]["worker"] == worker and worker.state == Unit.STATE_REPAIR, "idle worker is assigned to machine repair")
+	_expect(machine.hp == before, "waiting at safe post does not heal automatically")
+	if worker.state == Unit.STATE_REPAIR:
+		worker._repair_tick(1.0)
+		_expect(machine.hp > before, "native worker repair restores machine HP")
+	machine.hp = ceili(float(machine.max_hp) * 0.85)
+	ai._manage_siege_recovery(enemy)
+	_expect(not ai._is_retreating(machine) and machine.target == enemy, "repaired machine resumes strategic objective")
+	_expect(worker.state != Unit.STATE_REPAIR, "worker released after recovery")
+	machine.hp = maxi(1, int(float(machine.max_hp) * 0.15))
+	machine.global_position = Vector3(-10, 0, -25)
+	machine.attack_target(enemy)
+	ai._manage_siege_recovery(enemy)
+	if ai._siege_recovery_orders.has(id):
+		GameState.match_time = float(ai._siege_recovery_orders[id]["deadline"]) + 0.1
+		ai._manage_siege_recovery(enemy)
+		_expect(not ai._is_retreating(machine) and ai._siege_recovery_retry.has(id), "expired withdrawal resumes with retry cooldown")
+	else:
+		_expect(false, "critically damaged machine can withdraw again after recovery")
+	ai._clear_siege_recovery(null)
 	ai._siege_wave_units.clear()
