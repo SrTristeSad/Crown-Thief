@@ -887,14 +887,21 @@ func _try_defensive_line(enemy_keep: Building) -> bool:
 	if plan.is_empty():
 		plan = CrownDefensePlanner.choose_layout(get_tree(), team, _keep.global_position, enemy_keep.global_position, half)
 	for slot: Dictionary in plan:
-		if CrownDefensePlanner.slot_status(get_tree(), team, slot) != CrownDefensePlanner.EMPTY:
-			continue
 		var id: StringName = slot["id"]
+		var status: int = CrownDefensePlanner.slot_status(get_tree(), team, slot)
+		if status != CrownDefensePlanner.EMPTY:
+			# Build (or rebuild) the entrance first. Do not erect flanking
+			# walls if the planned entrance is currently unavailable.
+			if CrownBarrierScript.is_gate(id) and status != CrownDefensePlanner.OWN:
+				return false
+			continue
 		var pos: Vector3 = slot["position"]
 		var data: Dictionary = FactionDB.building(id)
 		if not builder.can_build_structure(id) or not _can_spend(int(data.cost) + int(profile["buffer"])):
-			continue
+			return false
 		if not CrownBarrierScript.can_place(get_tree(), pos, data.footprint):
+			if CrownBarrierScript.is_gate(id):
+				return false
 			continue
 		# Only commit the layout once an actual builder order is accepted.
 		builder.start_build(id, pos)
