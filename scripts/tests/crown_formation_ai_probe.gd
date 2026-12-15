@@ -131,6 +131,7 @@ func _ready() -> void:
 	_expect(Planner.slots(small).is_empty(), "small groups use normal attack orders")
 	_expect(guard.state == Unit.STATE_IDLE and worker.state == Unit.STATE_IDLE, "reserved units not commanded")
 	_test_crossing(ai, gate, enemy, troops, guard, worker)
+	_test_crossing_waves(ai, gate, enemy, troops)
 	_test_narrow_breach_fallback(troops[0], troops[1], troops[4], ram)
 	for failure: String in failures:
 		push_error(failure)
@@ -214,3 +215,46 @@ func _test_crossing(ai: Node, gate: Building, enemy: Building, troops: Array[Uni
 		_expect(front.x > rear.x and rear.x > gate.global_position.x, "distinct points beyond opening")
 	gate._register_nav_obstacle()
 	_expect(ai._plan_breach_crossing(gate, enemy).is_empty(), "closed passage rejects crossing")
+
+
+func _test_crossing_waves(ai: Node, gate: Building, enemy: Building, troops: Array[Unit]) -> void:
+	ai._clear_formation()
+	ai._clear_crossing(null)
+	NavSystem.build_grid(75, 50)
+	ai._breach_units.clear()
+	var chosen: Array[Unit] = [troops[0], troops[1], troops[2], troops[4], troops[5], troops[6], troops[7]]
+	for i: int in range(chosen.size()):
+		var unit: Unit = chosen[i]
+		unit.stop()
+		unit.global_position = Vector3(15, 0, float(i) - 3.0)
+		ai._breach_units.append(unit)
+	# A captured site remains usable after the destroyed barrier node is freed.
+	var site: Dictionary = ai._capture_breach_site(gate)
+	ai._queue_breach_crossing(site, null, enemy, enemy)
+	_expect(ai._crossing_in_progress, "crossing starts from cached site")
+	_expect(ai._formation_orders.size() == 3 and ai._crossing_pending.size() == 4, "only first three soldiers advance")
+	_expect(ai._in_formation(troops[4]) and troops[4].state == Unit.STATE_IDLE, "waiting ranged unit is reserved")
+	for entry: Dictionary in ai._formation_orders:
+		_expect(entry["role"] == &"front", "first batch contains infantry")
+	if ai._formation_orders.size() != 3:
+		ai._clear_formation()
+		ai._clear_crossing(null)
+		return
+	for entry: Dictionary in ai._formation_orders:
+		var unit: Unit = entry["unit"]
+		unit.global_position = entry["approach"]
+		unit.state = Unit.STATE_IDLE
+	ai._tick_formation(enemy)
+	_expect(ai._formation_orders.is_empty() and ai._crossing_pending.size() == 4, "completed batch releases before next batch")
+	ai._tick_crossing(enemy)
+	_expect(ai._formation_orders.is_empty(), "interval prevents immediate release")
+	GameState.match_time = ai._crossing_next_at + 0.1
+	ai._tick_crossing(enemy)
+	_expect(ai._formation_orders.size() == 3 and ai._crossing_pending.size() == 1, "second batch advances after interval")
+	if ai._formation_orders.size() == 3:
+		GameState.match_time = ai._formation_deadline + 0.1
+		ai._tick_formation(enemy)
+		_expect(not ai._crossing_in_progress and ai._crossing_pending.is_empty(), "failed crossing releases the waiting batch")
+		_expect(not ai._in_formation(troops[7]), "waiting member no longer reserved after timeout")
+	ai._clear_formation()
+	ai._clear_crossing(null)
