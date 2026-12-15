@@ -127,6 +127,22 @@ func _ready() -> void:
 	_expect(sampled.combat.queries == 2 and sampled.combat.candidates == 3, "benchmark measures combat query deltas")
 	CombatIndex.reset_metrics()
 	_expect(recorder.finish(NavSystem.path_metrics(), false, CombatIndex.metrics()).combat.queries == -1, "combat reset invalidates benchmark deltas")
+	# Repeated empty rectangles skip cell probes without delaying target acquisition.
+	var quiet := Vector3(-44, 0, -40)
+	var prior_metrics: Dictionary = CombatIndex.metrics()
+	_expect(CombatIndex.candidates(&"team_2", quiet, 2.0).is_empty(), "first empty query")
+	var cold_metrics: Dictionary = CombatIndex.metrics()
+	_expect(CombatIndex.candidates(&"team_2", quiet, 2.0).is_empty(), "cached empty query")
+	var warm_metrics: Dictionary = CombatIndex.metrics()
+	_expect(cold_metrics.cell_probes > prior_metrics.cell_probes and warm_metrics.cell_probes == cold_metrics.cell_probes and warm_metrics.empty_cache_hits == cold_metrics.empty_cache_hits + 1, "empty cache skips repeated cell checks")
+	var original_position: Vector3 = first.global_position
+	first.global_position = quiet + Vector3(1, 0, 0)
+	_expect(CombatIndex.candidates(&"team_2", quiet, 2.0).has(first), "newly occupied cell invalidates cache in same frame")
+	first.global_position = original_position
+	_expect(CombatIndex.candidates(&"team_2", quiet, 2.0).is_empty(), "vacated cell becomes empty again")
+	var reinforcement: Unit = _unit(&"pit_reaver", 2, quiet)
+	_expect(CombatIndex.candidates(&"team_2", quiet, 2.0).has(reinforcement), "spawn invalidates cached empty region")
+	reinforcement.free()
 	# Verify actual movement/teleport callbacks stay consistent through
 	# the next frame and that moving actors are not duplicated.
 	await get_tree().process_frame
