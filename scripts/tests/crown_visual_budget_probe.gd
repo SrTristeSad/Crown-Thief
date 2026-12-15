@@ -132,6 +132,40 @@ func _ready() -> void:
 	Siege.launch(self, Vector3.ZERO, Vector3.RIGHT)
 	Siege.wreck(self, &"ram", Color.WHITE, Vector3.ZERO, 0.0)
 	_expect(get_child_count() == before_count, "headless combat effects allocate no scene nodes")
+	# Reuse the fog broad-phase index, never the visibility result.
+	var fog := FogController.new()
+	var positions := PackedVector3Array([Vector3(12, 0, 12)])
+	var ranges := PackedFloat32Array([8.0])
+	for i: int in range(8):
+		positions.append(Vector3(200 + i * 30, 0, 200))
+		ranges.append(18.0)
+	var point := Vector3(21, 0, 12)
+	var coverage: Dictionary = fog._coverage_for_snapshot(positions, ranges)
+	var rebuilds: int = fog._coverage_rebuilds
+	_expect(not FogController._within_vision(point, positions, ranges, coverage), "target outside initial exact vision")
+	positions[0].x += 2.0
+	coverage = fog._coverage_for_snapshot(positions, ranges)
+	_expect(fog._coverage_rebuilds == rebuilds, "same cell rectangle retains coverage")
+	_expect(FogController._within_vision(point, positions, ranges, coverage), "movement inside cached rectangle changes exact vision")
+	positions[0] = Vector3(50, 0, 12)
+	coverage = fog._coverage_for_snapshot(positions, ranges)
+	_expect(fog._coverage_rebuilds == rebuilds + 1 and not FogController._within_vision(point, positions, ranges, coverage), "crossing cell coverage invalidates index")
+	ranges[0] = 80.0
+	coverage = fog._coverage_for_snapshot(positions, ranges)
+	_expect(FogController._within_vision(point, positions, ranges, coverage), "large-range source retains fallback")
+	for x: int in range(-30, 260, 5):
+		var target := Vector3(x, 7, 12)
+		var expected_visible: bool = false
+		for i: int in range(positions.size()):
+			if positions[i].distance_to(target) <= ranges[i]:
+				expected_visible = true
+				break
+		_expect(FogController._within_vision(target, positions, ranges, coverage) == expected_visible, "cached fog equals exact 3D scan")
+	positions.resize(1)
+	ranges.resize(1)
+	coverage = fog._coverage_for_snapshot(positions, ranges)
+	_expect(coverage.is_empty() and FogController._within_vision(point, positions, ranges, coverage), "small group returns to full scan")
+	fog.free()
 	SettingsState.apply_dict(saved, false)
 	for failure: String in failures:
 		push_error(failure)
