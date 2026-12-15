@@ -3882,7 +3882,14 @@ func _record_corpse() -> void:
 	)
 
 
+# Standalone benchmark arenas own their transient effects so each
+# run can dispose of them without touching the UI or the next run.
+var presentation_parent_override: Node = null
+
+
 func _effect_parent() -> Node:
+	if is_instance_valid(presentation_parent_override) and presentation_parent_override.is_inside_tree():
+		return presentation_parent_override
 	if get_tree().current_scene != null:
 		return get_tree().current_scene
 	var parent_node: Node = get_parent()
