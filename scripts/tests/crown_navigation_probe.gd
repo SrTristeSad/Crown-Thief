@@ -99,6 +99,7 @@ func _ready() -> void:
 	_test_crowd_recovery(soldier)
 	_test_crowd_rejoin_progress(soldier)
 	_test_passage_following(soldier)
+	_test_passage_rejoin(soldier)
 	for failure: String in failures:
 		push_error(failure)
 	print("[Crown Navigation] ", "PASS" if failures.is_empty() else "FAIL")
@@ -289,3 +290,65 @@ func _test_passage_following(soldier: Unit) -> void:
 	NavSystem.release_area(1101)
 	leader.free()
 	soldier.stop()
+
+
+func _test_passage_rejoin(soldier: Unit) -> void:
+	NavSystem.build_grid(25, 18)
+	NavSystem.reserve_area(1201, Vector3(-5, 0, -2), 10.0, 0.1)
+	NavSystem.reserve_area(1202, Vector3(-5, 0, 2), 10.0, 0.1)
+	var start := Vector3(-4, 0, 0)
+	var exit_point := Vector3(2, 0, 0)
+	var slot := Vector3(10, 0, 5)
+	soldier.global_position = start
+	soldier.move_to(slot)
+	soldier.set_formation_march_limit(2.0)
+	# Controlled, valid corridor route with a redundant corner after exit.
+	# Test the actual unit steering method using explicit positions,
+	# not a claim that a physical army has crossed a fortress in CI.
+	soldier._custom_path = [Vector3.ZERO, Vector3(5, 0, 0), slot]
+	soldier._custom_path_index = 0
+	_expect(soldier._remaining_route_clear(), "formation rejoin fixture route is valid")
+	NavSystem.reset_path_metrics()
+	soldier._step_along_path()
+	_expect(soldier._passage_axis == Vector3.RIGHT and NavSystem.path_metrics().passage_exits == 0, "march records corridor axis")
+	soldier._custom_path[0] = Vector3(-4, 0, 1)
+	soldier._refresh_passage_route()
+	_expect(soldier._passage_axis == Vector3.RIGHT and NavSystem.path_metrics().passage_exits == 0, "turning inside corridor is not mistaken for exit")
+	soldier._custom_path[0] = Vector3.ZERO
+	soldier.global_position = exit_point
+	soldier._custom_path_index = 1
+	_expect(NavSystem.has_line_of_sight(exit_point, slot), "assigned formation slot is directly reachable after exit")
+	soldier._step_along_path()
+	var rejoined: Dictionary = NavSystem.path_metrics()
+	_expect(soldier._custom_path_index == 2 and soldier._current_custom_waypoint() == slot and rejoined.passage_exits == 1 and rejoined.passage_shortcuts == 1 and rejoined.queries == 0, "exit skips obsolete corner without another path request")
+	_expect(soldier.state == Unit.STATE_MOVE and soldier.move_target == slot and soldier.global_position == exit_point and is_equal_approx(soldier._formation_march_limit, 2.0) and soldier._agent.avoidance_enabled, "formation slot, march speed and collisions remain unchanged")
+	soldier._refresh_passage_route()
+	_expect(NavSystem.path_metrics().passage_exits == 1, "exit counted once")
+	# A blocked direct shortcut must preserve the safe intermediate
+	# route, including for an attack-move order.
+	NavSystem.reserve_area(1203, Vector3(6, 0, 2), 2.0, 2.0)
+	soldier.global_position = start
+	soldier.attack_move_to(slot)
+	soldier._custom_path = [Vector3.ZERO, exit_point, Vector3(2, 0, 6), slot]
+	soldier._custom_path_index = 0
+	_expect(soldier._remaining_route_clear(), "obstructed shortcut fixture retains a valid route around wall")
+	NavSystem.reset_path_metrics()
+	soldier._refresh_passage_route()
+	soldier.global_position = exit_point
+	soldier._custom_path_index = 2
+	var retained: Array[Vector3] = soldier._custom_path.duplicate()
+	_expect(not NavSystem.has_line_of_sight(exit_point, slot), "new wall blocks direct route to slot")
+	soldier._refresh_passage_route()
+	_expect(soldier._custom_path == retained and soldier._custom_path_index == 2 and soldier.state == Unit.STATE_ATTACK_MOVE and soldier.move_target == slot, "blocked shortcut preserves attack-move and safe waypoints")
+	_expect(NavSystem.path_metrics().passage_exits == 1 and NavSystem.path_metrics().passage_shortcuts == 0 and NavSystem.path_metrics().queries == 0, "blocked exit never requests speculative path")
+	soldier.global_position = start
+	soldier.move_to(slot)
+	soldier._custom_path = [Vector3.ZERO, exit_point, Vector3(2, 0, 6), slot]
+	soldier._custom_path_index = 0
+	soldier._refresh_passage_route()
+	_expect(soldier._passage_axis != Vector3.ZERO, "new march recognizes passage again")
+	soldier.stop()
+	_expect(soldier._passage_axis == Vector3.ZERO and soldier._custom_path.is_empty(), "stop clears passage state")
+	NavSystem.release_area(1203)
+	NavSystem.release_area(1202)
+	NavSystem.release_area(1201)
