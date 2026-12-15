@@ -103,7 +103,69 @@ func _ready() -> void:
 	_expect(Siege._shared_material(Color.BLUE, 1.0) != blue_stripe.material_override, "different roughness retains distinct resource")
 	blue.free()
 	red.free()
+	_test_siege_approaches(cat_id, ram_id)
 	for failure: String in failures:
 		push_error(failure)
 	print("[Crown Siege] ", "PASS" if failures.is_empty() else "FAIL")
 	get_tree().quit(0 if failures.is_empty() else 1)
+
+
+func _test_siege_approaches(cat_id: StringName, ram_id: StringName) -> void:
+	NavSystem.build_grid(65, 50)
+	var center := Vector3(30, 0, 20)
+	var structure: Building = _building(&"wall", GameState.TEAM_HORDE, center)
+	var ram_a: Unit = _unit(ram_id, GameState.TEAM_KINGDOM, center + Vector3(-8, 0, 0))
+	var ram_b: Unit = _unit(ram_id, GameState.TEAM_KINGDOM, center + Vector3(-9, 0, 0.1))
+	var cat: Unit = _unit(cat_id, GameState.TEAM_KINGDOM, center + Vector3(-28, 0, 0))
+	var ram_reach: float = float(ram_a.data["attack_range"]) + ram_a._building_edge_radius(structure)
+	var cat_reach: float = float(cat.data["attack_range"]) + cat._building_edge_radius(structure)
+	ram_a.global_position = center + Vector3(-(ram_reach + 2.5), 0, 0)
+	ram_b.global_position = center + Vector3(-(ram_reach + 3.5), 0, 0.1)
+	var ram_origin: Vector3 = ram_a.global_position
+	var structure_hp: int = structure.hp
+	CombatIndex.reset_metrics()
+	NavSystem.reset_path_metrics()
+	ram_a.attack_target(structure)
+	ram_a._attack_tick(0.0)
+	var first_point: Vector3 = ram_a._siege_approach_point
+	_expect(first_point.is_finite() and first_point.distance_to(center) < ram_reach and NavSystem.has_line_of_sight(ram_origin, first_point), "ram finds a reachable point outside wall within existing range")
+	ram_b.attack_target(structure)
+	ram_b._attack_tick(0.0)
+	var second_point: Vector3 = ram_b._siege_approach_point
+	var separation: float = ram_a._agent.radius + ram_b._agent.radius + Unit.SIEGE_APPROACH_CLEARANCE
+	_expect(second_point.is_finite() and second_point.distance_to(first_point) >= separation - 0.001, "second ram avoids first approach reservation")
+	_expect(ram_a.target == structure and ram_a.move_target == center and ram_a.global_position == ram_origin and ram_a._agent.avoidance_enabled and structure.hp == structure_hp, "approach does not teleport, deal damage or alter target")
+	_expect(CombatIndex.metrics().ram_approach_planned == 2 and NavSystem.path_metrics().queries == 0, "clear ram approaches require no full path request")
+	cat.attack_target(structure)
+	cat.global_position = center + Vector3(-(cat_reach + Unit.SIEGE_APPROACH_EXTRA_DISTANCE + 2.0), 0, 0)
+	cat._attack_tick(0.0)
+	_expect(not cat._siege_approach_point.is_finite() and CombatIndex.metrics().catapult_approach_planned == 0, "distant catapult uses ordinary navigation")
+	cat.global_position = center + Vector3(-(cat_reach + 3.0), 0, 0)
+	NavSystem.reset_path_metrics()
+	cat._attack_tick(0.0)
+	var firing_point: Vector3 = cat._siege_approach_point
+	_expect(firing_point.is_finite() and firing_point.distance_to(center) < cat_reach and firing_point.distance_to(center) > ram_reach + 5.0, "catapult uses its longer firing radius")
+	_expect(CombatIndex.metrics().catapult_approach_planned == 1 and NavSystem.path_metrics().queries == 0, "local artillery approach uses direct navigation")
+	var in_range: Vector3 = center + Vector3(-(cat_reach - 1.0), 0, 0)
+	cat.global_position = in_range
+	cat.attack_cooldown_left = 1.0
+	var checks: int = CombatIndex.metrics().siege_approach_checks
+	cat._attack_tick(0.0)
+	_expect(cat.global_position == in_range and cat.target == structure and CombatIndex.metrics().siege_approach_checks == checks, "catapult already in range holds position")
+	# Close off the whole near perimeter. A clear direct point must
+	# never be manufactured inside the blocked area.
+	NavSystem.reserve_area(18003, center, (ram_reach + 1.0) * 2.0, (ram_reach + 1.0) * 2.0)
+	_expect(not ram_a._remaining_route_clear() and not ram_a._choose_siege_approach(structure, ram_reach).is_finite(), "blocked ram perimeter rejects direct shortcuts")
+	ram_a._plan_attack_path(ram_reach)
+	_expect(not ram_a._siege_approach_point.is_finite() and ram_a.target == structure and ram_a.state == Unit.STATE_ATTACK and NavSystem.path_metrics().queries > 0, "unavailable ram approach uses existing attack planner")
+	NavSystem.release_area(18003)
+	ram_a._plan_attack_path(ram_reach)
+	_expect(ram_a._siege_approach_point.is_finite(), "ram can select approach after obstacle removal")
+	ram_a.stop()
+	_expect(not ram_a._siege_approach_point.is_finite() and ram_a._siege_attempt_target_id == 0 and ram_a._siege_approach_target_id == 0, "stop clears siege approach state")
+	var enemy: Unit = _unit(&"pit_reaver", GameState.TEAM_HORDE, center + Vector3(0, 0, 4))
+	cat.attack_target(enemy)
+	_expect(not cat._uses_siege_approach() and not cat._siege_approach_point.is_finite() and not ram_a.can_attack_target(enemy), "catapult unit attacks and ram restrictions unchanged")
+	structure.hp = 0
+	ram_b._attack_tick(0.0)
+	_expect(ram_b.target == null and ram_b.state == Unit.STATE_IDLE and not ram_b._siege_approach_point.is_finite(), "destroyed structure releases approach")
