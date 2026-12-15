@@ -15,7 +15,7 @@ compatibility/default_parent_skeleton_in_mesh_instance_3d=true
 [application]
 
 config/name="Crown Thief"
-config/version="0.1.61"
+config/version="0.1.62"
 config/description="A tactical RTS set on the Continent of Calenmark."
 run/main_scene="res://scenes/main_menu.tscn"
 config/features=PackedStringArray("4.6", "Forward Plus")
