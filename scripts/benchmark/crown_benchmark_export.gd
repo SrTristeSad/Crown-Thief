@@ -182,10 +182,20 @@ static func format_suite(runs: Array[Dictionary], status: String) -> String:
 		lines.append("%s | %s | FPS %s | P95 %s ms | mean alive %s | mean fighting %s" % [
 			profile, String(report.get("status", "")), _suite_value(stats.get("fps")), _suite_value(stats.get("p95_ms")),
 			_suite_value(average.get("alive")), _suite_value(average.get("fighting"))])
+		var diagnosis: Dictionary = report.get("diagnosis", {})
+		for hint: Dictionary in diagnosis.get("hints", []):
+			lines.append("  " + String(hint["detail"]))
 		if reference.is_empty() and eligible(report):
 			reference = report
 		elif not reference.is_empty():
 			lines.append(format_comparison(reference, report))
+			var comparison: Dictionary = compare(reference, report)
+			if comparison.get("ok", false):
+				var ref_fps: float = float(reference["metrics"]["fps"])
+				var current_fps: float = float(stats["fps"])
+				var difference: float = absf(current_fps / ref_fps - 1.0)
+				if difference >= 0.15:
+					lines.append("Profile sensitivity: FPS differs by at least 15%; graphics workload is worth investigating, but this is not proof of GPU limitation.")
 	lines.append("Fixed order: Performance, Balanced, Quality. Each run rebuilds the arena and warms up for 3 seconds. Shared engine/resource caches and thermal state may differ across runs.")
 	if not runs.is_empty():
 		var first: Dictionary = runs.front()
