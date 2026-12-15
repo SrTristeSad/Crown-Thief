@@ -41,7 +41,7 @@ jobs:
       - name: Install Blender for upstream models
         run: |
           sudo apt-get update -qq
-          sudo apt-get install -y -qq blender
+          sudo apt-get install -y -qq blender xvfb xauth libgl1-mesa-dri
           mkdir -p ~/.config/godot
           printf '[gd_resource type="EditorSettings" format=3]\n[resource]\nfilesystem/import/blender/blender_path = "/usr/bin/blender"\n' > ~/.config/godot/editor_settings-4.6.tres
       - name: Import and compile
@@ -70,7 +70,7 @@ jobs:
       - name: Test biome lighting, decorative terrain and liquid footprints
         run: |
           set -euo pipefail
-          timeout 180 /tmp/godot/godot --headless --path . --scene res://scenes/tests/crown_landscape_probe.tscn 2>&1 | tee /tmp/crown-landscape.log
+          LIBGL_ALWAYS_SOFTWARE=1 timeout 180 xvfb-run -a /tmp/godot/godot --rendering-method gl_compatibility --path . --scene res://scenes/tests/crown_landscape_probe.tscn 2>&1 | tee /tmp/crown-landscape.log
           grep -F '[Crown Landscape] PASS' /tmp/crown-landscape.log
           if grep -E 'SCRIPT ERROR:|Parse Error:|Shader compilation failed|Failed to load script' /tmp/crown-landscape.log; then exit 1; fi
       - name: Test productive building props, clearances and construction visibility
