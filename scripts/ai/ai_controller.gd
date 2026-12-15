@@ -43,6 +43,10 @@ var _active_breach: Building = null
 var _breach_units: Array[Unit] = []
 var _breach_site: Dictionary = {}
 var _crossing_pending: Array[Dictionary] = []
+var _crossing_assembled: Array[Dictionary] = []
+var _crossing_reform: bool = false
+var _crossing_deploying: bool = false
+var _crossing_deadline: float = 0.0
 var _crossing_objective: Building = null
 var _crossing_in_progress: bool = false
 var _crossing_entrance: Vector3 = Vector3.ZERO
@@ -51,6 +55,9 @@ var _crossing_next_at: float = 0.0
 
 const CROSSING_BATCH_SIZE := 3
 const CROSSING_INTERVAL := 1.0
+const CROSSING_TOTAL_LIMIT := 90.0
+const INTERIOR_WING_OFFSET := 4.5
+const INTERIOR_SPACING := 4.0
 
 const BASE_GOLD_HANDICAP_PER_SEC := 5.0
 const DIFFICULTY_EASY := &"easy"
@@ -1467,6 +1474,9 @@ func _manage_wave_combat(enemy_keep: Building) -> void:
 
 
 func _in_formation(unit: Unit) -> bool:
+	for entry: Dictionary in _crossing_assembled:
+		if is_instance_valid(entry.get("unit")) and entry["unit"] == unit:
+			return true
 	for entry: Dictionary in _crossing_pending:
 		if is_instance_valid(entry.get("unit")) and entry["unit"] == unit:
 			return true
@@ -1511,13 +1521,32 @@ func _start_formation_phase(phase: int) -> void:
 func _release_formation(objective: Building) -> void:
 	var former: Array[Dictionary] = _formation_orders.duplicate()
 	if _crossing_in_progress:
-		var completed: bool = not former.is_empty() and _crossing_passable()
+		var completed: bool = not former.is_empty() and _crossing_passable() and GameState.match_time < _crossing_deadline and is_instance_valid(_crossing_objective) and not _crossing_objective.dead
 		for entry: Dictionary in former:
 			var node: Variant = entry.get("unit")
 			if is_instance_valid(node) and node is Unit and not node.dead:
-				if node.global_position.distance_to(entry["approach"]) > CrownFormationPlanner.ARRIVAL_RADIUS:
+				if node.global_position.distance_to(entry["approach"]) > CrownFormationPlanner.ARRIVAL_RADIUS or (node.state == Unit.STATE_ATTACK and is_instance_valid(node.target)):
 					completed = false
-		if completed and not _crossing_pending.is_empty():
+		if completed and _crossing_reform:
+			if not _crossing_deploying:
+				if _begin_interior_deployment():
+					return
+				# Interior has become obstructed. Do not hold units indefinitely.
+				_clear_crossing(objective)
+			else:
+				for entry: Dictionary in former:
+					var node: Variant = entry.get("unit")
+					if is_instance_valid(node) and node is Unit and not node.dead and not _is_guard(node) and not _is_retreating(node):
+						node.stop()
+						_crossing_assembled.append(entry)
+				_clear_formation()
+				_crossing_deploying = false
+				if _crossing_pending.is_empty():
+					_clear_crossing(objective)
+				else:
+					_crossing_next_at = GameState.match_time + CROSSING_INTERVAL
+				return
+		elif completed and not _crossing_pending.is_empty():
 			_crossing_next_at = GameState.match_time + CROSSING_INTERVAL
 		else:
 			_clear_crossing(objective)
@@ -1561,7 +1590,7 @@ func _tick_formation(enemy_keep: Building) -> void:
 		elif is_instance_valid(node) and node is Unit:
 			node.set_formation_march_limit(0.0)
 	_formation_orders = active
-	if active.is_empty() or (active.size() < 2 and not _crossing_in_progress) or (_crossing_in_progress and not _crossing_passable()):
+	if active.is_empty() or (active.size() < 2 and not _crossing_in_progress) or (_crossing_in_progress and (not _crossing_passable() or GameState.match_time >= _crossing_deadline)):
 		_release_formation(_formation_objective)
 		return
 	var key: String = "rally" if _formation_phase == CrownFormationPlanner.PHASE_RALLY else "approach"
@@ -1723,7 +1752,12 @@ func _crossing_passable() -> bool:
 
 func _clear_crossing(objective: Building) -> void:
 	var waiting: Array[Dictionary] = _crossing_pending.duplicate()
+	waiting.append_array(_crossing_assembled)
 	_crossing_pending.clear()
+	_crossing_assembled.clear()
+	_crossing_reform = false
+	_crossing_deploying = false
+	_crossing_deadline = 0.0
 	_crossing_in_progress = false
 	_crossing_objective = null
 	_crossing_next_at = 0.0
@@ -1749,8 +1783,10 @@ func _queue_breach_crossing(site: Dictionary, previous: Building, enemy_keep: Bu
 	var radius: float = site["radius"]
 	_crossing_entrance = CrownFormationPlanner.point_at(centre, forward, Vector2(0, -radius - 2.0))
 	_crossing_exit = CrownFormationPlanner.point_at(centre, forward, Vector2(0, radius + 2.0))
+	_crossing_reform = _assign_interior_positions(planned, forward)
 	_crossing_pending = planned
 	_crossing_in_progress = true
+	_crossing_deadline = GameState.match_time + CROSSING_TOTAL_LIMIT
 	_crossing_objective = objective
 	_crossing_next_at = GameState.match_time
 	# Hold waiting soldiers so the ordinary attack wave cannot rush the gap.
@@ -1770,9 +1806,15 @@ func _tick_crossing(enemy_keep: Building) -> void:
 	if not is_instance_valid(_crossing_objective) or _crossing_objective.dead:
 		_clear_crossing(enemy_keep)
 		return
-	if not _crossing_passable():
+	if not _crossing_passable() or GameState.match_time >= _crossing_deadline:
 		_clear_crossing(_crossing_objective)
 		return
+	# If the assembled line comes under attack, abandon staging and fight.
+	for entry: Dictionary in _crossing_assembled:
+		var node: Variant = entry.get("unit")
+		if is_instance_valid(node) and node is Unit and not node.dead and node.state == Unit.STATE_ATTACK and is_instance_valid(node.target):
+			_clear_crossing(_crossing_objective)
+			return
 	if GameState.match_time < _crossing_next_at:
 		return
 	if _crossing_pending.is_empty():
@@ -1799,9 +1841,61 @@ func _tick_crossing(enemy_keep: Building) -> void:
 	if batch.is_empty():
 		_crossing_next_at = GameState.match_time + CROSSING_INTERVAL
 		return
+	_crossing_deploying = false
 	_formation_orders = batch
 	_formation_objective = _crossing_objective
 	_start_formation_phase(CrownFormationPlanner.PHASE_APPROACH)
+
+
+func _assign_interior_positions(planned: Array[Dictionary], forward: Vector3) -> bool:
+	# Keep the gate centre empty. Each role occupies its own line and every
+	# participant receives a unique destination across all crossing batches.
+	var counts: Dictionary = {&"front": 0, &"ranged": 0, &"flank": 0}
+	for entry: Dictionary in planned:
+		var kind: StringName = entry["role"]
+		if not counts.has(kind):
+			return false
+		counts[kind] += 1
+	var indices: Dictionary = {&"front": 0, &"ranged": 0, &"flank": 0}
+	var occupied: Array[Vector3] = []
+	var wing_edge: float = INTERIOR_WING_OFFSET + INTERIOR_SPACING * float(maxi(0, ceili(float(maxi(counts[&"front"], counts[&"ranged"])) / 2.0) - 1))
+	for entry: Dictionary in planned:
+		var kind: StringName = entry["role"]
+		var index: int = indices[kind]
+		indices[kind] = index + 1
+		var side: float = -1.0 if index % 2 == 0 else 1.0
+		var width: float = INTERIOR_WING_OFFSET + float(floori(float(index) / 2.0)) * INTERIOR_SPACING
+		var depth: float = 9.0 if kind == &"front" else 4.0
+		if kind == &"flank":
+			width = wing_edge + INTERIOR_SPACING + float(floori(float(index) / 2.0)) * INTERIOR_SPACING
+			depth = 7.0
+		var point: Vector3 = CrownFormationPlanner.point_at(_crossing_exit, forward, Vector2(side * width, depth))
+		var approach: Vector3 = entry["approach"]
+		if not NavSystem.area_inside_grid(point, Vector2(2, 2)) or not NavSystem.has_line_of_sight(approach, point) or NavSystem.find_path(approach, point).is_empty():
+			return false
+		for other: Vector3 in occupied:
+			if point.distance_squared_to(other) < 9.0:
+				return false
+		occupied.append(point)
+	for i: int in range(planned.size()):
+		planned[i]["interior"] = occupied[i]
+	return true
+
+
+func _begin_interior_deployment() -> bool:
+	# Validate every destination again before moving any unit.
+	for entry: Dictionary in _formation_orders:
+		var unit: Unit = entry["unit"]
+		if not entry.has("interior"):
+			return false
+		var point: Vector3 = entry["interior"]
+		if not NavSystem.has_line_of_sight(unit.global_position, point) or NavSystem.find_path(unit.global_position, point).is_empty():
+			return false
+	for entry: Dictionary in _formation_orders:
+		entry["approach"] = entry["interior"]
+	_crossing_deploying = true
+	_start_formation_phase(CrownFormationPlanner.PHASE_APPROACH)
+	return true
 
 
 func _difficulty_id() -> StringName:
