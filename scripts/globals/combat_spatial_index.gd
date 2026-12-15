@@ -140,10 +140,10 @@ func candidates(group: StringName, at: Vector3, radius: float, ordered: bool = t
 	# For nearest searches the caller uses an explicit scene-order tie
 	# break instead of sorting every candidate.
 	if ordered and result.size() > 1:
-		result.sort_custom(func(a: Node, b: Node) -> bool: return a.is_greater_than(b))
+		result.sort_custom(func(a: Node, b: Node) -> bool: return b.is_greater_than(a))
 	_candidates += result.size()
 	return result
 
 
 static func earlier(candidate: Node, current: Node) -> bool:
-	return is_instance_valid(candidate) and is_instance_valid(current) and candidate != current and candidate.is_greater_than(current)
+	return is_instance_valid(candidate) and is_instance_valid(current) and candidate != current and current.is_greater_than(candidate)
