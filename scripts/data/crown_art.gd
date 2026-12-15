@@ -17,6 +17,8 @@ const BUILDINGS := {
 	&"tower": "tower_A",
 }
 static var _scenes: Dictionary = {}
+const CLIP_CACHE_LIMIT := 128
+static var _clip_tables: Dictionary = {}
 
 
 static func building_path(faction_id: StringName, role: StringName) -> String:
@@ -163,11 +165,40 @@ static func find_player(node: Node) -> AnimationPlayer:
 	return null
 
 
+# The mapping depends only on the ordered clip names and naming policy.
+# Share immutable metadata, never AnimationPlayer or Skeleton3D state.
+static func resolve_unit_clips(player: AnimationPlayer, crown_model: bool = true) -> Dictionary:
+	if player == null:
+		return {}
+	var names: PackedStringArray = player.get_animation_list()
+	var key: Array = [crown_model, names]
+	if _clip_tables.has(key):
+		return _clip_tables[key]
+	var resolved: Dictionary = {}
+	for logical: String in ["idle", "walk", "attack", "work", "death"]:
+		var clip: StringName = _resolve_clip_from_names(names, logical, crown_model)
+		if clip != &"":
+			resolved[logical] = clip
+	resolved.make_read_only()
+	if _clip_tables.size() < CLIP_CACHE_LIMIT:
+		_clip_tables[key] = resolved
+	return resolved
+
+
 static func resolve_unit_clip(player: AnimationPlayer, logical: String) -> StringName:
+	return resolve_unit_clips(player).get(logical, &"")
+
+
+static func _resolve_clip_from_names(names: PackedStringArray, logical: String, crown_model: bool) -> StringName:
+	if not crown_model:
+		# Preserve legacy Blender suffix matching and list order.
+		for clip: String in names:
+			var lower: String = clip.to_lower()
+			if lower == logical or lower.ends_with("|" + logical) or lower.ends_with("_" + logical):
+				return StringName(clip)
+		return &""
 	# KayKit FREE has movement and interaction clips, not weapon attacks.
 	# Never substitute an unrelated action for a sword swing or bow shot.
-	if player == null:
-		return &""
 	var aliases: Dictionary = {
 		"idle": ["idle_a", "idle", "idle_b"],
 		"walk": ["walking_a", "walk", "walking"],
@@ -175,12 +206,11 @@ static func resolve_unit_clip(player: AnimationPlayer, logical: String) -> Strin
 		"death": ["death_a", "death"],
 	}
 	for candidate: String in aliases.get(logical, []):
-		for clip: String in player.get_animation_list():
+		for clip: String in names:
 			var name_lower: String = clip.to_lower().get_file().get_slice("|", clip.count("|"))
 			if name_lower == candidate:
 				return StringName(clip)
 	return &""
-
 
 static func _normalized_bone_name(value: String) -> String:
 	return value.to_lower().replace(".", "").replace("_", "").replace("-", "").replace(" ", "")
@@ -234,10 +264,11 @@ static func unit_model(unit_id: StringName, mounted: bool = false) -> Node3D:
 	wrapper.add_child(model)
 	var skeleton: Skeleton3D = find_skeleton(model)
 	var player: AnimationPlayer = find_player(model)
-	if skeleton == null or resolve_unit_clip(player, "idle") == &"" or resolve_unit_clip(player, "walk") == &"":
+	var clips: Dictionary = resolve_unit_clips(player)
+	if skeleton == null or not clips.has("idle") or not clips.has("walk"):
 		wrapper.free()
 		return null
-	if bool(profile.get("work", false)) and resolve_unit_clip(player, "work") == &"":
+	if bool(profile.get("work", false)) and not clips.has("work"):
 		wrapper.free()
 		return null
 	if not fit_unit(wrapper, float(profile["height"])):
