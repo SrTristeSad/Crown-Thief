@@ -348,6 +348,7 @@ static func _spawn_objects(parent: Node3D, map: Dictionary, ctx: Dictionary, gam
 				_spawn_objective(parent, obj, MapObjectiveScript)
 	_batch_bone_piles(parent)
 	_batch_bush_lobes(parent)
+	_batch_grass(parent)
 
 
 static func _spawn_objective(parent: Node3D, obj: Dictionary, MapObjectiveScript: GDScript) -> void:
@@ -769,6 +770,7 @@ static func _spawn_bush(parent: Node3D, obj: Dictionary, climate: String = "fore
 		var tuft: Node3D = CrownArtScript.nature_model(&"grass", climate, pos, s)
 		if tuft != null:
 			tuft.position += Vector3(0.62 * s, 0.01, 0.32 * s)
+			tuft.set_meta("static_grass", true)
 			body.add_child(tuft)
 
 
@@ -1141,4 +1143,63 @@ static func _batch_bush_lobes(parent: Node3D) -> void:
 			var local: Transform3D = batch.global_transform.affine_inverse() * part.global_transform
 			local.basis = local.basis * Basis.from_scale(Vector3(sphere.radius / radius, sphere.height / height, sphere.radius / radius))
 			multimesh.set_instance_transform(i, local)
+			part.free()
+
+
+# Imported grass is eligible only when its actual mesh and material
+# resources match. Never batch animated, skinned or overridden surfaces.
+static func _batch_grass(parent: Node3D) -> void:
+	var buckets: Dictionary = {}
+	for bush: Node in parent.get_children():
+		if not bush is Node3D or not bush.is_in_group(CrownNatureVisualBudget.GROUP):
+			continue
+		for tuft: Node in bush.get_children():
+			if not tuft.has_meta("static_grass") or not tuft is Node3D:
+				continue
+			for part: Node in _all_descendants(tuft):
+				if not part is MeshInstance3D or not part.is_visible_in_tree():
+					continue
+				var mesh_node := part as MeshInstance3D
+				if mesh_node.mesh == null or mesh_node.skin != null or mesh_node.get_blend_shape_count() > 0 or mesh_node.material_overlay != null:
+					continue
+				if mesh_node.get_child_count() > 0 or mesh_node.transparency != 0.0:
+					continue
+				var compatible: bool = true
+				for surface: int in range(mesh_node.mesh.get_surface_count()):
+					if mesh_node.get_surface_override_material(surface) != null:
+						compatible = false
+					var material: Material = mesh_node.material_override if mesh_node.material_override != null else mesh_node.mesh.surface_get_material(surface)
+					if not material is StandardMaterial3D or material.transparency != BaseMaterial3D.TRANSPARENCY_DISABLED:
+						compatible = false
+				if not compatible:
+					continue
+				var point: Vector3 = parent.to_local(mesh_node.global_position)
+				var cell := Vector2i(floori(point.x / 24.0), floori(point.z / 24.0))
+				var key: Array = [cell, mesh_node.mesh.get_instance_id(), mesh_node.material_override.get_instance_id() if mesh_node.material_override != null else 0, mesh_node.cast_shadow, mesh_node.layers, mesh_node.gi_mode]
+				if not buckets.has(key):
+					buckets[key] = []
+				buckets[key].append(mesh_node)
+	for key: Array in buckets:
+		var parts: Array = buckets[key]
+		if parts.size() < 3:
+			continue
+		var first: MeshInstance3D = parts[0]
+		var cell: Vector2i = key[0]
+		var batch := MultiMeshInstance3D.new()
+		batch.name = "GrassBatch"
+		batch.position = Vector3(float(cell.x) * 24.0 + 12.0, 0.0, float(cell.y) * 24.0 + 12.0)
+		var multi := MultiMesh.new()
+		multi.transform_format = MultiMesh.TRANSFORM_3D
+		multi.mesh = first.mesh
+		multi.instance_count = parts.size()
+		batch.multimesh = multi
+		batch.material_override = first.material_override
+		batch.cast_shadow = first.cast_shadow
+		batch.layers = first.layers
+		batch.gi_mode = first.gi_mode
+		parent.add_child(batch)
+		batch.add_to_group(CrownNatureVisualBudget.GROUP)
+		for i: int in range(parts.size()):
+			var part: MeshInstance3D = parts[i]
+			multi.set_instance_transform(i, batch.global_transform.affine_inverse() * part.global_transform)
 			part.free()
