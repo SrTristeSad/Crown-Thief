@@ -5,6 +5,7 @@ extends Node
 const CELL_SIZE := 8.0
 const MAX_QUERY_CELLS := 144
 const SMALL_GROUP := 8
+const MAX_EMPTY_QUERIES := 128
 const MAX_COORD := 1000000.0
 
 # group -> {"cells": {Vector2i: {instance_id: Node3D}}, "count": int}
@@ -16,6 +17,8 @@ var _candidates: int = 0
 var _full_scan: int = 0
 var _fallbacks: int = 0
 var _cell_changes: int = 0
+var _empty_cache_hits: int = 0
+var _cell_probes: int = 0
 var _epoch: int = 0
 
 
@@ -35,12 +38,15 @@ func reset_metrics() -> void:
 	_full_scan = 0
 	_fallbacks = 0
 	_cell_changes = 0
+	_empty_cache_hits = 0
+	_cell_probes = 0
 	_epoch += 1
 
 
 func metrics() -> Dictionary:
 	return {"queries": _queries, "candidates": _candidates, "full_scan": _full_scan,
-		"fallbacks": _fallbacks, "cell_changes": _cell_changes, "epoch": _epoch}
+		"fallbacks": _fallbacks, "cell_changes": _cell_changes, "empty_cache_hits": _empty_cache_hits,
+		"cell_probes": _cell_probes, "epoch": _epoch}
 
 
 func tracked_count() -> int:
@@ -63,10 +69,13 @@ func sync_actor(actor: Node3D, group: StringName) -> void:
 		_remove(id, prior)
 	_cell_changes += 1
 	if not _groups.has(group):
-		_groups[group] = {"cells": {}, "count": 0}
+		_groups[group] = {"cells": {}, "count": 0, "empty_queries": {}}
 	var record: Dictionary = _groups[group]
 	var cells: Dictionary = record["cells"]
 	if not cells.has(cell):
+		# Only a newly occupied cell can invalidate a cached empty rectangle.
+		var empty_queries: Dictionary = record["empty_queries"]
+		empty_queries.clear()
 		cells[cell] = {}
 	var bucket: Dictionary = cells[cell]
 	bucket[id] = actor
@@ -126,9 +135,17 @@ func candidates(group: StringName, at: Vector3, radius: float, ordered: bool = t
 	if width * height > MAX_QUERY_CELLS:
 		return _fallback(group)
 	var cells: Dictionary = record["cells"]
+	var empty_queries: Dictionary = record["empty_queries"]
+	var query_key := Vector4i(minimum.x, minimum.y, maximum.x, maximum.y)
+	# Cache only empty cell rectangles, never distances or target identities.
+	# Same-cell movement cannot make an empty rectangle nonempty.
+	if empty_queries.has(query_key):
+		_empty_cache_hits += 1
+		return result
 	for x: int in range(minimum.x, maximum.x + 1):
 		for z: int in range(minimum.y, maximum.y + 1):
 			var cell := Vector2i(x, z)
+			_cell_probes += 1
 			if not cells.has(cell):
 				continue
 			var bucket: Dictionary = cells[cell]
@@ -141,6 +158,8 @@ func candidates(group: StringName, at: Vector3, radius: float, ordered: bool = t
 	# break instead of sorting every candidate.
 	if ordered and result.size() > 1:
 		result.sort_custom(func(a: Node, b: Node) -> bool: return b.is_greater_than(a))
+	if result.is_empty() and empty_queries.size() < MAX_EMPTY_QUERIES:
+		empty_queries[query_key] = true
 	_candidates += result.size()
 	return result
 
