@@ -54,10 +54,14 @@ func _ready() -> void:
 
 
 func _resolve_map() -> Dictionary:
+	return resolve_map_for_snapshot(_pending_match_snapshot)
+
+
+static func resolve_map_for_snapshot(snapshot: Dictionary = {}) -> Dictionary:
 	var MapRegistryScript: GDScript = load("res://scripts/maps/map_registry.gd")
 	# 0) saved match snapshot carries its exact source map body
-	if not _pending_match_snapshot.is_empty():
-		var saved_map: Dictionary = _pending_match_snapshot.get("map", {}) as Dictionary
+	if not snapshot.is_empty():
+		var saved_map: Dictionary = snapshot.get("map", {}) as Dictionary
 		if not saved_map.is_empty():
 			return saved_map.duplicate(true)
 	# 1) explicit playtest dictionary in MapSession
