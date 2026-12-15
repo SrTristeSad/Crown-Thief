@@ -4,6 +4,7 @@ const Arena = preload("res://scripts/benchmark/crown_benchmark_arena.gd")
 const Metrics = preload("res://scripts/benchmark/crown_benchmark_metrics.gd")
 const Screen = preload("res://scripts/benchmark/crown_benchmark.gd")
 const Menu = preload("res://scripts/scenes/main_menu.gd")
+const ReportExport = preload("res://scripts/benchmark/crown_benchmark_export.gd")
 var failures: Array[String] = []
 
 
@@ -14,6 +15,7 @@ func _expect(condition: bool, message: String) -> void:
 
 func _ready() -> void:
 	await _test_scene_preload()
+	_test_report_export()
 	_test_starting_art_plan()
 	# Verify all workload sizes without allocating 400 models in CI.
 	for count: int in Plan.COUNTS:
@@ -162,6 +164,7 @@ func _ready() -> void:
 	screen._abort_button.pressed.emit()
 	_expect(screen._result["status"] == "ABORTED" and screen._result["metrics"]["frames"] == frames, "abort does not count a partial frame")
 	_expect(screen._result["headless"] and screen._result["metrics"]["fps"] == -1.0 and screen._output.text.contains("50 initial units"), "real user report, graphical performance unavailable")
+	_expect(not screen._export_button.disabled and screen._baseline_button.disabled, "aborted headless report export allowed but baseline forbidden")
 	_expect(screen._result["target_seconds"] == 120.0 and screen._output.text.contains("120s real measurement"), "report states selected duration")
 	_expect(screen._result["metrics"]["checkpoints"].size() >= 1 and screen._output.text.contains("TIMELINE") and screen._output.text.contains("FX pool:"), "report includes workload and pool checkpoints")
 	_expect(not GameState.match_active and not first.is_physics_processing(), "finished benchmark stops simulation")
@@ -381,3 +384,58 @@ func _test_sustained_reinforcements() -> void:
 		if not existing_corpses.has(corpse):
 			corpse.free()
 	_expect(GameState.players.is_empty(), "sustained arena cleans up players")
+
+
+func _test_report_export() -> void:
+	# Synthetic records only: never present fixture FPS as measured hardware.
+	var baseline: Dictionary = {
+		"version": "fixture", "mode": &"sustained", "initial": 200, "target_seconds": 60,
+		"status": "COMPLETE", "headless": false, "viewport": Vector2i(1280, 720),
+		"renderer": "fixture", "cpu": "fixture", "logical_cpus": 8, "gpu": "fixture",
+		"vsync": 0, "fps_limit": 0, "simulation_seconds": 60.0,
+		"settings": {"render_scale_percent": 100, "shadow_quality": 3, "antialiasing": 0, "adaptive_visuals": true},
+		"metrics": {"seconds": 60.0, "fps": 40.0, "p95_ms": 40.0, "p99_ms": 60.0, "worst_ms": 100.0,
+			"engine_average": {"alive": 190.0, "fighting": 150.0}, "checkpoints": [{"viewport": Vector2i(1280, 720)}]},
+	}
+	var current: Dictionary = baseline.duplicate(true)
+	current["settings"]["render_scale_percent"] = 75
+	current["metrics"]["fps"] = 50.0
+	current["metrics"]["p95_ms"] = 30.0
+	var comparison: Dictionary = ReportExport.compare(baseline, current)
+	_expect(comparison.get("ok", false) and comparison.get("changes", []).size() == 1, "compatible graphics comparison")
+	if comparison.get("ok", false):
+		_expect(is_equal_approx(float(comparison["rows"][0]["delta_percent"]), 25.0) and is_equal_approx(float(comparison["rows"][1]["delta_percent"]), -25.0), "FPS and frame time percent differences")
+	_expect(ReportExport.format_comparison(baseline, current).contains("render_scale_percent"), "comparison names changed settings")
+	var incompatible: Dictionary = current.duplicate(true)
+	incompatible["initial"] = 400
+	_expect(not ReportExport.compare(baseline, incompatible).get("ok", false), "different army sizes rejected")
+	incompatible = current.duplicate(true)
+	incompatible["fps_limit"] = 60
+	_expect(not ReportExport.compare(baseline, incompatible).get("ok", false), "different FPS caps rejected")
+	incompatible = current.duplicate(true)
+	incompatible["status"] = "ABORTED"
+	_expect(not ReportExport.eligible(incompatible), "aborted measurement cannot become baseline")
+	incompatible = current.duplicate(true)
+	incompatible["headless"] = true
+	_expect(not ReportExport.eligible(incompatible), "headless baseline rejected")
+	incompatible = current.duplicate(true)
+	incompatible["metrics"]["seconds"] = 59.0
+	_expect(not ReportExport.eligible(incompatible), "incomplete duration rejected")
+	# Isolated temporary directory; do not touch any real user baseline.
+	var directory: String = "user://benchmark_probe_" + str(Time.get_ticks_usec())
+	var path: String = directory.path_join("baseline.json")
+	_expect(ReportExport.save_baseline(baseline, path) == OK, "baseline persisted")
+	var loaded: Dictionary = ReportExport.load_baseline(path)
+	_expect(not loaded.is_empty() and loaded.get("viewport") == [1280, 720], "JSON preserves numeric viewport dimensions")
+	_expect(ReportExport.compare(loaded, current).get("ok", false), "persisted baseline compares to native measurement")
+	var exported: Dictionary = ReportExport.export_report(current, "Fixture report", directory)
+	var second: Dictionary = ReportExport.export_report(current, "Second fixture", directory)
+	_expect(exported.get("error") == OK and second.get("error") == OK and exported.get("json") != second.get("json"), "exports use unique files")
+	if exported.get("error") == OK:
+		var decoded: Variant = JSON.parse_string(FileAccess.get_file_as_string(exported["json"]))
+		_expect(decoded is Dictionary and decoded["schema"] == ReportExport.SCHEMA and decoded["report"]["metrics"]["checkpoints"][0]["viewport"] == [1280, 720], "export contains structured nested metrics")
+		_expect(FileAccess.get_file_as_string(exported["text"]) == "Fixture report", "text export matches report")
+	_expect(ReportExport.save_baseline(incompatible, path) == ERR_INVALID_DATA and not ReportExport.load_baseline(path).is_empty(), "invalid baseline does not overwrite valid one")
+	for filename: String in DirAccess.get_files_at(directory):
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(directory.path_join(filename)))
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(directory))
