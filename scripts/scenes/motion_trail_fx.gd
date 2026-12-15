@@ -9,18 +9,15 @@ const DURATION := 0.46
 const START_RADIUS := 0.18
 const END_SCALE := Vector3(1.85, 1.0, 1.85)
 
+static var _cached_mesh: CylinderMesh
+
 
 static func spawn(parent: Node, at: Vector3, color: Color) -> void:
 	if not Budget.can_spawn(parent, at, &"trail"):
 		return
 	var trail := MeshInstance3D.new()
 	trail.name = "MotionTrailFx"
-	var disc := CylinderMesh.new()
-	disc.top_radius = START_RADIUS
-	disc.bottom_radius = START_RADIUS
-	disc.height = 0.018
-	disc.radial_segments = 18
-	trail.mesh = disc
+	trail.mesh = _shared_disc()
 	var mat := StandardMaterial3D.new()
 	var trail_color: Color = color.lightened(0.25)
 	trail_color.a = 0.16
@@ -44,3 +41,14 @@ static func spawn(parent: Node, at: Vector3, color: Color) -> void:
 		if is_instance_valid(trail):
 			trail.queue_free()
 	)
+
+
+# Only the immutable mesh is shared; each fade owns its material.
+static func _shared_disc() -> CylinderMesh:
+	if _cached_mesh == null:
+		_cached_mesh = CylinderMesh.new()
+		_cached_mesh.top_radius = START_RADIUS
+		_cached_mesh.bottom_radius = START_RADIUS
+		_cached_mesh.height = 0.018
+		_cached_mesh.radial_segments = 18
+	return _cached_mesh
