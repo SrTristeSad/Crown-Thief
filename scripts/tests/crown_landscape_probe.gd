@@ -166,8 +166,57 @@ func _ready() -> void:
 	spark_a.free()
 	spark_b.free()
 	camera.free()
+	await _test_effect_recycling()
 	for failure: String in failures:
 		push_error(failure)
 	root.free()
 	print("[Crown Landscape] ", "PASS" if failures.is_empty() else "FAIL")
 	get_tree().quit(0 if failures.is_empty() else 1)
+
+
+func _test_effect_recycling() -> void:
+	var pool = preload("res://scripts/scenes/crown_fx_pool.gd")
+	var arrow = preload("res://scripts/scenes/arrow_projectile_fx.gd")
+	var siege = preload("res://scripts/core/crown_siege.gd")
+	var owner := Node3D.new()
+	add_child(owner)
+	# No camera is active: exercise the normal graphical spawn path.
+	arrow.spawn(owner, Vector3(-2, 1, 0), Vector3(2, 1, 0), Color.BLUE)
+	siege.launch(owner, Vector3(-2, 1, 1), Vector3(2, 1, 1))
+	_expect(owner.get_child_count() == 2, "two real projectile nodes created")
+	if owner.get_child_count() != 2:
+		owner.free()
+		return
+	var first_arrow := owner.get_child(0) as Node3D
+	var first_stone := owner.get_child(1) as Node3D
+	await get_tree().create_timer(1.0).timeout
+	_expect(is_instance_valid(first_arrow) and not first_arrow.visible and not first_arrow.is_in_group(&"crown_cosmetic_arrow"), "finished arrow retained outside active budget")
+	_expect(is_instance_valid(first_stone) and not first_stone.visible and not first_stone.is_in_group(&"crown_cosmetic_siege_stone"), "finished stone retained outside active budget")
+	var allocated: int = int(owner.get_meta(pool.ALLOCATIONS_META, 0))
+	arrow.spawn(owner, Vector3(4, 1, 0), Vector3(8, 1, 0), Color.RED)
+	siege.launch(owner, Vector3(4, 1, 1), Vector3(8, 1, 1))
+	_expect(int(owner.get_meta(pool.ALLOCATIONS_META, 0)) == allocated, "next volley allocates no projectile nodes")
+	if is_instance_valid(first_arrow) and is_instance_valid(first_stone):
+		_expect(first_arrow.visible and first_arrow.global_position.is_equal_approx(Vector3(4, 1, 0)) and first_stone.visible, "reused projectiles reset visibility and origin")
+		var fletch := first_arrow.get_node("Fletch") as MeshInstance3D
+		var expected_color := Color.RED
+		expected_color.a = arrow.FLETCH_ALPHA
+		_expect((fletch.material_override as StandardMaterial3D).albedo_color.is_equal_approx(expected_color), "reused arrow resets faction color")
+	await get_tree().create_timer(1.0).timeout
+	_expect(int(owner.get_meta(pool.REUSES_META, 0)) >= 2, "reuse counter records second volley")
+	owner.free()
+	_expect(not is_instance_valid(first_arrow) and not is_instance_valid(first_stone), "scene owner frees idle projectiles")
+	# A separate fixture verifies the idle bound and duplicate release guard.
+	var limit_owner := Node3D.new()
+	add_child(limit_owner)
+	var nodes: Array[Node3D] = []
+	for i: int in range(pool.idle_limit(&"hit") + 3):
+		nodes.append(pool.acquire(limit_owner, &"hit", func() -> Node3D: return Node3D.new()))
+	for node: Node3D in nodes:
+		pool.release(node, &"hit")
+		pool.release(node, &"hit")
+	await get_tree().process_frame
+	var idle: Dictionary = limit_owner.get_meta(pool.IDLE_META, {})
+	_expect(idle.get(&"hit", []).size() == pool.idle_limit(&"hit"), "idle cache is bounded and duplicate release ignored")
+	_expect(limit_owner.get_child_count() == pool.idle_limit(&"hit"), "overflow nodes freed")
+	limit_owner.free()
