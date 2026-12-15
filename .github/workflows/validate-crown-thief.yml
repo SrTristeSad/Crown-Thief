@@ -91,3 +91,9 @@ jobs:
           timeout 180 /tmp/godot/godot --headless --path . --scene res://scenes/tests/crown_barriers_probe.tscn 2>&1 | tee /tmp/crown-barriers.log
           grep -F '[Crown Barriers] PASS' /tmp/crown-barriers.log
           if grep -E 'SCRIPT ERROR:|Parse Error:|Failed to load script' /tmp/crown-barriers.log; then exit 1; fi
+      - name: Test siege workshop, recruitment, target restrictions and damage
+        run: |
+          set -euo pipefail
+          timeout 180 /tmp/godot/godot --headless --path . --scene res://scenes/tests/crown_siege_probe.tscn 2>&1 | tee /tmp/crown-siege.log
+          grep -F '[Crown Siege] PASS' /tmp/crown-siege.log
+          if grep -E 'SCRIPT ERROR:|Parse Error:|Failed to load script' /tmp/crown-siege.log; then exit 1; fi

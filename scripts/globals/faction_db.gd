@@ -10,6 +10,7 @@ const FactionAssetCatalogScript := preload("res://scripts/data/faction_asset_cat
 
 const ARCH_MELEE := &"melee"
 const ARCH_RANGED := &"ranged"
+const ARCH_SIEGE := &"siege"
 const ARCH_CAVALRY := &"cavalry"
 const ARCH_HERO := &"hero"
 const ARCH_BUILDER := &"builder"
@@ -79,6 +80,7 @@ func _seed_buildings() -> void:
 	_building("barracks", "Barracks", KIND_PRODUCER, 200, 10.0, 500, [], 0.0, Vector2(4, 4))
 	_building("archery", "Archery", KIND_PRODUCER, 250, 11.0, 400, [], 0.0, Vector2(4, 4))
 	_building("stable", "Stable", KIND_PRODUCER, 350, 13.0, 600, [], 0.0, Vector2(4, 4))
+	_building("siege_workshop", "Siege Workshop", KIND_PRODUCER, 400, 15.0, 650, [], 0.0, Vector2(5, 5))
 	_seed_upgraded_producers()
 	# Defensive — auto-attacks enemies in range. No production, no income.
 	_defense("tower", "Watchtower", 250, 8.0, 600, Vector2(3, 3), 14.0, 25, 1.5)
@@ -242,6 +244,8 @@ func producer_units(faction_id: StringName, building_id: StringName) -> Array[St
 			if arch_kw == ARCH_HERO or arch_kw == ARCH_BUILDER:
 				out.append(uid)
 		return out
+	if building_id == &"siege_workshop":
+		return [FactionCatalogScript.siege_unit_id(normalized_faction, &"catapult"), FactionCatalogScript.siege_unit_id(normalized_faction, &"ram")] as Array[StringName]
 	var producer_id: StringName = base_producer_for(building_id)
 	if not arch_for_building.has(producer_id):
 		return [] as Array[StringName]

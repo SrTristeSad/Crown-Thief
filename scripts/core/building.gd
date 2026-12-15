@@ -291,6 +291,8 @@ func _setup_visuals() -> void:
 			_build_archery_visual(fp, wall_color, wood_color, roof_color, gold_color)
 		&"stable":
 			_build_stable_visual(fp, wall_color, wood_color, roof_color, gold_color)
+		&"siege_workshop":
+			_build_siege_workshop_visual(fp, stone_color, wood_color, roof_color)
 		&"tower":
 			_build_tower_visual(fp, stone_color, wall_color, roof_color, gold_color)
 		_:
@@ -452,6 +454,18 @@ func _build_stable_visual(fp: Vector2, wall_color: Color, wood_color: Color, roo
 	_add_box_mesh(_visual_root, "StallRail", wood_color.lightened(0.12), Vector3(0, 1.10, -fp.y * 0.38), Vector3(fp.x * 0.58, 0.14, 0.12))
 	_add_box_mesh(_visual_root, "HayBale", gold_color.darkened(0.20), Vector3(fp.x * 0.26, 0.36, -fp.y * 0.35), Vector3(0.62, 0.42, 0.42))
 	_add_box_mesh(_visual_root, "WaterTrough", Color(0.18, 0.24, 0.28), Vector3(fp.x * 0.28, 0.32, 0.30), Vector3(0.68, 0.28, 0.32))
+
+
+func _build_siege_workshop_visual(fp: Vector2, stone_color: Color, wood_color: Color, roof_color: Color) -> void:
+	# Open-front timber workshop, with a distinct assembly bay.
+	_mesh = _add_box_mesh(_visual_root, "WorkshopBack", stone_color, Vector3(0, 1.15, fp.y * 0.30), Vector3(fp.x * 0.76, 2.1, 0.30))
+	for x: float in [-1.0, 1.0]:
+		for z: float in [-0.08, 0.30]:
+			_add_box_mesh(_visual_root, "WorkshopPost", wood_color, Vector3(x * fp.x * 0.35, 1.30, z * fp.y), Vector3(0.24, 2.4, 0.24))
+	_add_box_mesh(_visual_root, "WorkshopRoofL", roof_color, Vector3(-fp.x * 0.20, 2.78, fp.y * 0.12), Vector3(fp.x * 0.45, 0.20, fp.y * 0.56), Vector3(0, 0, 16))
+	_add_box_mesh(_visual_root, "WorkshopRoofR", roof_color, Vector3(fp.x * 0.20, 2.78, fp.y * 0.12), Vector3(fp.x * 0.45, 0.20, fp.y * 0.56), Vector3(0, 0, -16))
+	_add_box_mesh(_visual_root, "AssemblyFloor", wood_color.darkened(0.20), Vector3(0, 0.15, -fp.y * 0.14), Vector3(fp.x * 0.52, 0.08, fp.y * 0.50))
+	_add_box_mesh(_visual_root, "AssemblyBeam", wood_color.lightened(0.18), Vector3(0, 0.39, fp.y * 0.15), Vector3(fp.x * 0.56, 0.22, 0.28))
 
 
 func _build_tower_visual(fp: Vector2, stone_color: Color, wall_color: Color, roof_color: Color, gold_color: Color) -> void:

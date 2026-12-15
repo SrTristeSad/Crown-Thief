@@ -545,6 +545,8 @@ func _apply_attack_target(actors: Array[Node], target: Node) -> int:
 	var applied: int = 0
 	for actor in actors:
 		if actor.has_method("attack_target"):
+			if actor.has_method("can_attack_target") and not actor.can_attack_target(target):
+				continue
 			actor.attack_target(target)
 			applied += 1
 	return applied

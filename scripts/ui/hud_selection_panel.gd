@@ -574,6 +574,8 @@ func _render_producer_options(b: Object) -> void:
 				var requirements: Array[String] = FactionDB.unit_unlock_requirements(uid)
 				if not requirements.is_empty():
 					tip += "\nRequires: %s" % ", ".join(requirements)
+			if udata.get("archetype", &"") == FactionDB.ARCH_SIEGE:
+				tip += "\n" + String(udata.get("tooltip", ""))
 			btn.tooltip_text = tip
 			btn.disabled = locked
 			var button_size: Vector2 = Vector2(154, 58) if b.get_building_id() == &"keep" else Vector2(132, 44)

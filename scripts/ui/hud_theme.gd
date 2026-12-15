@@ -111,6 +111,8 @@ static func archetype_glyph(arch: StringName) -> String:
 			return "⚔"
 		&"ranged":
 			return "➶"
+		&"siege":
+			return "◆"
 		&"cavalry":
 			return "♞"
 		&"builder":

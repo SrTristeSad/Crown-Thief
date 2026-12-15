@@ -35,6 +35,10 @@ const PROFILES := {
 		{"id": "FeedSupplies", "models": ["medieval/decoration/props/sack.gltf", "kenney_survival/box.glb"]},
 		{"id": "StableBucket", "models": ["medieval/decoration/props/bucket_water.gltf", "kenney_survival/bucket.glb"]},
 	],
+	&"siege_workshop": [
+		{"id": "AssemblyBench", "models": ["kenney_survival/workbench-anvil.glb"]},
+		{"id": "TimberStock", "models": ["kenney_survival/resource-planks.glb"]},
+	],
 	&"tower": [
 		{"id": "RepairSupplies", "models": ["resources/Wood_Log_Stack.gltf", "kenney_survival/resource-wood.glb"]},
 		{"id": "WatchSupplies", "models": ["medieval/decoration/props/barrel.gltf", "kenney_survival/barrel.glb"]},

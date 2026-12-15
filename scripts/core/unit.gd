@@ -6,6 +6,7 @@ signal died(unit: Unit)
 
 const CrownArtScript = preload("res://scripts/data/crown_art.gd")
 const CrownBarrierScript = preload("res://scripts/maps/crown_barriers.gd")
+const CrownSiegeScript = preload("res://scripts/core/crown_siege.gd")
 const HitFxScript: Script = preload("res://scripts/scenes/hit_fx.gd")
 const MotionTrailFxScript: Script = preload("res://scripts/scenes/motion_trail_fx.gd")
 const MuzzleFlashFxScript: Script = preload("res://scripts/scenes/muzzle_flash_fx.gd")
@@ -267,7 +268,7 @@ func _ready() -> void:
 func _setup_collision() -> void:
 	_shape = CollisionShape3D.new()
 	var capsule := CapsuleShape3D.new()
-	capsule.radius = 0.4
+	capsule.radius = 0.55 if is_siege() else 0.4
 	capsule.height = 1.6
 	_shape.shape = capsule
 	_shape.position.y = 0.8
@@ -287,7 +288,7 @@ func _setup_nav() -> void:
 	_agent = NavigationAgent3D.new()
 	_agent.path_desired_distance = NAV_AGENT_PATH_DESIRED_DISTANCE
 	_agent.target_desired_distance = NAV_AGENT_TARGET_DESIRED_DISTANCE
-	_agent.radius = NAV_AGENT_RADIUS
+	_agent.radius = 0.65 if is_siege() else NAV_AGENT_RADIUS
 	_agent.height = NAV_AGENT_HEIGHT
 	_agent.max_speed = data.move_speed
 	_agent.avoidance_enabled = true
@@ -378,6 +379,9 @@ func _setup_visuals() -> void:
 	_visual_root.name = "VisualRoot"
 	add_child(_visual_root)
 
+	if is_siege():
+		_visual_root.add_child(CrownSiegeScript.model(StringName(data["siege_kind"]), GameState.team_overlay_color(team)))
+		return
 	var mounted: bool = data.archetype == FactionDB.ARCH_CAVALRY or bool(data.get("mounted_visual", false))
 	if _setup_model_visual(mounted):
 		return
@@ -697,8 +701,8 @@ func _setup_hpbar() -> void:
 	# Selection ring (flat disk on ground)
 	_ring = MeshInstance3D.new()
 	var ring_mesh := TorusMesh.new()
-	ring_mesh.inner_radius = 0.55
-	ring_mesh.outer_radius = 0.7
+	ring_mesh.inner_radius = 0.95 if is_siege() else 0.55
+	ring_mesh.outer_radius = 1.10 if is_siege() else 0.7
 	_ring.mesh = ring_mesh
 	var ring_mat := StandardMaterial3D.new()
 	ring_mat.albedo_color = Color(0.2, 1.0, 0.2)
@@ -1088,7 +1092,7 @@ func _attack_move_tick(delta: float) -> void:
 
 
 func _attack_tick(_delta: float) -> void:
-	if target == null or not is_instance_valid(target) or _is_dead(target):
+	if target == null or not is_instance_valid(target) or _is_dead(target) or not can_attack_target(target):
 		target = null
 		state = STATE_IDLE
 		return
@@ -1332,7 +1336,7 @@ func _face(at: Vector3) -> void:
 
 
 func _perform_attack() -> void:
-	if not is_instance_valid(target):
+	if not is_instance_valid(target) or not can_attack_target(target):
 		return
 	var t_arch: StringName = &""
 	if target.has_method("get_archetype"):
@@ -1358,12 +1362,16 @@ func _perform_attack() -> void:
 			dmg_mult *= max(0.01, float(effect.get("value", 1.0)))
 	if dmg_mult != 1.0:
 		dmg = int(round(float(dmg) * dmg_mult))
+	if is_siege() and target is Building:
+		dmg = int(round(float(dmg) * float(data.get("building_damage_mult", 1.0))))
 	# Track if target was alive before damage so we can credit a kill.
 	var target_was_alive := not _is_dead(target)
 	var target_hp_before: int = _target_hp(target)
 	var hit_pos: Vector3 = _signature_on_hit_target_pos(target)
 	_play_model_anim("attack", 0.6)
-	if data.archetype == FactionDB.ARCH_RANGED:
+	if is_siege():
+		_siege_attack_feedback(hit_pos)
+	elif data.archetype == FactionDB.ARCH_RANGED:
 		MuzzleFlashFxScript.spawn(_effect_parent(), global_position, hit_pos, GameState.team_overlay_color(team))
 		# Cosmetic tracer — damage below stays instant; the impact spark
 		# spawns when the arrow lands instead of on the same frame.
@@ -1371,7 +1379,11 @@ func _perform_attack() -> void:
 	_apply_direct_damage(target, dmg, max(_vela_pierce_ratio(), _attack_pierce_ratio()))
 	var target_killed: bool = target_was_alive and _is_dead(target)
 	var damage_dealt: int = _damage_dealt_to_target(target, target_hp_before, dmg)
-	if data.archetype != FactionDB.ARCH_RANGED:
+	if is_siege() and data.get("siege_kind") == &"catapult":
+		# Splash affects at most five other enemy troops, never allies or buildings.
+		var splash: int = maxi(1, int(round(float(dmg) * CrownSiegeScript.SPLASH_FRACTION)))
+		_apply_limited_area_damage(hit_pos, CrownSiegeScript.SPLASH_RADIUS, splash, target, CrownSiegeScript.SPLASH_LIMIT)
+	elif data.archetype != FactionDB.ARCH_RANGED:
 		HitFxScript.spawn(_effect_parent(), hit_pos)
 	_apply_life_drain_on_hit(damage_dealt)
 	_apply_roster_on_hit(target, dmg, target_killed, hit_pos)
@@ -1379,6 +1391,23 @@ func _perform_attack() -> void:
 	# If we just killed a unit (not building), award XP to the nearest friendly hero.
 	if target_killed and target is Unit:
 		_award_kill_xp(target as Unit)
+
+
+func _siege_attack_feedback(hit_pos: Vector3) -> void:
+	if _headless() or not is_visible_in_tree():
+		return
+	if data.get("siege_kind") == &"catapult":
+		CrownSiegeScript.launch(_effect_parent(), global_position + Vector3.UP * 1.1, hit_pos + Vector3.UP * 0.35)
+	var model := _visual_root.get_node_or_null("SiegeVisual") as Node3D
+	if model == null:
+		return
+	if _crown_attack_tween != null and _crown_attack_tween.is_valid():
+		_crown_attack_tween.kill()
+	model.position = Vector3.ZERO
+	var recoil: float = -0.14 if data.get("siege_kind") == &"catapult" else 0.22
+	_crown_attack_tween = create_tween()
+	_crown_attack_tween.tween_property(model, "position:z", recoil, 0.12)
+	_crown_attack_tween.tween_property(model, "position:z", 0.0, 0.24)
 
 
 func _target_hp(hit_target: Node) -> int:
@@ -1456,7 +1485,7 @@ func _find_enemy_in_range(radius: float) -> Node3D:
 	var best := radius
 	# Units
 	for u in get_tree().get_nodes_in_group("team_%d" % enemy_team):
-		if not is_instance_valid(u):
+		if not is_instance_valid(u) or not can_attack_target(u):
 			continue
 		if _is_dead(u):
 			continue
@@ -1505,6 +1534,22 @@ func _moving_accuracy_damage_multiplier() -> float:
 	if state != STATE_ATTACK_MOVE or not _can_fire_while_attack_moving():
 		return 1.0
 	return _tech_effect_mult(&"moving_accuracy_mult")
+
+
+func is_siege() -> bool:
+	return data.get("archetype", &"") == FactionDB.ARCH_SIEGE
+
+
+func can_attack_target(candidate: Node) -> bool:
+	if candidate == null or not is_instance_valid(candidate):
+		return false
+	if not is_siege():
+		return true
+	if _is_dead(candidate) or not ("team" in candidate) or int(candidate.get("team")) != GameState.enemy_team_of(team):
+		return false
+	if data.get("siege_kind", &"") == &"ram":
+		return candidate is Building
+	return candidate is Unit or candidate is Building
 
 
 func can_attack() -> bool:
@@ -1901,7 +1946,7 @@ func attack_move_to(world_pos: Vector3) -> void:
 
 
 func attack_target(t: Node3D) -> void:
-	if state == STATE_DEAD or t == null:
+	if state == STATE_DEAD or t == null or not can_attack_target(t):
 		return
 	if not can_attack():
 		move_to(t.global_position)
@@ -2097,7 +2142,11 @@ func _die(source: Object = null) -> void:
 	_apply_reaping_tithe(global_position)
 	_spawn_husk_rebirth()
 	_spawn_signature_death_units()
-	_record_corpse()
+	if is_siege():
+		if is_visible_in_tree():
+			CrownSiegeScript.wreck(_effect_parent(), StringName(data["siege_kind"]), GameState.team_overlay_color(team), global_position, rotation.y)
+	else:
+		_record_corpse()
 	died.emit(self)
 	GameState.record_unit_death(
 		team,

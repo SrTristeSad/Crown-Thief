@@ -10,6 +10,7 @@ class_name FactionCatalog
 const ARCH_BUILDER := &"builder"
 const ARCH_MELEE := &"melee"
 const ARCH_RANGED := &"ranged"
+const ARCH_SIEGE := &"siege"
 const ARCH_CAVALRY := &"cavalry"
 const ARCH_HERO := &"hero"
 
@@ -485,7 +486,7 @@ static func normalize_unit_id(id: StringName) -> StringName:
 # signature producers arrive as upgrades — neither is hand-placeable.
 const PLACEABLE_BUILDING_IDS: Array[StringName] = [
 	&"farm", &"mine", &"barracks", &"archery", &"stable", &"tower",
-	&"wall", &"wall_ns", &"gate", &"gate_ns",
+	&"wall", &"wall_ns", &"gate", &"gate_ns", &"siege_workshop",
 ]
 
 
@@ -628,7 +629,42 @@ static func unit_definitions() -> Dictionary:
 		"mounted_visual": false,
 		"tags": [&"summon", &"plant"],
 	}
+	for faction_id: StringName in ORDER:
+		for kind: StringName in [&"catapult", &"ram"]:
+			var siege: Dictionary = _siege_definition(faction_id, kind)
+			out[siege.id] = siege
 	return out
+
+
+static func siege_unit_id(faction_id: StringName, kind: StringName) -> StringName:
+	return StringName("%s_siege_%s" % [normalize_faction_id(faction_id), kind])
+
+
+static func _siege_definition(faction_id: StringName, kind: StringName) -> Dictionary:
+	var catapult: bool = kind == &"catapult"
+	var cost: int = 350 if catapult else 280
+	var duration: float = 18.0 if catapult else 14.0
+	# Preserve the original faction-wide recruitment modifiers.
+	if faction_id == &"mirgath":
+		cost = int(round(cost * 0.8))
+		duration *= 1.15
+	elif faction_id == &"granmar":
+		cost = int(round(cost * 1.25))
+		duration *= 1.30
+	return {
+		"id": siege_unit_id(faction_id, kind), "faction": faction_id,
+		"slot": ARCH_SIEGE, "archetype": ARCH_SIEGE, "role": ARCH_SIEGE, "tier": 2,
+		"display_name": "Catapult" if catapult else "Battering Ram",
+		"role_text": "Long-range siege; splash against nearby enemies" if catapult else "Close-range assault on buildings only",
+		"tooltip": "Deals 100 base damage to buildings, 25 to units, with limited splash." if catapult else "Deals 90 base damage to buildings; cannot attack units.",
+		"cost": cost, "train_time": duration, "hp": 220 if catapult else 360,
+		"damage": 25 if catapult else 90, "attack_range": 16.0 if catapult else 1.5,
+		"attack_cooldown": 4.5 if catapult else 3.0, "move_speed": 2.2 if catapult else 2.6,
+		"can_build": false, "requires": &"siege_workshop", "requires_towers": 0,
+		"requires_tier3_towers": 0, "color": Color(_faction_color_hex(faction_id)),
+		"ai_weight": 0.0, "implemented": true, "mounted_visual": false,
+		"tags": [&"siege"], "siege_kind": kind, "building_damage_mult": 4.0 if catapult else 1.0,
+	}
 
 
 static func unit_for_archetype(faction_id: StringName, archetype: StringName) -> StringName:
