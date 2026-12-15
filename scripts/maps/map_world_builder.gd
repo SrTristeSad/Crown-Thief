@@ -30,23 +30,71 @@ const CrownLandscapeScript := preload("res://scripts/maps/crown_landscape.gd")
 const CrownNatureVisualBudget := preload("res://scripts/maps/crown_nature_visual_budget.gd")
 
 
-static func build_match_world(parent: Node3D, map: Dictionary) -> Dictionary:
+const MATCH_SPAWN_BATCH := 12
+
+
+static func _prepare_match_world(parent: Node3D, map: Dictionary) -> Dictionary:
 	var started: int = Time.get_ticks_usec()
-	# Initial match construction is synchronous. The ground-only bake
-	# would be replaced immediately after all authored objects exist.
 	var ctx: Dictionary = _build_environment(parent, map, false)
 	if not ctx.ok:
 		return ctx
-	# Build the AStar3D nav grid sized to the map. Buildings spawned in
-	# the next step will register their footprint cells as obstacles
-	# during their own _ready, so no rebake is needed for the initial
-	# layout — every path query after this point already sees the keeps,
-	# farms, and props as blocked.
 	var size: Vector2 = _map_size_from(map)
 	NavSystem.build_grid(size.x * 0.5, size.y * 0.5)
 	_register_players(map)
-	var spawn_started: int = Time.get_ticks_usec()
+	ctx["build_started_us"] = started
+	ctx["spawn_started_us"] = Time.get_ticks_usec()
+	return ctx
+
+
+static func build_match_world(parent: Node3D, map: Dictionary) -> Dictionary:
+	var ctx: Dictionary = _prepare_match_world(parent, map)
+	if not ctx.ok:
+		return ctx
 	_spawn_objects(parent, map, ctx, true)
+	return _finish_match_world(parent, ctx)
+
+
+# Only the interactive single-player loading path uses this coroutine.
+# Keep the synchronous API for benchmarks, saves and LAN startup.
+static func build_match_world_incremental(parent: Node3D, map: Dictionary, batch_size: int = MATCH_SPAWN_BATCH) -> Dictionary:
+	var ctx: Dictionary = _prepare_match_world(parent, map)
+	if not ctx.ok:
+		return ctx
+	var cursor: Dictionary = _spawn_cursor(map, true)
+	ctx["boot_frozen"] = []
+	ctx["spawn_batches"] = 0
+	while int(cursor["object_index"]) < cursor["objects"].size():
+		_spawn_batch(parent, ctx, cursor, maxi(1, batch_size), true)
+		ctx["spawn_batches"] = int(ctx["spawn_batches"]) + 1
+		parent.set_meta("match_boot_status", "Preparing battlefield · %d/%d objects" % [int(cursor["done"]), int(cursor["total"])])
+		await parent.get_tree().process_frame
+		if not is_instance_valid(parent) or not parent.is_inside_tree():
+			return {"ok": false, "errors": ["world preparation interrupted"]}
+	parent.set_meta("match_boot_status", "Preparing navigation")
+	_batch_bone_piles(parent)
+	_batch_bush_lobes(parent)
+	_batch_grass(parent)
+	return _finish_match_world(parent, ctx)
+
+
+static func resume_initial_actors(ctx: Dictionary) -> void:
+	for record: Dictionary in ctx.get("boot_frozen", []):
+		var actor: Variant = record["actor"]
+		if is_instance_valid(actor):
+			actor.set_process(bool(record["process"]))
+			actor.set_physics_process(bool(record["physics"]))
+	ctx.erase("boot_frozen")
+
+
+static func _freeze_initial_actor(ctx: Dictionary, actor: Node) -> void:
+	ctx["boot_frozen"].append({"actor": actor, "process": actor.is_processing(), "physics": actor.is_physics_processing()})
+	actor.set_process(false)
+	actor.set_physics_process(false)
+
+
+static func _finish_match_world(parent: Node3D, ctx: Dictionary) -> Dictionary:
+	var started: int = int(ctx["build_started_us"])
+	var spawn_started: int = int(ctx["spawn_started_us"])
 	_attach_nature_budget(parent)
 	var navigation_started: int = Time.get_ticks_usec()
 	# Bake once, with all keeps / farms / props present. Remain
@@ -296,68 +344,108 @@ static func _register_players(map: Dictionary) -> void:
 		GameState.ai_team = ai_team
 
 
-static var _squad_counter: int = 0
+static func _spawn_cursor(map: Dictionary, gameplay: bool) -> Dictionary:
+	var objects: Array = map.get("objects", [])
+	var total: int = 0
+	for obj: Dictionary in objects:
+		var kind: String = String(obj.get("type", ""))
+		if gameplay or kind not in ["building", "unit"]:
+			total += maxi(1, int(obj.get("count", 1))) if kind == "unit" else 1
+	return {
+		"objects": objects, "gameplay": gameplay, "object_index": 0,
+		"unit_index": 0, "squad_counter": 0, "squad_id": &"", "spawned": [],
+		"done": 0, "total": total,
+		"building_script": load("res://scripts/core/building.gd"),
+		"unit_script": load("res://scripts/core/unit.gd"),
+		"objective_script": load("res://scripts/maps/map_objective.gd"),
+	}
 
 
 static func _spawn_objects(parent: Node3D, map: Dictionary, ctx: Dictionary, gameplay: bool) -> void:
-	var BuildingScript: GDScript = load("res://scripts/core/building.gd")
-	var UnitScript: GDScript = load("res://scripts/core/unit.gd")
-	var MapObjectiveScript: GDScript = load("res://scripts/maps/map_objective.gd")
-	_squad_counter = 0
-	for obj in map.get("objects", []):
-		var t: String = String(obj.get("type", ""))
-		match t:
+	var cursor: Dictionary = _spawn_cursor(map, gameplay)
+	while int(cursor["object_index"]) < cursor["objects"].size():
+		_spawn_batch(parent, ctx, cursor, 128, false)
+	_batch_bone_piles(parent)
+	_batch_bush_lobes(parent)
+	_batch_grass(parent)
+
+
+static func _spawn_batch(parent: Node3D, ctx: Dictionary, cursor: Dictionary, budget: int, freeze: bool) -> void:
+	var objects: Array = cursor["objects"]
+	var gameplay: bool = bool(cursor["gameplay"])
+	var building_script: GDScript = cursor["building_script"]
+	var unit_script: GDScript = cursor["unit_script"]
+	var objective_script: GDScript = cursor["objective_script"]
+	var remaining: int = budget
+	while remaining > 0 and int(cursor["object_index"]) < objects.size():
+		var obj: Dictionary = objects[int(cursor["object_index"])]
+		var kind: String = String(obj.get("type", ""))
+		if not gameplay and kind in ["building", "unit"]:
+			cursor["object_index"] = int(cursor["object_index"]) + 1
+			continue
+		match kind:
 			"building":
-				if not gameplay:
-					continue
-				var b: Node3D = BuildingScript.new()
+				var b: Node3D = building_script.new()
 				b.setup(StringName(String(obj.get("id", ""))), int(obj.get("team", 0)), bool(obj.get("instant", false)))
 				parent.add_child(b)
 				b.global_position = _v3(obj.get("pos", [0, 0, 0]))
 				b.rotation.y = deg_to_rad(float(obj.get("rot_y", 0.0)))
+				if freeze:
+					_freeze_initial_actor(ctx, b)
 				if String(obj.get("id", "")) == "keep":
 					if int(obj.get("team", 0)) == GameState.human_team:
 						ctx.human_keep = b
 					elif int(obj.get("team", 0)) == GameState.ai_team:
 						ctx.ai_keep = b
 			"unit":
-				if not gameplay:
-					continue
 				var team: int = int(obj.get("team", 0))
 				var unit_id: StringName = _resolve_unit_id_for_team(StringName(String(obj.get("id", ""))), team)
 				var base_pos: Vector3 = _v3(obj.get("pos", [0, 0, 0]))
 				var rot_y: float = deg_to_rad(float(obj.get("rot_y", 0.0)))
 				var count: int = maxi(1, int(obj.get("count", 1)))
 				var group_idx: int = int(obj.get("group", 0))
-				var is_squad: bool = bool(obj.get("squad", false)) and count > 1
-				var spawned: Array = []
-				var squad_id: StringName = StringName("squad_t%d_%s_%d" % [team, String(unit_id), _squad_counter]) if is_squad else &""
-				if is_squad:
-					_squad_counter += 1
-				for i in count:
-					var u: Node3D = UnitScript.new()
-					u.setup(unit_id, team)
-					parent.add_child(u)
-					u.global_position = _formation_offset(base_pos, i, count)
-					u.rotation.y = rot_y
-					if squad_id != &"":
-						u.squad_id = squad_id
-					spawned.append(u)
+				var i: int = int(cursor["unit_index"])
+				if i == 0:
+					cursor["spawned"] = []
+					cursor["squad_id"] = &""
+					if bool(obj.get("squad", false)) and count > 1:
+						cursor["squad_id"] = StringName("squad_t%d_%s_%d" % [team, String(unit_id), int(cursor["squad_counter"])])
+						cursor["squad_counter"] = int(cursor["squad_counter"]) + 1
+				var u: Node3D = unit_script.new()
+				u.setup(unit_id, team)
+				parent.add_child(u)
+				u.global_position = _formation_offset(base_pos, i, count)
+				u.rotation.y = rot_y
+				if cursor["squad_id"] != &"":
+					u.squad_id = cursor["squad_id"]
+				if freeze:
+					_freeze_initial_actor(ctx, u)
+				cursor["spawned"].append(u)
+				cursor["unit_index"] = i + 1
+				if i + 1 < count:
+					cursor["done"] = int(cursor["done"]) + 1
+					remaining -= 1
+					continue
 				if group_idx >= 1 and group_idx <= 9 and team == GameState.human_team:
-					Selection.groups[group_idx] = spawned
+					Selection.groups[group_idx] = cursor["spawned"]
+				cursor["unit_index"] = 0
+				cursor["spawned"] = []
 			"prop":
 				_spawn_prop(parent, obj, String(ctx.get("climate", "forest")))
 			"objective":
-				_spawn_objective(parent, obj, MapObjectiveScript)
-	_batch_bone_piles(parent)
-	_batch_bush_lobes(parent)
-	_batch_grass(parent)
+				var objective: Node3D = _spawn_objective(parent, obj, objective_script)
+				if freeze:
+					_freeze_initial_actor(ctx, objective)
+		cursor["object_index"] = int(cursor["object_index"]) + 1
+		cursor["done"] = int(cursor["done"]) + 1
+		remaining -= 1
 
 
-static func _spawn_objective(parent: Node3D, obj: Dictionary, MapObjectiveScript: GDScript) -> void:
-	var objective: Node3D = MapObjectiveScript.new()
+static func _spawn_objective(parent: Node3D, obj: Dictionary, objective_script: GDScript) -> Node3D:
+	var objective: Node3D = objective_script.new()
 	objective.setup(obj)
 	parent.add_child(objective)
+	return objective
 
 
 static func _formation_offset(center: Vector3, idx: int, total: int) -> Vector3:
