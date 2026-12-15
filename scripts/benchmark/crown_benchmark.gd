@@ -428,6 +428,7 @@ func _finish(status: String) -> void:
 		"gpu": RenderingServer.get_video_adapter_name() if not headless else "N/A",
 		"vsync": int(DisplayServer.window_get_vsync_mode()) if not headless else -1,
 		"fps_limit": Engine.max_fps,
+		"physics_ticks_per_second": Engine.physics_ticks_per_second,
 		"simulation_seconds": maxf(0.0, GameState.match_time - _simulation_start),
 		"setup_seconds": _setup_seconds, "order_ms": _order_ms, "headless": headless,
 		"memory_start": _memory_before_measurement.duplicate(), "memory_end": _memory_snapshot(),
