@@ -42,6 +42,11 @@ func _expect_queries_are_pure() -> void:
 	Selection.has_units()
 	Selection.has_building()
 	_expect(_signal_count == 0, "Selection query helpers do not emit signals")
+	var stable: Array = Selection.units
+	for i: int in range(10):
+		_expect(not Selection.prune_invalid(), "valid selection needs no compaction")
+	_expect(is_same(Selection.units, stable), "valid selection preserves array identity")
+	_expect(_signal_count == 0, "unchanged selection compaction stays silent")
 
 	Selection.clear()
 	remove_child(unit)
