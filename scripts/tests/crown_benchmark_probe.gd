@@ -74,6 +74,26 @@ func _ready() -> void:
 	screen._process(0.0)
 	_expect(arena.spawned_count() == 50 and screen._phase == Screen.PHASE_WARMUP, "exact final batch, warmup entered")
 	_expect(arena.counts().alive == 50 and arena.counts().team2 == 0, "50 real friendly units registered")
+	# Shared resources must not share per-actor visual state.
+	var sample: Unit = arena._units[0]
+	var peer: Unit = arena._units[1]
+	_expect(sample._hpbar_bg.mesh == peer._hpbar_bg.mesh, "health backgrounds share mesh")
+	_expect(sample._hpbar_fg.material_override == peer._hpbar_fg.material_override, "health foregrounds share immutable material")
+	_expect(sample._hpbar_fg.mesh != peer._hpbar_fg.mesh, "health geometry remains individual")
+	var original_hp: int = sample.hp
+	var peer_size: Vector2 = peer._hpbar_fg.mesh.size
+	sample.hp = maxi(1, int(sample.max_hp * 0.5))
+	sample._update_hpbar()
+	_expect(sample._hpbar_fg.mesh.size.x < peer_size.x and peer._hpbar_fg.mesh.size == peer_size, "damage does not resize another health bar")
+	sample.hp = original_hp
+	sample._update_hpbar()
+	var original_team: int = sample.team
+	var peer_color: Color = peer._ring.material_override.albedo_color
+	sample.team = 2
+	sample.set_selected(true)
+	_expect(sample._ring.material_override.albedo_color != peer_color and peer._ring.material_override.albedo_color == peer_color, "enemy selection does not recolor another ring")
+	sample.team = original_team
+	sample.set_selected(false)
 	await get_tree().physics_frame
 	await get_tree().physics_frame
 	var first: Unit = arena._units[0]
