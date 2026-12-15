@@ -103,6 +103,7 @@ func _build_ui() -> void:
 	_mode_picker.name = "BenchmarkMode"
 	_mode_picker.add_item("March (no enemy)")
 	_mode_picker.add_item("Battle (two factions)")
+	_mode_picker.add_item("Sustained battle (reinforcements)")
 	_mode_picker.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	Tokens.style_command_button(_mode_picker, Vector2(230, 38), true)
 	choices.add_child(_mode_picker)
@@ -139,7 +140,7 @@ func _build_ui() -> void:
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	box.add_child(scroll)
-	_output = _label("March: two friendly groups cross the same field without combat.\nBattle: Dardanor and Mirgath fight using original movement, attacks and animations.\n\nCounts are total initial units, not units per faction.", 14, true)
+	_output = _label("March: two friendly groups cross the same field without combat.\nBattle: Dardanor and Mirgath fight without replacements.\nSustained: the same factions fight with bounded replacements for fallen units.\n\nCounts are total initial units, not units per faction.", 14, true)
 	_output.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_output.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	scroll.add_child(_output)
@@ -218,12 +219,16 @@ func _process(_delta: float) -> void:
 				_begin_measurement()
 		PHASE_MEASURE:
 			_metrics.record(now)
+			if _metrics.elapsed() < _measure_seconds:
+				_arena.tick_reinforcements()
 			if now >= _sample_at:
 				_sample_at = now + 500000
 				var sample: Dictionary = _capture_sample()
 				_metrics.record_engine(sample)
 				_metrics.record_checkpoint(sample)
 				_status.text = "Measuring: %.1f / %.1f s | %d alive" % [_metrics.elapsed(), _measure_seconds, int(sample["alive"])]
+				if _mode == &"sustained":
+					_status.text += " | %d replacements" % int(sample["replacements"])
 				_progress.value = 100.0 * clampf(_metrics.elapsed() / _measure_seconds, 0.0, 1.0)
 			if _metrics.elapsed() >= _measure_seconds:
 				_finish("COMPLETE")
@@ -251,6 +256,9 @@ func _capture_sample() -> Dictionary:
 	var live: Dictionary = _arena.counts()
 	sample["alive"] = int(live["alive"])
 	sample["fighting"] = int(live["fighting"])
+	var reinforcement: Dictionary = _arena.reinforcement_metrics()
+	sample["replacements"] = int(reinforcement["replacements"])
+	sample["blocked_spawn_attempts"] = int(reinforcement["blocked_attempts"])
 	var owner: Node = get_tree().current_scene
 	if not is_instance_valid(owner):
 		owner = self
@@ -288,7 +296,8 @@ func _finish(status: String) -> void:
 		"simulation_seconds": maxf(0.0, GameState.match_time - _simulation_start),
 		"setup_seconds": _setup_seconds, "order_ms": _order_ms, "headless": headless,
 		"memory_start": _memory_before_measurement.duplicate(), "memory_end": _memory_snapshot(),
-		"ending": _arena.counts(), "metrics": _metrics.finish(NavSystem.path_metrics(), not headless, CombatIndex.metrics())}
+		"ending": _arena.counts(), "reinforcements": _arena.reinforcement_metrics(),
+		"metrics": _metrics.finish(NavSystem.path_metrics(), not headless, CombatIndex.metrics())}
 	_arena.freeze()
 	_phase = PHASE_DONE
 	_status.text = "Benchmark " + status.to_lower() + "."
