@@ -1168,7 +1168,19 @@ func _send_attack_wave(enemy_keep: Building, defenses: Array[Building]) -> void:
 	# already engaged units keep ordinary combat behavior.
 	if p.kind == GameState.AI and is_instance_valid(_keep):
 		var fp: Vector2 = objective.get_footprint()
-		_formation_orders = CrownFormationPlanner.plan(local, _keep.global_position, objective.global_position, maxf(fp.x, fp.y) * 0.5)
+		var objective_radius: float = maxf(fp.x, fp.y) * 0.5
+		# A wider siege formation is worthwhile only against a closed
+		# fortification and with a local ram. Keep the old planning
+		# path if the specialized layout cannot fit the terrain.
+		var needs_lane: bool = false
+		if breach != null and not MultiplayerState.has_multiplayer_match():
+			for unit: Unit in local:
+				if CrownFormationPlanner.role(unit) == &"ram":
+					needs_lane = true
+					break
+		_formation_orders = CrownFormationPlanner.plan(local, _keep.global_position, objective.global_position, objective_radius, needs_lane)
+		if needs_lane and _formation_orders.is_empty():
+			_formation_orders = CrownFormationPlanner.plan(local, _keep.global_position, objective.global_position, objective_radius)
 	if not _formation_orders.is_empty():
 		_formation_objective = objective
 		_start_formation_phase(CrownFormationPlanner.PHASE_RALLY)
