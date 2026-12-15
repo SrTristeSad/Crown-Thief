@@ -42,14 +42,18 @@ static func is_safe(point: Vector3, enemy_index: Dictionary) -> bool:
 	return combatants(Battle.nearby(enemy_index, point, SAFE_RADIUS)) == 0
 
 
-static func should_retreat(unit: Unit, home: Vector3, allies: Array[Unit], enemies: Array[Unit]) -> bool:
+# Cheap eligibility check before building spatial indices or allocating
+# arrays of nearby combatants. Keep the full retreat predicate below.
+static func can_consider_retreat(unit: Unit, home: Vector3) -> bool:
 	if not Battle.eligible(unit) or health_ratio(unit) > CRITICAL_HP:
 		return false
 	if unit.state not in [Unit.STATE_ATTACK, Unit.STATE_ATTACK_MOVE]:
 		return false
-	if unit.global_position.distance_to(home) < MIN_HOME_DISTANCE or unit.get_effective_move_speed() <= 0.1:
-		return false
-	return combatants(enemies) >= 2 and Battle.is_outnumbered(allies, enemies)
+	return unit.global_position.distance_to(home) >= MIN_HOME_DISTANCE and unit.get_effective_move_speed() > 0.1
+
+
+static func should_retreat(unit: Unit, home: Vector3, allies: Array[Unit], enemies: Array[Unit]) -> bool:
+	return can_consider_retreat(unit, home) and combatants(enemies) >= 2 and Battle.is_outnumbered(allies, enemies)
 
 
 static func safe_post(unit: Unit, home: Vector3, enemy_index: Dictionary, occupied: Array[Vector3]) -> Vector3:
