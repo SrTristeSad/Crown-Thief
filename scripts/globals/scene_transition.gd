@@ -53,7 +53,12 @@ func _ready() -> void:
 	_smoke_front = _make_smoke_layer(true)
 	_layer.add_child(_smoke_front)
 	_boot_label = Label.new()
-	_boot_label.set_anchors_and_offsets_preset(Control.PRESET_CENTER_WIDE)
+	_boot_label.anchor_left = 0.0
+	_boot_label.anchor_right = 1.0
+	_boot_label.anchor_top = 0.5
+	_boot_label.anchor_bottom = 0.5
+	_boot_label.offset_top = -24.0
+	_boot_label.offset_bottom = 24.0
 	_boot_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_boot_label.add_theme_font_size_override("font_size", 22)
 	_boot_label.add_theme_color_override("font_color", Color("#d4c6aa"))
