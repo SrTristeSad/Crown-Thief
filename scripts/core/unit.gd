@@ -180,6 +180,7 @@ const STUCK_DIST_THRESHOLD := 0.25
 const STUCK_TIME_LIMIT := 0.75
 const STUCK_RETRY_MAX := 3.0
 const CROWD_DETOUR_CLEARANCE := 1.2
+const CROWD_WAYPOINT_REACHED := 0.45
 const NO_ROUTE_RETRY := 1.0
 var _stuck_check_pos: Vector3 = Vector3.ZERO
 var _stuck_check_time: float = 0.0
@@ -1300,7 +1301,7 @@ func _step_along_path_impl() -> void:
 		var dir: Vector3 = next_pos - global_position
 		dir.y = 0.0
 		var last: bool = _custom_path_index >= _custom_path.size() - 1
-		var tolerance: float = CUSTOM_TARGET_REACHED if last else CUSTOM_WAYPOINT_REACHED
+		var tolerance: float = CROWD_WAYPOINT_REACHED if _crowd_rejoin_pending else (CUSTOM_TARGET_REACHED if last else CUSTOM_WAYPOINT_REACHED)
 		if dir.length() > tolerance:
 			break
 		# Do not skip a corner while the next segment is still blocked.
@@ -1318,7 +1319,7 @@ func _step_along_path_impl() -> void:
 	var desired_velocity := Vector3.ZERO
 	if distance > 0.01:
 		var travel_speed: float = speed
-		if _custom_path_index >= _custom_path.size() - 1:
+		if _crowd_rejoin_pending or _custom_path_index >= _custom_path.size() - 1:
 			travel_speed = minf(speed, maxf(0.4, distance * 3.0))
 		dir /= distance
 		desired_velocity = dir * travel_speed
@@ -1464,12 +1465,17 @@ func _halt_navigation_velocity() -> void:
 
 
 func _check_stuck(delta: float) -> void:
-	if _route_waiting or _custom_path_index >= _custom_path.size() or get_march_move_speed() <= 0.1:
+	if _route_waiting or _custom_path_index >= _custom_path.size():
+		_stuck_check_pos = global_position
+		_stuck_check_time = 0.0
+		return
+	var speed: float = get_march_move_speed()
+	if speed <= 0.1:
 		_stuck_check_pos = global_position
 		_stuck_check_time = 0.0
 		return
 	var moved: float = global_position.distance_to(_stuck_check_pos)
-	var threshold: float = minf(STUCK_DIST_THRESHOLD, get_march_move_speed() * STUCK_TIME_LIMIT * 0.4)
+	var threshold: float = minf(STUCK_DIST_THRESHOLD, speed * STUCK_TIME_LIMIT * 0.4)
 	if moved > threshold:
 		_stuck_check_pos = global_position
 		_stuck_check_time = 0.0
@@ -1494,6 +1500,10 @@ func _check_stuck(delta: float) -> void:
 
 
 func _try_crowd_detour() -> bool:
+	# An unfinished sidestep must not become the origin of another
+	# sidestep. Let the caller refresh the original strategic route.
+	if _crowd_rejoin_pending or state not in [STATE_MOVE, STATE_ATTACK_MOVE]:
+		return false
 	if not NavSystem.is_ready_for_queries() or not NavSystem.has_line_of_sight(global_position, global_position):
 		return false
 	var next: Vector3 = _current_custom_waypoint()
@@ -1505,17 +1515,20 @@ func _try_crowd_detour() -> bool:
 		return false
 	forward = forward.normalized()
 	var right := Vector3(forward.z, 0, -forward.x)
-	# Prefer the right side relative to travel direction. Opposing
-	# movements naturally try opposite sides without random state.
+	# Prefer the right side when both alternatives can reuse the route.
+	# Try both sides for a cheap rejoin BEFORE any full route request.
+	var options: Array[Vector3] = []
 	for side: float in [1.0, -1.0]:
 		var raw: Vector3 = global_position + forward * 0.85 + right * side * 1.6
 		var point := Vector3(roundf(raw.x), 0, roundf(raw.z))
-		# Avoid immediately skipping a side step within waypoint tolerance.
 		if point.distance_squared_to(global_position) <= CUSTOM_WAYPOINT_REACHED * CUSTOM_WAYPOINT_REACHED or not NavSystem.area_inside_grid(point, Vector2.ONE) or not NavSystem.has_line_of_sight(global_position, point):
 			continue
-		if not _crowd_detour_clear(point):
-			continue
-		if not _crowd_rejoin_pending and state in [STATE_MOVE, STATE_ATTACK_MOVE] and _route_revision == NavSystem.path_revision() and _route_goal == move_target and NavSystem.has_line_of_sight(point, next):
+		if _crowd_detour_clear(point):
+			options.append(point)
+	if _route_revision == NavSystem.path_revision() and _route_goal == move_target:
+		for point: Vector3 in options:
+			if not NavSystem.has_line_of_sight(point, next):
+				continue
 			var rejoined: Array[Vector3] = [point]
 			for i: int in range(_custom_path_index, _custom_path.size()):
 				rejoined.append(_custom_path[i])
@@ -1524,8 +1537,9 @@ func _try_crowd_detour() -> bool:
 			_crowd_rejoin_pending = true
 			NavSystem.record_crowd_detour(true)
 			return true
-		# No safe connection to the existing corridor: use the same
-		# authoritative walkable-route planner as a normal ground order.
+	# Neither side reconnects to the existing corridor. Use the
+	# authoritative walkable-route planner in deterministic side order.
+	for point: Vector3 in options:
 		var route: Array[Vector3] = NavSystem.find_walkable_path(point, move_target)
 		if route.is_empty():
 			continue
@@ -1539,7 +1553,6 @@ func _try_crowd_detour() -> bool:
 		NavSystem.record_crowd_detour(false)
 		return true
 	return false
-
 
 func _crowd_detour_clear(point: Vector3) -> bool:
 	# Only inspect local indexed soldiers when a stall needs a detour.
