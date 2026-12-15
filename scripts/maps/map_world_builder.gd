@@ -31,7 +31,10 @@ const CrownNatureVisualBudget := preload("res://scripts/maps/crown_nature_visual
 
 
 static func build_match_world(parent: Node3D, map: Dictionary) -> Dictionary:
-	var ctx: Dictionary = _build_environment(parent, map)
+	var started: int = Time.get_ticks_usec()
+	# Initial match construction is synchronous. The ground-only bake
+	# would be replaced immediately after all authored objects exist.
+	var ctx: Dictionary = _build_environment(parent, map, false)
 	if not ctx.ok:
 		return ctx
 	# Build the AStar3D nav grid sized to the map. Buildings spawned in
@@ -42,22 +45,30 @@ static func build_match_world(parent: Node3D, map: Dictionary) -> Dictionary:
 	var size: Vector2 = _map_size_from(map)
 	NavSystem.build_grid(size.x * 0.5, size.y * 0.5)
 	_register_players(map)
+	var spawn_started: int = Time.get_ticks_usec()
 	_spawn_objects(parent, map, ctx, true)
 	_attach_nature_budget(parent)
-	# Re-bake the navmesh now that the keeps / starting farms / props
-	# are in the tree. SYNCHRONOUS (on_thread = false) so the bake is
-	# finished before the first unit gets a path query — otherwise the
-	# threaded bake races against the unit's first move command and
-	# the path is planned against the pre-spawn (empty) mesh.
+	var navigation_started: int = Time.get_ticks_usec()
+	# Bake once, with all keeps / farms / props present. Remain
+	# synchronous so the final mesh exists before the first move order.
 	var nav_region: NavigationRegion3D = ctx.get("nav_region")
 	if nav_region != null:
 		var src_group_size: int = parent.get_tree().get_nodes_in_group(&"navmesh_source").size()
 		nav_region.bake_navigation_mesh(false)
+		ctx["navigation_bakes"] = int(ctx.get("navigation_bakes", 0)) + 1
 		var verts: PackedVector3Array = nav_region.navigation_mesh.get_vertices()
 		var polys: int = nav_region.navigation_mesh.get_polygon_count()
 		print("[nav] post-spawn bake: verts=%d polygons=%d (group_size=%d)" % [
 			verts.size(), polys, src_group_size,
 		])
+	var finished: int = Time.get_ticks_usec()
+	ctx["build_metrics"] = {
+		"prepare_ms": float(spawn_started - started) / 1000.0,
+		"spawn_ms": float(navigation_started - spawn_started) / 1000.0,
+		"navigation_ms": float(finished - navigation_started) / 1000.0,
+		"total_ms": float(finished - started) / 1000.0,
+	}
+	print("[Crown World Build] ", ctx["build_metrics"], " | nav bakes=", ctx["navigation_bakes"])
 	return ctx
 
 
@@ -140,7 +151,7 @@ static func map_bounds(map: Dictionary) -> Dictionary:
 # --- Internals ---
 
 
-static func _build_environment(parent: Node3D, map: Dictionary) -> Dictionary:
+static func _build_environment(parent: Node3D, map: Dictionary, bake_initial: bool = true) -> Dictionary:
 	var size: Array = map.get("size", [140.0, 140.0])
 	var sx: float = float(size[0])
 	var sz: float = float(size[1])
@@ -232,9 +243,10 @@ static func _build_environment(parent: Node3D, map: Dictionary) -> Dictionary:
 		ground_body.add_to_group(&"navmesh_source")
 	nav_mesh.filter_baking_aabb = AABB(Vector3(-sx * 0.5, -2, -sz * 0.5), Vector3(sx, 4, sz))
 	nav_region.navigation_mesh = nav_mesh
-	# Synchronous: this ground-only bake is cheap, and a threaded bake here
-	# is still running when the post-spawn bake fires ("already baking").
-	nav_region.bake_navigation_mesh(false)
+	# Preview and standalone environment callers retain their initial
+	# navigation mesh. Complete matches defer it until objects exist.
+	if bake_initial:
+		nav_region.bake_navigation_mesh(false)
 
 	# Authored surface patches retain their positions, sizes and rotations.
 	for patch in ground.get("patches", []):
@@ -243,6 +255,7 @@ static func _build_environment(parent: Node3D, map: Dictionary) -> Dictionary:
 	return {
 		"ok": true,
 		"nav_region": nav_region,
+		"navigation_bakes": 1 if bake_initial else 0,
 		"asset_set": asset_set.duplicate(true),
 		"climate": climate,
 		"map_asset_status": String(asset_set.get("source", "code_built_map_world_builder")),
