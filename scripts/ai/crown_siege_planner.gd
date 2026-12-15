@@ -81,3 +81,40 @@ static func choose_breach(origin: Vector3, destination: Vector3, defenses: Array
 			best_score = score
 			best = building
 	return best
+
+
+# After the final blocking barrier has fallen, remove completed defensive
+# towers on the keep side of the breach before committing to the keep.
+# This uses the existing AI world knowledge and does not change fog of war.
+static func valid_interior_tower(building: Building, keep: Building, breach: Vector3) -> bool:
+	if not is_instance_valid(building) or building.dead or building.under_construction or not is_instance_valid(keep) or keep.dead:
+		return false
+	if building.team != keep.team or building.get_building_id() != &"tower":
+		return false
+	var forward: Vector3 = keep.global_position - breach
+	forward.y = 0.0
+	if forward.length_squared() < 1.0:
+		return false
+	var delta: Vector3 = building.global_position - breach
+	delta.y = 0.0
+	return delta.dot(forward.normalized()) >= 0.0 and building.global_position.distance_to(keep.global_position) <= BASE_RADIUS and delta.length() <= BASE_RADIUS
+
+
+static func choose_interior_tower(enemy: Player, keep: Building, breach: Vector3) -> Building:
+	if enemy == null:
+		return null
+	var best: Building = null
+	var best_score: float = INF
+	for node in enemy.buildings:
+		if not is_instance_valid(node) or not node is Building:
+			continue
+		var building: Building = node
+		if not valid_interior_tower(building, keep, breach):
+			continue
+		# Nearby defenses first; partially damaged towers are preferred
+		# when distances are comparable.
+		var score: float = breach.distance_to(building.global_position) + float(building.hp) * 0.012
+		if score < best_score:
+			best = building
+			best_score = score
+	return best
