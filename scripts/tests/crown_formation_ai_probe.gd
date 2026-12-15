@@ -426,7 +426,8 @@ func _test_siege_escorts(ai: Node, enemy: Building, troops: Array[Unit], ram: Un
 	_expect(escort.target == attacker, "escort intercepts attacker")
 	ai._manage_wave_combat(enemy)
 	_expect(escort.target == attacker, "ordinary combat does not overwrite escort interception")
-	ram.dead = true
+	ram.state = Unit.STATE_DEAD
+	_expect(ram.dead, "destroyed ram enters the native death state")
 	ai._manage_siege_escorts(enemy)
 	_expect(ai._siege_escorts.is_empty(), "destroyed machine releases escort")
 	_expect(escort.target == attacker, "release preserves an active infantry fight")
@@ -509,10 +510,10 @@ func _test_army_regroup(ai: Node, enemy: Building, guard: Unit, worker: Unit) ->
 	var opponent := GameState.get_player(2) as Player
 	for node in player.units:
 		if is_instance_valid(node) and node is Unit and node != guard and node != worker:
-			node.dead = true
+			node.state = Unit.STATE_DEAD
 	for node in opponent.units:
 		if is_instance_valid(node) and node is Unit:
-			node.dead = true
+			node.state = Unit.STATE_DEAD
 	NavSystem.build_grid(75, 50)
 	GameState.match_time = 130.0
 	var home: Vector3 = ai._keep.global_position
@@ -534,7 +535,8 @@ func _test_army_regroup(ai: Node, enemy: Building, guard: Unit, worker: Unit) ->
 	_expect(not ai._regroup_orders.has(guard.get_instance_id()) and guard.state == Unit.STATE_IDLE, "base guards are untouched")
 	for soldier: Unit in survivors:
 		_expect(soldier.state == Unit.STATE_MOVE and ai._is_retreating(soldier), "survivors withdraw using normal movement")
-	ai._send_attack_wave(enemy, [])
+	var no_barriers: Array[Building] = []
+	ai._send_attack_wave(enemy, no_barriers)
 	_expect(ai._regroup_active and ai._formation_orders.is_empty(), "offensive wave blocked during regroup")
 	for order: Dictionary in ai._regroup_orders.values():
 		var unit: Unit = order["unit"]
@@ -555,8 +557,8 @@ func _test_army_regroup(ai: Node, enemy: Building, guard: Unit, worker: Unit) ->
 	# if normal production cannot meet the original composition requirement.
 	ai._clear_formation()
 	for soldier: Unit in survivors:
-		soldier.dead = true
-	reserve.dead = true
+		soldier.state = Unit.STATE_DEAD
+	reserve.state = Unit.STATE_DEAD
 	ai._wave_members.clear()
 	ai._wave_attackers.clear()
 	ai._siege_wave_units.clear()
@@ -584,7 +586,7 @@ func _test_adaptive_siege(ai: Node, enemy: Building) -> void:
 			node.dead = true
 	for node in opponent.units:
 		if is_instance_valid(node) and node is Unit:
-			node.dead = true
+			node.state = Unit.STATE_DEAD
 	NavSystem.build_grid(75, 50)
 	var original: Building = _building(&"gate_ns", 2, Vector3(20, 0, 0))
 	var north: Building = _building(&"gate_ns", 2, Vector3(20, 0, 20))
