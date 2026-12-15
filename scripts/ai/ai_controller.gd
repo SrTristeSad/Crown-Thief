@@ -11,6 +11,7 @@ const CrownGuardPlanner = preload("res://scripts/ai/crown_guard_planner.gd")
 const CrownFormationPlanner = preload("res://scripts/ai/crown_formation_planner.gd")
 const CrownBattlePlanner = preload("res://scripts/ai/crown_battle_planner.gd")
 const CrownRecoveryPlanner = preload("res://scripts/ai/crown_recovery_planner.gd")
+const CrownEconomyPlanner = preload("res://scripts/ai/crown_economy_planner.gd")
 const CrownBarrierScript = preload("res://scripts/maps/crown_barriers.gd")
 
 @export var team: int = 2
@@ -23,6 +24,7 @@ var _think_timer: float = 0.0
 var _wave_timer: float = 0.0
 var _income_handicap_timer: float = 0.0
 var _spending_floor: int = 0
+var _economy_peak: int = 0
 var _defense_plan: Array[Dictionary] = []
 var _guard_orders: Dictionary = {}  # instance id -> patrol cursor and retry state
 var _formation_orders: Array[Dictionary] = []
@@ -346,6 +348,7 @@ func _think() -> void:
 
 	# Recompute reserves every think tick; builders spend only on arrival.
 	_spending_floor = 0
+	_economy_peak = maxi(_economy_peak, CrownEconomyPlanner.capacity(GameState.get_player(team), false))
 	_train_builder_if_low()
 
 	var enemy_keep: Building = _enemy_keep()
@@ -354,7 +357,9 @@ func _think() -> void:
 	var defenses: Array[Building] = _enemy_barriers(enemy_keep)
 	var score: int = CrownSiegePlanner.threat_score(defenses)
 	var built: bool = false
-	if _needs_siege_workshop(score):
+	if _needs_economy_recovery():
+		built = _try_economy_recovery()
+	elif _needs_siege_workshop(score):
 		built = _try_siege_workshop()
 		if not built:
 			_spending_floor = int(FactionDB.building(&"siege_workshop").cost)
@@ -374,11 +379,9 @@ func _think() -> void:
 	if not built:
 		_train_hero_if_possible()
 
-	# 5) Send any spare idle builder to repair the most damaged friendly building.
-	_dispatch_repairs()
-
-	# 6) Put idle builders on finished economy buildings.
+	# Fill productive vacancies before routine maintenance.
 	_dispatch_harvesters()
+	_dispatch_repairs()
 
 	# 7) Once core production exists, unlock the faction signature producer.
 	_upgrade_signature_producer()
@@ -469,87 +472,63 @@ func _research_faction_techs() -> void:
 
 
 func _dispatch_repairs() -> void:
-	var p = GameState.get_player(team)
-	if p == null:
+	var p := GameState.get_player(team) as Player
+	if p == null or p.kind != GameState.AI:
 		return
-	# Collect damaged, finished buildings (skip keeps under construction).
-	var damaged: Array = []
-	for b in p.buildings:
-		if not is_instance_valid(b) or b.dead or b.under_construction:
+	var workforce: Array[Unit] = CrownEconomyPlanner.workers(p)
+	var producing: int = 0
+	for worker: Unit in workforce:
+		if worker.state == Unit.STATE_REPAIR:
+			return
+		if worker.is_harvesting():
+			producing += 1
+	var best_worker: Unit = null
+	var best_target: Building = null
+	var best_score: float = -INF
+	for node in p.buildings:
+		if not is_instance_valid(node) or not node is Building or node.team != team:
 			continue
-		if b.hp >= b.max_hp:
+		var building: Building = node
+		var priority: int = CrownEconomyPlanner.repair_priority(building)
+		if priority == 0:
 			continue
-		damaged.append(b)
-	if damaged.is_empty():
-		return
-	# Dispatch each idle builder to the closest damaged building. One pass —
-	# next tick reassigns if a target finishes or dies.
-	for u in p.units:
-		if not is_instance_valid(u) or not (u is Unit):
-			continue
-		var unit_node: Unit = u
-		if not (unit_node.has_method("can_build") and unit_node.can_build()):
-			continue
-		if unit_node.state == Unit.STATE_BUILD or unit_node.state == Unit.STATE_REPAIR or unit_node.state == Unit.STATE_DEAD:
-			continue
-		var best: Node = null
-		var best_d := INF
-		for b in damaged:
-			if not is_instance_valid(b):
+		for worker: Unit in workforce:
+			var idle: bool = worker.state == Unit.STATE_IDLE
+			var urgent: bool = priority >= 2 and producing >= 2 and worker.is_harvesting() and worker.harvest_cargo() == 0
+			if not idle and not urgent:
 				continue
-			var d: float = b.global_position.distance_to(unit_node.global_position)
-			if d < best_d:
-				best_d = d
-				best = b
-		if best != null and unit_node.has_method("start_repair"):
-			unit_node.start_repair(best)
-
+			if worker.get_effective_move_speed() <= 0.1:
+				continue
+			var score: float = CrownEconomyPlanner.repair_score(worker, building)
+			if not idle:
+				score -= 40.0
+			score -= float(worker.harvest_cargo())
+			if score > best_score:
+				best_score = score
+				best_worker = worker
+				best_target = building
+	if is_instance_valid(best_worker) and is_instance_valid(best_target):
+		best_worker.start_repair(best_target)
+		best_worker._plan_custom_path(best_target.global_position)
 
 func _dispatch_harvesters() -> void:
-	var p = GameState.get_player(team)
-	if p == null:
+	var p := GameState.get_player(team) as Player
+	if p == null or p.kind != GameState.AI or not is_instance_valid(_keep):
 		return
-	var sources: Array = []
-	for b in p.buildings:
-		if not is_instance_valid(b):
+	var sources: Array[Building] = CrownEconomyPlanner.sources(p)
+	for worker: Unit in CrownEconomyPlanner.workers(p):
+		if worker.state != Unit.STATE_IDLE:
 			continue
-		if b.has_method("is_harvest_source") and b.is_harvest_source():
-			sources.append(b)
-	if sources.is_empty():
-		return
-	for u in p.units:
-		if not is_instance_valid(u) or not (u is Unit):
-			continue
-		var unit_node: Unit = u
-		if not (unit_node.has_method("can_build") and unit_node.can_build()):
-			continue
-		if unit_node.state != Unit.STATE_IDLE:
-			continue
-		var source: Node = _best_harvest_source_for(unit_node, sources)
-		if source != null and unit_node.has_method("start_harvest"):
-			unit_node.start_harvest(source)
-
+		var source: Building = CrownEconomyPlanner.best_source(worker, sources, _keep)
+		if source != null and worker.start_harvest(source):
+			worker._plan_custom_path(worker.move_target)
 
 func _best_harvest_source_for(unit_node: Unit, sources: Array) -> Node:
-	var best: Node = null
-	var best_load: int = 999
-	var best_d: float = INF
-	for source in sources:
-		if not is_instance_valid(source):
-			continue
-		var source_node := source as Node3D
-		if source_node == null:
-			continue
-		if not source.has_method("can_accept_harvester") or not source.can_accept_harvester(unit_node):
-			continue
-		var load: int = int(source.call("active_harvester_count")) if source.has_method("active_harvester_count") else 0
-		var d: float = source_node.global_position.distance_to(unit_node.global_position)
-		if load < best_load or (load == best_load and d < best_d):
-			best_load = load
-			best_d = d
-			best = source
-	return best
-
+	var options: Array[Building] = []
+	for node in sources:
+		if is_instance_valid(node) and node is Building:
+			options.append(node)
+	return CrownEconomyPlanner.best_source(unit_node, options, _keep)
 
 func _train_builder_if_low() -> void:
 	if _keep == null or _keep.under_construction:
@@ -560,17 +539,13 @@ func _train_builder_if_low() -> void:
 	var builder_id: StringName = _builder_unit_id(p.faction_id)
 	if builder_id == &"":
 		return
-	var builder_count: int = 0
-	for u in p.units:
-		if not is_instance_valid(u) or not (u is Unit):
-			continue
-		if u.has_method("can_build") and u.can_build():
-			builder_count += 1
+	var builder_count: int = CrownEconomyPlanner.workers(p).size()
 	# Count builders already queued in the keep.
 	for queued_id in _keep.queue:
 		if FactionDB.normalize_unit_id(queued_id) == builder_id:
 			builder_count += 1
-	if builder_count >= 2:
+	var desired: int = CrownEconomyPlanner.worker_target(CrownEconomyPlanner.capacity(p), _difficulty_id())
+	if builder_count >= desired:
 		return
 	if _keep.queue.size() >= 3:
 		return
@@ -589,6 +564,24 @@ func _builder_unit_id(faction_id: StringName) -> StringName:
 		if not udata.is_empty() and bool(udata.get("can_build", false)):
 			return uid
 	return &""
+
+
+func _needs_economy_recovery() -> bool:
+	var p := GameState.get_player(team) as Player
+	return p != null and p.kind == GameState.AI and CrownEconomyPlanner.recovery_needed(CrownEconomyPlanner.capacity(p), _economy_peak)
+
+
+func _try_economy_recovery() -> bool:
+	if not _needs_economy_recovery():
+		return false
+	var cost: int = int(FactionDB.building(&"farm").cost)
+	if not _can_spend(cost):
+		_spending_floor = maxi(_spending_floor, cost)
+		return false
+	var worker: Unit = _find_idle_builder()
+	if worker == null:
+		return false
+	return _place_ai_building(&"farm", worker)
 
 
 func _try_next_build_step() -> bool:
@@ -658,22 +651,18 @@ func _place_ai_building(bid: StringName, builder: Unit) -> bool:
 
 
 func _find_idle_builder() -> Unit:
-	var p = GameState.get_player(team)
+	var p := GameState.get_player(team) as Player
 	if p == null:
 		return null
 	var fallback: Unit = null
-	for node in p.units:
-		if not is_instance_valid(node) or not node is Unit:
+	for worker: Unit in CrownEconomyPlanner.workers(p):
+		if worker.get_effective_move_speed() <= 0.1:
 			continue
-		var builder: Unit = node
-		if not builder.can_build() or builder.dead:
-			continue
-		if builder.state == Unit.STATE_IDLE:
-			return builder
-		if builder.state == Unit.STATE_HARVEST and fallback == null:
-			fallback = builder
+		if worker.state == Unit.STATE_IDLE:
+			return worker
+		if worker.is_harvesting() and (fallback == null or worker.harvest_cargo() < fallback.harvest_cargo()):
+			fallback = worker
 	return fallback
-
 
 func _find_free_spot(footprint: Vector2) -> Vector3:
 	var origin := _keep.global_position
