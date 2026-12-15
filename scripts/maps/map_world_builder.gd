@@ -26,6 +26,7 @@ const TREE_BLOCKER_COLLISION_LAYER := 0b1000000
 
 const MapCatalogScript := preload("res://scripts/data/map_catalog.gd")
 const CrownArtScript := preload("res://scripts/data/crown_art.gd")
+const CrownLandscapeScript := preload("res://scripts/maps/crown_landscape.gd")
 
 
 static func build_match_world(parent: Node3D, map: Dictionary) -> Dictionary:
@@ -168,6 +169,7 @@ static func _build_environment(parent: Node3D, map: Dictionary) -> Dictionary:
 	env.ambient_light_energy = 0.5
 	env.ambient_light_color = _color_from_hex(String(asset_set.get("ambient_color", "#a7aaa8")))
 	env.tonemap_mode = Environment.TONE_MAPPER_FILMIC
+	CrownLandscapeScript.apply_lighting(sun, env, climate)
 	env_holder.environment = env
 	parent.add_child(env_holder)
 
@@ -190,20 +192,14 @@ static func _build_environment(parent: Node3D, map: Dictionary) -> Dictionary:
 	var pm := PlaneMesh.new()
 	pm.size = Vector2(sx, sz)
 	ground_mesh.mesh = pm
-	var ground_mat := StandardMaterial3D.new()
 	var ground: Dictionary = map.get("ground", {})
 	var ground_fallback: String = String(asset_set.get("ground_color", "#526b47"))
 	var ground_tint: Color = _color_from_hex(String(ground.get("base_color", ground_fallback)))
-	ground_mat.albedo_color = ground_tint
-	ground_mat.roughness = 1.0
-	# Climate-themed albedo texture, tiled every ~8 m so detail reads at RTS camera.
 	var ground_tex_path: String = _ground_texture_for_climate(climate)
-	if ground_tex_path != "" and ResourceLoader.exists(ground_tex_path):
-		var ground_tex: Texture2D = load(ground_tex_path)
-		if ground_tex != null:
-			ground_mat.albedo_texture = ground_tex
-			ground_mat.uv1_scale = Vector3(sx / 8.0, sz / 8.0, 1.0)
-	ground_mesh.material_override = ground_mat
+	var ground_tex: Texture2D = null
+	if not ground_tex_path.is_empty() and ResourceLoader.exists(ground_tex_path, "Texture2D"):
+		ground_tex = load(ground_tex_path) as Texture2D
+	ground_mesh.material_override = CrownLandscapeScript.ground_material(ground_tint, Vector2(sx, sz), climate, ground_tex)
 	ground_body.add_child(ground_mesh)
 
 	var nav_mesh := NavigationMesh.new()
@@ -231,9 +227,9 @@ static func _build_environment(parent: Node3D, map: Dictionary) -> Dictionary:
 	# is still running when the post-spawn bake fires ("already baking").
 	nav_region.bake_navigation_mesh(false)
 
-	# Ground patches (decorative tint quads).
+	# Authored surface patches retain their positions, sizes and rotations.
 	for patch in ground.get("patches", []):
-		_spawn_ground_patch(parent, patch)
+		_spawn_ground_patch(parent, patch, climate)
 
 	return {
 		"ok": true,
@@ -392,7 +388,7 @@ static func _spawn_prop(parent: Node3D, obj: Dictionary, climate: String = "fore
 		&"rock":
 			_spawn_rock(parent, obj, climate)
 		&"ground_patch":
-			_spawn_ground_patch(parent, obj)
+			_spawn_ground_patch(parent, obj, climate)
 		&"ulpian_castle":
 			_spawn_glb_landmark(parent, obj, "res://assets/factions/dardanor/landmarks/ulpian_castle.blend", "UlpianCastle")
 		&"daorson_keep":
@@ -404,11 +400,11 @@ static func _spawn_prop(parent: Node3D, obj: Dictionary, climate: String = "fore
 		&"dead_tree":
 			_spawn_dead_tree(parent, obj)
 		&"lava_pool":
-			_spawn_lava_pool(parent, obj)
+			_spawn_lava_pool(parent, obj, climate)
 		&"water_pool":
-			_spawn_water_pool(parent, obj)
+			_spawn_water_pool(parent, obj, climate)
 		&"snow_patch":
-			_spawn_snow_patch(parent, obj)
+			_spawn_snow_patch(parent, obj, climate)
 		&"bone_pile":
 			_spawn_bone_pile(parent, obj)
 		&"ruins_column":
@@ -428,26 +424,26 @@ static func _spawn_prop(parent: Node3D, obj: Dictionary, climate: String = "fore
 static func _hdri_path_for_climate(climate: String) -> String:
 	match climate:
 		"desert": return "res://assets/textures/skies/desert.hdr"
-		"snow", "glacial": return "res://assets/textures/skies/snow.hdr"
+		"snow", "glacial", "glacier": return "res://assets/textures/skies/snow.hdr"
 		"oceanic", "temperate", "coastal": return "res://assets/textures/skies/oceanic.hdr"
 		"forest": return "res://assets/textures/skies/forest.hdr"
 		"marsh": return "res://assets/textures/skies/marsh.hdr"
 		"ash", "volcanic": return "res://assets/textures/skies/ash.hdr"
 		"alpine", "mountain": return "res://assets/textures/skies/alpine.hdr"
-		"interior_wild": return "res://assets/textures/skies/interior.hdr"
+		"interior_wild", "lowland": return "res://assets/textures/skies/interior.hdr"
 	return ""
 
 
 static func _ground_texture_for_climate(climate: String) -> String:
 	match climate:
 		"desert": return "res://assets/textures/ground/sand.jpg"
-		"snow", "glacial": return "res://assets/textures/ground/snow.jpg"
+		"snow", "glacial", "glacier": return "res://assets/textures/ground/snow.jpg"
 		"oceanic", "temperate", "coastal": return "res://assets/textures/ground/grass.jpg"
 		"forest": return "res://assets/textures/ground/forest.jpg"
 		"marsh": return "res://assets/textures/ground/marsh.jpg"
 		"ash", "volcanic": return "res://assets/textures/ground/ash.jpg"
 		"alpine", "mountain": return "res://assets/textures/ground/alpine.jpg"
-		"interior_wild": return "res://assets/textures/ground/dirt.jpg"
+		"interior_wild", "lowland": return "res://assets/textures/ground/dirt.jpg"
 	return "res://assets/textures/ground/grass.jpg"
 
 
@@ -581,73 +577,54 @@ static func _spawn_dead_tree(parent: Node3D, obj: Dictionary) -> void:
 	body.add_child(nav)
 
 
-static func _spawn_lava_pool(parent: Node3D, obj: Dictionary) -> void:
+static func _spawn_lava_pool(parent: Node3D, obj: Dictionary, climate: String = "forest") -> void:
+	_spawn_liquid_surface(parent, obj, climate, "LavaPool", "lava", 1.8, Color(1.0, 0.45, 0.10))
+
+
+static func _spawn_water_pool(parent: Node3D, obj: Dictionary, climate: String = "forest") -> void:
+	_spawn_liquid_surface(parent, obj, climate, "WaterPool", "water", 2.2, Color(0.20, 0.42, 0.58))
+
+
+static func _spawn_liquid_surface(parent: Node3D, obj: Dictionary, climate: String, node_name: String, surface: String, radius: float, tint: Color) -> void:
 	var pos: Vector3 = _v3(obj.get("pos", [0, 0.03, 0]))
-	pos.y = max(pos.y, 0.03)
+	pos.y = maxf(pos.y, 0.03)
 	var s: float = float(obj.get("scale", 1.0))
-	var rot_y: float = deg_to_rad(float(obj.get("rot_y", 0.0)))
+	if not is_finite(s) or s <= 0.0:
+		return
 	var body := Node3D.new()
-	body.name = "LavaPool"
+	body.name = node_name
 	parent.add_child(body)
 	body.global_position = pos
-	body.rotation.y = rot_y
-	# Outer charred rim
-	var rim := MeshInstance3D.new()
-	var rm := CylinderMesh.new()
-	rm.top_radius = 1.8 * s
-	rm.bottom_radius = 1.8 * s
-	rm.height = 0.08
-	rim.mesh = rm
-	_set_albedo(rim, Color(0.14, 0.10, 0.08))
-	body.add_child(rim)
-	# Glowing lava center
+	body.rotation.y = deg_to_rad(float(obj.get("rot_y", 0.0)))
+	var size: Vector2 = Vector2.ONE * radius * 2.0 * s
 	var pool := MeshInstance3D.new()
-	var pm := CylinderMesh.new()
-	pm.top_radius = 1.4 * s
-	pm.bottom_radius = 1.4 * s
-	pm.height = 0.1
-	pool.mesh = pm
-	pool.position.y = 0.04
-	_set_albedo(pool, Color(1.0, 0.45, 0.10), 0.55, 0.0, Color(1.0, 0.30, 0.05, 1.0))
+	pool.name = "LiquidSurface"
+	var plane := PlaneMesh.new()
+	plane.size = size
+	pool.mesh = plane
+	pool.position.y = 0.025
+	pool.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	pool.material_override = CrownLandscapeScript.surface_material(surface, tint, size, climate, true)
 	body.add_child(pool)
 
 
-static func _spawn_water_pool(parent: Node3D, obj: Dictionary) -> void:
-	var pos: Vector3 = _v3(obj.get("pos", [0, 0.03, 0]))
-	pos.y = max(pos.y, 0.03)
-	var s: float = float(obj.get("scale", 1.0))
-	var rot_y: float = deg_to_rad(float(obj.get("rot_y", 0.0)))
-	var body := Node3D.new()
-	body.name = "WaterPool"
-	parent.add_child(body)
-	body.global_position = pos
-	body.rotation.y = rot_y
-	var pool := MeshInstance3D.new()
-	var pm := CylinderMesh.new()
-	pm.top_radius = 2.2 * s
-	pm.bottom_radius = 2.2 * s
-	pm.height = 0.05
-	pool.mesh = pm
-	_set_albedo(pool, Color(0.20, 0.42, 0.58), 0.15)
-	body.add_child(pool)
-
-
-static func _spawn_snow_patch(parent: Node3D, obj: Dictionary) -> void:
+static func _spawn_snow_patch(parent: Node3D, obj: Dictionary, climate: String = "forest") -> void:
 	var pos: Vector3 = _v3(obj.get("pos", [0, 0.025, 0]))
-	pos.y = max(pos.y, 0.025)
+	pos.y = maxf(pos.y, 0.025)
 	var s: float = float(obj.get("scale", 1.0))
-	var rot_y: float = deg_to_rad(float(obj.get("rot_y", 0.0)))
+	if not is_finite(s) or s <= 0.0:
+		return
 	var body := Node3D.new()
 	body.name = "SnowPatch"
 	parent.add_child(body)
 	body.global_position = pos
-	body.rotation.y = rot_y
+	body.rotation.y = deg_to_rad(float(obj.get("rot_y", 0.0)))
 	var patch := MeshInstance3D.new()
-	var qm := QuadMesh.new()
-	qm.size = Vector2(8.0 * s, 6.0 * s)
-	patch.mesh = qm
-	patch.rotation.x = -PI * 0.5
-	_set_albedo(patch, Color(0.92, 0.95, 0.98), 0.5)
+	var plane := PlaneMesh.new()
+	plane.size = Vector2(8.0 * s, 6.0 * s)
+	patch.mesh = plane
+	patch.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	patch.material_override = CrownLandscapeScript.surface_material("snow", Color(0.92, 0.95, 0.98), plane.size, climate)
 	body.add_child(patch)
 
 
@@ -1006,28 +983,28 @@ static func _spawn_rock(parent: Node3D, obj: Dictionary, climate: String = "fore
 	body.add_child(nav)
 
 
-static func _spawn_ground_patch(parent: Node3D, obj: Dictionary) -> void:
+static func _spawn_ground_patch(parent: Node3D, obj: Dictionary, climate: String = "forest") -> void:
 	var pos: Vector3 = _v3(obj.get("pos", [0, 0.02, 0]))
-	pos.y = max(pos.y, 0.02)
-	var size_arr: Array = obj.get("size", [8.0, 8.0])
-	var size := Vector2(float(size_arr[0]), float(size_arr[1]))
+	pos.y = maxf(pos.y, 0.02)
+	var size_value: Variant = obj.get("size", [8.0, 8.0])
+	if not size_value is Array or size_value.size() < 2:
+		return
+	var size := Vector2(float(size_value[0]), float(size_value[1]))
+	if not size.is_finite() or minf(size.x, size.y) <= 0.0:
+		return
 	var rot_y: float = deg_to_rad(float(obj.get("rot_y", 0.0)))
 	var color: Color = _color_from_hex(String(obj.get("color", "#5b6f48")))
-
+	var surface: String = String(obj.get("surface", "ground"))
 	var patch := MeshInstance3D.new()
 	patch.name = "GroundPatch"
-	var qm := QuadMesh.new()
-	qm.size = size
-	patch.mesh = qm
-	# Lay flat on the ground, rotated about Y for variety.
-	patch.rotation = Vector3(deg_to_rad(-90.0), rot_y, 0.0)
+	var plane := PlaneMesh.new()
+	plane.size = size
+	patch.mesh = plane
+	patch.rotation.y = rot_y
 	patch.position = pos
-	var mat := StandardMaterial3D.new()
-	color.a = 0.55
-	mat.albedo_color = color
-	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	patch.material_override = mat
+	patch.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	patch.material_override = CrownLandscapeScript.surface_material(surface, color, size, climate)
+	patch.set_meta("surface", surface)
 	parent.add_child(patch)
 
 

@@ -47,3 +47,13 @@ As árvores normais e replantadas preservam grupos, metadados, obstáculos e col
 A arte completa continua no Crown_Thief_Art_0.1.1.zip. A automação import-kenney-survival.yml também tenta recuperar diretamente do autor o Survival Kit 2.0, conferindo o SHA-256 exato do arquivo enviado (c3586341b5932c87eb43d75d915434f47daed168b17ed36a03e8ca9977c7443e). Ela importa apenas GLB, textura e licença, não sobrescreve arquivos divergentes e executa a validação após o commit. Se a fonte não estiver acessível ou o hash não coincidir, use o ZIP local. Os outros sete pacotes ainda não são publicados automaticamente.
 
 Novo teste: scenes/tests/crown_nature_probe.tscn.
+
+## Iluminação e superfícies — 0.1.4
+
+Os oito biomas têm luz direcional e preenchimento ambiente próprios. O terreno mantém as dimensões e a cor dos mapas originais, com variação suave e textura existente quando disponível. Corrigidos os aliases de textura e céu para glacier e lowland.
+
+As manchas de solo recebem bordas suavizadas. Em quatro mapas, uma mancha existente foi explicitamente marcada como superfície visual: rio em Salt River Bend, margem costeira em Ulpian Capital e trilhas em Spine Pass e Idrisar Caravan. Os demais campos JSON, inclusive tamanho, posição, rotação, objetos e jogadores, permanecem iguais. Água e lava têm margens e ondulação cosmética dentro das dimensões originais; a neve usa a mesma transição de borda. Nenhuma superfície acrescenta obstáculo, altera velocidade, causa dano ou modifica a navegação. Não se trata de uma simulação de rios.
+
+A importação Kenney anterior falhou com HTTP 403. A automação agora tenta também o arquivo publicado pelo próprio Kenney no OpenGameArt (https://opengameart.org/content/survival-kit), sempre exigindo o SHA-256 exato do ZIP enviado. Se as duas fontes falharem, nenhuma arte divergente é incorporada. Os outros pacotes continuam no ZIP complementar.
+
+Novo teste: scenes/tests/crown_landscape_probe.tscn. A compilação e a validação headless não substituem a inspeção gráfica dos shaders e das paletas.

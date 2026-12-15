@@ -22,8 +22,24 @@ jobs:
       - name: Download and verify the exact supplied CC0 archive
         run: |
           set -euo pipefail
-          curl -fsSL --retry 3 --max-time 120 -o /tmp/kenney_survival-kit.zip 'https://kenney.nl/media/pages/assets/survival-kit/4065a8185b-1712149243/kenney_survival-kit.zip'
-          echo 'c3586341b5932c87eb43d75d915434f47daed168b17ed36a03e8ca9977c7443e  /tmp/kenney_survival-kit.zip' | sha256sum --check -
+          # Both sources are publications by Kenney. The exact user-provided
+          # archive hash is mandatory; a different ZIP is never imported.
+          archive=/tmp/kenney_survival-kit.zip
+          expected=c3586341b5932c87eb43d75d915434f47daed168b17ed36a03e8ca9977c7443e
+          verified=false
+          for url in \
+            'https://opengameart.org/sites/default/files/kenney_survival-kit.zip' \
+            'https://kenney.nl/media/pages/assets/survival-kit/4065a8185b-1712149243/kenney_survival-kit.zip'; do
+            rm -f "$archive"
+            if curl -fsSL --retry 2 --max-time 90 -o "$archive" "$url" && printf '%s  %s\n' "$expected" "$archive" | sha256sum --check -; then
+              verified=true
+              break
+            fi
+          done
+          if test "$verified" != true; then
+            echo 'Exact archive unavailable. Use the supplied local art ZIP; no assets changed.'
+            exit 1
+          fi
       - name: Import GLB assets and original license
         id: import
         run: |

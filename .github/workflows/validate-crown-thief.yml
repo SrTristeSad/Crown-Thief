@@ -14,12 +14,14 @@ on:
       - 'scripts/**'
       - 'scenes/**'
       - 'assets/crown_art/**'
+      - 'assets/shaders/**'
+      - 'maps/**'
       - 'project.godot'
       - '.github/workflows/validate-crown-thief.yml'
 permissions:
   contents: read
 concurrency:
-  group: crown-thief-validation
+  group: crown-thief-validation-${{ inputs.checkout_ref || github.sha }}
   cancel-in-progress: true
 env:
   GODOT_VERSION: 4.6.2
@@ -65,3 +67,9 @@ jobs:
           timeout 180 /tmp/godot/godot --headless --path . --scene res://scenes/tests/crown_nature_probe.tscn 2>&1 | tee /tmp/crown-nature.log
           grep -F '[Crown Nature] PASS' /tmp/crown-nature.log
           if grep -E 'SCRIPT ERROR:|Parse Error:|Failed to load script' /tmp/crown-nature.log; then exit 1; fi
+      - name: Test biome lighting, decorative terrain and liquid footprints
+        run: |
+          set -euo pipefail
+          timeout 180 /tmp/godot/godot --headless --path . --scene res://scenes/tests/crown_landscape_probe.tscn 2>&1 | tee /tmp/crown-landscape.log
+          grep -F '[Crown Landscape] PASS' /tmp/crown-landscape.log
+          if grep -E 'SCRIPT ERROR:|Parse Error:|Shader compilation failed|Failed to load script' /tmp/crown-landscape.log; then exit 1; fi

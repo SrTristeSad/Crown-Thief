@@ -1,0 +1,73 @@
+extends Node3D
+const Landscape = preload("res://scripts/maps/crown_landscape.gd")
+const World = preload("res://scripts/maps/map_world_builder.gd")
+var failures: Array[String] = []
+
+
+func _expect(condition: bool, description: String) -> void:
+	if not condition:
+		failures.append(description)
+
+
+func _ready() -> void:
+	var profiles: Dictionary = {}
+	for climate: String in ["forest", "oceanic", "marsh", "ash", "desert", "glacier", "alpine", "lowland"]:
+		var p: Dictionary = Landscape.profile(climate)
+		_expect(p.has("key") and p.has("shore") and p.has("variation"), "%s palette is complete" % climate)
+		profiles[String(p["key"])] = true
+		var sun := DirectionalLight3D.new()
+		var env := Environment.new()
+		Landscape.apply_lighting(sun, env, climate)
+		_expect(sun.light_energy > 0.0 and env.ambient_light_energy > 0.0, "readable lighting")
+		_expect(env.ambient_light_source == Environment.AMBIENT_SOURCE_COLOR, "explicit ambient source")
+		sun.free()
+	_expect(profiles.size() == 8, "all eight biomes have distinct sunlight")
+	_expect(Landscape.profile("custom") == Landscape.profile("forest"), "custom map fallback")
+	var tint := Color(0.35, 0.52, 0.24)
+	var mat: ShaderMaterial = Landscape.ground_material(tint, Vector2(140, 120), "forest")
+	_expect(mat.get_shader_parameter("ground_color") == tint, "authored ground tint retained")
+	_expect(mat.get_shader_parameter("map_size") == Vector2(140, 120), "ground size retained")
+	_expect(is_zero_approx(float(mat.get_shader_parameter("texture_strength"))), "missing texture fallback")
+	var root := Node3D.new()
+	add_child(root)
+	World._spawn_ground_patch(root, {"pos": [4, 0.02, -3], "size": [16, 72], "rot_y": -18, "surface": "river", "color": "#415a66"}, "oceanic")
+	_expect(root.get_child_count() == 1, "one authored patch")
+	var patch := root.get_child(0) as MeshInstance3D
+	_expect(patch != null, "ground patch is visual only")
+	if patch != null:
+		var plane := patch.mesh as PlaneMesh
+		var patch_material := patch.material_override as ShaderMaterial
+		_expect(plane != null and plane.size == Vector2(16, 72), "original patch size")
+		_expect(patch.position.is_equal_approx(Vector3(4, 0.02, -3)), "original patch position")
+		_expect(is_equal_approx(patch.rotation.y, deg_to_rad(-18)), "original patch rotation")
+		_expect(int(patch_material.get_shader_parameter("surface_kind")) == 2, "river profile")
+		_expect(not bool(patch_material.get_shader_parameter("radial")), "elongated surface")
+	World._spawn_water_pool(root, {"pos": [-10, 0, 10], "scale": 2.4, "rot_y": 30}, "oceanic")
+	var water := root.get_node_or_null("WaterPool") as Node3D
+	_expect(water != null, "water root retained")
+	if water != null:
+		_expect(water.get_child_count() == 1 and water.get_child(0) is MeshInstance3D, "water contains no navigation or physics body")
+		var water_mesh := water.get_child(0) as MeshInstance3D
+		var water_plane := water_mesh.mesh as PlaneMesh
+		var water_material := water_mesh.material_override as ShaderMaterial
+		_expect(water_plane.size.is_equal_approx(Vector2.ONE * 2.2 * 2.0 * 2.4), "original water footprint")
+		_expect(bool(water_material.get_shader_parameter("radial")), "radial water edge")
+	World._spawn_lava_pool(root, {"pos": [12, 0, 3], "scale": 1.2}, "ash")
+	var lava := root.get_node_or_null("LavaPool/LiquidSurface") as MeshInstance3D
+	_expect(lava != null, "lava surface retained")
+	if lava != null:
+		var lava_material := lava.material_override as ShaderMaterial
+		_expect(int(lava_material.get_shader_parameter("surface_kind")) == 3, "lava profile")
+		_expect((lava.mesh as PlaneMesh).size.is_equal_approx(Vector2.ONE * 1.8 * 2.0 * 1.2), "original lava footprint")
+	World._spawn_snow_patch(root, {"pos": [0, 0, 0], "scale": 1.3}, "glacier")
+	var snow := root.get_node_or_null("SnowPatch") as Node3D
+	_expect(snow != null and snow.get_child_count() == 1 and snow.get_child(0) is MeshInstance3D, "snow remains visual only")
+	var unknown: ShaderMaterial = Landscape.surface_material("unknown", tint, Vector2.ONE, "forest")
+	_expect(int(unknown.get_shader_parameter("surface_kind")) == 0, "unknown surface fallback")
+	_expect(World._ground_texture_for_climate("glacier").ends_with("/snow.jpg"), "glacier texture alias")
+	_expect(World._hdri_path_for_climate("lowland").ends_with("/interior.hdr"), "lowland sky alias")
+	for failure: String in failures:
+		push_error(failure)
+	root.free()
+	print("[Crown Landscape] ", "PASS" if failures.is_empty() else "FAIL")
+	get_tree().quit(0 if failures.is_empty() else 1)
