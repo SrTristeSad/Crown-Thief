@@ -17,6 +17,7 @@ func _ready() -> void:
 	await _test_scene_preload()
 	_test_report_export()
 	_test_temporary_graphics()
+	await _test_graphics_suite()
 	_test_starting_art_plan()
 	# Verify all workload sizes without allocating 400 models in CI.
 	for count: int in Plan.COUNTS:
@@ -488,3 +489,61 @@ func _test_temporary_graphics() -> void:
 	_expect(SettingsState.render_scale_percent == 80, "balanced preview applied")
 	interrupted.free()
 	_expect(SettingsState.to_dict() == original, "scene removal restores settings even before arena preparation")
+
+
+func _test_graphics_suite() -> void:
+	var original: Dictionary = SettingsState.to_dict()
+	var screen := Screen.new()
+	add_child(screen)
+	screen.set_process(false)
+	screen._count_picker.select(0)
+	screen._mode_picker.select(2)
+	screen._duration_picker.select(0)
+	screen._adaptive_picker.set_pressed_no_signal(false)
+	screen._suite_button.pressed.emit()
+	_expect(screen._suite_running and screen._suite_button.disabled and screen._profile_picker.disabled, "suite locks controls")
+	var expected_scales: Array[int] = [60, 80, 100]
+	var expected_profiles: Array[String] = ["Performance", "Balanced", "Quality"]
+	for index: int in range(3):
+		await get_tree().process_frame
+		await get_tree().process_frame
+		var arena = screen._arena
+		if not is_instance_valid(arena):
+			_expect(false, "suite arena created for profile %d" % index)
+			screen.free()
+			return
+		_expect(SettingsState.render_scale_percent == expected_scales[index] and not SettingsState.adaptive_visuals, "suite applies fixed profile and common adaptive toggle")
+		for batch: int in range(3):
+			screen._process(0.0)
+		_expect(screen._phase == Screen.PHASE_WARMUP and arena.counts().alive == 50, "fresh balanced army for every profile")
+		screen._begin_measurement()
+		var unit: Unit = arena._units[0]
+		_expect(unit._effect_parent() == arena, "benchmark effects owned by arena")
+		unit._record_corpse()
+		var corpses: Array[Node] = get_tree().get_nodes_in_group("corpses")
+		var corpse: Node = corpses.back()
+		_expect(corpse.get_parent() == arena, "corpse stays in disposable arena")
+		# Advance the recorder's synthetic clock only to exercise orchestration.
+		# This is not a measured graphical run or a duration simulation.
+		screen._metrics.record(screen._metrics._start + 20000000)
+		screen._finish("COMPLETE")
+		_expect(not is_instance_valid(arena) and not is_instance_valid(corpse) and GameState.players.is_empty(), "prior arena, effects and players disposed")
+		_expect(SettingsState.to_dict() == original, "settings restored after every profile")
+		_expect(screen._suite_runs.size() == index + 1 and screen._suite_runs[index]["graphics_profile"] == expected_profiles[index] and screen._suite_runs[index]["metrics"]["fps"] == -1.0, "suite preserves each result without fabricated headless FPS")
+		if index < 2:
+			_expect(screen._phase == Screen.PHASE_BETWEEN and screen._suite_running, "inter-run settling phase")
+			screen._suite_next_usec = 0
+			screen._process(0.0)
+	_expect(screen._phase == Screen.PHASE_DONE and screen._suite_status == "COMPLETE" and not screen._suite_running, "suite finishes after exactly three runs")
+	_expect(not screen._export_button.disabled and screen._baseline_button.disabled and screen._output.text.contains("3/3 recorded runs"), "complete suite export enabled, individual baseline disabled")
+	var report: Dictionary = ReportExport.suite_report(screen._suite_runs, screen._suite_status)
+	_expect(report["kind"] == "graphics_suite" and report["runs"].size() == 3 and report["runs"][2]["settings"]["render_scale_percent"] == 100, "suite export retains all settings and results")
+	screen.free()
+	var aborted := Screen.new()
+	add_child(aborted)
+	aborted.set_process(false)
+	aborted._start_suite()
+	aborted._abort()
+	_expect(aborted._phase == Screen.PHASE_DONE and aborted._suite_status == "ABORTED" and not aborted._suite_running and aborted._export_button.disabled, "abort before first measurement stops suite")
+	_expect(SettingsState.to_dict() == original, "suite abort restores settings")
+	aborted.free()
