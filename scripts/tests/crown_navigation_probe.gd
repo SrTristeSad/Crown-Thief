@@ -97,6 +97,7 @@ func _ready() -> void:
 	NavSystem.release_area(106)
 	_test_visibility_reuse()
 	_test_crowd_recovery(soldier)
+	_test_crowd_rejoin_progress(soldier)
 	for failure: String in failures:
 		push_error(failure)
 	print("[Crown Navigation] ", "PASS" if failures.is_empty() else "FAIL")
@@ -183,10 +184,12 @@ func _test_crowd_recovery(soldier: Unit) -> void:
 	_expect(soldier._custom_path.size() == original.size() - original_index + 1 and soldier._custom_path[-1] == original[-1], "side step preserves remaining waypoints and destination")
 	_expect(soldier.global_position == start and soldier.move_target == finish and soldier.state == Unit.STATE_MOVE and soldier._remaining_route_clear(), "detour keeps movement order and does not teleport")
 	_expect(soldier._crowd_rejoin_pending and soldier._agent.avoidance_enabled, "avoidance remains enabled during recovery")
+	_expect(is_equal_approx(soldier._formation_march_limit, 2.0), "detour preserves formation march limit")
 	var reuse_count: int = detour.crowd_rejoins
 	# A stalled unfinished side step cannot accumulate another prefix.
-	soldier._try_crowd_detour()
-	_expect(NavSystem.path_metrics().crowd_rejoins == reuse_count, "pending side step cannot repeatedly grow route")
+	var before_retry: Array[Vector3] = soldier._custom_path.duplicate()
+	_expect(not soldier._try_crowd_detour(), "unfinished side step refuses nested detour")
+	_expect(NavSystem.path_metrics().crowd_rejoins == reuse_count and NavSystem.path_metrics().queries == 0 and soldier._custom_path == before_retry, "pending side step cannot grow route or request another path")
 	blocker.free()
 	soldier.global_position = start
 	soldier.attack_move_to(finish)
@@ -214,3 +217,33 @@ func _test_crowd_recovery(soldier: Unit) -> void:
 	NavSystem.release_area(999)
 	soldier.stop()
 	_expect(not soldier._crowd_rejoin_pending and soldier._custom_path.is_empty(), "stop clears pending side step")
+
+
+func _test_crowd_rejoin_progress(soldier: Unit) -> void:
+	NavSystem.build_grid(25, 18)
+	var start := Vector3(-12, 0, 0)
+	var finish := Vector3(12, 0, 0)
+	var right := Vector3(-11, 0, -2)
+	var left := Vector3(-11, 0, 2)
+	# Block one cell along the right rejoin, leaving the direct route,
+	# both lateral approaches and the left rejoin walkable.
+	NavSystem.reserve_area(1001, Vector3(-4, 0, -1), 0.1, 0.1)
+	_expect(NavSystem.has_line_of_sight(start, finish) and NavSystem.has_line_of_sight(start, right) and NavSystem.has_line_of_sight(start, left), "side-step fixture has two reachable local points")
+	_expect(not NavSystem.has_line_of_sight(right, finish) and NavSystem.has_line_of_sight(left, finish), "only left side can rejoin directly")
+	soldier.global_position = start
+	soldier.move_to(finish)
+	soldier.set_formation_march_limit(2.0)
+	NavSystem.reset_path_metrics()
+	_expect(soldier._try_crowd_detour(), "free alternative reconnects to route")
+	_expect(soldier._custom_path[0] == left and NavSystem.path_metrics().crowd_rejoins == 1 and NavSystem.path_metrics().queries == 0, "test both sides for route reuse before requesting a new path")
+	# Simulate arrival positions explicitly, without claiming a full
+	# physical battle or bypassing the actual movement update.
+	soldier.global_position = left + Vector3(-0.8, 0, 0)
+	soldier._step_along_path()
+	_expect(soldier._crowd_rejoin_pending and soldier._custom_path_index == 0, "side step is not skipped at ordinary one-metre tolerance")
+	soldier.global_position = left + Vector3(-0.1, 0, 0)
+	soldier._step_along_path()
+	_expect(not soldier._crowd_rejoin_pending and soldier._custom_path_index == 1 and soldier._current_custom_waypoint() == finish, "reaching lateral point resumes original route")
+	_expect(soldier.move_target == finish and soldier.state == Unit.STATE_MOVE and soldier._agent.avoidance_enabled and is_equal_approx(soldier._formation_march_limit, 2.0), "movement, avoidance and formation pace unchanged")
+	NavSystem.release_area(1001)
+	soldier.stop()
