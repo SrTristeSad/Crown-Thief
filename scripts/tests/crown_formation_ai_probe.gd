@@ -78,6 +78,7 @@ func _ready() -> void:
 				flank_sides.append(offset.x)
 	_expect(front > ram_depth and ram_depth > ranged and ranged > artillery, "front, ram, ranged, artillery ordered")
 	_expect(flank_sides.size() == 2 and flank_sides[0] * flank_sides[1] < 0.0, "cavalry assigned opposite flanks")
+	_test_breach_layout(troops, ram, catapult)
 	var defenses: Array[Building] = ai._enemy_barriers(enemy)
 	ai._send_attack_wave(enemy, defenses)
 	_expect(ai._formation_orders.size() == troops.size(), "AI starts actual mixed formation")
@@ -90,6 +91,12 @@ func _ready() -> void:
 			var point: Vector3 = entry["rally"]
 			unique[point] = true
 			_expect(unit.move_target == point, "rally uses individual destination")
+			_expect(bool(entry.get("breach_lane", false)), "closed fortress with ram uses siege formation")
+			var rally_offset: Vector2 = entry["offset"]
+			if entry["role"] in [&"front", &"ranged"]:
+				_expect(absf(rally_offset.x) >= Planner.BREACH_LANE_HALF_WIDTH, "infantry and ranged rally outside central ram lane")
+			elif entry["role"] == &"ram":
+				_expect(is_zero_approx(rally_offset.x), "ram rallies on central axis")
 			_expect(NavSystem.has_line_of_sight(point, point), "rally destination clear")
 			_expect(unit.get_march_move_speed() == unit.get_effective_move_speed(), "rally has no forced speed cap")
 			unit.global_position = point
@@ -97,6 +104,10 @@ func _ready() -> void:
 		_expect(unique.size() == troops.size(), "no two members share a rally destination")
 		ai._tick_formation(enemy)
 		_expect(ai._formation_phase == Planner.PHASE_APPROACH, "assembled army advances")
+		for entry: Dictionary in ai._formation_orders:
+			var unit: Unit = entry["unit"]
+			_expect(unit.move_target == entry["approach"], "approach preserves siege formation assignment")
+			_expect(NavSystem.has_line_of_sight(entry["approach"], entry["approach"]), "siege approach destination remains walkable")
 		var speed: float = Planner.march_speed(ai._formation_orders)
 		_expect(speed > 0.0 and is_equal_approx(speed, catapult.get_effective_move_speed()), "speed follows slowest machine")
 		var soldier: Unit = troops[0]
@@ -123,3 +134,42 @@ func _ready() -> void:
 		push_error(failure)
 	print("[Crown Formation AI] ", "PASS" if failures.is_empty() else "FAIL")
 	get_tree().quit(0 if failures.is_empty() else 1)
+
+
+func _test_breach_layout(troops: Array[Unit], ram: Unit, catapult: Unit) -> void:
+	var specialized: Array[Dictionary] = Planner.slots(troops, true)
+	var ordinary: Array[Dictionary] = Planner.slots(troops)
+	_expect(specialized.size() == troops.size() and ordinary.size() == troops.size(), "siege layout retains every participant")
+	var ram_depth: float = INF
+	var front_depth: float = -INF
+	var ranged_depth: float = INF
+	var artillery_depth: float = INF
+	var front_left: bool = false
+	var front_right: bool = false
+	for entry: Dictionary in specialized:
+		var offset: Vector2 = entry["offset"]
+		_expect(bool(entry.get("breach_lane", false)), "siege slot tagged as specialized")
+		match entry["role"]:
+			&"front":
+				front_depth = maxf(front_depth, offset.y)
+				front_left = front_left or offset.x <= -Planner.BREACH_LANE_HALF_WIDTH
+				front_right = front_right or offset.x >= Planner.BREACH_LANE_HALF_WIDTH
+				_expect(absf(offset.x) >= Planner.BREACH_LANE_HALF_WIDTH, "infantry wings leave central lane")
+			&"ram":
+				ram_depth = offset.y
+				_expect(is_zero_approx(offset.x) and entry["unit"] == ram, "ram assigned to centre")
+			&"ranged":
+				ranged_depth = minf(ranged_depth, offset.y)
+				_expect(absf(offset.x) >= Planner.BREACH_LANE_HALF_WIDTH, "ranged support leaves lane open")
+			&"artillery":
+				artillery_depth = offset.y
+				_expect(entry["unit"] == catapult, "catapult remains rear artillery")
+			&"flank":
+				_expect(absf(offset.x) > Planner.BREACH_LANE_HALF_WIDTH, "cavalry remains on outside flank")
+	_expect(front_left and front_right and front_depth > ram_depth and ram_depth > ranged_depth and ranged_depth > artillery_depth, "two infantry wings cover ram ahead of ranged and artillery")
+	var no_ram: Array[Unit] = []
+	for unit: Unit in troops:
+		if unit != ram:
+			no_ram.append(unit)
+	_expect(Planner.slots(no_ram, true) == Planner.slots(no_ram), "catapult-only groups retain ordinary formation")
+	_expect(not bool(ordinary[0].get("breach_lane", false)), "normal field formation unchanged")
