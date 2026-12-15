@@ -1939,7 +1939,8 @@ func _distributed_melee_target(nearest: Unit, enemies: Array[Node], radius: floa
 	var limit: float = minf(radius, nearest_distance + MELEE_SPREAD_EXTRA_DISTANCE)
 	if nearest_distance <= reach:
 		limit = minf(limit, reach)
-	var options: Dictionary = {nearest.get_instance_id(): nearest}
+	var options: Dictionary = {}
+	options[nearest.get_instance_id()] = nearest
 	for candidate: Node in enemies:
 		if not is_instance_valid(candidate) or candidate == nearest or not candidate is Unit:
 			continue
@@ -1973,7 +1974,7 @@ func _distributed_melee_target(nearest: Unit, enemies: Array[Node], radius: floa
 		if ally.global_position.distance_to(ally.target.global_position) > float(ally.data.get("attack_range", 0.0)) + MELEE_SPREAD_ALLY_MARGIN:
 			continue
 		load[id] = int(load.get(id, 0)) + 1
-	CombatIndex.record_melee_distribution(false)
+	CombatIndex.record_melee_distribution()
 	var best_load: int = int(load.get(nearest.get_instance_id(), 0))
 	if best_load < MELEE_SPREAD_CROWD:
 		return nearest
