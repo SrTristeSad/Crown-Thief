@@ -1,6 +1,7 @@
 extends RefCounted
 ## Local-only benchmark export and explicit baseline comparison.
 ## No settings, saved matches or simulation state are modified.
+const UnitTiming = preload("res://scripts/benchmark/crown_unit_timing.gd")
 const DIRECTORY := "user://benchmarks"
 const BASELINE_PATH := DIRECTORY + "/baseline.json"
 const SCHEMA := 1
@@ -132,6 +133,8 @@ static func compare(baseline: Dictionary, current: Dictionary) -> Dictionary:
 	for key: String in MATCH_KEYS:
 		if a[key] != b[key]:
 			mismatch.append(key)
+	if bool(a.get("unit_timing_enabled", false)) != bool(b.get("unit_timing_enabled", false)):
+		mismatch.append("unit_timing_enabled")
 	if not mismatch.is_empty():
 		return {"ok": false, "reason": "Different test conditions: " + ", ".join(mismatch)}
 	var changes: Array[String] = []
@@ -182,6 +185,8 @@ static func format_suite(runs: Array[Dictionary], status: String) -> String:
 		lines.append("%s | %s | FPS %s | P95 %s ms | mean alive %s | mean fighting %s" % [
 			profile, String(report.get("status", "")), _suite_value(stats.get("fps")), _suite_value(stats.get("p95_ms")),
 			_suite_value(average.get("alive")), _suite_value(average.get("fighting"))])
+		if bool(report.get("unit_timing_enabled", false)):
+			lines.append(UnitTiming.format_report(report))
 		var diagnosis: Dictionary = report.get("diagnosis", {})
 		for hint: Dictionary in diagnosis.get("hints", []):
 			lines.append("  " + String(hint["detail"]))
