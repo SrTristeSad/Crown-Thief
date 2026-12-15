@@ -121,6 +121,14 @@ static func _reserve(reserved: Dictionary, attacker: Unit, target: Unit) -> void
 
 static func allocate(participants: Array[Unit], allies: Array[Unit], enemies: Array[Unit]) -> Array[Dictionary]:
 	var orders: Array[Dictionary] = []
+	# With no enemy units, the controller still needs one null-target
+	# order per eligible participant to resume its strategic objective.
+	# No pressure, spatial indices or damage reservations are necessary.
+	if enemies.is_empty():
+		for unit: Unit in participants:
+			if eligible(unit):
+				orders.append({"unit": unit, "target": null, "pressured": false})
+		return orders
 	var active_ids: Dictionary = {}
 	for unit: Unit in participants:
 		if is_instance_valid(unit):
