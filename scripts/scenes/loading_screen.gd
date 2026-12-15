@@ -3,11 +3,12 @@ extends Control
 ##
 ## Ports the design at .../screens/loading.jsx — large faction banner
 ## centerpiece, archive tip on the left, milestone log on the right, master
-## progress bar + Compact-factions pip row across the bottom. Progress is
-## driven by an internal timer (LOAD_DURATION) since real scene-load happens
-## in a single change_scene_to_file call at the end.
+## progress bar + Compact-factions pip row across the bottom.
+## Progress reflects ResourceLoader's actual scene dependency load.
+## Scene instantiation and match-world construction still run on the
+## main thread; never claim that those phases are already complete.
 
-const LOAD_DURATION := 3.2  # seconds — the screen is mostly cosmetic
+const GAME_SCENE_PATH := "res://scenes/game.tscn"
 
 const COL_BG := Color("#0a0805")
 const COL_INK := Color(0.078, 0.075, 0.060, 1.0)
@@ -56,22 +57,23 @@ const TIPS: Array = [
 	],
 ]
 
-# Milestone log lines — six rows that fill in sequence over LOAD_DURATION.
+# These rows describe real resource-loader milestones, not simulated
+# per-faction pools, shaders or map construction.
 const MILESTONES: Array = [
-	["Reading the wind",        "load · climate.tres"],
-	["Sounding the river",      "load · salt_river.tres"],
-	["Raising the keep",        "spawn · ulpian_keep"],
-	["Marshalling the host",    "warm · 14 / 19 unit pools"],
-	["Stitching banners",       "warm · 4 / 8 banner shaders"],
-	["Striking the council bell", "wait · audio mix"],
+	["Requesting the scene", "request · game.tscn"],
+	["Reading scene resources", "load · dependencies"],
+	["Scene resource ready", "ready · PackedScene"],
 ]
 
 # --- State ---
-var _t: float = 0.0
+var _scene_requested: bool = false
+var _scene_failed: bool = false
+var _cancelled: bool = false
+var _loaded_scene: PackedScene = null
+var _last_progress: float = -1.0
 var _milestone_bars: Array = []      # Array of [bar_fill, percent_label, line_kicker, log_label]
 var _master_bar: ColorRect
 var _master_label: Label
-var _faction_pips: Array = []
 var _has_routed: bool = false
 var _player_id: StringName = &"dardanor"
 var _factions: Dictionary = {}
@@ -91,6 +93,7 @@ func _ready() -> void:
 	_build_tip_box()
 	_build_milestone_log()
 	_build_bottom_bar()
+	_request_game_scene()
 	set_process(true)
 
 
@@ -314,7 +317,7 @@ func _build_bottom_bar() -> void:
 	k.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	head.add_child(k)
 	_master_label = Label.new()
-	_master_label.text = "0%% · est. %d seconds" % int(LOAD_DURATION)
+	_master_label.text = "0% · requesting scene"
 	_master_label.add_theme_font_size_override("font_size", 15)
 	_master_label.add_theme_color_override("font_color", COL_BRASS)
 	head.add_child(_master_label)
@@ -341,19 +344,15 @@ func _build_bottom_bar() -> void:
 	foot.add_theme_constant_override("separation", 10)
 	box.add_child(foot)
 
-	_faction_pips.clear()
+	# Faction marks are decorative, not fabricated load progress.
 	for f in _faction_pip_entries:
 		var pip := ColorRect.new()
 		pip.custom_minimum_size = Vector2(8, 8)
-		pip.color = Color(0, 0, 0, 0)  # Filled in _process.
-		# Diamond-shape hint via square; rotation looks wrong on small ColorRect,
-		# so we just use a small charge-color square.
-		pip.set_meta("charge", Color(f.charge))
+		pip.color = Color(f.charge)
 		foot.add_child(pip)
-		_faction_pips.append({"id": StringName(f.id), "node": pip})
 
 	var pip_label := Label.new()
-	pip_label.text = "0 / 8 BANNERS LOADED"
+	pip_label.text = "THE EIGHT FACTIONS"
 	pip_label.add_theme_font_size_override("font_size", 15)
 	pip_label.add_theme_color_override("font_color", COL_BONE_DIM)
 	pip_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -409,75 +408,89 @@ func _make_panel(title: String, kicker: String) -> Panel:
 	return p
 
 
-func _process(delta: float) -> void:
-	_t += delta
-	var t01: float = clamp(_t / LOAD_DURATION, 0.0, 1.0)
-	# Master bar.
-	if _master_bar != null:
-		_master_bar.anchor_right = t01
-	if _master_label != null:
-		var remaining: float = max(0.0, LOAD_DURATION - _t)
-		_master_label.text = "%d%% · est. %d second%s" % [
-			int(t01 * 100.0), int(ceil(remaining)), "" if int(ceil(remaining)) == 1 else "s"
-		]
-	# Milestone bars — each row fills sequentially over its slice of total.
-	var n: int = _milestone_bars.size()
-	for i in range(n):
-		var slice_start: float = float(i) / float(n)
-		var slice_end: float = float(i + 1) / float(n)
-		var local: float = clamp((t01 - slice_start) / max(0.001, slice_end - slice_start), 0.0, 1.0)
+func _request_game_scene() -> void:
+	_scene_failed = false
+	_last_progress = -1.0
+	var error: Error = SceneTransition.request_scene_preload(GAME_SCENE_PATH)
+	_scene_requested = error == OK
+	if not _scene_requested:
+		_show_load_failure()
+		return
+	_update_progress(0.0)
+
+
+func _process(_delta: float) -> void:
+	if _cancelled:
+		if not SceneTransition.is_busy():
+			set_process(false)
+			SceneTransition.go("res://scenes/main_menu.tscn")
+		return
+	if _scene_requested:
+		var report: Dictionary = SceneTransition.poll_scene_preload(GAME_SCENE_PATH)
+		var status: int = int(report.get("status", ResourceLoader.THREAD_LOAD_INVALID_RESOURCE))
+		match status:
+			ResourceLoader.THREAD_LOAD_IN_PROGRESS:
+				_update_progress(clampf(float(report.get("progress", 0.0)), 0.0, 0.99))
+			ResourceLoader.THREAD_LOAD_LOADED:
+				_scene_requested = false
+				_loaded_scene = report.get("scene") as PackedScene
+				if _loaded_scene != null:
+					_update_progress(1.0)
+				else:
+					_show_load_failure()
+			_:
+				_scene_requested = false
+				_show_load_failure()
+	# The incoming smoke transition may still be busy when a cached
+	# scene finishes instantly. Do not lose the outgoing transition.
+	if _loaded_scene != null and not _has_routed and not SceneTransition.is_busy():
+		_has_routed = true
+		set_process(false)
+		SceneTransition.go_packed(_loaded_scene)
+
+
+func _update_progress(progress: float) -> void:
+	if progress == _last_progress:
+		return
+	_last_progress = progress
+	var complete: bool = _loaded_scene != null
+	_master_bar.anchor_right = progress
+	_master_label.text = "100% · scene ready; preparing battlefield" if complete else "%d%% · loading scene resources" % int(progress * 100.0)
+	var values: Array[float] = [1.0, progress, 1.0 if complete else 0.0]
+	for i: int in range(_milestone_bars.size()):
+		var local: float = values[i]
 		var entry: Dictionary = _milestone_bars[i]
 		(entry.fill as ColorRect).anchor_right = local
 		(entry.fill as ColorRect).color = COL_MOSS if local >= 1.0 else COL_BRASS
-		(entry.label as Label).add_theme_color_override(
-			"font_color", COL_BONE if local > 0.0 else COL_BONE_DIM
-		)
-		(entry.pct as Label).text = "✓ done" if local >= 1.0 else "%d%%" % int(local * 100.0)
-		(entry.pct as Label).add_theme_color_override(
-			"font_color", COL_MOSS if local >= 1.0 else COL_BRASS
-		)
-	# Faction pips light up over time. Player + foe first, then the rest.
-	var pip_count: int = _faction_pips.size()
-	var lit_target: int = int(round(t01 * pip_count))
-	# Reorder so player + Mirgath/Dardanor (canonical foe) lead.
-	var ordered: Array = _faction_pips.duplicate()
-	ordered.sort_custom(func(a, b):
-		var rank_a: int = _pip_rank(a.id)
-		var rank_b: int = _pip_rank(b.id)
-		return rank_a < rank_b
-	)
-	for i in range(pip_count):
-		var entry: Dictionary = ordered[i]
-		var on: bool = i < lit_target
-		var ring: Color = entry.node.get_meta("charge")
-		entry.node.color = ring if on else Color(ring.r, ring.g, ring.b, 0.18)
-	var pip_label_node: Node = find_child("PipLabel", true, false)
-	if pip_label_node is Label:
-		(pip_label_node as Label).text = "%d / 8 BANNERS LOADED" % lit_target
-	# Done — route to game.
-	if t01 >= 1.0 and not _has_routed:
-		_has_routed = true
-		set_process(false)
-		_route_to_game()
+		(entry.label as Label).add_theme_color_override("font_color", COL_BONE if local > 0.0 else COL_BONE_DIM)
+		(entry.pct as Label).text = "Done" if local >= 1.0 else "%d%%" % int(local * 100.0)
+		(entry.pct as Label).add_theme_color_override("font_color", COL_MOSS if local >= 1.0 else COL_BRASS)
 
 
-func _pip_rank(id: StringName) -> int:
-	if id == _player_id:
-		return 0
-	if id == &"mirgath" or id == &"dardanor":
-		return 1
-	return 2
+func _show_load_failure() -> void:
+	_scene_failed = true
+	_master_label.text = "Scene load failed · R to retry · ESC to cancel"
 
 
-func _route_to_game() -> void:
-	SceneTransition.go("res://scenes/game.tscn")
+func _exit_tree() -> void:
+	if _scene_requested:
+		SceneTransition.discard_scene_preload(GAME_SCENE_PATH)
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if event is InputEventKey and event.pressed and not event.echo:
-		if event.keycode == KEY_ESCAPE:
-			SceneTransition.go("res://scenes/main_menu.tscn")
-			get_viewport().set_input_as_handled()
+	if not (event is InputEventKey and event.pressed and not event.echo):
+		return
+	if event.keycode == KEY_ESCAPE and not _has_routed:
+		if _scene_requested:
+			SceneTransition.discard_scene_preload(GAME_SCENE_PATH)
+			_scene_requested = false
+		_loaded_scene = null
+		_cancelled = true
+		_master_label.text = "Returning to menu"
+		get_viewport().set_input_as_handled()
+	elif event.keycode == KEY_R and _scene_failed and not _cancelled:
+		_request_game_scene()
+		get_viewport().set_input_as_handled()
 
 
 # --- Banner widget (inner class) — same draw style as faction_select. ---
