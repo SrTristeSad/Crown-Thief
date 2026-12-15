@@ -14,6 +14,7 @@ func _expect(condition: bool, message: String) -> void:
 
 func _ready() -> void:
 	await _test_scene_preload()
+	_test_starting_art_plan()
 	# Verify all workload sizes without allocating 400 models in CI.
 	for count: int in Plan.COUNTS:
 		for mode: StringName in Plan.MODES:
@@ -226,3 +227,35 @@ func _test_scene_preload() -> void:
 		await get_tree().process_frame
 	_expect(not SceneTransition._scene_requests.has(path), "abandoned request drained by transition owner")
 	_expect(int(SceneTransition.poll_scene_preload(path)["status"]) == ResourceLoader.THREAD_LOAD_INVALID_RESOURCE, "no stale request after cancellation")
+
+
+func _test_starting_art_plan() -> void:
+	var world: GDScript = preload("res://scripts/maps/map_world_builder.gd")
+	var art: GDScript = preload("res://scripts/data/crown_art.gd")
+	var map: Dictionary = {
+		"players": [
+			{"team": 1, "kind": "human", "faction": "verdant"},
+			{"team": 2, "kind": "ai", "faction": "mirgath"},
+		],
+		"objects": [
+			{"type": "unit", "team": 1, "id": "thornblade", "count": 8},
+			{"type": "unit", "team": 1, "id": "thornblade", "count": 2},
+			{"type": "unit", "team": 2, "id": "pit_reaver"},
+			{"type": "building", "team": 1, "id": "keep"},
+			{"type": "building", "team": 2, "id": "keep"},
+		],
+	}
+	MapSession.select_factions(&"dardanor", &"mirgath")
+	var players_before: int = GameState.players.size()
+	var paths: Array[String] = world.starting_art_paths(map)
+	_expect(paths.has(art.ROOT + "adventurers/characters/Knight.glb"), "selected faction resolves starting infantry")
+	_expect(paths.has(art.ROOT + "adventurers/equipment/sword_1handed.gltf") and paths.has(art.ROOT + "adventurers/equipment/shield_badge.gltf"), "required starting equipment included")
+	_expect(paths.has(art.ROOT + "adventurers/characters/Barbarian.glb"), "opposing faction model included")
+	_expect(paths.has(art.building_path(&"dardanor", &"keep")) and paths.has(art.building_path(&"mirgath", &"keep")), "selected keep models included")
+	_expect(not paths.has(art.ROOT + "adventurers/characters/Rogue_Hooded.glb") and not paths.has(art.building_path(&"verdant", &"keep")), "overridden faction not warmed")
+	var unique: Dictionary = {}
+	for path: String in paths:
+		unique[path] = true
+	_expect(unique.size() == paths.size(), "duplicate starting squads share a single resource request")
+	_expect(GameState.players.size() == players_before and MapSession.selected_faction_gameplay == &"dardanor", "planning leaves match and map selection intact")
+	MapSession.clear()
