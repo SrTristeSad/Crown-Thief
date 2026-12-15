@@ -7,6 +7,7 @@ extends Node
 signal settings_changed(snapshot: Dictionary)
 
 const SETTINGS_PATH := "user://settings.cfg"
+const GraphicsPolicy = preload("res://scripts/ui/crown_graphics_policy.gd")
 const MIN_CAMERA_SPEED := 0.5
 const MAX_CAMERA_SPEED := 2.0
 
@@ -16,6 +17,9 @@ const DEFAULTS := {
 	"sfx_volume": 0.92,
 	"fullscreen": false,
 	"adaptive_visuals": true,
+	"render_scale_percent": 100,
+	"shadow_quality": 3,
+	"antialiasing": 0,
 	"edge_scroll": true,
 	"camera_speed": 1.0,
 }
@@ -25,6 +29,9 @@ var music_volume: float = 0.70
 var sfx_volume: float = 0.92
 var fullscreen: bool = false
 var adaptive_visuals: bool = true
+var render_scale_percent: int = 100
+var shadow_quality: int = 3
+var antialiasing: int = 0
 var edge_scroll: bool = true
 var camera_speed: float = 1.0
 
@@ -72,6 +79,9 @@ func to_dict() -> Dictionary:
 		"sfx_volume": sfx_volume,
 		"fullscreen": fullscreen,
 		"adaptive_visuals": adaptive_visuals,
+		"render_scale_percent": render_scale_percent,
+		"shadow_quality": shadow_quality,
+		"antialiasing": antialiasing,
 		"edge_scroll": edge_scroll,
 		"camera_speed": camera_speed,
 	}
@@ -88,6 +98,10 @@ func apply_dict(data: Dictionary, apply_runtime: bool = true) -> void:
 		fullscreen = bool(data.fullscreen)
 	if data.has("adaptive_visuals"):
 		adaptive_visuals = bool(data.adaptive_visuals)
+	var graphics: Dictionary = GraphicsPolicy.normalized({"render_scale_percent": data.get("render_scale_percent", render_scale_percent), "shadow_quality": data.get("shadow_quality", shadow_quality), "antialiasing": data.get("antialiasing", antialiasing)})
+	render_scale_percent = int(graphics["render_scale_percent"])
+	shadow_quality = int(graphics["shadow_quality"])
+	antialiasing = int(graphics["antialiasing"])
 	if data.has("edge_scroll"):
 		edge_scroll = bool(data.edge_scroll)
 	if data.has("camera_speed"):
@@ -175,6 +189,28 @@ func apply_all(include_display: bool = true) -> void:
 	apply_audio()
 	if include_display:
 		apply_display()
+	apply_graphics()
+
+
+func apply_graphics() -> void:
+	if not is_inside_tree():
+		return
+	var values: Dictionary = to_dict()
+	# Apply viewport state even to the root Window; no window resize,
+	# UI scaling or camera bounds are changed. No graphics allocation
+	# is needed in headless test sessions.
+	if DisplayServer.get_name().to_lower() != "headless":
+		GraphicsPolicy.apply_viewport(get_viewport(), values)
+	for node: Node in get_tree().get_nodes_in_group(GraphicsPolicy.SUN_GROUP):
+		if node is DirectionalLight3D:
+			GraphicsPolicy.apply_sun(node, values)
+
+
+func register_world_sun(sun: DirectionalLight3D) -> void:
+	if not is_instance_valid(sun):
+		return
+	sun.add_to_group(GraphicsPolicy.SUN_GROUP)
+	GraphicsPolicy.apply_sun(sun, to_dict())
 
 
 func apply_audio() -> void:

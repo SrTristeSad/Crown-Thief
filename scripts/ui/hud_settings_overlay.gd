@@ -13,6 +13,7 @@ signal closed
 
 const SettingsScreenScript: GDScript = preload("res://scripts/scenes/settings_screen.gd")
 const HUDThemeScript: Script = preload("res://scripts/ui/hud_theme.gd")
+const GraphicsControls = preload("res://scripts/ui/crown_graphics_controls.gd")
 
 var _draft: Dictionary = {}
 var _pending_label: Label = null
@@ -24,10 +25,10 @@ func _ready() -> void:
 	anchor_top = 0.5
 	anchor_right = 0.5
 	anchor_bottom = 0.5
-	offset_left = -300
-	offset_right = 300
-	offset_top = -264
-	offset_bottom = 264
+	offset_left = -330
+	offset_right = 330
+	offset_top = -340
+	offset_bottom = 340
 	visible = false
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	HUDThemeScript.style_panel(self, true)
@@ -52,15 +53,20 @@ func _populate() -> void:
 		remove_child(child)
 		child.queue_free()
 
+	var scroll := ScrollContainer.new()
+	scroll.name = "HudSettingsScroll"
+	scroll.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	scroll.offset_left = 24
+	scroll.offset_right = -24
+	scroll.offset_top = 18
+	scroll.offset_bottom = -78
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	scroll.follow_focus = true
+	add_child(scroll)
 	var vb := VBoxContainer.new()
-	vb.anchor_right = 1.0
-	vb.anchor_bottom = 1.0
-	vb.offset_left = 24
-	vb.offset_right = -24
-	vb.offset_top = 18
-	vb.offset_bottom = -58
+	vb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	vb.add_theme_constant_override("separation", 8)
-	add_child(vb)
+	scroll.add_child(vb)
 
 	var hdr := Label.new()
 	hdr.text = "SETTINGS"
@@ -73,6 +79,10 @@ func _populate() -> void:
 	vb.add_child(display_rule)
 	vb.add_child(_make_toggle("Fullscreen", "fullscreen", "HudFullscreenToggle"))
 	vb.add_child(_make_toggle("Adaptive visuals", "adaptive_visuals", "HudAdaptiveVisualsToggle"))
+	var graphics := GraphicsControls.new()
+	graphics.configure(_draft, "Hud")
+	graphics.changed.connect(_refresh_pending_label)
+	vb.add_child(graphics)
 
 	var audio_rule := Label.new()
 	audio_rule.text = "AUDIO"
@@ -94,7 +104,12 @@ func _populate() -> void:
 	_pending_label.name = "HudSettingsPendingLabel"
 	_pending_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_pending_label.add_theme_font_size_override("font_size", 11)
-	vb.add_child(_pending_label)
+	_pending_label.anchor_right = 1.0
+	_pending_label.anchor_top = 1.0
+	_pending_label.anchor_bottom = 1.0
+	_pending_label.offset_top = -73
+	_pending_label.offset_bottom = -48
+	add_child(_pending_label)
 	_refresh_pending_label()
 
 	var actions := HBoxContainer.new()

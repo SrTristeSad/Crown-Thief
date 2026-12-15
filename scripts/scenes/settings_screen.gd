@@ -16,6 +16,7 @@ const COL_OAK := Color(0.165, 0.137, 0.106, 0.94)
 const COL_RED := Color(0.831, 0.388, 0.294, 1.0)
 
 const TABS: Array[String] = ["Controls", "Display", "Audio", "Gameplay"]
+const GraphicsControls = preload("res://scripts/ui/crown_graphics_controls.gd")
 
 const KEYBINDINGS: Array = [
 	["Selection", [
@@ -207,13 +208,28 @@ func _build_body() -> void:
 	left.size_flags_stretch_ratio = 1.4
 	left.add_theme_constant_override("separation", 14)
 	grid.add_child(left)
-	left.add_child(_build_active_panel())
+	var active: Panel = _build_active_panel()
+	if _active_tab == "Controls":
+		left.add_child(active)
+	else:
+		var active_scroll := ScrollContainer.new()
+		active_scroll.name = "ActiveSettingsScroll"
+		active_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+		active_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+		left.add_child(active_scroll)
+		active.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		active_scroll.add_child(active)
 
+	var right_scroll := ScrollContainer.new()
+	right_scroll.name = "OtherSettingsScroll"
+	right_scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	right_scroll.size_flags_stretch_ratio = 1.0
+	right_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	grid.add_child(right_scroll)
 	var right := VBoxContainer.new()
 	right.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	right.size_flags_stretch_ratio = 1.0
 	right.add_theme_constant_override("separation", 14)
-	grid.add_child(right)
+	right_scroll.add_child(right)
 	_build_settings_stack(right, _active_tab)
 
 
@@ -269,9 +285,11 @@ func _build_display_panel(expanded: bool) -> Panel:
 	var body: VBoxContainer = panel.get_node("Body")
 	body.add_child(_make_toggle_row("Fullscreen", "fullscreen", "FullscreenToggle"))
 	body.add_child(_make_toggle_row("Adaptive visuals", "adaptive_visuals", "AdaptiveVisualsToggle"))
-	body.add_child(_make_value_row("Window mode", "Fullscreen" if bool(_draft.get("fullscreen", false)) else "Windowed"))
-	body.add_child(_make_value_row("Resolution", "Viewport native"))
-	body.add_child(_make_value_row("Frame pacing", "Engine default"))
+	var graphics := GraphicsControls.new()
+	graphics.configure(_draft)
+	graphics.changed.connect(_refresh_pending_label)
+	body.add_child(graphics)
+	_fit_settings_panel(panel)
 	return panel
 
 
@@ -283,6 +301,7 @@ func _build_audio_panel(expanded: bool) -> Panel:
 	body.add_child(_make_slider_row("Master", "master_volume", "MasterVolumeSlider", 0.0, 100.0, 1.0, true))
 	body.add_child(_make_slider_row("Music", "music_volume", "MusicVolumeSlider", 0.0, 100.0, 1.0, true))
 	body.add_child(_make_slider_row("Battle SFX", "sfx_volume", "SfxVolumeSlider", 0.0, 100.0, 1.0, true))
+	_fit_settings_panel(panel)
 	return panel
 
 
@@ -295,7 +314,17 @@ func _build_gameplay_panel(expanded: bool) -> Panel:
 	body.add_child(_make_slider_row("Camera speed", "camera_speed", "CameraSpeedSlider", SettingsState.MIN_CAMERA_SPEED, SettingsState.MAX_CAMERA_SPEED, 0.05, false))
 	body.add_child(_make_value_row("Fog of war", "Standard"))
 	body.add_child(_make_value_row("Command style", "Classic RTS"))
+	_fit_settings_panel(panel)
 	return panel
+
+
+func _fit_settings_panel(panel: Panel) -> void:
+	var body: VBoxContainer = panel.get_node("Body")
+	panel.custom_minimum_size.y = maxf(panel.custom_minimum_size.y, body.get_combined_minimum_size().y + 44.0)
+	# Recalculate if wrapped labels change height after the first layout.
+	body.minimum_size_changed.connect(func() -> void:
+		panel.custom_minimum_size.y = body.get_combined_minimum_size().y + 44.0
+	)
 
 
 func _make_toggle_row(label: String, key: String, node_name: String) -> Control:

@@ -178,6 +178,7 @@ static func _build_environment(parent: Node3D, map: Dictionary) -> Dictionary:
 	env.ambient_light_color = _color_from_hex(String(asset_set.get("ambient_color", "#a7aaa8")))
 	env.tonemap_mode = Environment.TONE_MAPPER_FILMIC
 	CrownLandscapeScript.apply_lighting(sun, env, climate)
+	SettingsState.register_world_sun(sun)
 	env_holder.environment = env
 	parent.add_child(env_holder)
 
