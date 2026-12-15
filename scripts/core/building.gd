@@ -1079,7 +1079,13 @@ func _spawn_unit(uid: StringName, squad_tag: StringName = &"") -> void:
 	u.squad_id = squad_tag
 	# Spawn just outside the building toward rally point
 	var spawn_offset := Vector3(0, 0, max(data.footprint.x, data.footprint.y) * 0.7 + 1.0)
-	get_tree().current_scene.add_child(u)
+	var spawn_parent: Node = get_tree().current_scene
+	if spawn_parent == null:
+		spawn_parent = get_parent()
+	if spawn_parent == null:
+		u.free()
+		return
+	spawn_parent.add_child(u)
 	u.global_position = global_position + spawn_offset
 	# Send to rally
 	if has_rally:

@@ -926,13 +926,16 @@ func _refresh_breach_orders(enemy_keep: Building, defenses: Array[Building]) -> 
 		_breach_active = false
 		_breach_units.clear()
 		return
-	if CrownSiegePlanner.is_blocking_barrier(_active_breach):
+	if is_instance_valid(_active_breach) and CrownSiegePlanner.is_blocking_barrier(_active_breach):
 		return
-	var previous: Building = _active_breach
+	var previous: Building = _active_breach if is_instance_valid(_active_breach) else null
 	var next: Building = CrownSiegePlanner.choose_breach(_keep.global_position, enemy_keep.global_position, defenses) if is_instance_valid(_keep) else null
 	var objective: Building = next if next != null else enemy_keep
-	for unit: Unit in _breach_units:
-		if not is_instance_valid(unit) or unit.dead:
+	for node in _breach_units:
+		if not is_instance_valid(node) or not node is Unit:
+			continue
+		var unit: Unit = node
+		if unit.dead:
 			continue
 		# Let escorts finish an ongoing fight with another troop.
 		if not unit.is_siege() and unit.state == Unit.STATE_ATTACK and is_instance_valid(unit.target) and unit.target != previous:
