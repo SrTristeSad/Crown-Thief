@@ -1,0 +1,276 @@
+extends Node3D
+## User-facing standalone benchmark. Measurements are local and opt-in.
+const Plan = preload("res://scripts/benchmark/crown_benchmark_plan.gd")
+const Arena = preload("res://scripts/benchmark/crown_benchmark_arena.gd")
+const Metrics = preload("res://scripts/benchmark/crown_benchmark_metrics.gd")
+const PerformanceReport = preload("res://scripts/ui/crown_performance_report.gd")
+const Tokens = preload("res://scripts/ui/hud_theme.gd")
+const PHASE_CONFIG := 0
+const PHASE_SPAWN := 1
+const PHASE_WARMUP := 2
+const PHASE_MEASURE := 3
+const PHASE_DONE := 4
+var _phase: int = PHASE_CONFIG
+var _arena = null
+var _metrics = Metrics.new()
+var _engine_sampler = PerformanceReport.new()
+var _count: int = 100
+var _mode: StringName = &"march"
+var _settings: Dictionary = {}
+var _setup_start: int = 0
+var _setup_seconds: float = 0.0
+var _warmup_start: int = 0
+var _simulation_start: float = 0.0
+var _order_ms: float = 0.0
+var _sample_at: int = 0
+var _result: Dictionary = {}
+var _count_picker: OptionButton
+var _mode_picker: OptionButton
+var _start_button: Button
+var _abort_button: Button
+var _again_button: Button
+var _copy_button: Button
+var _status: Label
+var _progress: ProgressBar
+var _output: Label
+
+
+func _ready() -> void:
+	name = "CrownBenchmark"
+	# Fixed view for reproducible comparisons. No camera controls or
+	# normal match HUD/AI are installed in this scene.
+	var camera := Camera3D.new()
+	add_child(camera)
+	camera.global_position = Plan.CAMERA_POSITION
+	camera.look_at(Vector3.ZERO, Vector3.UP)
+	camera.fov = 55.0
+	camera.current = true
+	_build_ui()
+
+
+func _build_ui() -> void:
+	var canvas := CanvasLayer.new()
+	add_child(canvas)
+	var panel := Panel.new()
+	panel.anchor_left = 0
+	panel.anchor_top = 0
+	panel.offset_left = 18
+	panel.offset_top = 18
+	panel.offset_right = 660
+	panel.offset_bottom = 670
+	Tokens.style_panel(panel, true)
+	canvas.add_child(panel)
+	var box := VBoxContainer.new()
+	box.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	box.offset_left = 16
+	box.offset_right = -16
+	box.offset_top = 12
+	box.offset_bottom = -12
+	box.add_theme_constant_override("separation", 8)
+	panel.add_child(box)
+	var title := _label("PERFORMANCE BENCHMARK", 22)
+	Tokens.style_title(title, 22)
+	box.add_child(title)
+	var note := _label("Choose an initial army size and workload. Uses your current graphics settings. 3s warmup + 20s measured after spawning.", 14, true)
+	note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	box.add_child(note)
+	var choices := HBoxContainer.new()
+	box.add_child(choices)
+	_count_picker = OptionButton.new()
+	_count_picker.name = "BenchmarkCount"
+	for count: int in Plan.COUNTS:
+		_count_picker.add_item("%d units" % count)
+	_count_picker.select(1)
+	_count_picker.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	Tokens.style_command_button(_count_picker, Vector2(160, 38), true)
+	choices.add_child(_count_picker)
+	_mode_picker = OptionButton.new()
+	_mode_picker.name = "BenchmarkMode"
+	_mode_picker.add_item("March (no enemy)")
+	_mode_picker.add_item("Battle (two factions)")
+	_mode_picker.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	Tokens.style_command_button(_mode_picker, Vector2(230, 38), true)
+	choices.add_child(_mode_picker)
+	var buttons := HBoxContainer.new()
+	box.add_child(buttons)
+	_start_button = _button("Start", _start)
+	buttons.add_child(_start_button)
+	_abort_button = _button("Abort", _abort)
+	_abort_button.disabled = true
+	buttons.add_child(_abort_button)
+	_again_button = _button("New test", _new_test)
+	_again_button.disabled = true
+	buttons.add_child(_again_button)
+	var back: Button = _button("Main menu", _back)
+	buttons.add_child(back)
+	_status = _label("Ready. The test does not change saved games.", 15)
+	_status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	box.add_child(_status)
+	_progress = ProgressBar.new()
+	_progress.min_value = 0
+	_progress.max_value = 100
+	_progress.show_percentage = true
+	_progress.custom_minimum_size.y = 20
+	box.add_child(_progress)
+	var scroll := ScrollContainer.new()
+	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	box.add_child(scroll)
+	_output = _label("March: two friendly groups cross the same field without combat.\nBattle: Dardanor and Mirgath fight using original movement, attacks and animations.\n\nCounts are total initial units, not units per faction.", 14, true)
+	_output.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_output.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	scroll.add_child(_output)
+	_copy_button = _button("Copy report", _copy_report)
+	_copy_button.disabled = true
+	box.add_child(_copy_button)
+
+
+func _label(value: String, font_size: int, muted: bool = false) -> Label:
+	var label := Label.new()
+	label.text = value
+	Tokens.style_body_label(label, muted)
+	label.add_theme_font_size_override("font_size", font_size)
+	return label
+
+
+func _button(value: String, callback: Callable) -> Button:
+	var button := Button.new()
+	button.text = value
+	Tokens.style_command_button(button, Vector2(110, 34), true)
+	button.pressed.connect(callback)
+	return button
+
+
+func _start() -> void:
+	if _phase != PHASE_CONFIG:
+		return
+	_count = Plan.COUNTS[_count_picker.selected]
+	_mode = Plan.MODES[_mode_picker.selected]
+	_settings = SettingsState.to_dict()
+	_phase = PHASE_SPAWN
+	_count_picker.disabled = true
+	_mode_picker.disabled = true
+	_start_button.disabled = true
+	_abort_button.disabled = false
+	_status.text = "Preparing fixed benchmark arena..."
+	_output.text = ""
+	_setup_start = Time.get_ticks_usec()
+	# Allow the status to paint before the synchronous world setup.
+	call_deferred("_prepare_arena")
+
+
+func _prepare_arena() -> void:
+	if _phase != PHASE_SPAWN:
+		return
+	_arena = Arena.new()
+	add_child(_arena)
+	if not _arena.prepare(_count, _mode):
+		_finish_without_measurement("Unable to prepare arena.")
+
+
+func _process(_delta: float) -> void:
+	var now: int = Time.get_ticks_usec()
+	match _phase:
+		PHASE_SPAWN:
+			if not is_instance_valid(_arena):
+				return
+			_arena.spawn_batch()
+			var spawned: int = _arena.spawned_count()
+			_status.text = "Creating units: %d / %d" % [spawned, _count]
+			_progress.value = 100.0 * float(spawned) / float(_count)
+			if spawned == _count:
+				_setup_seconds = float(Time.get_ticks_usec() - _setup_start) / 1000000.0
+				if not _arena.begin_warmup():
+					_finish_without_measurement("Unable to start warmup.")
+					return
+				_phase = PHASE_WARMUP
+				_warmup_start = Time.get_ticks_usec()
+		PHASE_WARMUP:
+			var elapsed: float = float(now - _warmup_start) / 1000000.0
+			_status.text = "Warmup: %.1f / %.1f s" % [elapsed, Plan.WARMUP_SECONDS]
+			_progress.value = 100.0 * clampf(elapsed / Plan.WARMUP_SECONDS, 0.0, 1.0)
+			if elapsed >= Plan.WARMUP_SECONDS:
+				_begin_measurement()
+		PHASE_MEASURE:
+			_metrics.record(now)
+			if now >= _sample_at:
+				_sample_at = now + 500000
+				_metrics.record_engine(_engine_sampler.capture(get_viewport(), null, false))
+				var live: Dictionary = _arena.counts()
+				_status.text = "Measuring: %.1f / %.1f s | %d alive" % [_metrics.elapsed(), Plan.MEASURE_SECONDS, live.alive]
+				_progress.value = 100.0 * clampf(_metrics.elapsed() / Plan.MEASURE_SECONDS, 0.0, 1.0)
+			if _metrics.elapsed() >= Plan.MEASURE_SECONDS:
+				_finish("COMPLETE")
+
+
+func _begin_measurement() -> void:
+	_simulation_start = GameState.match_time
+	_engine_sampler.reset()
+	var now: int = Time.get_ticks_usec()
+	_metrics.begin(now, NavSystem.path_metrics())
+	_arena.issue_orders()
+	_order_ms = float(Time.get_ticks_usec() - now) / 1000.0
+	_sample_at = now
+	_phase = PHASE_MEASURE
+	_status.text = "Measuring..."
+	_progress.value = 0
+
+
+func _finish(status: String) -> void:
+	# Capture before freezing or clearing any actors. An abort remains
+	# visibly marked and can never be confused with a complete run.
+	_metrics.record(Time.get_ticks_usec())
+	var headless: bool = DisplayServer.get_name().to_lower() == "headless"
+	_result = {"version": ProjectSettings.get_setting("application/config/version", ""),
+		"mode": _mode, "initial": _count, "status": status, "settings": _settings.duplicate(),
+		"viewport": Vector2i(get_viewport().get_visible_rect().size),
+		"renderer": RenderingServer.get_current_rendering_method(),
+		"simulation_seconds": maxf(0.0, GameState.match_time - _simulation_start),
+		"setup_seconds": _setup_seconds, "order_ms": _order_ms, "headless": headless,
+		"ending": _arena.counts(), "metrics": _metrics.finish(NavSystem.path_metrics(), not headless)}
+	_arena.freeze()
+	_phase = PHASE_DONE
+	_status.text = "Benchmark " + status.to_lower() + "."
+	_output.text = Metrics.format_report(_result)
+	_abort_button.disabled = true
+	_again_button.disabled = false
+	_copy_button.disabled = false
+	if status == "COMPLETE":
+		_progress.value = 100
+
+
+func _finish_without_measurement(message: String) -> void:
+	if is_instance_valid(_arena):
+		_arena.freeze()
+	_phase = PHASE_DONE
+	_status.text = message
+	_output.text = "No measurement report was produced."
+	_abort_button.disabled = true
+	_again_button.disabled = false
+
+
+func _abort() -> void:
+	if _phase == PHASE_MEASURE:
+		_finish("ABORTED")
+	elif _phase in [PHASE_SPAWN, PHASE_WARMUP]:
+		_finish_without_measurement("Aborted before measurement.")
+
+
+func _new_test() -> void:
+	if _phase == PHASE_DONE:
+		# Reload the disposable scene, removing corpses, active effects,
+		# units, nav obstacles and previous measurement data.
+		get_tree().call_deferred("reload_current_scene")
+
+
+func _back() -> void:
+	if _phase in [PHASE_SPAWN, PHASE_WARMUP, PHASE_MEASURE]:
+		_abort()
+	if is_instance_valid(_arena):
+		_arena.freeze()
+	SceneTransition.go("res://scenes/main_menu.tscn")
+
+
+func _copy_report() -> void:
+	if not _result.is_empty() and DisplayServer.get_name().to_lower() != "headless":
+		DisplayServer.clipboard_set(Metrics.format_report(_result))

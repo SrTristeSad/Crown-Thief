@@ -181,3 +181,9 @@ jobs:
           timeout 180 /tmp/godot/godot --headless --path . --scene res://scenes/tests/crown_performance_monitor_probe.tscn 2>&1 | tee /tmp/crown-performance-monitor.log
           grep -F '[Crown Performance Monitor] PASS' /tmp/crown-performance-monitor.log
           if grep -E 'SCRIPT ERROR:|Parse Error:|Failed to load script' /tmp/crown-performance-monitor.log; then exit 1; fi
+      - name: Test benchmark workloads, real 50-unit movement and frame metrics
+        run: |
+          set -euo pipefail
+          timeout 180 /tmp/godot/godot --headless --path . --scene res://scenes/tests/crown_benchmark_probe.tscn 2>&1 | tee /tmp/crown-benchmark.log
+          grep -F '[Crown Benchmark] PASS' /tmp/crown-benchmark.log
+          if grep -E 'SCRIPT ERROR:|Parse Error:|Failed to load script' /tmp/crown-benchmark.log; then exit 1; fi

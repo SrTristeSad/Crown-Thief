@@ -239,6 +239,8 @@ func _build_main_panel() -> void:
 	vb.add_child(secondary)
 
 	_add_link(secondary, "⚙", "Settings", _on_settings, false)
+	var benchmark_button: Button = _add_link(secondary, "▥", "Benchmark", _on_benchmark, false)
+	benchmark_button.name = "BenchmarkButton"
 	_add_link(secondary, "⛨", "Banners", _on_banners, false)
 	_add_link(secondary, "📖", "Codex", _on_codex, false)
 	_add_link(secondary, "↩", "Exit", _on_quit, false)
@@ -251,7 +253,7 @@ func _build_main_panel() -> void:
 	vb.add_child(_make_faction_strip())
 
 	var version := Label.new()
-	version.text = "V0.3 · SKIRMISH PREVIEW"
+	version.text = "V%s · SKIRMISH PREVIEW" % String(ProjectSettings.get_setting("application/config/version", ""))
 	version.add_theme_font_size_override("font_size", FONT_LABEL_CAPS)
 	version.add_theme_color_override("font_color", COL_TERTIARY_DIM)
 	vb.add_child(version)
@@ -649,6 +651,10 @@ func _on_editor() -> void:
 
 func _on_settings() -> void:
 	SceneTransition.go("res://scenes/settings_screen.tscn")
+
+
+func _on_benchmark() -> void:
+	SceneTransition.go("res://scenes/crown_benchmark.tscn")
 
 
 func _on_codex() -> void:
