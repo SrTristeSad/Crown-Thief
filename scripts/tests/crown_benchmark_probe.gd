@@ -116,6 +116,35 @@ func _ready() -> void:
 	_expect(not GameState.match_active and not first.is_physics_processing(), "finished benchmark stops simulation")
 	screen.free()
 	_expect(GameState.players.is_empty(), "arena removal resets test players")
+	# Exercise full-size real armies in both larger battle workloads.
+	# This is a simulation smoke test, not a graphical FPS benchmark.
+	for count: int in [100, 200, 400]:
+		var stress := Arena.new()
+		add_child(stress)
+		if not stress.prepare(count, &"battle"):
+			_expect(false, "stress arena preparation %d" % count)
+			stress.free()
+			continue
+		while stress.spawned_count() < count:
+			if stress.spawn_batch() <= 0:
+				break
+		_expect(stress.spawned_count() == count, "real battle unit count %d" % count)
+		_expect(stress.counts().team1 == count / 2 and stress.counts().team2 == count / 2, "balanced battle teams %d" % count)
+		_expect(stress.begin_warmup(), "battle warmup %d" % count)
+		_expect(stress.issue_orders() == count, "battle orders %d" % count)
+		var stress_origin: Vector3 = stress._units[0].global_position
+		for tick: int in range(12):
+			await get_tree().physics_frame
+		var finite_count: int = 0
+		for actor: Unit in stress._units:
+			if is_instance_valid(actor) and actor.global_position.is_finite():
+				finite_count += 1
+		_expect(finite_count == count, "finite positions %d" % count)
+		_expect(stress._units[0].global_position.distance_to(stress_origin) > 0.01, "battle movement %d" % count)
+		print("[Crown Battle Smoke] ", count, " units | ", stress.counts())
+		stress.freeze()
+		stress.free()
+		await get_tree().process_frame
 	for failure: String in failures:
 		push_error(failure)
 	print("[Crown Benchmark] ", "PASS" if failures.is_empty() else "FAIL")
