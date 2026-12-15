@@ -1521,7 +1521,7 @@ func _start_formation_phase(phase: int) -> void:
 func _release_formation(objective: Building) -> void:
 	var former: Array[Dictionary] = _formation_orders.duplicate()
 	if _crossing_in_progress:
-		var completed: bool = not former.is_empty() and _crossing_passable() and GameState.match_time < _crossing_deadline and is_instance_valid(_crossing_objective) and not _crossing_objective.dead
+		var completed: bool = not former.is_empty() and _crossing_passable() and GameState.match_time < _crossing_deadline and is_instance_valid(_crossing_objective) and not _crossing_objective.dead and not _assembled_under_attack()
 		for entry: Dictionary in former:
 			var node: Variant = entry.get("unit")
 			if is_instance_valid(node) and node is Unit and not node.dead:
@@ -1590,7 +1590,7 @@ func _tick_formation(enemy_keep: Building) -> void:
 		elif is_instance_valid(node) and node is Unit:
 			node.set_formation_march_limit(0.0)
 	_formation_orders = active
-	if active.is_empty() or (active.size() < 2 and not _crossing_in_progress) or (_crossing_in_progress and (not _crossing_passable() or GameState.match_time >= _crossing_deadline)):
+	if active.is_empty() or (active.size() < 2 and not _crossing_in_progress) or (_crossing_in_progress and (not _crossing_passable() or GameState.match_time >= _crossing_deadline or _assembled_under_attack())):
 		_release_formation(_formation_objective)
 		return
 	var key: String = "rally" if _formation_phase == CrownFormationPlanner.PHASE_RALLY else "approach"
@@ -1810,11 +1810,9 @@ func _tick_crossing(enemy_keep: Building) -> void:
 		_clear_crossing(_crossing_objective)
 		return
 	# If the assembled line comes under attack, abandon staging and fight.
-	for entry: Dictionary in _crossing_assembled:
-		var node: Variant = entry.get("unit")
-		if is_instance_valid(node) and node is Unit and not node.dead and node.state == Unit.STATE_ATTACK and is_instance_valid(node.target):
-			_clear_crossing(_crossing_objective)
-			return
+	if _assembled_under_attack():
+		_clear_crossing(_crossing_objective)
+		return
 	if GameState.match_time < _crossing_next_at:
 		return
 	if _crossing_pending.is_empty():
@@ -1845,6 +1843,14 @@ func _tick_crossing(enemy_keep: Building) -> void:
 	_formation_orders = batch
 	_formation_objective = _crossing_objective
 	_start_formation_phase(CrownFormationPlanner.PHASE_APPROACH)
+
+
+func _assembled_under_attack() -> bool:
+	for entry: Dictionary in _crossing_assembled:
+		var node: Variant = entry.get("unit")
+		if is_instance_valid(node) and node is Unit and not node.dead and node.state == Unit.STATE_ATTACK and is_instance_valid(node.target):
+			return true
+	return false
 
 
 func _assign_interior_positions(planned: Array[Dictionary], forward: Vector3) -> bool:
