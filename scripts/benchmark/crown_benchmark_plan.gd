@@ -1,7 +1,7 @@
 extends RefCounted
 ## Fixed, reproducible workloads. Counts always refer to TOTAL initial units.
 const COUNTS: Array[int] = [50, 100, 200, 400]
-const MODES: Array[StringName] = [&"march", &"battle"]
+const MODES: Array[StringName] = [&"march", &"battle", &"sustained"]
 const HALF_X := 72.0
 const HALF_Z := 48.0
 const COLUMNS := 20
@@ -11,6 +11,9 @@ const WARMUP_SECONDS := 3.0
 const MEASURE_SECONDS := 20.0
 const MEASURE_DURATIONS: Array[int] = [20, 60, 120]
 const CHECKPOINT_SECONDS := 10.0
+const REINFORCEMENT_INTERVAL := 0.25 # simulation seconds
+const REINFORCEMENT_BATCH := 8
+const REINFORCEMENT_CLEARANCE := 1.6
 const CAMERA_POSITION := Vector3(0, 86, 70)
 const BLUE: Array[StringName] = [&"footguard", &"footguard", &"footguard", &"longbow_marshal", &"lance_knight"]
 const RED: Array[StringName] = [&"pit_reaver", &"pit_reaver", &"pit_reaver", &"bone_slinger", &"tusker_rider"]
@@ -28,7 +31,7 @@ static func entries(count: int, mode: StringName) -> Array[Dictionary]:
 	var half: int = count / 2
 	for side: int in range(2):
 		var direction: float = -1.0 if side == 0 else 1.0
-		var team: int = 2 if side == 1 and mode == &"battle" else 1
+		var team: int = 2 if side == 1 and mode != &"march" else 1
 		var roster: Array[StringName] = RED if team == 2 else BLUE
 		for i: int in range(half):
 			@warning_ignore("integer_division")
@@ -40,7 +43,7 @@ static func entries(count: int, mode: StringName) -> Array[Dictionary]:
 				"id": roster[i % roster.size()],
 				"team": team,
 				"start": Vector3(x, 0, z),
-				"goal": Vector3(-x, 0, z),
+				"goal": Vector3(-direction * 12.0 if mode == &"sustained" else -x, 0, z),
 				"yaw": PI * 0.5 if side == 0 else -PI * 0.5,
 			})
 	return result
