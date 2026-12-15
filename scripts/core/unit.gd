@@ -5,6 +5,7 @@ class_name Unit
 signal died(unit: Unit)
 
 const CrownArtScript = preload("res://scripts/data/crown_art.gd")
+const CrownBarrierScript = preload("res://scripts/maps/crown_barriers.gd")
 const HitFxScript: Script = preload("res://scripts/scenes/hit_fx.gd")
 const MotionTrailFxScript: Script = preload("res://scripts/scenes/motion_trail_fx.gd")
 const MuzzleFlashFxScript: Script = preload("res://scripts/scenes/muzzle_flash_fx.gd")
@@ -1800,6 +1801,12 @@ func _spawn_pending_building() -> void:
 	var bdata := FactionDB.building(_build_pending_id)
 	if bdata.is_empty():
 		state = STATE_IDLE
+		return
+	if CrownBarrierScript.is_barrier(_build_pending_id) and not CrownBarrierScript.can_place(get_tree(), _build_target_pos, bdata.footprint):
+		GameState.notify_placement_denied(team, _build_pending_id, "occupied fortification site")
+		_build_pending_id = &""
+		state = STATE_IDLE
+		_halt_navigation_velocity()
 		return
 	# Spend gold at start-of-construction rather than dispatch. Player
 	# may have spent the reserved gold elsewhere between command and

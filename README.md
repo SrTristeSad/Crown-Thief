@@ -77,3 +77,13 @@ As peças não adicionam colisões, modificam dano ou alcance, nem abrem passage
 O catálogo de cerco carrega balista, catapulta, trabuco, aríete e torre de cerco, inclusive as versões demolidas. Apenas a balista está ligada à torre existente; os outros modelos ainda não são unidades treináveis.
 
 A automação import-kenney-castle.yml usa o arquivo publicado pelo autor em https://opengameart.org/content/castle-kit, conferindo o SHA-256 exato do ZIP fornecido (921f3f73927bb23106cae34bc21d5ab4b033a9fc120475e96f714a406e3169df). Ela importa 76 GLB, textura e licença CC0 e executa a validação real dos recursos. O ZIP complementar continua compatível. Novo teste: scenes/tests/crown_fortifications_probe.tscn. As proporções e encaixes modulares ainda precisam de inspeção gráfica em partida.
+
+## Muralhas e portões construíveis — 0.1.7
+
+Quatro novas estruturas passivas disponíveis aos construtores das oito facções: wall e gate (eixo leste-oeste), wall_ns e gate_ns (eixo norte-sul). Medem 4 x 2 ou 2 x 4 metros, usam o encaixe de 1 metro na interface e podem ser posicionadas lado a lado. Valores iniciais de balanceamento: muralha 60 ouro / 500 HP / 6s; portão 100 ouro / 420 HP / 8s. Não atacam, não são torres e não contam para requisitos de torres. As construções são rejeitadas quando o local estiver ocupado no início da obra. A lista de construção agora tem rolagem.
+
+O portão começa fechado. O proprietário pode abrir ou fechar pelo painel de seleção, usando o CommandBus. Aberto, todos os times podem passar pelo vão; não há abertura automática nem autorização por facção. Os dois pilares continuam físicos, e a grade de navegação libera apenas as células não reservadas por outros obstáculos. O fechamento é recusado se alguma unidade viva estiver na área do portão. O estado é salvo e incluído no checksum de sincronização. O portão continua selecionável quando aberto e não revela sua posição através da névoa.
+
+Os modelos usam os GLB Kenney Castle Kit já incorporados, com alternativas procedurais. A grade AStar3D corrige a indexação dos mapas retangulares e usa reservas idempotentes por proprietário para os edifícios; liberar um edifício não libera uma célula ainda reservada por outro. O mapa e o editor usam IDs separados de orientação (não rotação de 90 graus). Nenhuma IA nova constrói muralhas automaticamente nesta etapa. Não há arraste de linhas de muralha, passagem seletiva por facção ou máquina de cerco treinável ainda.
+
+Novo teste scenes/tests/crown_barriers_probe.tscn. As proporções, movimentação real de tropas e interface ainda precisam de teste visual e de partida.

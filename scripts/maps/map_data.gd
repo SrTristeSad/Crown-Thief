@@ -127,6 +127,8 @@ static func _validate_objects(map: Dictionary, errors: Array[String]) -> void:
 			"building":
 				if FactionDB.building(id).is_empty():
 					errors.append("unknown building id: %s" % id)
+				elif FactionDB.building(id).get("kind") == FactionDB.KIND_FORTIFICATION and absf(sin(deg_to_rad(float(obj.get("rot_y", 0.0))))) > 0.001:
+					errors.append("fortification orientation is selected by ID (wall/gate or wall_ns/gate_ns): %s" % id)
 			"unit":
 				if FactionDB.unit(id).is_empty():
 					errors.append("unknown unit id: %s" % id)

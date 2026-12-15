@@ -38,6 +38,7 @@ const KIND_STOP := &"stop"
 const KIND_RALLY := &"rally"
 const KIND_TRAIN_UNIT := &"train_unit"
 const KIND_UPGRADE_TOWER := &"upgrade_tower"
+const KIND_SET_GATE := &"set_gate"
 const KIND_UPGRADE_PRODUCER := &"upgrade_producer"
 const KIND_RESEARCH_TECH := &"research_tech"
 const KIND_BUILD_STRUCTURE := &"build_structure"
@@ -54,6 +55,7 @@ const SUPPORTED_KINDS: Array[StringName] = [
 	KIND_RALLY,
 	KIND_TRAIN_UNIT,
 	KIND_UPGRADE_TOWER,
+	KIND_SET_GATE,
 	KIND_UPGRADE_PRODUCER,
 	KIND_RESEARCH_TECH,
 	KIND_BUILD_STRUCTURE,
@@ -208,6 +210,9 @@ func apply_command(command: Dictionary) -> Dictionary:
 			result["applied"] = _apply_train_unit(target, StringName(String(data.get("unit_id", ""))))
 		KIND_UPGRADE_TOWER:
 			result["applied"] = _apply_upgrade_tower(target)
+		KIND_SET_GATE:
+			if target != null and _node_team(target) == team and target.has_method("set_gate_open") and data.get("open") is bool:
+				result["applied"] = 1 if target.set_gate_open(bool(data["open"])) else 0
 		KIND_UPGRADE_PRODUCER:
 			result["applied"] = _apply_upgrade_producer(target)
 		KIND_RESEARCH_TECH:
@@ -1074,6 +1079,8 @@ func _add_building_state(record: Dictionary, node: Node) -> void:
 		record["build_time_left_msec"] = int(round(float(node.get("build_time_left")) * 1000.0))
 	if "tier" in node:
 		record["tier"] = int(node.get("tier"))
+	if node.has_method("is_gate") and node.is_gate():
+		record["gate_open"] = bool(node.get("gate_open"))
 	if "queue" in node:
 		record["queue"] = _string_array(node.get("queue"))
 	if "current_train_left" in node:

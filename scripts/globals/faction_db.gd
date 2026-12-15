@@ -18,6 +18,7 @@ const KIND_KEEP := &"keep"
 const KIND_ECONOMY := &"economy"
 const KIND_PRODUCER := &"producer"
 const KIND_DEFENSE := &"defense"
+const KIND_FORTIFICATION := &"fortification"
 const KIND_PROP := &"prop"
 const PRODUCER_UPGRADE_COST := 400
 const PRODUCER_UPGRADE_TIME := 15.0
@@ -81,6 +82,11 @@ func _seed_buildings() -> void:
 	_seed_upgraded_producers()
 	# Defensive — auto-attacks enemies in range. No production, no income.
 	_defense("tower", "Watchtower", 250, 8.0, 600, Vector2(3, 3), 14.0, 25, 1.5)
+	# Passive barriers, using fixed orientations so placement and paths agree.
+	_building("wall", "Wall E-W", KIND_FORTIFICATION, 60, 6.0, 500, [], 0.0, Vector2(4, 2))
+	_building("wall_ns", "Wall N-S", KIND_FORTIFICATION, 60, 6.0, 500, [], 0.0, Vector2(2, 4))
+	_building("gate", "Gate E-W", KIND_FORTIFICATION, 100, 8.0, 420, [], 0.0, Vector2(4, 2))
+	_building("gate_ns", "Gate N-S", KIND_FORTIFICATION, 100, 8.0, 420, [], 0.0, Vector2(2, 4))
 	# Verdant-only builder prop. Unit handles the actual tree spawn so this
 	# catalog row supplies cost, footprint, and HUD/placement metadata.
 	_building("verdant_tree", "Regrown Tree", KIND_PROP, 50, 4.0, 1, [], 0.0, Vector2(2, 2))

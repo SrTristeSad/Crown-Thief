@@ -23,7 +23,9 @@ const DISABLE_MARGIN_CELLS := 0.5
 const Y_LEVEL := 0.0              # ground plane
 
 var astar: AStar3D = null
-var _disabled_keys: Dictionary = {}  # "x,z" → Array of (point_id, dep_count) for ref counting
+var _disabled_keys: Dictionary = {}  # cell id -> number of owner reservations
+var _owner_cells: Dictionary = {}  # local owner id -> Array[int]
+var _legacy_disabled: Dictionary = {}  # preserve idempotent anonymous API
 var _grid_built: bool = false
 var _grid_half_x: int = 0
 var _grid_half_z: int = 0
@@ -40,6 +42,8 @@ func build_grid(map_half_extent_x: float = -1.0, map_half_extent_z: float = -1.0
 	# half-extents (in metres); otherwise we use GRID_HALF_EXTENT.
 	astar = AStar3D.new()
 	_disabled_keys.clear()
+	_owner_cells.clear()
+	_legacy_disabled.clear()
 	var half_x: int = GRID_HALF_EXTENT if map_half_extent_x <= 0.0 else int(ceil(map_half_extent_x / CELL_SIZE))
 	var half_z: int = GRID_HALF_EXTENT if map_half_extent_z <= 0.0 else int(ceil(map_half_extent_z / CELL_SIZE))
 	var width: int = 2 * half_x + 1
@@ -54,7 +58,7 @@ func build_grid(map_half_extent_x: float = -1.0, map_half_extent_z: float = -1.0
 		for iz in range(height):
 			var x: float = float(ix - half_x) * CELL_SIZE
 			var z: float = float(iz - half_z) * CELL_SIZE
-			var id: int = _cell_id(ix, iz, width)
+			var id: int = _cell_id(ix, iz, height)
 			astar.add_point(id, Vector3(x, Y_LEVEL, z))
 	# Cardinal-only connections. Diagonal connections cause corner-cutting
 	# through disabled cells (two enabled cells diagonally adjacent across a
@@ -62,11 +66,11 @@ func build_grid(map_half_extent_x: float = -1.0, map_half_extent_z: float = -1.0
 	# diagonals and let the LOS smoothing pass produce tangent paths instead.
 	for ix in range(width):
 		for iz in range(height):
-			var id: int = _cell_id(ix, iz, width)
+			var id: int = _cell_id(ix, iz, height)
 			if ix + 1 < width:
-				astar.connect_points(id, _cell_id(ix + 1, iz, width))
+				astar.connect_points(id, _cell_id(ix + 1, iz, height))
 			if iz + 1 < height:
-				astar.connect_points(id, _cell_id(ix, iz + 1, width))
+				astar.connect_points(id, _cell_id(ix, iz + 1, height))
 	_grid_built = true
 	print("[nav-sys] grid built: %d points, half_extents=(%d, %d) cell=%.2f" % [
 		width * height, half_x, half_z, CELL_SIZE,
@@ -74,33 +78,66 @@ func build_grid(map_half_extent_x: float = -1.0, map_half_extent_z: float = -1.0
 	grid_built.emit()
 
 
+func _area_cells(centre: Vector3, fp_x: float, fp_z: float) -> Array[int]:
+	var margin: float = CELL_SIZE * DISABLE_MARGIN_CELLS
+	return _ids_in_rect(centre.x - fp_x * 0.5 - margin, centre.x + fp_x * 0.5 + margin,
+		centre.z - fp_z * 0.5 - margin, centre.z + fp_z * 0.5 + margin)
+
+
+func _refresh_cell(id: int) -> void:
+	if astar != null and astar.has_point(id):
+		astar.set_point_disabled(id, int(_disabled_keys.get(id, 0)) > 0 or _legacy_disabled.has(id))
+
+
 func disable_area(centre: Vector3, fp_x: float, fp_z: float) -> void:
-	# Disable every grid cell whose centre falls inside a rectangle of
-	# size (fp_x, fp_z) centred on `centre`. Used by buildings on
-	# placement / construction complete. Idempotent — repeated calls
-	# leave cells in the same "disabled" state.
 	if not is_ready_for_queries():
 		return
-	var margin: float = CELL_SIZE * DISABLE_MARGIN_CELLS
-	var min_x: float = centre.x - fp_x * 0.5 - margin
-	var max_x: float = centre.x + fp_x * 0.5 + margin
-	var min_z: float = centre.z - fp_z * 0.5 - margin
-	var max_z: float = centre.z + fp_z * 0.5 + margin
-	for id in _ids_in_rect(min_x, max_x, min_z, max_z):
-		astar.set_point_disabled(id, true)
+	for id: int in _area_cells(centre, fp_x, fp_z):
+		_legacy_disabled[id] = true
+		_refresh_cell(id)
 
 
 func enable_area(centre: Vector3, fp_x: float, fp_z: float) -> void:
-	# Re-enable cells in a rectangle. Used when a building is destroyed.
 	if not is_ready_for_queries():
 		return
-	var margin: float = CELL_SIZE * 0.5
-	var min_x: float = centre.x - fp_x * 0.5 - margin
-	var max_x: float = centre.x + fp_x * 0.5 + margin
-	var min_z: float = centre.z - fp_z * 0.5 - margin
-	var max_z: float = centre.z + fp_z * 0.5 + margin
-	for id in _ids_in_rect(min_x, max_x, min_z, max_z):
-		astar.set_point_disabled(id, false)
+	for id: int in _area_cells(centre, fp_x, fp_z):
+		_legacy_disabled.erase(id)
+		_refresh_cell(id)
+
+
+func reserve_area(owner: int, centre: Vector3, fp_x: float, fp_z: float) -> void:
+	# Each building/post has its own reservation. Re-registering the same
+	# owner is idempotent, even after a save restore or deferred setup.
+	if owner <= 0 or not is_ready_for_queries():
+		return
+	var cells: Array[int] = _area_cells(centre, fp_x, fp_z)
+	if _owner_cells.has(owner) and _owner_cells[owner] == cells:
+		return
+	release_area(owner)
+	_owner_cells[owner] = cells
+	for id: int in cells:
+		_disabled_keys[id] = int(_disabled_keys.get(id, 0)) + 1
+		_refresh_cell(id)
+
+
+func release_area(owner: int) -> void:
+	if not _owner_cells.has(owner):
+		return
+	var cells: Array = _owner_cells[owner]
+	_owner_cells.erase(owner)
+	for id: int in cells:
+		var count: int = int(_disabled_keys.get(id, 0)) - 1
+		if count <= 0:
+			_disabled_keys.erase(id)
+		else:
+			_disabled_keys[id] = count
+		_refresh_cell(id)
+
+
+func area_inside_grid(centre: Vector3, fp: Vector2) -> bool:
+	if not is_ready_for_queries():
+		return true
+	return absf(centre.x) + fp.x * 0.5 <= _grid_half_x * CELL_SIZE and absf(centre.z) + fp.y * 0.5 <= _grid_half_z * CELL_SIZE
 
 
 func find_path(from: Vector3, to: Vector3) -> Array[Vector3]:
@@ -130,27 +167,23 @@ func find_path(from: Vector3, to: Vector3) -> Array[Vector3]:
 # --- internals ---
 
 
-func _cell_id(ix: int, iz: int, width: int) -> int:
-	return ix * width + iz
+func _cell_id(ix: int, iz: int, height: int) -> int:
+	return ix * height + iz
 
 
 func _ids_in_rect(min_x: float, max_x: float, min_z: float, max_z: float) -> Array[int]:
-	# AStar3D doesn't expose a "find points in AABB" query, so we walk
-	# the discrete cell range covered by the rectangle and look up
-	# their ids via get_closest_point at each cell centre. Cheaper than
-	# brute-forcing every point.
+	# Enumerate actual cell centres, clipped to the rectangular grid.
+	# Do not snap outside points onto the border or count one cell twice.
 	var out: Array[int] = []
 	if astar == null:
 		return out
-	var x: float = floor(min_x / CELL_SIZE) * CELL_SIZE
-	while x <= max_x + 0.001:
-		var z: float = floor(min_z / CELL_SIZE) * CELL_SIZE
-		while z <= max_z + 0.001:
-			var id: int = astar.get_closest_point(Vector3(x, Y_LEVEL, z), true)
-			if id != -1:
-				out.append(id)
-			z += CELL_SIZE
-		x += CELL_SIZE
+	var first_x: int = maxi(0, ceili(min_x / CELL_SIZE) + _grid_half_x)
+	var last_x: int = mini(_grid_width - 1, floori(max_x / CELL_SIZE) + _grid_half_x)
+	var first_z: int = maxi(0, ceili(min_z / CELL_SIZE) + _grid_half_z)
+	var last_z: int = mini(_grid_height - 1, floori(max_z / CELL_SIZE) + _grid_half_z)
+	for ix: int in range(first_x, last_x + 1):
+		for iz: int in range(first_z, last_z + 1):
+			out.append(_cell_id(ix, iz, _grid_height))
 	return out
 
 
@@ -218,7 +251,7 @@ func _world_to_cell(world_pos: Vector3) -> Vector2i:
 func _is_cell_walkable(ix: int, iz: int) -> bool:
 	if ix < 0 or iz < 0 or ix >= _grid_width or iz >= _grid_height:
 		return false
-	var id: int = _cell_id(ix, iz, _grid_width)
+	var id: int = _cell_id(ix, iz, _grid_height)
 	if not astar.has_point(id):
 		return false
 	return not astar.is_point_disabled(id)

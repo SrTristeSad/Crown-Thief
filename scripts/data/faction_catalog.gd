@@ -485,6 +485,7 @@ static func normalize_unit_id(id: StringName) -> StringName:
 # signature producers arrive as upgrades — neither is hand-placeable.
 const PLACEABLE_BUILDING_IDS: Array[StringName] = [
 	&"farm", &"mine", &"barracks", &"archery", &"stable", &"tower",
+	&"wall", &"wall_ns", &"gate", &"gate_ns",
 ]
 
 

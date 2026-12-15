@@ -9,6 +9,8 @@ extends Node3D
 signal placed(building_id: StringName, world_pos: Vector3)
 signal cancelled
 
+const CrownBarrierScript = preload("res://scripts/maps/crown_barriers.gd")
+
 @export var camera_path: NodePath
 
 var _camera: Camera3D = null
@@ -132,7 +134,11 @@ func _build_ghost_mesh() -> void:
 		height = 4.0
 	elif _data.kind == FactionDB.KIND_PROP:
 		height = 3.6
-	box.size = Vector3(fp.x * 0.85, height, fp.y * 0.85)
+	if CrownBarrierScript.is_barrier(_building_id):
+		height = 4.6 if CrownBarrierScript.is_gate(_building_id) else 2.65
+		box.size = Vector3(fp.x, height, fp.y)
+	else:
+		box.size = Vector3(fp.x * 0.85, height, fp.y * 0.85)
 	_ghost_height = height
 	_ghost_mesh.mesh = box
 	var mat := StandardMaterial3D.new()
@@ -166,6 +172,8 @@ func _process(_delta: float) -> void:
 	_ghost_root.visible = true
 	var pos: Vector3 = hit.position
 	pos.y = 0.0
+	if CrownBarrierScript.is_barrier(_building_id):
+		pos = CrownBarrierScript.snap_position(pos)
 	_ghost_root.global_position = pos
 	_valid = _is_valid_placement(pos)
 	var color := Color(0.4, 1.0, 0.4, 0.55) if _valid else Color(1.0, 0.3, 0.3, 0.6)
@@ -192,6 +200,8 @@ func try_place_at(screen_pos: Vector2) -> void:
 		return
 	var world_pos: Vector3 = hit.position
 	world_pos.y = 0.0
+	if CrownBarrierScript.is_barrier(_building_id):
+		world_pos = CrownBarrierScript.snap_position(world_pos)
 	var keeps := get_tree().get_nodes_in_group("keep_team_%d" % GameState.human_team)
 	var dist := -1.0
 	if not keeps.is_empty():
@@ -260,6 +270,8 @@ func _is_valid_placement(world_pos: Vector3) -> bool:
 		return false
 	# No overlap with other buildings
 	var fp: Vector2 = _data.footprint
+	if CrownBarrierScript.is_barrier(_building_id):
+		return CrownBarrierScript.can_place(get_tree(), world_pos, fp)
 	var half := Vector2(fp.x * 0.5, fp.y * 0.5)
 	for b in get_tree().get_nodes_in_group("buildings"):
 		if not is_instance_valid(b):

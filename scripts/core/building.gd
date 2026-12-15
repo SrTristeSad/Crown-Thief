@@ -14,6 +14,7 @@ const SquadScript: GDScript = preload("res://scripts/core/squad.gd")
 const CrownArtScript = preload("res://scripts/data/crown_art.gd")
 const CrownWorkyardScript = preload("res://scripts/maps/crown_workyard.gd")
 const CrownFortScript = preload("res://scripts/maps/crown_fortifications.gd")
+const CrownBarrierScript = preload("res://scripts/maps/crown_barriers.gd")
 const CrownArrowFx = preload("res://scripts/scenes/arrow_projectile_fx.gd")
 const BuildCompleteFxScript: Script = preload("res://scripts/scenes/build_complete_fx.gd")
 
@@ -63,6 +64,10 @@ var has_rally: bool = false
 var _visual_root: Node3D
 var _crown_workyard: Node3D = null
 var _crown_ballista: Node3D = null
+var gate_open: bool = false
+var _gate_leaf: Node3D = null
+var _gate_post_ids: Array[int] = []
+var _nav_obstacle: NavigationObstacle3D = null
 var _visual_materials: Array[StandardMaterial3D] = []
 var _visual_base_colors: Array[Color] = []
 var _mesh: MeshInstance3D
@@ -186,6 +191,7 @@ func _setup_collision() -> void:
 	# get stuck against the wall when the avoidance vector can't escape.
 	# Per-building bakes are debounced via _request_navmesh_rebake().
 	var nav_obstacle := NavigationObstacle3D.new()
+	_nav_obstacle = nav_obstacle
 	var bldg_height: float = 6.0 if data.kind == FactionDB.KIND_KEEP else (4.0 if data.kind == FactionDB.KIND_PRODUCER else (7.0 if data.kind == FactionDB.KIND_DEFENSE else 3.0))
 	nav_obstacle.radius = max(fp.x, fp.y) * 0.55  # bounding-circle approx
 	nav_obstacle.height = bldg_height
@@ -193,6 +199,24 @@ func _setup_collision() -> void:
 	nav_obstacle.affect_navigation_mesh = true
 	nav_obstacle.avoidance_enabled = true
 	add_child(nav_obstacle)
+	if is_gate():
+		# The main body remains selectable when open. Two permanent posts
+		# have their own world-only colliders and path reservations.
+		for side: float in [-1.0, 1.0]:
+			var post := StaticBody3D.new()
+			post.name = "GatePostLeft" if side < 0.0 else "GatePostRight"
+			post.collision_layer = 1
+			post.collision_mask = 0
+			post.position = CrownBarrierScript.post_offset(building_id, side)
+			var shape := CollisionShape3D.new()
+			var post_box := BoxShape3D.new()
+			var post_fp: Vector2 = CrownBarrierScript.post_footprint(building_id)
+			post_box.size = Vector3(post_fp.x, CrownBarrierScript.POST_SIZE.y, post_fp.y)
+			shape.shape = post_box
+			shape.position.y = CrownBarrierScript.POST_SIZE.y * 0.5 + CrownBarrierScript.FOUNDATION
+			post.add_child(shape)
+			add_child(post)
+			_gate_post_ids.append(post.get_instance_id())
 
 
 func _setup_visuals() -> void:
@@ -216,6 +240,14 @@ func _setup_visuals() -> void:
 	var asset_profile: Dictionary = _faction_asset_profile()
 
 	_add_box_mesh(_visual_root, "Foundation", Color(0.18, 0.16, 0.13), Vector3.ZERO, Vector3(fp.x, 0.22, fp.y))
+	if is_fortification():
+		var barrier: Node3D = CrownBarrierScript.build(building_id, GameState.team_overlay_color(team))
+		_visual_root.add_child(barrier)
+		_gate_leaf = barrier.get_node_or_null("GateLeaf") as Node3D
+		_update_gate_visual()
+		if under_construction:
+			_apply_construction_look(true)
+		return
 
 	var visual_id: StringName = FactionDB.base_producer_for(building_id)
 	var faction_visual_id: StringName = get_faction_id()
@@ -501,6 +533,8 @@ func _setup_hpbar() -> void:
 	bg_mat.no_depth_test = true
 	_hpbar_bg.material_override = bg_mat
 	var top_y := 6.5 if data.kind == FactionDB.KIND_KEEP else (7.5 if data.kind == FactionDB.KIND_DEFENSE else 4.5)
+	if is_fortification():
+		top_y = 5.1 if is_gate() else 3.15
 	_hpbar_bg.position.y = top_y
 	add_child(_hpbar_bg)
 
@@ -1139,20 +1173,90 @@ func heal(amount: int) -> void:
 	hp = min(max_hp, hp + amount)
 
 
+func is_fortification() -> bool:
+	return CrownBarrierScript.is_barrier(building_id)
+
+
+func is_gate() -> bool:
+	return CrownBarrierScript.is_gate(building_id)
+
+
+func can_set_gate_open(requested_open: bool) -> bool:
+	if not is_gate() or dead or under_construction or not is_inside_tree():
+		return false
+	if requested_open == gate_open or requested_open:
+		return true
+	return not CrownBarrierScript.occupied(get_tree(), global_position, data.footprint)
+
+
+func set_gate_open(requested_open: bool) -> bool:
+	if not can_set_gate_open(requested_open):
+		return false
+	if gate_open == requested_open:
+		return true
+	gate_open = requested_open
+	_apply_gate_state()
+	_request_navmesh_rebake()
+	queue_changed.emit()
+	return true
+
+
+func _update_gate_visual() -> void:
+	if is_instance_valid(_gate_leaf):
+		_gate_leaf.position.y = CrownBarrierScript.GATE_LIFT if gate_open else 0.0
+
+
+func _apply_gate_state() -> void:
+	if not is_gate():
+		return
+	_update_gate_visual()
+	# Preserve selectable/team bits when visible. While hidden, only
+	# the physical world bit survives, so fog cannot expose the gate.
+	if _in_fog:
+		_fog_layer_cache = (_fog_layer_cache & ~1) if gate_open else (_fog_layer_cache | 1)
+		collision_layer = 0 if gate_open else 1
+	else:
+		set_collision_layer_value(1, not gate_open)
+	if is_instance_valid(_nav_obstacle):
+		_nav_obstacle.avoidance_enabled = not gate_open
+		_nav_obstacle.affect_navigation_mesh = not gate_open
+	_register_nav_obstacle()
+
+
 func _register_nav_obstacle() -> void:
-	if NavSystem == null or data.is_empty() or not is_inside_tree():
+	if NavSystem == null or data.is_empty() or not is_inside_tree() or dead:
 		return
 	var fp: Vector2 = data.footprint
-	NavSystem.disable_area(global_position, fp.x, fp.y)
+	if is_gate() and gate_open:
+		NavSystem.release_area(get_instance_id())
+	else:
+		NavSystem.reserve_area(get_instance_id(), global_position, fp.x, fp.y)
+	if is_gate():
+		var post_fp: Vector2 = CrownBarrierScript.post_footprint(building_id)
+		for index: int in range(_gate_post_ids.size()):
+			var side: float = -1.0 if index == 0 else 1.0
+			var post_pos: Vector3 = to_global(CrownBarrierScript.post_offset(building_id, side))
+			NavSystem.reserve_area(_gate_post_ids[index], post_pos, post_fp.x, post_fp.y)
+
+
+func _release_nav_reservations() -> void:
+	var nav_system := get_node_or_null("/root/NavSystem")
+	if nav_system == null:
+		return
+	nav_system.release_area(get_instance_id())
+	for post_id: int in _gate_post_ids:
+		nav_system.release_area(post_id)
+
+
+func _exit_tree() -> void:
+	_release_nav_reservations()
 
 
 func _die(source: Object = null) -> void:
 	dead = true
 	# Release the nav grid cells we reserved on placement so units can
 	# walk through the rubble.
-	if NavSystem != null and not data.is_empty():
-		var fp: Vector2 = data.footprint
-		NavSystem.enable_area(global_position, fp.x, fp.y)
+	_release_nav_reservations()
 	_prune_harvesters()
 	for worker in _assigned_harvesters.duplicate():
 		if is_instance_valid(worker) and worker.has_method("_clear_harvest_assignment"):
@@ -1272,7 +1376,7 @@ func set_fog_visible(v: bool) -> void:
 			Selection.clear()
 		if _fog_layer_cache == 0 and collision_layer != 0:
 			_fog_layer_cache = collision_layer
-		collision_layer = 0
+		collision_layer = 1 if is_fortification() and not gate_open else 0
 		visible = false
 
 
@@ -1291,6 +1395,7 @@ func to_save_dict() -> Dictionary:
 		"under_construction": under_construction,
 		"build_time_left": build_time_left,
 		"tier": tier,
+		"gate_open": gate_open,
 		"queue": _save_string_array(queue),
 		"queue_squad_tags": _save_string_array(queue_squad_tags),
 		"current_train_left": current_train_left,
@@ -1337,6 +1442,9 @@ func restore_from_save_dict(saved: Dictionary) -> void:
 	_tech_research_target = StringName(String(saved.get("tech_research_target", "")))
 
 	_refresh_tier_mark()
+	if is_gate():
+		gate_open = bool(saved.get("gate_open", false)) and not under_construction
+		_apply_gate_state()
 	_apply_construction_look(under_construction or upgrading_producer or researching_tech)
 	if _build_ring != null:
 		_build_ring.visible = under_construction or upgrading_producer or researching_tech

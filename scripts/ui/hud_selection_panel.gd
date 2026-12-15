@@ -147,6 +147,8 @@ func _needs_periodic_refresh() -> bool:
 		var b: Object = Selection.building
 		if b == null or not is_instance_valid(b):
 			return false
+		if b.has_method("is_gate") and b.is_gate():
+			return true
 		if "under_construction" in b and bool(b.under_construction):
 			return true
 		if "upgrading_producer" in b and bool(b.upgrading_producer):
@@ -473,7 +475,21 @@ func _render_building_selection(b: Object) -> void:
 		_box.add_child(pl)
 		return
 
-	if b.is_producer() or b.is_keep():
+	if b.has_method("is_fortification") and b.is_fortification():
+		var info := Label.new()
+		info.text = "PASSIVE WALL" if not b.is_gate() else ("GATE OPEN — ALL UNITS MAY PASS" if b.gate_open else "GATE CLOSED")
+		HUDThemeScript.style_body_label(info)
+		_box.add_child(info)
+		if b.is_gate():
+			var requested_open: bool = not b.gate_open
+			var button := Button.new()
+			button.text = "Open gate" if requested_open else "Close gate"
+			button.disabled = not b.can_set_gate_open(requested_open)
+			button.tooltip_text = "A gate cannot close while a unit occupies the passage."
+			HUDThemeScript.style_command_button(button, Vector2(220, 42))
+			button.pressed.connect(_on_gate_pressed.bind(b, requested_open))
+			_box.add_child(button)
+	elif b.is_producer() or b.is_keep():
 		_render_producer_options(b)
 	elif b.is_economy():
 		var info := Label.new()
@@ -626,6 +642,15 @@ func _on_train_pressed(b: Object, uid: StringName) -> void:
 	if b == null or not is_instance_valid(b):
 		return
 	var result: Dictionary = CommandBus.submit_local_command(&"train_unit", GameState.human_team, [], b as Node, Vector3.ZERO, {"unit_id": uid})
+	if not bool(result.get("ok", false)):
+		command_rejected.emit()
+	_refresh()
+
+
+func _on_gate_pressed(b: Object, requested_open: bool) -> void:
+	if b == null or not is_instance_valid(b):
+		return
+	var result: Dictionary = CommandBus.submit_local_command(&"set_gate", GameState.human_team, [], b as Node, Vector3.ZERO, {"open": requested_open})
 	if not bool(result.get("ok", false)):
 		command_rejected.emit()
 	_refresh()
