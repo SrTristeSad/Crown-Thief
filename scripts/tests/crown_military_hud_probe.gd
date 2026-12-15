@@ -237,7 +237,7 @@ func _test_dynamic_formation_pace() -> void:
 	var regroup: Dictionary = CommandBus.submit_local_command(&"attack_move", 1, pair, null, destination, {"formation": "line"})
 	_expect(bool(regroup.get("ok", false)) and infantry._player_formation_id > 0, "new formation gets fresh membership")
 	infantry.global_position = infantry.move_target
-	infantry._move_tick(0.0)
+	infantry._attack_move_tick(0.0)
 	_expect(infantry.state == Unit.STATE_IDLE and infantry._player_formation_id == 0 and rider._player_formation_id == 0, "arrival releases the final pair")
 	var last_order: Dictionary = CommandBus.submit_local_command(&"move", 1, pair, null, Vector3(16, 0, -18), {"formation": "column"})
 	_expect(bool(last_order.get("ok", false)) and infantry._player_formation_id > 0, "active group before match cleanup")
