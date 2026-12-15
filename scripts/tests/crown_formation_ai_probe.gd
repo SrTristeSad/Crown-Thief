@@ -130,6 +130,7 @@ func _ready() -> void:
 	var small: Array[Unit] = [troops[0], catapult]
 	_expect(Planner.slots(small).is_empty(), "small groups use normal attack orders")
 	_expect(guard.state == Unit.STATE_IDLE and worker.state == Unit.STATE_IDLE, "reserved units not commanded")
+	_test_narrow_breach_fallback(troops[0], troops[1], troops[4], ram)
 	for failure: String in failures:
 		push_error(failure)
 	print("[Crown Formation AI] ", "PASS" if failures.is_empty() else "FAIL")
@@ -173,3 +174,21 @@ func _test_breach_layout(troops: Array[Unit], ram: Unit, catapult: Unit) -> void
 			no_ram.append(unit)
 	_expect(Planner.slots(no_ram, true) == Planner.slots(no_ram), "catapult-only groups retain ordinary formation")
 	_expect(not bool(ordinary[0].get("breach_lane", false)), "normal field formation unchanged")
+
+
+func _test_narrow_breach_fallback(first: Unit, second: Unit, archer: Unit, ram: Unit) -> void:
+	# Isolated narrow-grid fixture: normal two-infantry row fits,
+	# but no lateral shift can fit both wings and the dedicated lane.
+	NavSystem.build_grid(75, 2)
+	var home := Vector3(-45, 0, 0)
+	var objective := Vector3(25, 0, 0)
+	var units: Array[Unit] = [first, second, archer, ram]
+	for i: int in range(units.size()):
+		units[i].stop()
+		units[i].global_position = home + Vector3(4.0 + float(i) * 2.0, 0, 0)
+	var wide: Array[Dictionary] = Planner.plan(units, home, objective, 2.0, true)
+	var fallback: Array[Dictionary] = Planner.plan(units, home, objective, 2.0)
+	_expect(wide.is_empty(), "wide siege formation rejected on narrow terrain")
+	_expect(fallback.size() == units.size(), "ordinary formation still fits narrow terrain")
+	for entry: Dictionary in fallback:
+		_expect(not bool(entry.get("breach_lane", false)) and NavSystem.has_line_of_sight(entry["rally"], entry["rally"]) and NavSystem.has_line_of_sight(entry["approach"], entry["approach"]), "fallback retains valid individual waypoints")
