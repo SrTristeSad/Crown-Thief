@@ -166,6 +166,6 @@ func _test_siege_approaches(cat_id: StringName, ram_id: StringName) -> void:
 	var enemy: Unit = _unit(&"pit_reaver", GameState.TEAM_HORDE, center + Vector3(0, 0, 4))
 	cat.attack_target(enemy)
 	_expect(not cat._uses_siege_approach() and not cat._siege_approach_point.is_finite() and not ram_a.can_attack_target(enemy), "catapult unit attacks and ram restrictions unchanged")
-	structure.hp = 0
+	structure.apply_damage(structure.hp + 1)
 	ram_b._attack_tick(0.0)
 	_expect(ram_b.target == null and ram_b.state == Unit.STATE_IDLE and not ram_b._siege_approach_point.is_finite(), "destroyed structure releases approach")
