@@ -2,6 +2,7 @@ extends Node3D
 const AI = preload("res://scripts/ai/ai_controller.gd")
 const Planner = preload("res://scripts/ai/crown_formation_planner.gd")
 const Siege = preload("res://scripts/ai/crown_siege_planner.gd")
+const Recovery = preload("res://scripts/ai/crown_recovery_planner.gd")
 const Catalog = preload("res://scripts/data/faction_catalog.gd")
 var failures: Array[String] = []
 
@@ -137,6 +138,7 @@ func _ready() -> void:
 	_test_interior_targets(ai, gate, enemy, troops[0], ram, catapult)
 	_test_siege_escorts(ai, enemy, troops, ram, guard, worker)
 	_test_siege_recovery(ai, enemy, worker)
+	_test_army_regroup(ai, enemy, guard, worker)
 	for failure: String in failures:
 		push_error(failure)
 	print("[Crown Formation AI] ", "PASS" if failures.is_empty() else "FAIL")
@@ -484,3 +486,81 @@ func _test_siege_recovery(ai: Node, enemy: Building, worker: Unit) -> void:
 		_expect(false, "critically damaged machine can withdraw again after recovery")
 	ai._clear_siege_recovery(null)
 	ai._siege_wave_units.clear()
+
+
+func _test_army_regroup(ai: Node, enemy: Building, guard: Unit, worker: Unit) -> void:
+	_expect(not Recovery.should_regroup(5, 0), "small skirmishes do not trigger strategic regroup")
+	_expect(not Recovery.should_regroup(8, 5), "majority of assault survives")
+	_expect(Recovery.should_regroup(8, 4) and Recovery.should_regroup(8, 0), "half losses or total defeat trigger regroup")
+	ai._clear_formation()
+	ai._clear_crossing(null)
+	ai._clear_siege_recovery(null)
+	ai._clear_army_regroup()
+	ai._reset_interior_assault()
+	ai._wave_members.clear()
+	ai._wave_attackers.clear()
+	ai._siege_wave_units.clear()
+	ai._retreat_orders.clear()
+	ai._retreat_locks.clear()
+	ai._siege_escorts.clear()
+	# Isolate this final probe from enemies and troops in prior fixtures.
+	var player := GameState.get_player(1) as Player
+	var opponent := GameState.get_player(2) as Player
+	for node in player.units:
+		if is_instance_valid(node) and node is Unit and node != guard and node != worker:
+			node.dead = true
+	for node in opponent.units:
+		if is_instance_valid(node) and node is Unit:
+			node.dead = true
+	NavSystem.build_grid(75, 50)
+	GameState.match_time = 130.0
+	var home: Vector3 = ai._keep.global_position
+	guard.stop()
+	guard.global_position = home + Vector3(0, 0, 7)
+	var survivors: Array[Unit] = []
+	for i: int in range(3):
+		var soldier: Unit = _unit(&"footguard", 1, home + Vector3(35, 0, float(i) * 3.0))
+		soldier.attack_move_to(enemy.global_position)
+		ai._wave_members[soldier.get_instance_id()] = true
+		ai._wave_attackers.append(soldier)
+		survivors.append(soldier)
+	var machine: Unit = _unit(Catalog.siege_unit_id(&"dardanor", &"ram"), 1, home + Vector3(35, 0, -6))
+	machine.attack_target(enemy)
+	ai._siege_wave_units.append(machine)
+	ai._wave_peak = 8
+	_expect(ai._manage_army_regroup(enemy) and ai._regroup_active, "heavy losses enter regroup phase")
+	_expect(ai._regroup_orders.size() == 4, "survivors and healthy siege receive retreat posts")
+	_expect(not ai._regroup_orders.has(guard.get_instance_id()) and guard.state == Unit.STATE_IDLE, "base guards are untouched")
+	for soldier: Unit in survivors:
+		_expect(soldier.state == Unit.STATE_MOVE and ai._is_retreating(soldier), "survivors withdraw using normal movement")
+	ai._send_attack_wave(enemy, [])
+	_expect(ai._regroup_active and ai._formation_orders.is_empty(), "offensive wave blocked during regroup")
+	for order: Dictionary in ai._regroup_orders.values():
+		var unit: Unit = order["unit"]
+		unit.global_position = order["point"]
+		unit.stop()
+	GameState.match_time = ai._regroup_started_at + Recovery.REGROUP_MIN_SECONDS + 0.1
+	ai._manage_army_regroup(enemy)
+	_expect(ai._regroup_active, "three surviving infantry cannot satisfy four-infantry quota")
+	var reserve: Unit = _unit(&"footguard", 1, home + Vector3(-8, 0, 0))
+	var distant: Unit = _unit(&"footguard", 1, home + Vector3(45, 0, -14))
+	var injured: Unit = _unit(&"footguard", 1, home + Vector3(-8, 0, 4))
+	injured.hp = maxi(1, int(float(injured.max_hp) * 0.25))
+	ai._manage_army_regroup(enemy)
+	_expect(not ai._regroup_active and ai._wave_members.has(reserve.get_instance_id()), "available reserve enables rebuilt assault")
+	_expect(not ai._wave_members.has(distant.get_instance_id()) and not ai._wave_members.has(injured.get_instance_id()), "distant and wounded reserves do not join the prepared attack")
+	_expect(ai._regroup_orders.is_empty(), "regroup reservations released")
+	# A complete loss still pauses the next assault, but the pause expires
+	# if normal production cannot meet the original composition requirement.
+	ai._clear_formation()
+	for soldier: Unit in survivors:
+		soldier.dead = true
+	reserve.dead = true
+	ai._wave_members.clear()
+	ai._wave_attackers.clear()
+	ai._siege_wave_units.clear()
+	ai._wave_peak = 8
+	_expect(ai._manage_army_regroup(enemy) and ai._regroup_active, "total defeat triggers recovery pause")
+	GameState.match_time = ai._regroup_deadline + 0.1
+	ai._manage_army_regroup(enemy)
+	_expect(not ai._regroup_active and ai._wave_peak == 0 and ai._regroup_orders.is_empty(), "expired regroup releases old wave without forcing another attack")
