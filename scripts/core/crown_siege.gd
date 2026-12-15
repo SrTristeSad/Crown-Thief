@@ -5,6 +5,7 @@ const Art = preload("res://scripts/data/crown_art.gd")
 const Fort = preload("res://scripts/maps/crown_fortifications.gd")
 const HitFx = preload("res://scripts/scenes/hit_fx.gd")
 const Budget = preload("res://scripts/ui/crown_visual_budget.gd")
+const Pool = preload("res://scripts/scenes/crown_fx_pool.gd")
 const SPLASH_RADIUS := 2.6
 const SPLASH_LIMIT := 5
 const SPLASH_FRACTION := 0.12
@@ -122,16 +123,19 @@ static func stone_position(start: Vector3, finish: Vector3, t: float) -> Vector3
 	return p
 
 
-static func launch(parent: Node, start: Vector3, finish: Vector3) -> void:
-	if not Budget.can_spawn(parent, (start + finish) * 0.5, &"siege_stone"):
-		HitFx.spawn(parent, finish)
-		return
+static func _make_stone() -> MeshInstance3D:
 	var stone := MeshInstance3D.new()
 	stone.name = "CrownSiegeStoneFx"
 	stone.mesh = _shared_stone()
 	stone.material_override = _shared_material(Color("#77736b"), 1.0)
-	parent.add_child(stone)
-	Budget.track_effect(stone, &"siege_stone")
+	return stone
+
+
+static func launch(parent: Node, start: Vector3, finish: Vector3) -> void:
+	if not Budget.can_spawn(parent, (start + finish) * 0.5, &"siege_stone"):
+		HitFx.spawn(parent, finish)
+		return
+	var stone: Node3D = Pool.acquire(parent, &"siege_stone", _make_stone)
 	stone.global_position = start
 	var flight: float = clampf(start.distance_to(finish) / 19.0, 0.22, 0.9)
 	var tween := stone.create_tween()
@@ -143,7 +147,7 @@ static func launch(parent: Node, start: Vector3, finish: Vector3) -> void:
 		if is_instance_valid(parent):
 			HitFx.spawn(parent, finish)
 		if is_instance_valid(stone):
-			stone.queue_free()
+			Pool.release(stone, &"siege_stone")
 	)
 
 
