@@ -1747,8 +1747,12 @@ func _find_enemy_in_range_impl(radius: float) -> Node3D:
 		if d < best or (d == best and nearest != null and CombatIndex.earlier(u, nearest)):
 			best = d
 			nearest = u
+	# Buildings win only when strictly nearer than the chosen unit.
+	# Narrow the second broad-phase query without changing the tie rule.
+	if nearest != null and best == 0.0:
+		return nearest
 	var nearest_is_building: bool = false
-	for b in CombatIndex.candidates(StringName("buildings_team_%d" % enemy_team), origin, radius, false):
+	for b in CombatIndex.candidates(StringName("buildings_team_%d" % enemy_team), origin, best, false):
 		if not is_instance_valid(b):
 			continue
 		if _is_dead(b):
