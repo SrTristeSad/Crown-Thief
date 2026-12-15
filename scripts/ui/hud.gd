@@ -38,6 +38,8 @@ const HudPausePanelScript: Script = preload("res://scripts/ui/hud_pause_panel.gd
 var _pause_panel: Panel = null
 const HudTechOverlayScript: Script = preload("res://scripts/ui/hud_tech_overlay.gd")
 var _tech_panel: Panel = null
+const HudEconomyOverlayScript: Script = preload("res://scripts/ui/hud_economy_overlay.gd")
+var _economy_panel: Panel = null
 const HudHelpOverlayScript: Script = preload("res://scripts/ui/hud_help_overlay.gd")
 var _help_panel: Panel = null
 const HudSettingsOverlayScript: Script = preload("res://scripts/ui/hud_settings_overlay.gd")
@@ -63,6 +65,7 @@ func _ready() -> void:
 	_build_end_screen()
 	_build_pause_panel()
 	_build_tech_panel()
+	_build_economy_panel()
 	_build_help_panel()
 	_build_settings_panel()
 	_build_desync_panel()
@@ -114,6 +117,7 @@ func _process(_delta: float) -> void:
 func _build_top_bar() -> void:
 	_top_bar = HudTopBarScript.new()
 	_top_bar.connect("tech_requested", _toggle_tech)
+	_top_bar.connect("economy_requested", _toggle_economy)
 	_top_bar.connect("pause_requested", _toggle_pause)
 	_top_bar.connect("help_requested", _toggle_help)
 	_top_bar.connect("faction_power_requested", _on_faction_power_pressed)
@@ -411,6 +415,8 @@ func _result_error_text(result: Dictionary) -> String:
 	return String(errors[0])
 
 func _set_paused(paused: bool) -> void:
+	if paused:
+		_set_economy_visible(false)
 	get_tree().paused = paused
 	if _pause_panel != null:
 		if paused:
@@ -441,6 +447,10 @@ func _unhandled_input(event: InputEvent) -> void:
 			# If overlays are open, Esc closes them first instead of pausing.
 			if _settings_panel != null and _settings_panel.visible:
 				_set_settings_visible(false)
+				get_viewport().set_input_as_handled()
+				return
+			if _economy_panel != null and _economy_panel.visible:
+				_set_economy_visible(false)
 				get_viewport().set_input_as_handled()
 				return
 			if _tech_panel != null and _tech_panel.visible:
@@ -527,6 +537,7 @@ func _build_settings_panel() -> void:
 func _show_settings_panel() -> void:
 	if _settings_panel == null:
 		return
+	_set_economy_visible(false)
 	if not get_tree().paused:
 		_set_paused(true)
 	if _tech_panel != null:
@@ -553,6 +564,7 @@ func _set_tech_visible(v: bool) -> void:
 	if _tech_panel == null:
 		return
 	if v:
+		_set_economy_visible(false)
 		if _help_panel != null:
 			_help_panel.visible = false
 		if _settings_panel != null:
@@ -566,6 +578,32 @@ func _toggle_tech() -> void:
 		return
 	_set_tech_visible(not _tech_panel.visible)
 
+# --- Economy overlay ---
+
+func _build_economy_panel() -> void:
+	_economy_panel = HudEconomyOverlayScript.new()
+	add_child(_economy_panel)
+
+func _set_economy_visible(v: bool) -> void:
+	if _economy_panel == null:
+		return
+	if not v:
+		_economy_panel.call("close")
+		return
+	if get_tree().paused or not GameState.match_active or (_end_screen != null and _end_screen.visible) or (_desync_panel != null and _desync_panel.visible):
+		return
+	if _placement != null and _placement.has_method("is_active") and _placement.is_active():
+		return
+	if _power_targeter != null and _power_targeter.has_method("is_active") and _power_targeter.is_active():
+		return
+	_set_tech_visible(false)
+	_set_help_visible(false)
+	_economy_panel.call("open")
+
+func _toggle_economy() -> void:
+	if _economy_panel != null:
+		_set_economy_visible(not _economy_panel.visible)
+
 # --- Help / hotkey overlay ---
 
 func _build_help_panel() -> void:
@@ -575,6 +613,8 @@ func _build_help_panel() -> void:
 func _set_help_visible(v: bool) -> void:
 	if _help_panel == null:
 		return
+	if v:
+		_set_economy_visible(false)
 	if v and _tech_panel != null:
 		_tech_panel.visible = false
 	if v and _settings_panel != null:
@@ -587,6 +627,7 @@ func _toggle_help() -> void:
 	_set_help_visible(not _help_panel.visible)
 
 func _on_match_ended(winner_team: int) -> void:
+	_set_economy_visible(false)
 	# Snapshot the outcome for the Results screen, then scene-change. The
 	# inline _end_screen overlay is kept as a one-frame fallback in case the
 	# scene change is interrupted (e.g. quit during transition).

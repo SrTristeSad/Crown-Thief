@@ -3,6 +3,7 @@ extends Control
 ## emits intent signals back to the HUD orchestrator for gameplay actions.
 
 signal tech_requested
+signal economy_requested
 signal pause_requested
 signal help_requested
 signal faction_power_requested(power_id: StringName)
@@ -147,7 +148,7 @@ func _build_resource_band() -> void:
 	bar.name = "ResourceBand"
 	bar.anchor_left = 1.0
 	bar.anchor_right = 1.0
-	bar.offset_left = -760
+	bar.offset_left = -824
 	bar.offset_right = -HUDThemeScript.EDGE_GAP
 	bar.offset_top = HUDThemeScript.EDGE_GAP
 	bar.offset_bottom = HUDThemeScript.EDGE_GAP + 52
@@ -190,6 +191,11 @@ func _build_resource_band() -> void:
 	_gold_label.add_theme_font_size_override("font_size", 16)
 	_gold_label.add_theme_color_override("font_color", HUDThemeScript.TEXT)
 	gold_col.add_child(_gold_label)
+
+	var economy_button := _make_action_button("ECO", "Kingdom economy, workers and queues", Vector2(58, 30))
+	economy_button.name = "EconomyButton"
+	economy_button.pressed.connect(func() -> void: economy_requested.emit())
+	hb.add_child(economy_button)
 
 	hb.add_child(_make_separator(Vector2(1, 36)))
 

@@ -18,6 +18,7 @@ signal selection_refreshed
 
 const HUDThemeScript: Script = preload("res://scripts/ui/hud_theme.gd")
 const REFRESH_INTERVAL := 0.5
+const EconomyReport = preload("res://scripts/ui/crown_economy_report.gd")
 
 var _box: VBoxContainer = null
 var _refresh_pending: bool = false
@@ -149,6 +150,8 @@ func _needs_periodic_refresh() -> bool:
 			return false
 		if b.has_method("is_gate") and b.is_gate():
 			return true
+		if b is Building and b.team == GameState.human_team and b.is_economy():
+			return true
 		if "under_construction" in b and bool(b.under_construction):
 			return true
 		if "upgrading_producer" in b and bool(b.upgrading_producer):
@@ -166,6 +169,8 @@ func _needs_periodic_refresh() -> bool:
 	if u == null or not is_instance_valid(u) or not (u is Unit):
 		return false
 	if u.has_method("is_hero") and u.is_hero():
+		return true
+	if u.team == GameState.human_team and u.can_build():
 		return true
 	if "team" in u and int(u.team) != GameState.human_team:
 		return true
@@ -244,6 +249,11 @@ func _render_single_unit_selection(u: Unit) -> void:
 	info.add_child(details)
 	info.add_child(_make_stat_line(u))
 	if u.team == GameState.human_team:
+		if u.can_build():
+			var job := Label.new()
+			job.text = "%s  |  Cargo: %d/%d gold" % [EconomyReport.worker_task(u), u.harvest_cargo(), Unit.HARVEST_CARGO_CAPACITY]
+			HUDThemeScript.style_body_label(job, true)
+			info.add_child(job)
 		_add_command_row([u])
 
 
@@ -496,7 +506,7 @@ func _render_building_selection(b: Object) -> void:
 		var active_workers: int = b.active_harvester_count() if b.has_method("active_harvester_count") else 0
 		var worker_capacity: int = b.harvest_worker_capacity() if b.has_method("harvest_worker_capacity") else 0
 		var rate: float = b.harvest_gold_per_second() if b.has_method("harvest_gold_per_second") else 0.0
-		info.text = "HARVEST %d/%d WORKERS  %.1f GOLD/SEC EACH" % [active_workers, worker_capacity, rate]
+		info.text = "COLLECTION %d/%d ASSIGNED  |  %.1f GOLD/S PER WORKER WHILE GATHERING" % [active_workers, worker_capacity, rate]
 		HUDThemeScript.style_body_label(info)
 		_box.add_child(info)
 	elif b.is_defense():

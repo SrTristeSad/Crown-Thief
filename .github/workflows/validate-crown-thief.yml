@@ -139,3 +139,9 @@ jobs:
           timeout 180 /tmp/godot/godot --headless --path . --scene res://scenes/tests/crown_economy_ai_probe.tscn 2>&1 | tee /tmp/crown-economy-ai.log
           grep -F '[Crown Economy AI] PASS' /tmp/crown-economy-ai.log
           if grep -E 'SCRIPT ERROR:|Parse Error:|Failed to load script' /tmp/crown-economy-ai.log; then exit 1; fi
+      - name: Test economy HUD, live queues, local ownership and income samples
+        run: |
+          set -euo pipefail
+          timeout 180 /tmp/godot/godot --headless --path . --scene res://scenes/tests/crown_economy_hud_probe.tscn 2>&1 | tee /tmp/crown-economy-hud.log
+          grep -F '[Crown Economy HUD] PASS' /tmp/crown-economy-hud.log
+          if grep -E 'SCRIPT ERROR:|Parse Error:|Failed to load script' /tmp/crown-economy-hud.log; then exit 1; fi
