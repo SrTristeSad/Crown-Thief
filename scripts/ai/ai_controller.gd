@@ -6,6 +6,8 @@ extends Node
 ## No fancy planning — just enough to give the human something to fight.
 
 const CrownSiegePlanner = preload("res://scripts/ai/crown_siege_planner.gd")
+const CrownDefensePlanner = preload("res://scripts/ai/crown_defense_planner.gd")
+const CrownBarrierScript = preload("res://scripts/maps/crown_barriers.gd")
 
 @export var team: int = 2
 @export var difficulty: float = 1.0  # multiplies gold-tickrate handicap
@@ -17,6 +19,7 @@ var _think_timer: float = 0.0
 var _wave_timer: float = 0.0
 var _income_handicap_timer: float = 0.0
 var _spending_floor: int = 0
+var _defense_plan: Array[Dictionary] = []
 var _breach_active: bool = false
 var _active_breach: Building = null
 var _breach_units: Array[Unit] = []
@@ -326,6 +329,7 @@ func _think() -> void:
 	_train_builder_if_low()
 
 	var enemy_keep: Building = _enemy_keep()
+	_manage_defense_gates()
 	var defenses: Array[Building] = _enemy_barriers(enemy_keep)
 	var score: int = CrownSiegePlanner.threat_score(defenses)
 	var built: bool = false
@@ -334,7 +338,9 @@ func _think() -> void:
 		if not built:
 			_spending_floor = int(FactionDB.building(&"siege_workshop").cost)
 	else:
-		built = _try_next_build_step()
+		built = _try_defensive_line(enemy_keep)
+		if not built:
+			built = _try_next_build_step()
 
 	_train_siege_units(score)
 	_train_from_producers()
@@ -663,6 +669,11 @@ func _find_free_spot(footprint: Vector2) -> Vector3:
 func _spot_clear(pos: Vector3, half: Vector2) -> bool:
 	if not NavSystem.area_inside_grid(pos, half * 2.0):
 		return false
+	var candidate: Rect2 = CrownBarrierScript.rect_at(pos, half * 2.0).grow(0.5)
+	for slot: Dictionary in _defense_plan:
+		var planned: Vector2 = FactionDB.building(slot["id"]).footprint
+		if candidate.intersects(CrownBarrierScript.rect_at(slot["position"], planned)):
+			return false
 	for b in get_tree().get_nodes_in_group("buildings"):
 		if not is_instance_valid(b):
 			continue
@@ -831,6 +842,83 @@ func _enemy_keep() -> Building:
 func _enemy_barriers(enemy_keep: Building) -> Array[Building]:
 	var enemy := GameState.get_player(GameState.enemy_team_of(team)) as Player
 	return CrownSiegePlanner.barriers(enemy, enemy_keep)
+
+
+func _defense_count() -> int:
+	var p := GameState.get_player(team) as Player
+	if p == null:
+		return 0
+	var count: int = 0
+	for node in p.buildings:
+		if is_instance_valid(node) and node is Building and not node.dead and node.is_fortification():
+			count += 1
+	for node in p.units:
+		if is_instance_valid(node) and node is Unit and CrownBarrierScript.is_barrier(node.pending_structure_id()):
+			count += 1
+	return count
+
+
+func _try_defensive_line(enemy_keep: Building) -> bool:
+	var p := GameState.get_player(team) as Player
+	if p == null or p.kind != GameState.AI or not is_instance_valid(_keep) or not is_instance_valid(enemy_keep):
+		return false
+	var profile: Dictionary = CrownDefensePlanner.profile(_difficulty_id())
+	if GameState.match_time < float(profile["at"]):
+		return false
+	# Defenses are a midgame investment, never a substitute for food,
+	# income, training or the original first defensive tower.
+	if p.count_finished_buildings_of(&"farm") + p.count_finished_buildings_of(&"mine") < 3:
+		return false
+	if not p.has_finished_building(&"tower") or not (p.has_finished_building(&"barracks") or p.has_finished_building(&"archery")):
+		return false
+	var half: int = int(profile["half"])
+	if _defense_count() >= half * 2 + 1:
+		return false
+	for node in p.buildings:
+		if is_instance_valid(node) and node is Building and not node.dead and node.is_fortification() and node.under_construction:
+			return false
+	for node in p.units:
+		if is_instance_valid(node) and node is Unit and CrownBarrierScript.is_barrier(node.pending_structure_id()):
+			return false
+	var builder: Unit = _find_idle_builder()
+	if builder == null:
+		return false
+	var plan: Array[Dictionary] = _defense_plan
+	if plan.is_empty():
+		plan = CrownDefensePlanner.choose_layout(get_tree(), team, _keep.global_position, enemy_keep.global_position, half)
+	for slot: Dictionary in plan:
+		if CrownDefensePlanner.slot_status(get_tree(), team, slot) != CrownDefensePlanner.EMPTY:
+			continue
+		var id: StringName = slot["id"]
+		var pos: Vector3 = slot["position"]
+		var data: Dictionary = FactionDB.building(id)
+		if not builder.can_build_structure(id) or not _can_spend(int(data.cost) + int(profile["buffer"])):
+			continue
+		if not CrownBarrierScript.can_place(get_tree(), pos, data.footprint):
+			continue
+		# Only commit the layout once an actual builder order is accepted.
+		builder.start_build(id, pos)
+		if builder.pending_structure_id() == id:
+			_defense_plan = plan
+			return true
+	return false
+
+
+func _manage_defense_gates() -> void:
+	var p := GameState.get_player(team) as Player
+	if p == null or p.kind != GameState.AI:
+		return
+	var enemy := GameState.get_player(GameState.enemy_team_of(team)) as Player
+	for node in p.buildings:
+		if not is_instance_valid(node) or not node is Building:
+			continue
+		var gate: Building = node
+		if gate.team != team:
+			continue
+		var order: int = CrownDefensePlanner.gate_order(gate, enemy)
+		if order != -1:
+			# Existing gate contract refuses closure on an occupied passage.
+			gate.set_gate_open(order == 1)
 
 
 func _needs_siege_workshop(score: int) -> bool:

@@ -140,6 +140,19 @@ func area_inside_grid(centre: Vector3, fp: Vector2) -> bool:
 	return absf(centre.x) + fp.x * 0.5 <= _grid_half_x * CELL_SIZE and absf(centre.z) + fp.y * 0.5 <= _grid_half_z * CELL_SIZE
 
 
+func construction_site_clear(centre: Vector3, fp: Vector2) -> bool:
+	if not is_ready_for_queries() or not area_inside_grid(centre, fp):
+		return false
+	var half := Vector2(maxf(0.0, fp.x * 0.5 - 0.75), maxf(0.0, fp.y * 0.5 - 0.75))
+	var ids: Array[int] = _ids_in_rect(centre.x - half.x, centre.x + half.x, centre.z - half.y, centre.z + half.y)
+	if ids.is_empty():
+		return false
+	for id: int in ids:
+		if astar.is_point_disabled(id):
+			return false
+	return true
+
+
 func find_path(from: Vector3, to: Vector3) -> Array[Vector3]:
 	if not is_ready_for_queries():
 		return []
