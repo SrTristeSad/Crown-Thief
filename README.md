@@ -37,3 +37,13 @@ O mesmo pacote Crown_Thief_Art_0.1.1.zip é compatível; não é necessário bai
 Os modelos usam os clipes Idle_A, Walking_A e, para o Mason, Use_Item (ou Interact) do pacote. As armas acompanham os ossos handslot.r e handslot.l via BoneAttachment3D. O ataque recebe apenas um breve deslocamento cosmético do modelo, não uma animação completa de espada/arco; o pacote FREE não fornece os golpes dedicados. Death_A está disponível no arquivo, mas ainda não há apresentação de cadáver animado ligada à morte.
 
 O teste scenes/tests/crown_units_probe.tscn valida as associações, os aliases, a escala, os encaixes e os fallbacks, além de testar a importação real quando a arte estiver instalada. As poses dos equipamentos precisam de inspeção visual em partida.
+
+## Natureza e mapas — 0.1.3
+
+O adaptador de cenário escolhe modelos de árvores, pinheiros, rochas e tufos de grama de acordo com o clima e a posição, sem consumir a aleatoriedade da simulação. Há opções específicas de pinheiros nevados e rochas de areia. A escala é uniforme, limitada às dimensões visuais originais, e a base do modelo fica no chão. Os modelos importados precisam ser puramente visuais; cenas que contenham colisões, scripts ou obstáculos de navegação são rejeitadas.
+
+As árvores normais e replantadas preservam grupos, metadados, obstáculos e colisores existentes. As rochas e os pinheiros preservam a navegação original; a vegetação rasteira é decorativa. Palmeiras, árvores mortas, cactos, líquidos, terreno e economia continuam com a implementação original nesta etapa.
+
+A arte completa continua no Crown_Thief_Art_0.1.1.zip. A automação import-kenney-survival.yml também tenta recuperar diretamente do autor o Survival Kit 2.0, conferindo o SHA-256 exato do arquivo enviado (c3586341b5932c87eb43d75d915434f47daed168b17ed36a03e8ca9977c7443e). Ela importa apenas GLB, textura e licença, não sobrescreve arquivos divergentes e executa a validação após o commit. Se a fonte não estiver acessível ou o hash não coincidir, use o ZIP local. Os outros sete pacotes ainda não são publicados automaticamente.
+
+Novo teste: scenes/tests/crown_nature_probe.tscn.

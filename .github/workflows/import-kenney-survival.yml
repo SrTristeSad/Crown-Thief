@@ -1,0 +1,62 @@
+name: Import exact Kenney Survival Kit 2.0
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/import-kenney-survival.yml'
+permissions:
+  contents: write
+concurrency:
+  group: crown-kenney-survival-import
+  cancel-in-progress: false
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    outputs:
+      head: ${{ steps.import.outputs.head }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Download and verify the exact supplied CC0 archive
+        run: |
+          set -euo pipefail
+          curl -fsSL --retry 3 --max-time 120 -o /tmp/kenney_survival-kit.zip 'https://kenney.nl/media/pages/assets/survival-kit/4065a8185b-1712149243/kenney_survival-kit.zip'
+          echo 'c3586341b5932c87eb43d75d915434f47daed168b17ed36a03e8ca9977c7443e  /tmp/kenney_survival-kit.zip' | sha256sum --check -
+      - name: Import GLB assets and original license
+        id: import
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          from pathlib import Path, PurePosixPath
+          import zipfile
+          root = Path('assets/crown_art/kenney_survival')
+          with zipfile.ZipFile('/tmp/kenney_survival-kit.zip') as z:
+              models = sorted(n for n in z.namelist() if n.startswith('Models/GLB format/') and n.endswith('.glb'))
+              assert len(models) == 80, f'Unexpected model count: {len(models)}'
+              files = [(n, PurePosixPath(n).name) for n in models]
+              files.extend([('Models/GLB format/Textures/colormap.png', 'Textures/colormap.png'), ('License.txt', 'LICENSE.txt')])
+              for source, relative in files:
+                  target = root / relative
+                  data = z.read(source)
+                  if target.exists() and target.read_bytes() != data:
+                      raise SystemExit(f'Refusing to overwrite modified asset: {target}')
+                  target.parent.mkdir(parents=True, exist_ok=True)
+                  target.write_bytes(data)
+          PY
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add assets/crown_art/kenney_survival
+          if ! git diff --cached --quiet; then
+            git commit -m 'Bundle verified Kenney Survival Kit 2.0 GLB assets (CC0)'
+            git push origin HEAD:main
+          fi
+          echo "head=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+  validate-import:
+    needs: import
+    permissions:
+      contents: read
+    uses: ./.github/workflows/validate-crown-thief.yml
+    with:
+      checkout_ref: ${{ needs.import.outputs.head }}

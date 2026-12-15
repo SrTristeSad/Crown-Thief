@@ -25,6 +25,7 @@ const NAVMESH_AGENT_MAX_CLIMB := 0.4
 const TREE_BLOCKER_COLLISION_LAYER := 0b1000000
 
 const MapCatalogScript := preload("res://scripts/data/map_catalog.gd")
+const CrownArtScript := preload("res://scripts/data/crown_art.gd")
 
 
 static func build_match_world(parent: Node3D, map: Dictionary) -> Dictionary:
@@ -238,6 +239,7 @@ static func _build_environment(parent: Node3D, map: Dictionary) -> Dictionary:
 		"ok": true,
 		"nav_region": nav_region,
 		"asset_set": asset_set.duplicate(true),
+		"climate": climate,
 		"map_asset_status": String(asset_set.get("source", "code_built_map_world_builder")),
 		"human_keep": null,
 		"ai_keep": null,
@@ -336,7 +338,7 @@ static func _spawn_objects(parent: Node3D, map: Dictionary, ctx: Dictionary, gam
 				if group_idx >= 1 and group_idx <= 9 and team == GameState.human_team:
 					Selection.groups[group_idx] = spawned
 			"prop":
-				_spawn_prop(parent, obj)
+				_spawn_prop(parent, obj, String(ctx.get("climate", "forest")))
 			"objective":
 				_spawn_objective(parent, obj, MapObjectiveScript)
 
@@ -382,13 +384,13 @@ static func _unit_for_archetype(faction_id: StringName, archetype: StringName) -
 	return &""
 
 
-static func _spawn_prop(parent: Node3D, obj: Dictionary) -> void:
+static func _spawn_prop(parent: Node3D, obj: Dictionary, climate: String = "forest") -> void:
 	var id: StringName = StringName(String(obj.get("id", "")))
 	match id:
 		&"tree":
-			_spawn_tree(parent, obj)
+			_spawn_tree(parent, obj, climate)
 		&"rock":
-			_spawn_rock(parent, obj)
+			_spawn_rock(parent, obj, climate)
 		&"ground_patch":
 			_spawn_ground_patch(parent, obj)
 		&"ulpian_castle":
@@ -398,7 +400,7 @@ static func _spawn_prop(parent: Node3D, obj: Dictionary) -> void:
 		&"palm_tree":
 			_spawn_palm_tree(parent, obj)
 		&"pine_tree":
-			_spawn_pine_tree(parent, obj)
+			_spawn_pine_tree(parent, obj, climate)
 		&"dead_tree":
 			_spawn_dead_tree(parent, obj)
 		&"lava_pool":
@@ -414,7 +416,7 @@ static func _spawn_prop(parent: Node3D, obj: Dictionary) -> void:
 		&"brass_pipe":
 			_spawn_brass_pipe(parent, obj)
 		&"bush":
-			_spawn_bush(parent, obj)
+			_spawn_bush(parent, obj, climate)
 		&"cactus":
 			_spawn_cactus(parent, obj)
 		&"dune":
@@ -498,7 +500,7 @@ static func _spawn_palm_tree(parent: Node3D, obj: Dictionary) -> void:
 	body.add_child(nav)
 
 
-static func _spawn_pine_tree(parent: Node3D, obj: Dictionary) -> void:
+static func _spawn_pine_tree(parent: Node3D, obj: Dictionary, climate: String = "forest") -> void:
 	var pos: Vector3 = _v3(obj.get("pos", [0, 0, 0]))
 	var rot_y: float = deg_to_rad(float(obj.get("rot_y", 0.0)))
 	var s: float = float(obj.get("scale", 1.0))
@@ -508,26 +510,31 @@ static func _spawn_pine_tree(parent: Node3D, obj: Dictionary) -> void:
 	body.global_position = pos
 	body.rotation.y = rot_y
 	var trunk_h: float = 2.0 * s
-	var trunk := MeshInstance3D.new()
-	var tm := CylinderMesh.new()
-	tm.top_radius = 0.22 * s
-	tm.bottom_radius = 0.32 * s
-	tm.height = trunk_h
-	trunk.mesh = tm
-	trunk.position.y = trunk_h * 0.5
-	_set_albedo(trunk, Color(0.30, 0.20, 0.12))
-	body.add_child(trunk)
-	# Three stacked cones for layered pine canopy
-	for i in range(3):
-		var cone_layer := MeshInstance3D.new()
-		var cm := CylinderMesh.new()
-		cm.top_radius = 0.05 * s
-		cm.bottom_radius = (1.4 - 0.32 * i) * s
-		cm.height = 1.4 * s
-		cone_layer.mesh = cm
-		cone_layer.position.y = trunk_h + 0.7 * s + 1.1 * s * i
-		_set_albedo(cone_layer, Color(0.16, 0.30, 0.18))
-		body.add_child(cone_layer)
+	var art_model: Node3D = CrownArtScript.nature_model(&"pine_tree", climate, pos, s)
+	if art_model != null:
+		body.add_child(art_model)
+	else:
+		var trunk := MeshInstance3D.new()
+		var tm := CylinderMesh.new()
+		tm.top_radius = 0.22 * s
+		tm.bottom_radius = 0.32 * s
+		tm.height = trunk_h
+		trunk.mesh = tm
+		trunk.position.y = trunk_h * 0.5
+		_set_albedo(trunk, Color(0.30, 0.20, 0.12))
+		body.add_child(trunk)
+		# Three stacked cones for layered pine canopy
+		for i in range(3):
+			var cone_layer := MeshInstance3D.new()
+			var cm := CylinderMesh.new()
+			cm.top_radius = 0.05 * s
+			cm.bottom_radius = (1.4 - 0.32 * i) * s
+			cm.height = 1.4 * s
+			cone_layer.mesh = cm
+			cone_layer.position.y = trunk_h + 0.7 * s + 1.1 * s * i
+			_set_albedo(cone_layer, Color(0.16, 0.30, 0.18))
+			body.add_child(cone_layer)
+
 	var nav := NavigationObstacle3D.new()
 	nav.radius = 0.7 * s
 	nav.height = trunk_h + 3.0 * s
@@ -744,7 +751,7 @@ static func _spawn_brass_pipe(parent: Node3D, obj: Dictionary) -> void:
 	body.add_child(valve)
 
 
-static func _spawn_bush(parent: Node3D, obj: Dictionary) -> void:
+static func _spawn_bush(parent: Node3D, obj: Dictionary, climate: String = "forest") -> void:
 	var pos: Vector3 = _v3(obj.get("pos", [0, 0, 0]))
 	var rot_y: float = deg_to_rad(float(obj.get("rot_y", 0.0)))
 	var s: float = float(obj.get("scale", 1.0))
@@ -762,6 +769,13 @@ static func _spawn_bush(parent: Node3D, obj: Dictionary) -> void:
 		lobe.position = Vector3(randf_range(-0.20, 0.20) * s, (0.45 - 0.05 * i) * s, randf_range(-0.20, 0.20) * s)
 		_set_albedo(lobe, Color(0.24, 0.40, 0.22))
 		body.add_child(lobe)
+	# Keep the original bush silhouette; an optional tuft breaks up the
+	# bare ground beside it without changing object count or navigation.
+	if climate in ["forest", "oceanic", "marsh", "lowland"]:
+		var tuft: Node3D = CrownArtScript.nature_model(&"grass", climate, pos, s)
+		if tuft != null:
+			tuft.position += Vector3(0.62 * s, 0.01, 0.32 * s)
+			body.add_child(tuft)
 
 
 static func _spawn_cactus(parent: Node3D, obj: Dictionary) -> void:
@@ -862,15 +876,15 @@ static func _spawn_glb_landmark(parent: Node3D, obj: Dictionary, glb_path: Strin
 		landmark.scale = Vector3.ONE * s
 
 
-static func _spawn_tree(parent: Node3D, obj: Dictionary) -> void:
+static func _spawn_tree(parent: Node3D, obj: Dictionary, climate: String = "forest") -> void:
 	var pos: Vector3 = _v3(obj.get("pos", [0, 0, 0]))
 	var rot_y: float = deg_to_rad(float(obj.get("rot_y", 0.0)))
 	var scale: float = float(obj.get("scale", 1.0))
-	spawn_tree_prop(parent, pos, rot_y, scale, false, GameState.TEAM_NEUTRAL)
+	spawn_tree_prop(parent, pos, rot_y, scale, false, GameState.TEAM_NEUTRAL, climate)
 
 
 static func spawn_tree_prop(parent: Node3D, pos: Vector3, rot_y: float = 0.0,
-		scale: float = 1.0, regrown: bool = false, team: int = 0) -> Node3D:
+		scale: float = 1.0, regrown: bool = false, team: int = 0, climate: String = "forest") -> Node3D:
 	var trunk_h: float = 2.6 * scale
 	var foliage_radius: float = 1.4 * scale
 
@@ -888,40 +902,44 @@ static func spawn_tree_prop(parent: Node3D, pos: Vector3, rot_y: float = 0.0,
 	body.global_position = pos
 	body.rotation.y = rot_y
 
-	var trunk_mesh := MeshInstance3D.new()
-	var tm := CylinderMesh.new()
-	tm.top_radius = 0.30
-	tm.bottom_radius = 0.42
-	tm.height = trunk_h
-	trunk_mesh.mesh = tm
-	trunk_mesh.position.y = trunk_h * 0.5
-	var tmat := StandardMaterial3D.new()
-	tmat.albedo_color = Color(0.30, 0.21, 0.13)
-	tmat.roughness = 1.0
-	var bark_tex: Texture2D = load("res://assets/textures/props/bark.jpg") if ResourceLoader.exists("res://assets/textures/props/bark.jpg") else null
-	if bark_tex != null:
-		tmat.albedo_texture = bark_tex
-		tmat.uv1_scale = Vector3(1.5, 1.5, 1.0)
-	trunk_mesh.material_override = tmat
-	body.add_child(trunk_mesh)
-
-	var foliage := MeshInstance3D.new()
-	var fm := SphereMesh.new()
-	fm.radius = foliage_radius
-	fm.height = foliage_radius * 1.85
-	foliage.mesh = fm
-	foliage.position.y = trunk_h + foliage_radius * 0.55
-	var fmat := StandardMaterial3D.new()
-	fmat.albedo_color = Color(0.5, 0.7, 0.4)  # tints the leaves texture
-	fmat.roughness = 1.0
-	var leaves_tex: Texture2D = load("res://assets/textures/props/leaves.jpg") if ResourceLoader.exists("res://assets/textures/props/leaves.jpg") else null
-	if leaves_tex != null:
-		fmat.albedo_texture = leaves_tex
-		fmat.uv1_scale = Vector3(2.0, 2.0, 1.0)
+	var art_model: Node3D = CrownArtScript.nature_model(&"tree", climate, pos, scale)
+	if art_model != null:
+		body.add_child(art_model)
 	else:
-		fmat.albedo_color = Color(0.18, 0.42, 0.20)
-	foliage.material_override = fmat
-	body.add_child(foliage)
+		var trunk_mesh := MeshInstance3D.new()
+		var tm := CylinderMesh.new()
+		tm.top_radius = 0.30
+		tm.bottom_radius = 0.42
+		tm.height = trunk_h
+		trunk_mesh.mesh = tm
+		trunk_mesh.position.y = trunk_h * 0.5
+		var tmat := StandardMaterial3D.new()
+		tmat.albedo_color = Color(0.30, 0.21, 0.13)
+		tmat.roughness = 1.0
+		var bark_tex: Texture2D = load("res://assets/textures/props/bark.jpg") if ResourceLoader.exists("res://assets/textures/props/bark.jpg") else null
+		if bark_tex != null:
+			tmat.albedo_texture = bark_tex
+			tmat.uv1_scale = Vector3(1.5, 1.5, 1.0)
+		trunk_mesh.material_override = tmat
+		body.add_child(trunk_mesh)
+
+		var foliage := MeshInstance3D.new()
+		var fm := SphereMesh.new()
+		fm.radius = foliage_radius
+		fm.height = foliage_radius * 1.85
+		foliage.mesh = fm
+		foliage.position.y = trunk_h + foliage_radius * 0.55
+		var fmat := StandardMaterial3D.new()
+		fmat.albedo_color = Color(0.5, 0.7, 0.4)  # tints the leaves texture
+		fmat.roughness = 1.0
+		var leaves_tex: Texture2D = load("res://assets/textures/props/leaves.jpg") if ResourceLoader.exists("res://assets/textures/props/leaves.jpg") else null
+		if leaves_tex != null:
+			fmat.albedo_texture = leaves_tex
+			fmat.uv1_scale = Vector3(2.0, 2.0, 1.0)
+		else:
+			fmat.albedo_color = Color(0.18, 0.42, 0.20)
+		foliage.material_override = fmat
+		body.add_child(foliage)
 
 	var nav := NavigationObstacle3D.new()
 	nav.radius = 0.65 * scale
@@ -947,7 +965,7 @@ static func spawn_tree_prop(parent: Node3D, pos: Vector3, rot_y: float = 0.0,
 	return body
 
 
-static func _spawn_rock(parent: Node3D, obj: Dictionary) -> void:
+static func _spawn_rock(parent: Node3D, obj: Dictionary, climate: String = "forest") -> void:
 	var pos: Vector3 = _v3(obj.get("pos", [0, 0, 0]))
 	var rot_y: float = deg_to_rad(float(obj.get("rot_y", 0.0)))
 	var scale: float = float(obj.get("scale", 1.0))
@@ -960,20 +978,24 @@ static func _spawn_rock(parent: Node3D, obj: Dictionary) -> void:
 	body.global_position = pos
 	body.rotation.y = rot_y
 
-	var mesh := MeshInstance3D.new()
-	var bm := BoxMesh.new()
-	bm.size = Vector3(size_xy, size_y, size_xy * 0.85)
-	mesh.mesh = bm
-	mesh.position.y = size_y * 0.5
-	var mat := StandardMaterial3D.new()
-	mat.albedo_color = Color(0.55, 0.54, 0.52)
-	mat.roughness = 1.0
-	var rock_tex: Texture2D = load("res://assets/textures/props/rock.jpg") if ResourceLoader.exists("res://assets/textures/props/rock.jpg") else null
-	if rock_tex != null:
-		mat.albedo_texture = rock_tex
-		mat.uv1_scale = Vector3(1.0, 1.0, 1.0)
-	mesh.material_override = mat
-	body.add_child(mesh)
+	var art_model: Node3D = CrownArtScript.nature_model(&"rock", climate, pos, scale)
+	if art_model != null:
+		body.add_child(art_model)
+	else:
+		var mesh := MeshInstance3D.new()
+		var bm := BoxMesh.new()
+		bm.size = Vector3(size_xy, size_y, size_xy * 0.85)
+		mesh.mesh = bm
+		mesh.position.y = size_y * 0.5
+		var mat := StandardMaterial3D.new()
+		mat.albedo_color = Color(0.55, 0.54, 0.52)
+		mat.roughness = 1.0
+		var rock_tex: Texture2D = load("res://assets/textures/props/rock.jpg") if ResourceLoader.exists("res://assets/textures/props/rock.jpg") else null
+		if rock_tex != null:
+			mat.albedo_texture = rock_tex
+			mat.uv1_scale = Vector3(1.0, 1.0, 1.0)
+		mesh.material_override = mat
+		body.add_child(mesh)
 
 	var nav := NavigationObstacle3D.new()
 	nav.radius = max(size_xy * 0.55, 0.6)

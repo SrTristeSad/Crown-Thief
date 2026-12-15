@@ -251,3 +251,99 @@ static func unit_model(unit_id: StringName, mounted: bool = false) -> Node3D:
 			return null
 	wrapper.set_meta("crown_unit", true)
 	return wrapper
+
+# Landscape art stays purely decorative. Never add a collider, navigation
+# source or gameplay resource to a model imported from an asset pack.
+const NATURE_PROFILES := {
+	&"tree": {
+		"height": 4.67, "width": 2.8,
+		"models": ["medieval/decoration/nature/tree_single_A.gltf", "medieval/decoration/nature/tree_single_B.gltf",
+			"kenney_survival/tree.glb", "kenney_survival/tree-tall.glb"],
+		"marsh": ["kenney_survival/tree-autumn.glb", "kenney_survival/tree-autumn-tall.glb"],
+		"glacier": ["kenney_platformer/tree-snow.glb", "kenney_platformer/tree-pine-snow.glb"],
+	},
+	&"pine_tree": {
+		"height": 5.0, "width": 2.8,
+		"models": ["kenney_platformer/tree-pine.glb", "kenney_platformer/tree-pine-small.glb"],
+		"glacier": ["kenney_platformer/tree-pine-snow.glb", "kenney_platformer/tree-pine-snow-small.glb"],
+	},
+	&"rock": {
+		"height": 0.8, "width": 1.2,
+		"models": ["medieval/decoration/nature/rock_single_A.gltf", "medieval/decoration/nature/rock_single_B.gltf",
+			"medieval/decoration/nature/rock_single_C.gltf", "medieval/decoration/nature/rock_single_D.gltf",
+			"medieval/decoration/nature/rock_single_E.gltf", "kenney_survival/rock-a.glb",
+			"kenney_survival/rock-b.glb", "kenney_survival/rock-c.glb"],
+		"desert": ["kenney_survival/rock-sand-a.glb", "kenney_survival/rock-sand-b.glb",
+			"kenney_survival/rock-sand-c.glb"],
+	},
+	&"grass": {
+		"height": 0.38, "width": 0.7,
+		"models": ["kenney_survival/grass.glb", "kenney_survival/grass-large.glb"],
+	},
+}
+
+
+static func nature_candidates(kind: StringName, climate: String, position: Vector3) -> Array[String]:
+	var profile: Dictionary = NATURE_PROFILES.get(kind, {})
+	var result: Array[String] = []
+	if profile.is_empty():
+		return result
+	# A snow-covered tree must not silently become a summer tree, and a
+	# desert rock must not become a lush prop. Missing climate-specific
+	# artwork instead falls back to the original climate-aware geometry.
+	var paths: Array = profile.get(climate, profile.get("models", []))
+	if paths.is_empty():
+		return result
+	# Stable cosmetic variation without consuming the simulation RNG.
+	var variation: int = posmod(floori(position.x * 10.0) * 73856093 + floori(position.z * 10.0) * 19349663, paths.size())
+	for i: int in range(paths.size()):
+		result.append(String(paths[(variation + i) % paths.size()]))
+	return result
+
+
+static func _is_pure_visual(node: Node) -> bool:
+	if node is CollisionObject3D or node is CollisionShape3D or node is NavigationObstacle3D or node is NavigationRegion3D or node is NavigationLink3D:
+		return false
+	if node.get_script() != null or node.is_in_group(&"navmesh_source") or node.is_in_group(&"trees"):
+		return false
+	for child: Node in node.get_children():
+		if not _is_pure_visual(child):
+			return false
+	return true
+
+
+static func fit_nature(wrapper: Node3D, height: float, width: float) -> bool:
+	var bounds: AABB = mesh_bounds(wrapper)
+	if minf(bounds.size.x, minf(bounds.size.y, bounds.size.z)) <= 0.001 or minf(height, width) <= 0.001:
+		return false
+	var factor: float = minf(height / bounds.size.y, width / maxf(bounds.size.x, bounds.size.z))
+	if not is_finite(factor) or factor < 0.001 or factor > 100.0:
+		return false
+	var center: Vector3 = bounds.get_center()
+	wrapper.scale = Vector3.ONE * factor
+	wrapper.position = Vector3(-center.x * factor, -bounds.position.y * factor, -center.z * factor)
+	return true
+
+
+static func nature_model(kind: StringName, climate: String, position: Vector3, scale: float = 1.0) -> Node3D:
+	if not is_finite(scale) or scale <= 0.0:
+		return null
+	var profile: Dictionary = NATURE_PROFILES.get(kind, {})
+	if profile.is_empty():
+		return null
+	for path: String in nature_candidates(kind, climate, position):
+		var imported: Node3D = _instantiate_art(path)
+		if imported == null:
+			continue
+		if not _is_pure_visual(imported):
+			imported.free()
+			continue
+		var wrapper := Node3D.new()
+		wrapper.name = "CrownNature"
+		wrapper.add_child(imported)
+		if not fit_nature(wrapper, float(profile["height"]) * scale, float(profile["width"]) * scale):
+			wrapper.free()
+			continue
+		wrapper.set_meta("crown_nature_path", path)
+		return wrapper
+	return null

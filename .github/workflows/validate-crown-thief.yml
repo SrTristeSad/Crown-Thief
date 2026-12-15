@@ -1,5 +1,12 @@
 name: Crown Thief Godot validation
 on:
+  workflow_call:
+    inputs:
+      checkout_ref:
+        description: Commit containing imported art
+        type: string
+        required: false
+        default: ''
   workflow_dispatch:
   push:
     branches: [main]
@@ -22,6 +29,8 @@ jobs:
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.checkout_ref || github.sha }}
       - name: Download Godot
         run: |
           curl -fsSL --retry 3 -o /tmp/godot.zip "https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}-stable/Godot_v${GODOT_VERSION}-stable_linux.x86_64.zip"
@@ -50,3 +59,9 @@ jobs:
           timeout 180 /tmp/godot/godot --headless --path . --scene res://scenes/tests/crown_units_probe.tscn 2>&1 | tee /tmp/crown-units.log
           grep -F '[Crown Units] PASS' /tmp/crown-units.log
           if grep -E 'SCRIPT ERROR:|Parse Error:|Failed to load script' /tmp/crown-units.log; then exit 1; fi
+      - name: Test climate variants, ground fitting and unchanged navigation
+        run: |
+          set -euo pipefail
+          timeout 180 /tmp/godot/godot --headless --path . --scene res://scenes/tests/crown_nature_probe.tscn 2>&1 | tee /tmp/crown-nature.log
+          grep -F '[Crown Nature] PASS' /tmp/crown-nature.log
+          if grep -E 'SCRIPT ERROR:|Parse Error:|Failed to load script' /tmp/crown-nature.log; then exit 1; fi
