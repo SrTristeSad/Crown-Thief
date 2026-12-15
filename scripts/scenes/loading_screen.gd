@@ -9,6 +9,7 @@ extends Control
 ## main thread; never claim that those phases are already complete.
 
 const GAME_SCENE_PATH := "res://scenes/game.tscn"
+const MAX_STARTING_MODELS := 24
 
 const COL_BG := Color("#0a0805")
 const COL_INK := Color(0.078, 0.075, 0.060, 1.0)
@@ -62,7 +63,7 @@ const TIPS: Array = [
 const MILESTONES: Array = [
 	["Requesting the scene", "request · game.tscn"],
 	["Reading scene resources", "load · dependencies"],
-	["Scene resource ready", "ready · PackedScene"],
+	["Starting models", "load · selected battlefield"],
 ]
 
 # --- State ---
@@ -71,6 +72,12 @@ var _scene_failed: bool = false
 var _cancelled: bool = false
 var _loaded_scene: PackedScene = null
 var _last_progress: float = -1.0
+var _art_paths: Array[String] = []
+var _art_index: int = 0
+var _art_pending_path: String = ""
+var _art_warmed: Array[PackedScene] = []
+var _art_ready: bool = false
+var _art_skipped: int = 0
 var _milestone_bars: Array = []      # Array of [bar_fill, percent_label, line_kicker, log_label]
 var _master_bar: ColorRect
 var _master_label: Label
@@ -436,17 +443,20 @@ func _process(_delta: float) -> void:
 				_loaded_scene = report.get("scene") as PackedScene
 				if _loaded_scene != null:
 					_update_progress(1.0)
+					_begin_art_preload()
 				else:
 					_show_load_failure()
 			_:
 				_scene_requested = false
 				_show_load_failure()
+	if _loaded_scene != null and not _art_ready:
+		_poll_art_preload()
 	# The incoming smoke transition may still be busy when a cached
 	# scene finishes instantly. Do not lose the outgoing transition.
-	if _loaded_scene != null and not _has_routed and not SceneTransition.is_busy():
+	if _loaded_scene != null and _art_ready and not _has_routed and not SceneTransition.is_busy():
 		_has_routed = true
 		set_process(false)
-		SceneTransition.go_packed(_loaded_scene)
+		SceneTransition.go_packed(_loaded_scene, _art_warmed)
 
 
 func _update_progress(progress: float) -> void:
@@ -456,7 +466,7 @@ func _update_progress(progress: float) -> void:
 	var complete: bool = _loaded_scene != null
 	_master_bar.anchor_right = progress
 	_master_label.text = "100% · scene ready; preparing battlefield" if complete else "%d%% · loading scene resources" % int(progress * 100.0)
-	var values: Array[float] = [1.0, progress, 1.0 if complete else 0.0]
+	var values: Array[float] = [1.0, progress, 0.0]
 	for i: int in range(_milestone_bars.size()):
 		var local: float = values[i]
 		var entry: Dictionary = _milestone_bars[i]
@@ -467,6 +477,73 @@ func _update_progress(progress: float) -> void:
 		(entry.pct as Label).add_theme_color_override("font_color", COL_MOSS if local >= 1.0 else COL_BRASS)
 
 
+func _begin_art_preload() -> void:
+	_art_paths.clear()
+	_art_index = 0
+	_art_skipped = 0
+	_art_ready = false
+	# Save restoration may contain different actors from the authored
+	# map. Keep that path unchanged rather than preloading wrong models.
+	if not MapSession.has_pending_match_snapshot():
+		var game_script: GDScript = load("res://scripts/scenes/game_setup.gd")
+		var world: GDScript = load("res://scripts/maps/map_world_builder.gd")
+		var map: Dictionary = game_script.resolve_map_for_snapshot()
+		for path: String in world.starting_art_paths(map):
+			if ResourceLoader.exists(path, "PackedScene"):
+				_art_paths.append(path)
+			if _art_paths.size() >= MAX_STARTING_MODELS:
+				break
+	_update_art_progress()
+
+
+func _poll_art_preload() -> void:
+	if not _art_pending_path.is_empty():
+		var report: Dictionary = SceneTransition.poll_scene_preload(_art_pending_path)
+		if int(report.get("status", -1)) == ResourceLoader.THREAD_LOAD_IN_PROGRESS:
+			return
+		var scene: PackedScene = report.get("scene") as PackedScene
+		if scene != null:
+			_art_warmed.append(scene)
+		else:
+			_art_skipped += 1 # Optional art still uses its normal fallback.
+		_art_pending_path = ""
+		_art_index += 1
+		_update_art_progress()
+		return
+	if _art_index < _art_paths.size():
+		var path: String = _art_paths[_art_index]
+		if SceneTransition.request_scene_preload(path) == OK:
+			_art_pending_path = path
+		else:
+			_art_skipped += 1
+			_art_index += 1
+			_update_art_progress()
+	else:
+		_art_ready = true
+		_update_art_progress()
+
+
+func _update_art_progress() -> void:
+	var ratio: float = float(_art_index) / float(_art_paths.size()) if not _art_paths.is_empty() else 1.0
+	var entry: Dictionary = _milestone_bars[2]
+	(entry.fill as ColorRect).anchor_right = ratio
+	(entry.fill as ColorRect).color = COL_MOSS if _art_ready else COL_BRASS
+	(entry.pct as Label).text = "%d/%d" % [_art_index, _art_paths.size()]
+	(entry.label as Label).add_theme_color_override("font_color", COL_BONE)
+	_master_bar.anchor_right = ratio
+	if _art_ready:
+		_master_label.text = "Models ready · preparing battlefield" if _art_skipped == 0 else "Models checked · %d fallback(s)" % _art_skipped
+	else:
+		_master_label.text = "Models · %d/%d checked" % [_art_index, _art_paths.size()]
+
+
+func _discard_art_preload() -> void:
+	if not _art_pending_path.is_empty():
+		SceneTransition.discard_scene_preload(_art_pending_path)
+		_art_pending_path = ""
+	_art_warmed.clear()
+
+
 func _show_load_failure() -> void:
 	_scene_failed = true
 	_master_label.text = "Scene load failed · R to retry · ESC to cancel"
@@ -475,6 +552,7 @@ func _show_load_failure() -> void:
 func _exit_tree() -> void:
 	if _scene_requested:
 		SceneTransition.discard_scene_preload(GAME_SCENE_PATH)
+	_discard_art_preload()
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -485,6 +563,7 @@ func _unhandled_input(event: InputEvent) -> void:
 			SceneTransition.discard_scene_preload(GAME_SCENE_PATH)
 			_scene_requested = false
 		_loaded_scene = null
+		_discard_art_preload()
 		_cancelled = true
 		_master_label.text = "Returning to menu"
 		get_viewport().set_input_as_handled()
