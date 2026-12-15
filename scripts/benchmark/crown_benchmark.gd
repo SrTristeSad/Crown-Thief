@@ -7,6 +7,7 @@ const PerformanceReport = preload("res://scripts/ui/crown_performance_report.gd"
 const Tokens = preload("res://scripts/ui/hud_theme.gd")
 const Graphics = preload("res://scripts/ui/crown_graphics_policy.gd")
 const ReportExport = preload("res://scripts/benchmark/crown_benchmark_export.gd")
+const Diagnosis = preload("res://scripts/benchmark/crown_benchmark_diagnosis.gd")
 const FxPool = preload("res://scripts/scenes/crown_fx_pool.gd")
 const VisualBudget = preload("res://scripts/ui/crown_visual_budget.gd")
 const POOLED_KINDS: Array[StringName] = [&"arrow", &"siege_stone", &"hit", &"wreck", &"damage_number"]
@@ -37,6 +38,7 @@ var _mode: StringName = &"march"
 var _measure_seconds: float = Plan.MEASURE_SECONDS
 var _settings: Dictionary = {}
 var _graphics_preview_active: bool = false
+var _path_timing_active: bool = false
 var _profile_name: String = "Current"
 var _suite_running: bool = false
 var _suite_index: int = 0
@@ -240,7 +242,14 @@ func _restore_graphics() -> void:
 		SettingsState.end_benchmark_graphics()
 
 
+func _stop_path_timing() -> void:
+	if _path_timing_active:
+		_path_timing_active = false
+		NavSystem.set_benchmark_path_timing(false)
+
+
 func _exit_tree() -> void:
+	_stop_path_timing()
 	_restore_graphics()
 
 
@@ -365,6 +374,8 @@ func _begin_measurement() -> void:
 	_engine_sampler.reset()
 	_memory_before_measurement = _memory_snapshot()
 	var now: int = Time.get_ticks_usec()
+	NavSystem.set_benchmark_path_timing(true)
+	_path_timing_active = true
 	_metrics.begin(now, NavSystem.path_metrics(), CombatIndex.metrics())
 	_metrics.record_checkpoint(_capture_sample())
 	_arena.issue_orders()
@@ -422,6 +433,8 @@ func _finish(status: String) -> void:
 		"memory_start": _memory_before_measurement.duplicate(), "memory_end": _memory_snapshot(),
 		"ending": _arena.counts(), "reinforcements": _arena.reinforcement_metrics(),
 		"metrics": _metrics.finish(NavSystem.path_metrics(), not headless, CombatIndex.metrics())}
+	_stop_path_timing()
+	_result["diagnosis"] = Diagnosis.analyze(_result)
 	_arena.freeze()
 	_restore_graphics()
 	if _suite_running:
@@ -475,6 +488,7 @@ func _end_suite(status: String, message: String) -> void:
 
 
 func _finish_without_measurement(message: String, suite_status: String = "FAILED") -> void:
+	_stop_path_timing()
 	if is_instance_valid(_arena):
 		_arena.freeze()
 	_restore_graphics()
@@ -549,4 +563,4 @@ func _format_full_report() -> String:
 			continue
 		var video: float = float(snapshot["video_mib"])
 		report += "\nMemory %s: static %.2f MiB | resources %d | nodes %d | video %s" % [phase, float(snapshot["static_mib"]), int(snapshot["resources"]), int(snapshot["nodes"]), "N/A" if video < 0.0 else "%.2f MiB" % video]
-	return report + "\n\n" + ReportExport.format_comparison(_baseline, _result)
+	return report + "\n\n" + Diagnosis.format_diagnosis(_result["diagnosis"]) + "\n\n" + ReportExport.format_comparison(_baseline, _result)
