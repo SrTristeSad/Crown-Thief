@@ -25,6 +25,7 @@ const PATH_CACHE_LIMIT := 384
 const PATH_CACHE_MAX_POINTS := 256
 const LOS_CACHE_LIMIT := 2048
 const LOS_CACHE_MIN_SPAN := 4
+const PASSAGE_CACHE_LIMIT := 1024
 
 var astar: AStar3D = null
 var _disabled_keys: Dictionary = {}  # cell id -> number of owner reservations
@@ -48,6 +49,8 @@ var _los_cache_misses: int = 0
 var _crowd_detours: int = 0
 var _crowd_rejoins: int = 0
 var _crowd_replans: int = 0
+var _passage_cache: Dictionary = {}
+var _passage_yields: int = 0
 var _revision: int = 0
 var _path_queries: int = 0
 var _direct_hits: int = 0
@@ -190,6 +193,7 @@ func path_revision() -> int:
 
 func _invalidate_paths() -> void:
 	_revision += 1
+	_passage_cache.clear()
 	if not _path_cache.is_empty():
 		_path_cache.clear()
 		_path_cache_fifo.clear()
@@ -212,6 +216,11 @@ func reset_path_metrics() -> void:
 	_crowd_detours = 0
 	_crowd_rejoins = 0
 	_crowd_replans = 0
+	_passage_yields = 0
+
+
+func record_passage_yield() -> void:
+	_passage_yields += 1
 
 
 func record_crowd_detour(reused: bool) -> void:
@@ -232,7 +241,8 @@ func path_metrics() -> Dictionary:
 	return {"queries": _path_queries, "direct": _direct_hits, "cache_hits": _cache_hits,
 		"astar_searches": _astar_searches, "timed_queries": _timed_queries, "timed_usec": _timed_usec, "cached_routes": _path_cache.size(), "los_cache_hits": _los_cache_hits,
 		"los_cache_misses": _los_cache_misses, "crowd_detours": _crowd_detours,
-		"crowd_rejoins": _crowd_rejoins, "crowd_replans": _crowd_replans, "cached_los_segments": _los_cache.size(), "revision": _revision, "epoch": _metrics_epoch}
+		"crowd_rejoins": _crowd_rejoins, "crowd_replans": _crowd_replans,
+		"passage_yields": _passage_yields, "cached_los_segments": _los_cache.size(), "revision": _revision, "epoch": _metrics_epoch}
 
 
 func _nearest_walkable_id(point: Vector3) -> int:
@@ -412,6 +422,34 @@ func _line_of_sight_cells(from_cell: Vector2i, to_cell: Vector2i) -> bool:
 			err += dx
 			cz += sz
 	return true
+
+
+func is_narrow_passage(at: Vector3, forward: Vector3) -> bool:
+	# This is a conservative steering hint, NOT a passability or
+	# collision override. Only nearly cardinal travel between nearby
+	# obstacles on both sides qualifies (e.g. an open gate's posts).
+	if not is_ready_for_queries() or not at.is_finite() or not forward.is_finite():
+		return false
+	if _disabled_keys.is_empty() and _legacy_disabled.is_empty():
+		return false
+	var axis: int = 0 if absf(forward.x) >= absf(forward.z) else 1
+	if maxf(absf(forward.x), absf(forward.z)) < 0.85:
+		return false
+	var cell: Vector2i = _world_to_cell(at)
+	var key := Vector3i(cell.x, cell.y, axis)
+	if _passage_cache.has(key):
+		return bool(_passage_cache[key])
+	var lateral := Vector2i(0, 1) if axis == 0 else Vector2i(1, 0)
+	var narrow: bool = false
+	if _is_cell_walkable(cell.x, cell.y):
+		var a: Vector2i = cell + lateral
+		var b: Vector2i = cell - lateral
+		var a_far: Vector2i = cell + lateral * 2
+		var b_far: Vector2i = cell - lateral * 2
+		narrow = (not _is_cell_walkable(a.x, a.y) or not _is_cell_walkable(a_far.x, a_far.y)) and (not _is_cell_walkable(b.x, b.y) or not _is_cell_walkable(b_far.x, b_far.y))
+	if _passage_cache.size() < PASSAGE_CACHE_LIMIT:
+		_passage_cache[key] = narrow
+	return narrow
 
 
 func _world_to_cell(world_pos: Vector3) -> Vector2i:
