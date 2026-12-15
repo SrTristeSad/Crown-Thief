@@ -45,6 +45,9 @@ var _los_fifo: Array[Vector4i] = []
 var _los_cursor: int = 0
 var _los_cache_hits: int = 0
 var _los_cache_misses: int = 0
+var _crowd_detours: int = 0
+var _crowd_rejoins: int = 0
+var _crowd_replans: int = 0
 var _revision: int = 0
 var _path_queries: int = 0
 var _direct_hits: int = 0
@@ -206,6 +209,19 @@ func reset_path_metrics() -> void:
 	_timed_usec = 0
 	_los_cache_hits = 0
 	_los_cache_misses = 0
+	_crowd_detours = 0
+	_crowd_rejoins = 0
+	_crowd_replans = 0
+
+
+func record_crowd_detour(reused: bool) -> void:
+	_crowd_detours += 1
+	if reused:
+		_crowd_rejoins += 1
+
+
+func record_crowd_replan() -> void:
+	_crowd_replans += 1
 
 
 func set_benchmark_path_timing(enabled: bool) -> void:
@@ -215,7 +231,8 @@ func set_benchmark_path_timing(enabled: bool) -> void:
 func path_metrics() -> Dictionary:
 	return {"queries": _path_queries, "direct": _direct_hits, "cache_hits": _cache_hits,
 		"astar_searches": _astar_searches, "timed_queries": _timed_queries, "timed_usec": _timed_usec, "cached_routes": _path_cache.size(), "los_cache_hits": _los_cache_hits,
-		"los_cache_misses": _los_cache_misses, "cached_los_segments": _los_cache.size(), "revision": _revision, "epoch": _metrics_epoch}
+		"los_cache_misses": _los_cache_misses, "crowd_detours": _crowd_detours,
+		"crowd_rejoins": _crowd_rejoins, "crowd_replans": _crowd_replans, "cached_los_segments": _los_cache.size(), "revision": _revision, "epoch": _metrics_epoch}
 
 
 func _nearest_walkable_id(point: Vector3) -> int:
