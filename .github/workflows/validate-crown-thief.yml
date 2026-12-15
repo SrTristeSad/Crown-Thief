@@ -187,3 +187,9 @@ jobs:
           timeout 180 /tmp/godot/godot --headless --path . --scene res://scenes/tests/crown_benchmark_probe.tscn 2>&1 | tee /tmp/crown-benchmark.log
           grep -F '[Crown Benchmark] PASS' /tmp/crown-benchmark.log
           if grep -E 'SCRIPT ERROR:|Parse Error:|Failed to load script' /tmp/crown-benchmark.log; then exit 1; fi
+      - name: Test combat spatial index, exact target parity, lifecycle and candidate metrics
+        run: |
+          set -euo pipefail
+          timeout 180 /tmp/godot/godot --headless --path . --scene res://scenes/tests/crown_combat_index_probe.tscn 2>&1 | tee /tmp/crown-combat-index.log
+          grep -F '[Crown Combat Index] PASS' /tmp/crown-combat-index.log
+          if grep -E 'SCRIPT ERROR:|Parse Error:|Failed to load script' /tmp/crown-combat-index.log; then exit 1; fi

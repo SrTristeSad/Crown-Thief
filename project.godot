@@ -15,7 +15,7 @@ compatibility/default_parent_skeleton_in_mesh_instance_3d=true
 [application]
 
 config/name="Crown Thief"
-config/version="0.1.23"
+config/version="0.1.24"
 config/description="A tactical RTS set on the Continent of Calenmark."
 run/main_scene="res://scenes/main_menu.tscn"
 config/features=PackedStringArray("4.6", "Forward Plus")
@@ -23,6 +23,7 @@ config/icon="res://icon.png"
 
 [autoload]
 
+CombatIndex="*res://scripts/globals/combat_spatial_index.gd"
 GameState="*res://scripts/globals/game_state.gd"
 FactionDB="*res://scripts/globals/faction_db.gd"
 MultiplayerState="*res://scripts/globals/multiplayer_state.gd"

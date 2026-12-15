@@ -1,0 +1,138 @@
+extends Node3D
+const Catalog = preload("res://scripts/data/faction_catalog.gd")
+const BenchmarkMetrics = preload("res://scripts/benchmark/crown_benchmark_metrics.gd")
+var failures: Array[String] = []
+
+
+func _expect(condition: bool, message: String) -> void:
+	if not condition:
+		failures.append(message)
+
+
+func _unit(id: StringName, team: int, point: Vector3) -> Unit:
+	var actor := Unit.new()
+	actor.setup(id, team)
+	add_child(actor)
+	# Deliberately assign AFTER _ready, as the map builder and spawning
+	# powers do; the next query must see this position immediately.
+	actor.global_position = point
+	actor.set_physics_process(false)
+	return actor
+
+
+func _building(id: StringName, team: int, point: Vector3) -> Building:
+	var actor := Building.new()
+	actor.setup(id, team, true)
+	add_child(actor)
+	actor.global_position = point
+	actor.set_physics_process(false)
+	return actor
+
+
+func _legacy_nearest(actor: Unit, radius: float) -> Node3D:
+	var nearest: Node3D = null
+	var best: float = radius
+	var enemy_team: int = GameState.enemy_team_of(actor.team)
+	for group: String in ["team_%d" % enemy_team, "buildings_team_%d" % enemy_team]:
+		for node in get_tree().get_nodes_in_group(group):
+			if not is_instance_valid(node) or actor._is_dead(node):
+				continue
+			if group.begins_with("team_") and not actor.can_attack_target(node):
+				continue
+			var distance: float = actor.global_position.distance_to(node.global_position)
+			if distance < best:
+				best = distance
+				nearest = node
+	return nearest
+
+
+func _ready() -> void:
+	GameState.reset_match()
+	GameState.human_team = 1
+	GameState.register_player(1, GameState.HUMAN, &"dardanor", 5000)
+	GameState.register_player(2, GameState.AI, &"mirgath", 5000)
+	NavSystem.build_grid(65, 50)
+	var soldier: Unit = _unit(&"footguard", 1, Vector3.ZERO)
+	var tower: Building = _building(&"tower", 1, Vector3.ZERO)
+	var ram: Unit = _unit(Catalog.siege_unit_id(&"dardanor", &"ram"), 1, Vector3.ZERO)
+	var first: Unit = _unit(&"pit_reaver", 2, Vector3(3, 0, 0))
+	var second: Unit = _unit(&"pit_reaver", 2, Vector3(-3, 0, 0))
+	var farm: Building = _building(&"farm", 2, Vector3(0, 0, 3))
+	var far: Array[Unit] = []
+	# 100 enemies total, with 98 well outside the local query region.
+	for i: int in range(98):
+		@warning_ignore("integer_division")
+		var point := Vector3(30 + float(i % 10) * 2.1, 0, -36 + float(i / 10) * 7.2)
+		far.append(_unit(&"pit_reaver", 2, point))
+	_expect(CombatIndex.tracked_count() == 104, "all units and buildings registered")
+	_expect(soldier._find_enemy_in_range(6.0) == first, "equal distances preserve original scene order and unit-before-building")
+	_expect(tower._find_tower_target(6.0) == first, "tower uses same tie break")
+	_expect(ram._find_enemy_in_range(6.0) == farm, "ram still selects only buildings")
+	var ordered: Array[Node] = CombatIndex.candidates(&"team_2", Vector3.ZERO, 6.0)
+	_expect(ordered == [first, second], "ordered local candidates match tree order")
+	move_child(second, first.get_index())
+	_expect(soldier._find_enemy_in_range(6.0) == second, "tie follows actual scene hierarchy, not insertion or cell order")
+	_expect(tower._find_tower_target(6.0) == second, "tower tie follows updated scene hierarchy")
+	_expect(CombatIndex.candidates(&"team_2", Vector3.ZERO, 6.0) == [second, first], "ordered query follows reordered tree")
+
+	# Immediate movement, cell boundaries, vertical range and death.
+	var teleported: Unit = far[0]
+	teleported.global_position = Vector3(-0.5, 0, -0.5)
+	_expect(soldier._find_enemy_in_range(6.0) == teleported, "same-frame teleport into negative cell indexed")
+	teleported.global_position = Vector3(0, 10, 0)
+	_expect(soldier._find_enemy_in_range(6.0) == second, "3D distance unchanged despite XZ index")
+	teleported.global_position = Vector3(0.4, 0, 0.4)
+	teleported.set_fog_visible(false)
+	_expect(soldier._find_enemy_in_range(6.0) == teleported, "existing simulation targeting independent of local fog")
+	teleported.state = Unit.STATE_DEAD
+	_expect(soldier._find_enemy_in_range(6.0) == second, "dead unit ignored before tree removal")
+	var previous: int = CombatIndex.tracked_count()
+	teleported.free()
+	_expect(CombatIndex.tracked_count() == previous - 1, "destroyed actor removed from index")
+	first.global_position = Vector3(20, 0, 0)
+	second.global_position = Vector3(6, 0, 0)
+	farm.global_position = Vector3(6, 0, 0)
+	_expect(soldier._find_enemy_in_range(6.0) == null, "strict radius excludes exact boundary")
+	_expect(soldier._find_enemy_in_range(6.01) == second, "inclusive broad phase never loses just-inside target")
+	farm.global_position = Vector3(-1, 0, 0)
+	_expect(soldier._find_enemy_in_range(6.0) == farm, "closer building wins")
+	farm.global_position = Vector3(30, 0, 10)
+	first.global_position = Vector3(3, 0, 0)
+	second.global_position = Vector3(-3, 0, 0)
+
+	# The same results as the original full scan, with much less work
+	# on a spread-out army. This is a candidate-count check, not FPS.
+	CombatIndex.reset_metrics()
+	for i: int in range(100):
+		_expect(soldier._find_enemy_in_range(6.0) == _legacy_nearest(soldier, 6.0), "indexed nearest equals original scan")
+	var data: Dictionary = CombatIndex.metrics()
+	_expect(data.queries == 200 and data.full_scan == 10000 and data.candidates == 300, "100 searches examine 300 of 10000 original candidates")
+	print("[Crown Combat Index metrics] ", data)
+
+	# Unregistered group members must not disappear from compatibility
+	# searches. A large query must also avoid unbounded cell iteration.
+	var extra := Node3D.new()
+	add_child(extra)
+	extra.global_position = Vector3(0.5, 0, 0)
+	extra.add_to_group(&"team_2")
+	_expect(CombatIndex.candidates(&"team_2", Vector3.ZERO, 6.0).has(extra), "unregistered group member triggers safe full scan")
+	extra.free()
+	_expect(CombatIndex.candidates(&"team_2", Vector3.ZERO, 9999.0).size() == 99, "large radius falls back to full group")
+	var recorder = BenchmarkMetrics.new()
+	var baseline: Dictionary = CombatIndex.metrics()
+	recorder.begin(1000, NavSystem.path_metrics(), baseline)
+	soldier._find_enemy_in_range(6.0)
+	recorder.record(2000)
+	var sampled: Dictionary = recorder.finish(NavSystem.path_metrics(), false, CombatIndex.metrics())
+	_expect(sampled.combat.queries == 2 and sampled.combat.candidates == 3, "benchmark measures combat query deltas")
+	CombatIndex.reset_metrics()
+	_expect(recorder.finish(NavSystem.path_metrics(), false, CombatIndex.metrics()).combat.queries == -1, "combat reset invalidates benchmark deltas")
+	# Verify actual movement/teleport callbacks stay consistent through
+	# the next frame and that moving actors are not duplicated.
+	await get_tree().process_frame
+	_expect(soldier._find_enemy_in_range(6.0) == _legacy_nearest(soldier, 6.0), "deferred transform updates preserve results")
+	_expect(CombatIndex.tracked_count() == previous - 1, "no duplicate registration")
+	for failure: String in failures:
+		push_error(failure)
+	print("[Crown Combat Index] ", "PASS" if failures.is_empty() else "FAIL")
+	get_tree().quit(0 if failures.is_empty() else 1)

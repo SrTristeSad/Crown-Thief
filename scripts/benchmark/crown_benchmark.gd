@@ -207,7 +207,7 @@ func _begin_measurement() -> void:
 	_simulation_start = GameState.match_time
 	_engine_sampler.reset()
 	var now: int = Time.get_ticks_usec()
-	_metrics.begin(now, NavSystem.path_metrics())
+	_metrics.begin(now, NavSystem.path_metrics(), CombatIndex.metrics())
 	_arena.issue_orders()
 	_order_ms = float(Time.get_ticks_usec() - now) / 1000.0
 	_sample_at = now
@@ -232,7 +232,7 @@ func _finish(status: String) -> void:
 		"fps_limit": Engine.max_fps,
 		"simulation_seconds": maxf(0.0, GameState.match_time - _simulation_start),
 		"setup_seconds": _setup_seconds, "order_ms": _order_ms, "headless": headless,
-		"ending": _arena.counts(), "metrics": _metrics.finish(NavSystem.path_metrics(), not headless)}
+		"ending": _arena.counts(), "metrics": _metrics.finish(NavSystem.path_metrics(), not headless, CombatIndex.metrics())}
 	_arena.freeze()
 	_phase = PHASE_DONE
 	_status.text = "Benchmark " + status.to_lower() + "."

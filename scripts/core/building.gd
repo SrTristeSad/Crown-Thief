@@ -25,6 +25,7 @@ var data: Dictionary = {}
 var hp: int = 1
 var max_hp: int = 1
 var dead: bool = false
+var _combat_index_group: StringName = &""
 var selected: bool = false
 
 # Construction state
@@ -146,6 +147,7 @@ func _ready() -> void:
 
 	add_to_group("buildings")
 	add_to_group("buildings_team_%d" % team)
+	_enable_combat_index()
 	if data.kind == FactionDB.KIND_KEEP:
 		add_to_group("keeps")
 		add_to_group("keep_team_%d" % team)
@@ -1042,7 +1044,7 @@ func _find_tower_target(radius: float) -> Node3D:
 		return null
 	var nearest: Node3D = null
 	var best: float = radius
-	for u in get_tree().get_nodes_in_group("team_%d" % enemy_team):
+	for u in CombatIndex.candidates(StringName("team_%d" % enemy_team), global_position, radius, false):
 		if not is_instance_valid(u) or not (u is Node3D):
 			continue
 		if "dead" in u and u.dead:
@@ -1051,7 +1053,7 @@ func _find_tower_target(radius: float) -> Node3D:
 			continue
 		var n3: Node3D = u
 		var d: float = n3.global_position.distance_to(global_position)
-		if d < best:
+		if d < best or (d == best and nearest != null and CombatIndex.earlier(n3, nearest)):
 			best = d
 			nearest = n3
 	return nearest
@@ -1269,7 +1271,26 @@ func _release_nav_reservations() -> void:
 		nav_system.release_area(post_id)
 
 
+func _enable_combat_index() -> void:
+	_combat_index_group = StringName("buildings_team_%d" % team)
+	CombatIndex.sync_actor(self, _combat_index_group)
+	set_notify_local_transform(true)
+	set_notify_transform(true)
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_POST_ENTER_TREE:
+		if is_in_group(StringName("buildings_team_%d" % team)):
+			_enable_combat_index()
+	elif what == NOTIFICATION_LOCAL_TRANSFORM_CHANGED or what == NOTIFICATION_TRANSFORM_CHANGED:
+		if _combat_index_group != &"" and is_inside_tree() and is_instance_valid(CombatIndex):
+			CombatIndex.sync_actor(self, _combat_index_group)
+
+
 func _exit_tree() -> void:
+	if is_instance_valid(CombatIndex):
+		CombatIndex.unregister_actor(self)
+	_combat_index_group = &""
 	_release_nav_reservations()
 
 

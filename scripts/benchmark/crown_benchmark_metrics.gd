@@ -13,9 +13,10 @@ var _render_sums: Dictionary = {}
 var _render_counts: Dictionary = {}
 var _render_peaks: Dictionary = {}
 var _nav_start: Dictionary = {}
+var _combat_start: Dictionary = {}
 
 
-func begin(now: int, nav: Dictionary) -> void:
+func begin(now: int, nav: Dictionary, combat: Dictionary = {}) -> void:
 	_start = now
 	_last = now
 	_frames = 0
@@ -25,6 +26,7 @@ func begin(now: int, nav: Dictionary) -> void:
 	_render_counts.clear()
 	_render_peaks.clear()
 	_nav_start = nav.duplicate()
+	_combat_start = combat.duplicate()
 
 
 func record(now: int) -> void:
@@ -61,7 +63,7 @@ static func percentile(values: Array[float], fraction: float) -> float:
 	return ordered[index]
 
 
-func finish(nav: Dictionary, graphical: bool = true) -> Dictionary:
+func finish(nav: Dictionary, graphical: bool = true, combat: Dictionary = {}) -> Dictionary:
 	var seconds: float = elapsed()
 	var averages: Dictionary = {}
 	var deltas: Dictionary = {}
@@ -71,13 +73,17 @@ func finish(nav: Dictionary, graphical: bool = true) -> Dictionary:
 	for key: String in ["queries", "direct", "cache_hits", "astar_searches"]:
 		var valid: bool = nav.get("epoch", -1) == _nav_start.get("epoch", -2) and int(nav.get(key, 0)) >= int(_nav_start.get(key, 0))
 		deltas[key] = int(nav.get(key, 0)) - int(_nav_start.get(key, 0)) if valid else -1
+	var combat_deltas: Dictionary = {}
+	for key: String in ["queries", "candidates", "full_scan", "fallbacks", "cell_changes"]:
+		var valid: bool = combat.get("epoch", -1) == _combat_start.get("epoch", -2) and int(combat.get(key, 0)) >= int(_combat_start.get(key, 0))
+		combat_deltas[key] = int(combat.get(key, 0)) - int(_combat_start.get(key, 0)) if valid else -1
 	return {"seconds": seconds, "frames": _frames,
 		"fps": float(_frames) / seconds if graphical and seconds > 0.0 else -1.0,
 		"p95_ms": percentile(_intervals, 0.95) if graphical else -1.0,
 		"p99_ms": percentile(_intervals, 0.99) if graphical else -1.0,
 		"worst_ms": _worst_ms if graphical and _frames > 0 else -1.0,
 		"interval_samples": _intervals.size(), "sample_truncated": _frames > _intervals.size(),
-		"engine_average": averages, "engine_peak": _render_peaks.duplicate(), "navigation": deltas}
+		"engine_average": averages, "engine_peak": _render_peaks.duplicate(), "navigation": deltas, "combat": combat_deltas}
 
 
 static func _display(value: Variant, digits: int = 1) -> String:
@@ -111,6 +117,10 @@ static func format_report(result: Dictionary) -> String:
 		"End: %d alive (T1 %d / T2 %d) | %d arrived | %d waiting" % [ending.alive, ending.team1, ending.team2, ending.arrived, ending.waiting],
 		"Build/spawn %.2fs | Initial orders %.1fms" % [float(result["setup_seconds"]), float(result["order_ms"])],
 	]
+	var combat: Dictionary = stats.get("combat", {})
+	if int(combat.get("queries", -1)) >= 0:
+		lines.append("Combat broad phase: %d queries | %d candidates vs %d full-scan equivalent" % [int(combat["queries"]), int(combat["candidates"]), int(combat["full_scan"])])
+		lines.append("Combat index: %d fallback queries | %d cell updates" % [int(combat["fallbacks"]), int(combat["cell_changes"])])
 	if bool(stats["sample_truncated"]):
 		lines.append("Percentiles use the first %d intervals (bounded sample)." % int(stats["interval_samples"]))
 	if bool(result["headless"]):

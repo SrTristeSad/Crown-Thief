@@ -1,0 +1,149 @@
+extends Node
+## Incremental broad phase for combat. Cells contain actor centres on
+## the XZ plane; the original callers still perform exact 3D distance
+## tests, eligibility checks and damage. No simulation ticks or timers.
+const CELL_SIZE := 8.0
+const MAX_QUERY_CELLS := 144
+const SMALL_GROUP := 8
+const MAX_COORD := 1000000.0
+
+# group -> {"cells": {Vector2i: {instance_id: Node3D}}, "count": int}
+var _groups: Dictionary = {}
+# instance_id -> {"group": StringName, "cell": Vector2i}
+var _actors: Dictionary = {}
+var _queries: int = 0
+var _candidates: int = 0
+var _full_scan: int = 0
+var _fallbacks: int = 0
+var _cell_changes: int = 0
+var _epoch: int = 0
+
+
+static func _cell(point: Vector3) -> Vector2i:
+	return Vector2i(floori(point.x / CELL_SIZE), floori(point.z / CELL_SIZE))
+
+
+static func _usable(point: Vector3) -> bool:
+	return point.is_finite() and absf(point.x) <= MAX_COORD and absf(point.z) <= MAX_COORD
+
+
+func reset_metrics() -> void:
+	# Actor membership follows tree lifetime, not GameState.reset_match:
+	# old actors may still be leaving the tree when a match is reset.
+	_queries = 0
+	_candidates = 0
+	_full_scan = 0
+	_fallbacks = 0
+	_cell_changes = 0
+	_epoch += 1
+
+
+func metrics() -> Dictionary:
+	return {"queries": _queries, "candidates": _candidates, "full_scan": _full_scan,
+		"fallbacks": _fallbacks, "cell_changes": _cell_changes, "epoch": _epoch}
+
+
+func tracked_count() -> int:
+	return _actors.size()
+
+
+func sync_actor(actor: Node3D, group: StringName) -> void:
+	if not is_instance_valid(actor) or not actor.is_inside_tree():
+		return
+	var id: int = actor.get_instance_id()
+	var point: Vector3 = actor.global_position
+	if not _usable(point) or not actor.is_in_group(group):
+		unregister_actor(actor)
+		return
+	var cell: Vector2i = _cell(point)
+	if _actors.has(id):
+		var prior: Dictionary = _actors[id]
+		if prior["group"] == group and prior["cell"] == cell:
+			return # no allocation or bucket mutation within a cell
+		_remove(id, prior)
+	_cell_changes += 1
+	if not _groups.has(group):
+		_groups[group] = {"cells": {}, "count": 0}
+	var record: Dictionary = _groups[group]
+	var cells: Dictionary = record["cells"]
+	if not cells.has(cell):
+		cells[cell] = {}
+	var bucket: Dictionary = cells[cell]
+	bucket[id] = actor
+	record["count"] = int(record["count"]) + 1
+	_actors[id] = {"group": group, "cell": cell}
+
+
+func unregister_actor(actor: Node3D) -> void:
+	if not is_instance_valid(actor):
+		return
+	var id: int = actor.get_instance_id()
+	if _actors.has(id):
+		_remove(id, _actors[id])
+
+
+func _remove(id: int, prior: Dictionary) -> void:
+	var group: StringName = prior["group"]
+	var cell: Vector2i = prior["cell"]
+	var record: Dictionary = _groups[group]
+	var cells: Dictionary = record["cells"]
+	var bucket: Dictionary = cells[cell]
+	bucket.erase(id)
+	if bucket.is_empty():
+		cells.erase(cell)
+	record["count"] = int(record["count"]) - 1
+	if int(record["count"]) <= 0:
+		_groups.erase(group)
+	_actors.erase(id)
+
+
+func _fallback(group: StringName) -> Array[Node]:
+	var all_nodes: Array[Node] = get_tree().get_nodes_in_group(group)
+	_fallbacks += 1
+	_candidates += all_nodes.size()
+	return all_nodes
+
+
+func candidates(group: StringName, at: Vector3, radius: float, ordered: bool = true) -> Array[Node]:
+	# Return a superset of the radius, not a new definition of attack
+	# range. Callers retain their original < or <= distance semantics.
+	_queries += 1
+	var total: int = get_tree().get_node_count_in_group(group)
+	_full_scan += total
+	var result: Array[Node] = []
+	if total <= 0 or radius < 0.0 or is_nan(radius) or not _usable(at):
+		return result
+	# Small groups are cheaper to scan directly. Also preserve support
+	# for unregistered scene/group members, very large radius powers,
+	# and invalid/unbounded coordinates without scanning enormous grids.
+	var record: Dictionary = _groups.get(group, {})
+	if total <= SMALL_GROUP or int(record.get("count", -1)) != total or not is_finite(radius) or radius > CELL_SIZE * 6.0:
+		return _fallback(group)
+	var minimum: Vector2i = _cell(at - Vector3(radius, 0.0, radius))
+	var maximum: Vector2i = _cell(at + Vector3(radius, 0.0, radius))
+	var width: int = maximum.x - minimum.x + 1
+	var height: int = maximum.y - minimum.y + 1
+	if width * height > MAX_QUERY_CELLS:
+		return _fallback(group)
+	var cells: Dictionary = record["cells"]
+	for x: int in range(minimum.x, maximum.x + 1):
+		for z: int in range(minimum.y, maximum.y + 1):
+			var cell := Vector2i(x, z)
+			if not cells.has(cell):
+				continue
+			var bucket: Dictionary = cells[cell]
+			for actor in bucket.values():
+				if not is_instance_valid(actor) or not actor.is_inside_tree() or not actor.is_in_group(group):
+					return _fallback(group)
+				result.append(actor)
+	# Side effects (e.g. splash and death hooks) retain scene-tree order.
+	# For nearest searches the caller uses an explicit scene-order tie
+	# break instead of sorting every candidate.
+	if ordered and result.size() > 1:
+		result.sort_custom(func(a: Node, b: Node) -> bool: return a.is_greater_than(b))
+	_candidates += result.size()
+	return result
+
+
+static func earlier(candidate: Node, current: Node) -> bool:
+	return is_instance_valid(candidate) and is_instance_valid(current) and candidate != current and candidate.is_greater_than(current)

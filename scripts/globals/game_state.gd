@@ -61,6 +61,7 @@ const MATCH_STAT_KEYS: Array[String] = [
 
 
 func reset_match() -> void:
+	CombatIndex.reset_metrics()
 	var command_bus := get_node_or_null("/root/CommandBus")
 	if command_bus != null and command_bus.has_method("reset_for_match"):
 		command_bus.reset_for_match()

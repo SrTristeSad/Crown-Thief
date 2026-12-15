@@ -4,6 +4,8 @@ class_name Unit
 
 signal died(unit: Unit)
 
+var _combat_index_group: StringName = &""
+
 const CrownArtScript = preload("res://scripts/data/crown_art.gd")
 const CrownBarrierScript = preload("res://scripts/maps/crown_barriers.gd")
 const CrownSiegeScript = preload("res://scripts/core/crown_siege.gd")
@@ -283,6 +285,31 @@ func _ready() -> void:
 
 	add_to_group("units")
 	add_to_group("team_%d" % team)
+	_enable_combat_index()
+
+
+func _enable_combat_index() -> void:
+	_combat_index_group = StringName("team_%d" % team)
+	CombatIndex.sync_actor(self, _combat_index_group)
+	# Local notifications also cover immediate spawn/teleport setters.
+	# Global notifications cover changes propagated by scene transforms.
+	set_notify_local_transform(true)
+	set_notify_transform(true)
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_POST_ENTER_TREE:
+		if is_in_group(StringName("team_%d" % team)):
+			_enable_combat_index()
+	elif what == NOTIFICATION_LOCAL_TRANSFORM_CHANGED or what == NOTIFICATION_TRANSFORM_CHANGED:
+		if _combat_index_group != &"" and is_inside_tree() and is_instance_valid(CombatIndex):
+			CombatIndex.sync_actor(self, _combat_index_group)
+
+
+func _exit_tree() -> void:
+	if is_instance_valid(CombatIndex):
+		CombatIndex.unregister_actor(self)
+	_combat_index_group = &""
 
 
 func _setup_collision() -> void:
@@ -1342,6 +1369,10 @@ func _apply_navigation_velocity(next_velocity: Vector3) -> void:
 	next_velocity.y = 0.0
 	velocity = next_velocity
 	move_and_slide()
+	# RVO/CharacterBody movement is authoritative even if a transform
+	# notification is still queued for delivery.
+	if _combat_index_group != &"":
+		CombatIndex.sync_actor(self, _combat_index_group)
 
 
 func _halt_navigation_velocity() -> void:
@@ -1598,7 +1629,7 @@ func _xp_gain_multiplier() -> float:
 func _find_nearest_friendly_hero(at: Vector3, radius: float) -> Unit:
 	var best: Unit = null
 	var best_d := radius
-	for n in get_tree().get_nodes_in_group("team_%d" % team):
+	for n in CombatIndex.candidates(StringName("team_%d" % team), at, radius):
 		if not (n is Unit):
 			continue
 		var u: Unit = n
@@ -1619,28 +1650,29 @@ func _find_enemy_in_range(radius: float) -> Node3D:
 		return null
 	var nearest: Node3D = null
 	var best := radius
-	# Units
-	for u in get_tree().get_nodes_in_group("team_%d" % enemy_team):
+	var origin: Vector3 = global_position
+	# Preserve unit-before-building priority for equal distances.
+	for u in CombatIndex.candidates(StringName("team_%d" % enemy_team), origin, radius, false):
 		if not is_instance_valid(u) or not can_attack_target(u):
 			continue
 		if _is_dead(u):
 			continue
-		var d: float = u.global_position.distance_to(global_position)
-		if d < best:
+		var d: float = u.global_position.distance_to(origin)
+		if d < best or (d == best and nearest != null and CombatIndex.earlier(u, nearest)):
 			best = d
 			nearest = u
-	# Buildings
-	for b in get_tree().get_nodes_in_group("buildings_team_%d" % enemy_team):
+	var nearest_is_building: bool = false
+	for b in CombatIndex.candidates(StringName("buildings_team_%d" % enemy_team), origin, radius, false):
 		if not is_instance_valid(b):
 			continue
 		if _is_dead(b):
 			continue
-		var d2: float = b.global_position.distance_to(global_position)
-		if d2 < best:
-			best = d2
+		var d: float = b.global_position.distance_to(origin)
+		if d < best or (d == best and nearest_is_building and CombatIndex.earlier(b, nearest)):
+			best = d
 			nearest = b
+			nearest_is_building = true
 	return nearest
-
 
 func _try_auto_acquire_enemy() -> bool:
 	if not can_attack():
@@ -4250,7 +4282,7 @@ func _apply_limited_area_damage(center: Vector3, radius: float, amount: int, pri
 	if enemy_team == GameState.TEAM_NEUTRAL:
 		return hit_nodes
 	var candidates: Array = []
-	for n in get_tree().get_nodes_in_group("team_%d" % enemy_team):
+	for n in CombatIndex.candidates(StringName("team_%d" % enemy_team), center, radius):
 		if n == primary_target or not is_instance_valid(n) or not (n is Node3D):
 			continue
 		if _is_dead(n):
@@ -4277,7 +4309,7 @@ func _apply_area_damage(center: Vector3, radius: float, amount: int, primary_tar
 	var enemy_team: int = GameState.enemy_team_of(team)
 	if enemy_team == GameState.TEAM_NEUTRAL:
 		return hit_nodes
-	for n in get_tree().get_nodes_in_group("team_%d" % enemy_team):
+	for n in CombatIndex.candidates(StringName("team_%d" % enemy_team), center, radius):
 		if n == primary_target or not is_instance_valid(n) or not (n is Node3D):
 			continue
 		if _is_dead(n):
@@ -4286,7 +4318,7 @@ func _apply_area_damage(center: Vector3, radius: float, amount: int, primary_tar
 		if unit_node.global_position.distance_to(center) <= radius and n.has_method("apply_damage") and not _ignores_splash_damage(n):
 			n.apply_damage(amount, self)
 			hit_nodes.append(n)
-	for b in get_tree().get_nodes_in_group("buildings_team_%d" % enemy_team):
+	for b in CombatIndex.candidates(StringName("buildings_team_%d" % enemy_team), center, radius):
 		if b == primary_target or not is_instance_valid(b) or not (b is Node3D):
 			continue
 		if _is_dead(b):
