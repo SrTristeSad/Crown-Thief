@@ -7,6 +7,12 @@ var _entries: Array[Dictionary] = []
 var _units: Array[Unit] = []
 var mode: StringName = &"march"
 var initial_count: int = 0
+var _reinforcements_enabled: bool = false
+var _next_reinforcement_time: float = 0.0
+var _reinforcement_cursor: int = 0
+var _reinforcements: int = 0
+var _reinforcements_by_team: Dictionary = {1: 0, 2: 0}
+var _blocked_spawn_attempts: int = 0
 
 
 func prepare(count: int, workload: StringName) -> bool:
@@ -39,16 +45,21 @@ func prepare(count: int, workload: StringName) -> bool:
 func spawn_batch(limit: int = Plan.SPAWN_BATCH) -> int:
 	var count: int = mini(maxi(0, limit), initial_count - _units.size())
 	for i: int in range(count):
-		var entry: Dictionary = _entries[_units.size()]
-		var unit := Unit.new()
-		unit.setup(entry["id"], int(entry["team"]))
-		unit.position = entry["start"]
-		unit.rotation.y = float(entry["yaw"])
-		add_child(unit)
+		var unit: Unit = _create_slot_unit(_units.size())
 		# Keep the starting workload stable during incremental creation.
 		unit.set_physics_process(false)
 		_units.append(unit)
 	return count
+
+
+func _create_slot_unit(index: int) -> Unit:
+	var entry: Dictionary = _entries[index]
+	var unit := Unit.new()
+	unit.setup(entry["id"], int(entry["team"]))
+	unit.position = entry["start"]
+	unit.rotation.y = float(entry["yaw"])
+	add_child(unit)
+	return unit
 
 
 func spawned_count() -> int:
@@ -73,12 +84,66 @@ func issue_orders() -> int:
 		if not is_instance_valid(node) or not node is Unit or node.dead:
 			continue
 		var unit: Unit = node
-		if mode == &"battle":
+		if mode != &"march":
 			unit.attack_move_to(_entries[i]["goal"])
 		else:
 			unit.move_to(_entries[i]["goal"])
 		applied += 1
+	if mode == &"sustained" and GameState.match_active and _units.size() == initial_count:
+		_reinforcements_enabled = true
+		_next_reinforcement_time = GameState.match_time + Plan.REINFORCEMENT_INTERVAL
 	return applied
+
+
+func tick_reinforcements() -> int:
+	# Called only during measurement. No catch-up burst after a stall.
+	if not _reinforcements_enabled or not GameState.match_active or mode != &"sustained":
+		return 0
+	if GameState.match_time < _next_reinforcement_time:
+		return 0
+	_next_reinforcement_time = GameState.match_time + Plan.REINFORCEMENT_INTERVAL
+	var occupied: Array[Vector3] = []
+	var occupancy_ready: bool = false
+	var spawned: int = 0
+	@warning_ignore("integer_division")
+	var half: int = initial_count / 2
+	# Round-robin interleaves the two factions, avoiding starvation when
+	# losses exceed the small replacement budget in a single check.
+	for inspected: int in range(initial_count):
+		@warning_ignore("integer_division")
+		var index: int = _reinforcement_cursor / 2 + (_reinforcement_cursor % 2) * half
+		_reinforcement_cursor = (_reinforcement_cursor + 1) % initial_count
+		# Wait for the dead actor to actually leave the scene and index.
+		if is_instance_valid(_units[index]):
+			continue
+		if not occupancy_ready:
+			for actor: Node in get_tree().get_nodes_in_group(&"units"):
+				if actor is Node3D:
+					occupied.append(actor.global_position)
+			occupancy_ready = true
+		var start: Vector3 = _entries[index]["start"]
+		var free_slot: bool = true
+		for point: Vector3 in occupied:
+			if Vector2(point.x - start.x, point.z - start.z).length_squared() < Plan.REINFORCEMENT_CLEARANCE * Plan.REINFORCEMENT_CLEARANCE:
+				free_slot = false
+				break
+		if not free_slot:
+			_blocked_spawn_attempts += 1
+			continue
+		var unit: Unit = _create_slot_unit(index)
+		_units[index] = unit
+		occupied.append(start)
+		unit.attack_move_to(_entries[index]["goal"])
+		_reinforcements += 1
+		_reinforcements_by_team[unit.team] = int(_reinforcements_by_team[unit.team]) + 1
+		spawned += 1
+		if spawned >= Plan.REINFORCEMENT_BATCH:
+			break
+	return spawned
+
+
+func reinforcement_metrics() -> Dictionary:
+	return {"replacements": _reinforcements, "team1": int(_reinforcements_by_team[1]), "team2": int(_reinforcements_by_team[2]), "blocked_attempts": _blocked_spawn_attempts}
 
 
 func counts() -> Dictionary:
@@ -107,6 +172,7 @@ func counts() -> Dictionary:
 func freeze() -> void:
 	# Only after the measurement/abort: do not leave the test fighting
 	# or consuming physics while the user reads the results.
+	_reinforcements_enabled = false
 	GameState.match_active = false
 	for node in _units:
 		if is_instance_valid(node) and node is Unit and not node.dead:
