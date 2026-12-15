@@ -2,7 +2,7 @@ extends RefCounted
 class_name ArrowProjectileFx
 ## Cosmetic ranged-attack tracer: a small arrow that arcs from the
 ## shooter's bow height to the (already-resolved) hit position, then
-## spawns the impact spark on arrival and frees itself.
+## spawns the impact spark on arrival and returns to a scene-owned pool.
 ##
 ## PRESENTATION ONLY — damage is applied instantly by the simulation in
 ## Unit._perform_attack; this never touches gameplay state, so lockstep
@@ -10,6 +10,7 @@ class_name ArrowProjectileFx
 
 const HitFxScript: Script = preload("res://scripts/scenes/hit_fx.gd")
 const Budget = preload("res://scripts/ui/crown_visual_budget.gd")
+const Pool = preload("res://scripts/scenes/crown_fx_pool.gd")
 
 const FLIGHT_SPEED := 26.0          # m/s — fast enough to read as an arrow
 const MIN_FLIGHT_TIME := 0.10
@@ -35,30 +36,12 @@ static func spawn(parent: Node, from: Vector3, to: Vector3, fletch_color: Color)
 		HitFxScript.spawn(parent, to)
 		return
 
-	var arrow := Node3D.new()
-	arrow.name = "ArrowFx"
-	parent.add_child(arrow)
+	var arrow: Node3D = Pool.acquire(parent, &"arrow", _make_arrow)
 	arrow.global_position = from
-
-	var shaft := MeshInstance3D.new()
-	shaft.mesh = _shared_part_mesh(&"shaft")
-	shaft.material_override = _flat_material(SHAFT_COLOR)
-	arrow.add_child(shaft)
-
-	var head := MeshInstance3D.new()
-	head.mesh = _shared_part_mesh(&"head")
-	head.position = Vector3(0, 0, 0.36)
-	head.material_override = _flat_material(HEAD_COLOR)
-	arrow.add_child(head)
-
-	var fletch := MeshInstance3D.new()
-	fletch.mesh = _shared_part_mesh(&"fletch")
-	fletch.position = Vector3(0, 0, -0.26)
 	var fc: Color = fletch_color
 	fc.a = FLETCH_ALPHA
+	var fletch := arrow.get_node("Fletch") as MeshInstance3D
 	fletch.material_override = _flat_material(fc)
-	arrow.add_child(fletch)
-	Budget.track_effect(arrow, &"arrow")
 
 	var flight_time: float = clampf(distance / FLIGHT_SPEED, MIN_FLIGHT_TIME, MAX_FLIGHT_TIME)
 	var arc_peak: float = distance * ARC_HEIGHT_PER_METER
@@ -82,8 +65,30 @@ static func spawn(parent: Node, from: Vector3, to: Vector3, fletch_color: Color)
 		if is_instance_valid(parent):
 			HitFxScript.spawn(parent, to)
 		if is_instance_valid(arrow):
-			arrow.queue_free()
+			Pool.release(arrow, &"arrow")
 	)
+
+
+static func _make_arrow() -> Node3D:
+	var arrow := Node3D.new()
+	arrow.name = "ArrowFx"
+	var shaft := MeshInstance3D.new()
+	shaft.name = "Shaft"
+	shaft.mesh = _shared_part_mesh(&"shaft")
+	shaft.material_override = _flat_material(SHAFT_COLOR)
+	arrow.add_child(shaft)
+	var head := MeshInstance3D.new()
+	head.name = "Head"
+	head.mesh = _shared_part_mesh(&"head")
+	head.position = Vector3(0, 0, 0.36)
+	head.material_override = _flat_material(HEAD_COLOR)
+	arrow.add_child(head)
+	var fletch := MeshInstance3D.new()
+	fletch.name = "Fletch"
+	fletch.mesh = _shared_part_mesh(&"fletch")
+	fletch.position = Vector3(0, 0, -0.26)
+	arrow.add_child(fletch)
+	return arrow
 
 
 # Geometry and colour are immutable for a tracer's entire flight.
