@@ -27,6 +27,10 @@ var _smoke_front: CPUParticles2D = null
 var _haze: ColorRect = null
 var _puff_tex: ImageTexture = null
 var _busy: bool = false
+# Own outstanding requests across screen cancellation. Godot's loader
+# cannot cancel a threaded request; harvest completed abandoned loads
+# without blocking or retaining their PackedScene.
+var _scene_requests: Dictionary = {}
 
 
 func _ready() -> void:
@@ -55,11 +59,56 @@ func go(scene_path: String) -> void:
 	_run(scene_path)
 
 
+func go_packed(scene: PackedScene) -> void:
+	if scene != null:
+		_run("", scene)
+
+
+func request_scene_preload(path: String) -> Error:
+	if _scene_requests.has(path):
+		_scene_requests[path] = false
+		return OK
+	var error: Error = ResourceLoader.load_threaded_request(path, "PackedScene")
+	if error == OK:
+		_scene_requests[path] = false
+	return error
+
+
+func poll_scene_preload(path: String) -> Dictionary:
+	if not _scene_requests.has(path):
+		return {"status": ResourceLoader.THREAD_LOAD_INVALID_RESOURCE, "progress": 0.0}
+	var progress: Array = []
+	var status: int = ResourceLoader.load_threaded_get_status(path, progress)
+	var result: Dictionary = {"status": status, "progress": float(progress[0]) if not progress.is_empty() else 0.0}
+	if status == ResourceLoader.THREAD_LOAD_LOADED or status == ResourceLoader.THREAD_LOAD_FAILED:
+		var scene: PackedScene = ResourceLoader.load_threaded_get(path) as PackedScene
+		_scene_requests.erase(path)
+		if status == ResourceLoader.THREAD_LOAD_LOADED and scene != null:
+			result["scene"] = scene
+			result["progress"] = 1.0
+		else:
+			result["status"] = ResourceLoader.THREAD_LOAD_FAILED
+	elif status == ResourceLoader.THREAD_LOAD_INVALID_RESOURCE:
+		_scene_requests.erase(path)
+	return result
+
+
+func discard_scene_preload(path: String) -> void:
+	if _scene_requests.has(path):
+		_scene_requests[path] = true
+
+
+func _process(_delta: float) -> void:
+	for path: String in _scene_requests.keys():
+		if bool(_scene_requests[path]):
+			poll_scene_preload(path)
+
+
 func is_busy() -> bool:
 	return _busy
 
 
-func _run(scene_path: String) -> void:
+func _run(scene_path: String, packed: PackedScene = null) -> void:
 	if _busy:
 		return
 	_busy = true
@@ -76,7 +125,9 @@ func _run(scene_path: String) -> void:
 	cover.tween_property(_haze, "color:a", 1.0, FADE_IN_TIME) \
 		.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN)
 	await get_tree().create_timer(FADE_IN_TIME).timeout
-	get_tree().change_scene_to_file(scene_path)
+	var error: Error = get_tree().change_scene_to_packed(packed) if packed != null else get_tree().change_scene_to_file(scene_path)
+	if error != OK:
+		push_warning("Scene transition failed: %s" % error_string(error))
 	await get_tree().create_timer(HOLD_TIME).timeout
 	_smoke_back.emitting = false
 	_smoke_front.emitting = false
