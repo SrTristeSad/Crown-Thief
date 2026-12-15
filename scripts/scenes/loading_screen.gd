@@ -456,7 +456,7 @@ func _process(_delta: float) -> void:
 	if _loaded_scene != null and _art_ready and not _has_routed and not SceneTransition.is_busy():
 		_has_routed = true
 		set_process(false)
-		SceneTransition.go_packed(_loaded_scene, _art_warmed)
+		SceneTransition.go_packed(_loaded_scene, _art_warmed, true)
 
 
 func _update_progress(progress: float) -> void:
