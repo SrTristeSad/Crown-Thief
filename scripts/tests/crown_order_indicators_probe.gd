@@ -28,7 +28,31 @@ func _building(id: StringName, team: int, pos: Vector3) -> Building:
 	return building
 
 
+func _test_fog_coverage() -> void:
+	var positions := PackedVector3Array()
+	var ranges := PackedFloat32Array()
+	for i: int in range(100):
+		positions.append(Vector3(-180 + (i % 10) * 36, float(i % 3) * 2.0, -180 + floori(float(i) / 10.0) * 36))
+		ranges.append(14.0 + float(i % 5) * 4.0)
+	# Wide markers use a bounded fallback instead of huge cell coverage.
+	positions.append(Vector3(230, 0, 0))
+	ranges.append(90.0)
+	var coverage: Dictionary = FogController._build_coverage(positions, ranges)
+	_expect(not coverage.is_empty(), "large army uses vision coverage index")
+	for x: int in range(-200, 201, 11):
+		for z: int in range(-200, 201, 13):
+			var point := Vector3(x, float((x + z) % 7), z)
+			_expect(FogController._within_vision(point, positions, ranges, coverage) == FogController._within_vision(point, positions, ranges, {}), "indexed vision matches original scan")
+	for point: Vector3 in [positions[0] + Vector3(ranges[0], 0, 0), positions[0] + Vector3(0, ranges[0] + 1, 0), Vector3(310, 0, 0)]:
+		_expect(FogController._within_vision(point, positions, ranges, coverage) == FogController._within_vision(point, positions, ranges, {}), "inclusive boundary, height and large marker fallback")
+	positions[0] = Vector3(-350, 0, -350)
+	coverage = FogController._build_coverage(positions, ranges)
+	_expect(FogController._within_vision(positions[0], positions, ranges, coverage), "next tick sees moved vision source")
+	_expect(not FogController._within_vision(Vector3(-900, 0, -900), positions, ranges, coverage), "uncovered area remains hidden")
+
+
 func _ready() -> void:
+	_test_fog_coverage()
 	GameState.reset_match()
 	GameState.human_team = 1
 	GameState.register_player(1, GameState.HUMAN, &"dardanor", 2000)
