@@ -8,6 +8,7 @@ const Tokens = preload("res://scripts/ui/hud_theme.gd")
 const Graphics = preload("res://scripts/ui/crown_graphics_policy.gd")
 const ReportExport = preload("res://scripts/benchmark/crown_benchmark_export.gd")
 const Diagnosis = preload("res://scripts/benchmark/crown_benchmark_diagnosis.gd")
+const UnitTiming = preload("res://scripts/benchmark/crown_unit_timing.gd")
 const FxPool = preload("res://scripts/scenes/crown_fx_pool.gd")
 const VisualBudget = preload("res://scripts/ui/crown_visual_budget.gd")
 const POOLED_KINDS: Array[StringName] = [&"arrow", &"siege_stone", &"hit", &"wreck", &"damage_number"]
@@ -39,6 +40,8 @@ var _measure_seconds: float = Plan.MEASURE_SECONDS
 var _settings: Dictionary = {}
 var _graphics_preview_active: bool = false
 var _path_timing_active: bool = false
+var _unit_timing_active: bool = false
+var _detailed_timing: bool = false
 var _profile_name: String = "Current"
 var _suite_running: bool = false
 var _suite_index: int = 0
@@ -59,6 +62,7 @@ var _mode_picker: OptionButton
 var _duration_picker: OptionButton
 var _profile_picker: OptionButton
 var _adaptive_picker: CheckButton
+var _timing_picker: CheckButton
 var _profile_summary: Label
 var _start_button: Button
 var _suite_button: Button
@@ -157,6 +161,10 @@ func _build_ui() -> void:
 	_profile_summary = _label("", 13, true)
 	_profile_summary.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	box.add_child(_profile_summary)
+	_timing_picker = CheckButton.new()
+	_timing_picker.name = "BenchmarkUnitTiming"
+	_timing_picker.text = "Detailed unit timing (adds instrumentation overhead)"
+	box.add_child(_timing_picker)
 	_profile_picker.item_selected.connect(func(_index: int) -> void: _refresh_profile_summary())
 	_adaptive_picker.toggled.connect(func(_enabled: bool) -> void: _refresh_profile_summary())
 	_refresh_profile_summary()
@@ -246,6 +254,9 @@ func _stop_path_timing() -> void:
 	if _path_timing_active:
 		_path_timing_active = false
 		NavSystem.set_benchmark_path_timing(false)
+	if _unit_timing_active:
+		_unit_timing_active = false
+		UnitTiming.stop()
 
 
 func _exit_tree() -> void:
@@ -257,6 +268,7 @@ func _read_workload() -> void:
 	_count = Plan.COUNTS[_count_picker.selected]
 	_mode = Plan.MODES[_mode_picker.selected]
 	_measure_seconds = float(Plan.MEASURE_DURATIONS[_duration_picker.selected])
+	_detailed_timing = _timing_picker.button_pressed
 
 
 func _start() -> void:
@@ -302,6 +314,7 @@ func _start_run(profile: String, values: Dictionary) -> void:
 	_duration_picker.disabled = true
 	_profile_picker.disabled = true
 	_adaptive_picker.disabled = true
+	_timing_picker.disabled = true
 	_start_button.disabled = true
 	_suite_button.disabled = true
 	_abort_button.disabled = false
@@ -376,6 +389,9 @@ func _begin_measurement() -> void:
 	var now: int = Time.get_ticks_usec()
 	NavSystem.set_benchmark_path_timing(true)
 	_path_timing_active = true
+	if _detailed_timing:
+		UnitTiming.begin()
+		_unit_timing_active = true
 	_metrics.begin(now, NavSystem.path_metrics(), CombatIndex.metrics())
 	_metrics.record_checkpoint(_capture_sample())
 	_arena.issue_orders()
@@ -409,6 +425,8 @@ func _capture_sample() -> Dictionary:
 	sample["fx_idle"] = idle_count
 	sample["fx_allocations"] = int(owner.get_meta(FxPool.ALLOCATIONS_META, 0))
 	sample["fx_reuses"] = int(owner.get_meta(FxPool.REUSES_META, 0))
+	if _unit_timing_active:
+		sample["unit_timing"] = UnitTiming.snapshot()
 	return sample
 
 
@@ -429,6 +447,8 @@ func _finish(status: String) -> void:
 		"vsync": int(DisplayServer.window_get_vsync_mode()) if not headless else -1,
 		"fps_limit": Engine.max_fps,
 		"physics_ticks_per_second": Engine.physics_ticks_per_second,
+		"unit_timing_enabled": _detailed_timing,
+		"unit_timing": UnitTiming.snapshot() if _unit_timing_active else {},
 		"simulation_seconds": maxf(0.0, GameState.match_time - _simulation_start),
 		"setup_seconds": _setup_seconds, "order_ms": _order_ms, "headless": headless,
 		"memory_start": _memory_before_measurement.duplicate(), "memory_end": _memory_snapshot(),
@@ -564,4 +584,4 @@ func _format_full_report() -> String:
 			continue
 		var video: float = float(snapshot["video_mib"])
 		report += "\nMemory %s: static %.2f MiB | resources %d | nodes %d | video %s" % [phase, float(snapshot["static_mib"]), int(snapshot["resources"]), int(snapshot["nodes"]), "N/A" if video < 0.0 else "%.2f MiB" % video]
-	return report + "\n\n" + Diagnosis.format_diagnosis(_result["diagnosis"]) + "\n\n" + ReportExport.format_comparison(_baseline, _result)
+	return report + "\n\n" + Diagnosis.format_diagnosis(_result["diagnosis"]) + "\n\n" + UnitTiming.format_report(_result) + "\n\n" + ReportExport.format_comparison(_baseline, _result)
