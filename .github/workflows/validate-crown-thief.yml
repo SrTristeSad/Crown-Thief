@@ -24,6 +24,7 @@ on:
       - 'maps/**'
       - 'project.godot'
       - 'tools/validate_crown_thief.py'
+      - 'tools/test_validate_crown_thief.py'
       - 'VALIDAR.bat'
       - '.github/workflows/validate-crown-thief.yml'
 permissions:
@@ -48,6 +49,11 @@ jobs:
         run: |
           mkdir -p "$LOG_DIR"
           git rev-parse HEAD > "$LOG_DIR/commit.txt"
+      - name: Test validation runner
+        timeout-minutes: 2
+        run: |
+          set -euo pipefail
+          python3 tools/test_validate_crown_thief.py -v 2>&1 | tee "$LOG_DIR/runner-tests.log"
       - name: Cache Godot executable
         id: godot_cache
         uses: actions/cache@v4
