@@ -16,6 +16,7 @@ var _pending_match_snapshot: Dictionary = {}
 
 
 func _ready() -> void:
+	var incremental: bool = SceneTransition.consume_incremental_match_request()
 	if MapSession.has_pending_match_snapshot():
 		_pending_match_snapshot = MapSession.consume_pending_match_snapshot()
 	var map: Dictionary = _resolve_map()
@@ -24,7 +25,12 @@ func _ready() -> void:
 	_map_bounds = MapWorldBuilderScript.map_bounds(map)
 	var ctx: Dictionary = {}
 	if _pending_match_snapshot.is_empty():
-		ctx = MapWorldBuilderScript.build_match_world(self, map)
+		if incremental and not MultiplayerState.has_multiplayer_match():
+			set_meta("match_boot_pending", true)
+			set_meta("match_boot_status", "Preparing battlefield")
+			ctx = await MapWorldBuilderScript.build_match_world_incremental(self, map)
+		else:
+			ctx = MapWorldBuilderScript.build_match_world(self, map)
 	else:
 		ctx = MapWorldBuilderScript.build_match_environment(self, map)
 		if bool(ctx.get("ok", false)):
@@ -37,11 +43,13 @@ func _ready() -> void:
 				ctx["ai_keep"] = restore_result.get("ai_keep", null)
 	if not bool(ctx.get("ok", false)):
 		push_error("MapWorldBuilder failed: %s" % str(ctx.get("errors", [])))
+		set_meta("match_boot_pending", false)
 		return
 	var ai_keep: Variant = ctx.get("ai_keep", null)
 	if ai_keep is Node:
 		set_meta("ai_keep", ai_keep)
 
+	set_meta("match_boot_status", "Preparing command interface")
 	_build_camera()
 	_build_overlay()
 	_build_ai()
@@ -51,6 +59,8 @@ func _ready() -> void:
 	await get_tree().process_frame
 	var start_time: float = float(_pending_match_snapshot.get("match_time", 0.0)) if not _pending_match_snapshot.is_empty() else 0.0
 	GameState.start_match(start_time)
+	MapWorldBuilderScript.resume_initial_actors(ctx)
+	set_meta("match_boot_pending", false)
 
 
 func _resolve_map() -> Dictionary:
