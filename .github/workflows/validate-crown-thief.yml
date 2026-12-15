@@ -8,6 +8,12 @@ on:
         required: false
         default: ''
   workflow_dispatch:
+    inputs:
+      suite:
+        description: Select validation scope
+        type: choice
+        options: [full, smoke]
+        default: full
   push:
     branches: [main]
     paths:
@@ -17,179 +23,67 @@ on:
       - 'assets/shaders/**'
       - 'maps/**'
       - 'project.godot'
+      - 'tools/validate_crown_thief.py'
+      - 'VALIDAR.bat'
       - '.github/workflows/validate-crown-thief.yml'
 permissions:
   contents: read
 concurrency:
-  group: crown-thief-validation-${{ inputs.checkout_ref || github.sha }}
+  # Only supersede older validations on the same branch. Explicit art
+  # import commits keep their own independent validation groups.
+  group: crown-thief-validation-${{ inputs.checkout_ref || github.ref }}
   cancel-in-progress: true
 env:
   GODOT_VERSION: 4.6.2
+  LOG_DIR: build/validation/ci
 jobs:
   validate:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 35
     steps:
       - uses: actions/checkout@v4
         with:
           ref: ${{ inputs.checkout_ref || github.sha }}
+      - name: Initialize validation logs
+        run: |
+          mkdir -p "$LOG_DIR"
+          git rev-parse HEAD > "$LOG_DIR/commit.txt"
+      - name: Cache Godot executable
+        id: godot_cache
+        uses: actions/cache@v4
+        with:
+          path: /tmp/godot
+          key: crown-godot-${{ runner.os }}-${{ runner.arch }}-${{ env.GODOT_VERSION }}
       - name: Download Godot
-        run: |
-          curl -fsSL --retry 3 -o /tmp/godot.zip "https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}-stable/Godot_v${GODOT_VERSION}-stable_linux.x86_64.zip"
-          unzip -q /tmp/godot.zip -d /tmp/godot
-          mv "/tmp/godot/Godot_v${GODOT_VERSION}-stable_linux.x86_64" /tmp/godot/godot
-      - name: Install Blender for upstream models
-        run: |
-          sudo apt-get update -qq
-          sudo apt-get install -y -qq blender xvfb xauth libgl1-mesa-dri
-          mkdir -p ~/.config/godot
-          printf '[gd_resource type="EditorSettings" format=3]\n[resource]\nfilesystem/import/blender/blender_path = "/usr/bin/blender"\n' > ~/.config/godot/editor_settings-4.6.tres
-      - name: Import and compile
+        timeout-minutes: 4
         run: |
           set -euo pipefail
-          /tmp/godot/godot --headless --path . --import 2>&1 | tee /tmp/import.log
-          if grep -E 'SCRIPT ERROR:|Parse Error:|Failed to load script' /tmp/import.log; then exit 1; fi
-      - name: Test model fitting and fallback
+          if test ! -x /tmp/godot/godot; then
+            curl -fsSL --connect-timeout 15 --max-time 90 --retry 2 -o /tmp/godot.zip "https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}-stable/Godot_v${GODOT_VERSION}-stable_linux.x86_64.zip"
+            unzip -oq /tmp/godot.zip -d /tmp/godot
+            mv "/tmp/godot/Godot_v${GODOT_VERSION}-stable_linux.x86_64" /tmp/godot/godot
+          fi
+          /tmp/godot/godot --version | tee "$LOG_DIR/godot-version.log"
+      - name: Install Blender and software graphics dependencies
+        timeout-minutes: 8
         run: |
           set -euo pipefail
-          timeout 180 /tmp/godot/godot --headless --path . --scene res://scenes/tests/crown_art_probe.tscn 2>&1 | tee /tmp/crown-art.log
-          grep -F '[Crown Art] PASS' /tmp/crown-art.log
-          if grep -E 'SCRIPT ERROR:|Parse Error:|Failed to load script' /tmp/crown-art.log; then exit 1; fi
-      - name: Test character profiles, animation aliases and hand attachments
+          {
+            timeout 180 sudo apt-get -o Acquire::Retries=2 -o Acquire::http::Timeout=30 -o Acquire::https::Timeout=30 update -qq
+            timeout 240 sudo apt-get -o Acquire::Retries=2 -o Acquire::http::Timeout=30 -o Acquire::https::Timeout=30 install -y -qq blender xvfb xauth libgl1-mesa-dri
+            mkdir -p ~/.config/godot
+            printf '[gd_resource type="EditorSettings" format=3]\n[resource]\nfilesystem/import/blender/blender_path = "/usr/bin/blender"\n' > ~/.config/godot/editor_settings-4.6.tres
+          } 2>&1 | tee "$LOG_DIR/dependencies.log"
+      - name: Import and run validation probes
+        env:
+          VALIDATION_SUITE: ${{ inputs.suite || 'full' }}
         run: |
-          set -euo pipefail
-          timeout 180 /tmp/godot/godot --headless --path . --scene res://scenes/tests/crown_units_probe.tscn 2>&1 | tee /tmp/crown-units.log
-          grep -F '[Crown Units] PASS' /tmp/crown-units.log
-          if grep -E 'SCRIPT ERROR:|Parse Error:|Failed to load script' /tmp/crown-units.log; then exit 1; fi
-      - name: Test climate variants, ground fitting and unchanged navigation
-        run: |
-          set -euo pipefail
-          timeout 180 /tmp/godot/godot --headless --path . --scene res://scenes/tests/crown_nature_probe.tscn 2>&1 | tee /tmp/crown-nature.log
-          grep -F '[Crown Nature] PASS' /tmp/crown-nature.log
-          if grep -E 'SCRIPT ERROR:|Parse Error:|Failed to load script' /tmp/crown-nature.log; then exit 1; fi
-      - name: Test biome lighting, decorative terrain and liquid footprints
-        run: |
-          set -euo pipefail
-          LIBGL_ALWAYS_SOFTWARE=1 timeout 180 xvfb-run -a /tmp/godot/godot --rendering-method gl_compatibility --path . --scene res://scenes/tests/crown_landscape_probe.tscn 2>&1 | tee /tmp/crown-landscape.log
-          grep -F '[Crown Landscape] PASS' /tmp/crown-landscape.log
-          if grep -E 'SCRIPT ERROR:|Parse Error:|Shader compilation failed|Failed to load script' /tmp/crown-landscape.log; then exit 1; fi
-      - name: Test productive building props, clearances and construction visibility
-        run: |
-          set -euo pipefail
-          timeout 180 /tmp/godot/godot --headless --path . --scene res://scenes/tests/crown_workyard_probe.tscn 2>&1 | tee /tmp/crown-workyard.log
-          grep -F '[Crown Workyard] PASS' /tmp/crown-workyard.log
-          if grep -E 'SCRIPT ERROR:|Parse Error:|Failed to load script' /tmp/crown-workyard.log; then exit 1; fi
-      - name: Test modular fortifications and original tower balance
-        run: |
-          set -euo pipefail
-          timeout 180 /tmp/godot/godot --headless --path . --scene res://scenes/tests/crown_fortifications_probe.tscn 2>&1 | tee /tmp/crown-fortifications.log
-          grep -F '[Crown Fortifications] PASS' /tmp/crown-fortifications.log
-          if grep -E 'SCRIPT ERROR:|Parse Error:|Failed to load script' /tmp/crown-fortifications.log; then exit 1; fi
-      - name: Test constructible barriers, owned navigation cells and manual gate state
-        run: |
-          set -euo pipefail
-          timeout 180 /tmp/godot/godot --headless --path . --scene res://scenes/tests/crown_barriers_probe.tscn 2>&1 | tee /tmp/crown-barriers.log
-          grep -F '[Crown Barriers] PASS' /tmp/crown-barriers.log
-          if grep -E 'SCRIPT ERROR:|Parse Error:|Failed to load script' /tmp/crown-barriers.log; then exit 1; fi
-      - name: Test siege workshop, recruitment, target restrictions and damage
-        run: |
-          set -euo pipefail
-          timeout 180 /tmp/godot/godot --headless --path . --scene res://scenes/tests/crown_siege_probe.tscn 2>&1 | tee /tmp/crown-siege.log
-          grep -F '[Crown Siege] PASS' /tmp/crown-siege.log
-          if grep -E 'SCRIPT ERROR:|Parse Error:|Failed to load script' /tmp/crown-siege.log; then exit 1; fi
-      - name: Test adaptive siege AI, construction payment and breach retargeting
-        run: |
-          set -euo pipefail
-          timeout 180 /tmp/godot/godot --headless --path . --scene res://scenes/tests/crown_siege_ai_probe.tscn 2>&1 | tee /tmp/crown-siege-ai.log
-          grep -F '[Crown Siege AI] PASS' /tmp/crown-siege-ai.log
-          if grep -E 'SCRIPT ERROR:|Parse Error:|Failed to load script' /tmp/crown-siege-ai.log; then exit 1; fi
-      - name: Test defensive layout, budgets, gate hysteresis and human ownership
-        run: |
-          set -euo pipefail
-          timeout 180 /tmp/godot/godot --headless --path . --scene res://scenes/tests/crown_defense_ai_probe.tscn 2>&1 | tee /tmp/crown-defense-ai.log
-          grep -F '[Crown Defense AI] PASS' /tmp/crown-defense-ai.log
-          if grep -E 'SCRIPT ERROR:|Parse Error:|Failed to load script' /tmp/crown-defense-ai.log; then exit 1; fi
-      - name: Test mobile guards, patrol paths and offensive wave preservation
-        run: |
-          set -euo pipefail
-          timeout 180 /tmp/godot/godot --headless --path . --scene res://scenes/tests/crown_guard_ai_probe.tscn 2>&1 | tee /tmp/crown-guard-ai.log
-          grep -F '[Crown Guard AI] PASS' /tmp/crown-guard-ai.log
-          if grep -E 'SCRIPT ERROR:|Parse Error:|Failed to load script' /tmp/crown-guard-ai.log; then exit 1; fi
-      - name: Test mixed army formations, shared march pace and combat release
-        run: |
-          set -euo pipefail
-          timeout 180 /tmp/godot/godot --headless --path . --scene res://scenes/tests/crown_formation_ai_probe.tscn 2>&1 | tee /tmp/crown-formation-ai.log
-          grep -F '[Crown Formation AI] PASS' /tmp/crown-formation-ai.log
-          if grep -E 'SCRIPT ERROR:|Parse Error:|Failed to load script' /tmp/crown-formation-ai.log; then exit 1; fi
-      - name: Test local tactical targets, damage estimates and wave continuation
-        run: |
-          set -euo pipefail
-          timeout 180 /tmp/godot/godot --headless --path . --scene res://scenes/tests/crown_battle_ai_probe.tscn 2>&1 | tee /tmp/crown-battle-ai.log
-          grep -F '[Crown Battle AI] PASS' /tmp/crown-battle-ai.log
-          if grep -E 'SCRIPT ERROR:|Parse Error:|Failed to load script' /tmp/crown-battle-ai.log; then exit 1; fi
-      - name: Test strategic retreats, regrouping and bounded reinforcements
-        run: |
-          set -euo pipefail
-          timeout 180 /tmp/godot/godot --headless --path . --scene res://scenes/tests/crown_recovery_ai_probe.tscn 2>&1 | tee /tmp/crown-recovery-ai.log
-          grep -F '[Crown Recovery AI] PASS' /tmp/crown-recovery-ai.log
-          if grep -E 'SCRIPT ERROR:|Parse Error:|Failed to load script' /tmp/crown-recovery-ai.log; then exit 1; fi
-      - name: Test workforce, harvest routes, maintenance and resource-loss recovery
-        run: |
-          set -euo pipefail
-          timeout 180 /tmp/godot/godot --headless --path . --scene res://scenes/tests/crown_economy_ai_probe.tscn 2>&1 | tee /tmp/crown-economy-ai.log
-          grep -F '[Crown Economy AI] PASS' /tmp/crown-economy-ai.log
-          if grep -E 'SCRIPT ERROR:|Parse Error:|Failed to load script' /tmp/crown-economy-ai.log; then exit 1; fi
-      - name: Test economy HUD, live queues, local ownership and income samples
-        run: |
-          set -euo pipefail
-          timeout 180 /tmp/godot/godot --headless --path . --scene res://scenes/tests/crown_economy_hud_probe.tscn 2>&1 | tee /tmp/crown-economy-hud.log
-          grep -F '[Crown Economy HUD] PASS' /tmp/crown-economy-hud.log
-          if grep -E 'SCRIPT ERROR:|Parse Error:|Failed to load script' /tmp/crown-economy-hud.log; then exit 1; fi
-      - name: Test military selection, control groups and serialized movement formations
-        run: |
-          set -euo pipefail
-          timeout 180 /tmp/godot/godot --headless --path . --scene res://scenes/tests/crown_military_hud_probe.tscn 2>&1 | tee /tmp/crown-military-hud.log
-          grep -F '[Crown Military HUD] PASS' /tmp/crown-military-hud.log
-          if grep -E 'SCRIPT ERROR:|Parse Error:|Failed to load script' /tmp/crown-military-hud.log; then exit 1; fi
-      - name: Test selected order indicators, visibility and accepted feedback
-        run: |
-          set -euo pipefail
-          timeout 180 /tmp/godot/godot --headless --path . --scene res://scenes/tests/crown_order_indicators_probe.tscn 2>&1 | tee /tmp/crown-order-indicators.log
-          grep -F '[Crown Order Indicators] PASS' /tmp/crown-order-indicators.log
-          if grep -E 'SCRIPT ERROR:|Parse Error:|Failed to load script' /tmp/crown-order-indicators.log; then exit 1; fi
-      - name: Test cached navigation, dynamic obstruction, safe waits and crowd detours
-        run: |
-          set -euo pipefail
-          timeout 180 /tmp/godot/godot --headless --path . --scene res://scenes/tests/crown_navigation_probe.tscn 2>&1 | tee /tmp/crown-navigation.log
-          grep -F '[Crown Navigation] PASS' /tmp/crown-navigation.log
-          if grep -E 'SCRIPT ERROR:|Parse Error:|Failed to load script' /tmp/crown-navigation.log; then exit 1; fi
-      - name: Test adaptive presentation, animation tiers, shadow restoration and headless FX
-        run: |
-          set -euo pipefail
-          timeout 180 /tmp/godot/godot --headless --path . --scene res://scenes/tests/crown_visual_budget_probe.tscn 2>&1 | tee /tmp/crown-visual-budget.log
-          grep -F '[Crown Visual Budget] PASS' /tmp/crown-visual-budget.log
-          if grep -E 'SCRIPT ERROR:|Parse Error:|Failed to load script' /tmp/crown-visual-budget.log; then exit 1; fi
-      - name: Test graphics presets, 3D render scale, shadow policy and saved settings
-        run: |
-          set -euo pipefail
-          timeout 180 /tmp/godot/godot --headless --path . --scene res://scenes/tests/crown_graphics_settings_probe.tscn 2>&1 | tee /tmp/crown-graphics-settings.log
-          grep -F '[Crown Graphics Settings] PASS' /tmp/crown-graphics-settings.log
-          if grep -E 'SCRIPT ERROR:|Parse Error:|Failed to load script' /tmp/crown-graphics-settings.log; then exit 1; fi
-      - name: Test local performance monitor, rate sampling and preference persistence
-        run: |
-          set -euo pipefail
-          timeout 180 /tmp/godot/godot --headless --path . --scene res://scenes/tests/crown_performance_monitor_probe.tscn 2>&1 | tee /tmp/crown-performance-monitor.log
-          grep -F '[Crown Performance Monitor] PASS' /tmp/crown-performance-monitor.log
-          if grep -E 'SCRIPT ERROR:|Parse Error:|Failed to load script' /tmp/crown-performance-monitor.log; then exit 1; fi
-      - name: Test benchmark workloads, real 50-unit movement and frame metrics
-        run: |
-          set -euo pipefail
-          timeout 180 /tmp/godot/godot --headless --path . --scene res://scenes/tests/crown_benchmark_probe.tscn 2>&1 | tee /tmp/crown-benchmark.log
-          grep -F '[Crown Benchmark] PASS' /tmp/crown-benchmark.log
-          if grep -E 'SCRIPT ERROR:|Parse Error:|Failed to load script' /tmp/crown-benchmark.log; then exit 1; fi
-      - name: Test combat spatial index, exact target parity, lifecycle and candidate metrics
-        run: |
-          set -euo pipefail
-          timeout 180 /tmp/godot/godot --headless --path . --scene res://scenes/tests/crown_combat_index_probe.tscn 2>&1 | tee /tmp/crown-combat-index.log
-          grep -F '[Crown Combat Index] PASS' /tmp/crown-combat-index.log
-          if grep -E 'SCRIPT ERROR:|Parse Error:|Failed to load script' /tmp/crown-combat-index.log; then exit 1; fi
+          python3 tools/validate_crown_thief.py --godot /tmp/godot/godot --suite "$VALIDATION_SUITE" --software-graphics --log-dir "$LOG_DIR"
+      - name: Preserve validation logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: crown-validation-${{ github.run_id }}-${{ github.run_attempt }}
+          path: build/validation/ci/
+          if-no-files-found: warn
+          retention-days: 7
