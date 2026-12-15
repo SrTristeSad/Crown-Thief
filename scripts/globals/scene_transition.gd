@@ -59,9 +59,10 @@ func go(scene_path: String) -> void:
 	_run(scene_path)
 
 
-func go_packed(scene: PackedScene) -> void:
+func go_packed(scene: PackedScene, warmed: Array[PackedScene] = []) -> void:
 	if scene != null:
-		_run("", scene)
+		# Keep strong references until the new scene has entered the tree.
+		_run("", scene, warmed.duplicate())
 
 
 func request_scene_preload(path: String) -> Error:
@@ -108,7 +109,7 @@ func is_busy() -> bool:
 	return _busy
 
 
-func _run(scene_path: String, packed: PackedScene = null) -> void:
+func _run(scene_path: String, packed: PackedScene = null, warmed: Array[PackedScene] = []) -> void:
 	if _busy:
 		return
 	_busy = true
@@ -129,6 +130,8 @@ func _run(scene_path: String, packed: PackedScene = null) -> void:
 	if error != OK:
 		push_warning("Scene transition failed: %s" % error_string(error))
 	await get_tree().create_timer(HOLD_TIME).timeout
+	# New scene _ready has consumed reusable resources by now.
+	warmed.clear()
 	_smoke_back.emitting = false
 	_smoke_front.emitting = false
 	var clear := create_tween()
