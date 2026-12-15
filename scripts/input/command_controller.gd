@@ -311,13 +311,17 @@ func _on_right_click(pos: Vector2) -> void:
 		_command_move(ground.position)
 
 
+func _formation_command_data() -> Dictionary:
+	return {} if Selection.command_formation == &"classic" else {"formation": String(Selection.command_formation)}
+
+
 func _command_move(world_pos: Vector3) -> void:
-	CommandBus.submit_local_command(&"move", GameState.human_team, _commandable_units(), null, world_pos)
+	CommandBus.submit_local_command(&"move", GameState.human_team, _commandable_units(), null, world_pos, _formation_command_data())
 	CommandPingScript.spawn(_effect_parent(), world_pos, CommandPingScript.COLOR_MOVE)
 
 
 func _command_attack_move(world_pos: Vector3) -> void:
-	CommandBus.submit_local_command(&"attack_move", GameState.human_team, _commandable_units(), null, world_pos)
+	CommandBus.submit_local_command(&"attack_move", GameState.human_team, _commandable_units(), null, world_pos, _formation_command_data())
 	CommandPingScript.spawn(_effect_parent(), world_pos, CommandPingScript.COLOR_ATTACK_MOVE)
 
 

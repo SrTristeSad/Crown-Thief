@@ -4,6 +4,7 @@ extends Control
 
 signal tech_requested
 signal economy_requested
+signal military_requested
 signal pause_requested
 signal help_requested
 signal faction_power_requested(power_id: StringName)
@@ -148,7 +149,7 @@ func _build_resource_band() -> void:
 	bar.name = "ResourceBand"
 	bar.anchor_left = 1.0
 	bar.anchor_right = 1.0
-	bar.offset_left = -824
+	bar.offset_left = -900
 	bar.offset_right = -HUDThemeScript.EDGE_GAP
 	bar.offset_top = HUDThemeScript.EDGE_GAP
 	bar.offset_bottom = HUDThemeScript.EDGE_GAP + 52
@@ -196,6 +197,10 @@ func _build_resource_band() -> void:
 	economy_button.name = "EconomyButton"
 	economy_button.pressed.connect(func() -> void: economy_requested.emit())
 	hb.add_child(economy_button)
+	var military_button := _make_action_button("ARMY", "Military categories, control groups and formations", Vector2(66, 30))
+	military_button.name = "MilitaryButton"
+	military_button.pressed.connect(func() -> void: military_requested.emit())
+	hb.add_child(military_button)
 
 	hb.add_child(_make_separator(Vector2(1, 36)))
 

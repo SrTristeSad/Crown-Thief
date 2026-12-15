@@ -11,6 +11,8 @@ var building: Object = null    # single Building node, or null
 var _building_was_selected: bool = false
 # Control groups: idx 1..9 -> Array of Unit refs. Buildings are excluded.
 var groups: Dictionary = {}
+# Local UI preference. Explicitly serialized in movement commands only.
+var command_formation: StringName = &"classic"
 
 
 func clear() -> void:
@@ -133,14 +135,18 @@ func assign_group(idx: int) -> void:
 	groups[idx] = snap
 
 
+func live_group_units(idx: int) -> Array:
+	var live: Array = []
+	for u in groups.get(idx, []):
+		if _is_control_group_unit(u) and not live.has(u):
+			live.append(u)
+	return live
+
+
 func recall_group(idx: int, additive: bool) -> void:
 	if not groups.has(idx):
 		return
-	var snap: Array = groups[idx]
-	var live: Array = []
-	for u in snap:
-		if _is_control_group_unit(u):
-			live.append(u)
+	var live: Array = live_group_units(idx)
 	groups[idx] = live  # prune dead refs in-place
 	if live.is_empty():
 		return

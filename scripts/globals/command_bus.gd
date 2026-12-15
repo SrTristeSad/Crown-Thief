@@ -6,6 +6,7 @@ extends Node
 ## when a multiplayer session is active.
 
 const StableSerializeScript: GDScript = preload("res://scripts/globals/stable_serialize.gd")
+const CrownPlayerFormation = preload("res://scripts/input/crown_player_formation.gd")
 signal command_submitted(command: Dictionary)
 signal command_applied(command: Dictionary, result: Dictionary)
 signal command_rejected(command: Dictionary, reason: String)
@@ -193,9 +194,9 @@ func apply_command(command: Dictionary) -> Dictionary:
 
 	match kind:
 		KIND_MOVE:
-			result["applied"] = _apply_move(actors, world_pos, false)
+			result["applied"] = _apply_move(actors, world_pos, false, StringName(data.get("formation", "classic")))
 		KIND_ATTACK_MOVE:
-			result["applied"] = _apply_move(actors, world_pos, true)
+			result["applied"] = _apply_move(actors, world_pos, true, StringName(data.get("formation", "classic")))
 		KIND_ATTACK_TARGET:
 			result["applied"] = _apply_attack_target(actors, target)
 		KIND_REPAIR:
@@ -525,8 +526,20 @@ func _resolve_actor_refs(actor_refs: Variant, team: int) -> Array[Node]:
 	return out
 
 
-func _apply_move(actors: Array[Node], world_pos: Vector3, attack_move: bool) -> int:
+func _apply_move(actors: Array[Node], world_pos: Vector3, attack_move: bool, mode: StringName = &"classic") -> int:
 	var applied: int = 0
+	if not world_pos.is_finite():
+		return 0
+	if mode != &"classic" and CrownPlayerFormation.valid_mode(mode):
+		var layout: Array[Dictionary] = CrownPlayerFormation.plan(actors, world_pos, mode)
+		if not layout.is_empty():
+			for entry: Dictionary in layout:
+				var unit: Unit = entry["unit"]
+				if attack_move:
+					unit.attack_move_to(entry["point"])
+				else:
+					unit.move_to(entry["point"])
+			return layout.size()
 	for i in range(actors.size()):
 		var actor: Node = actors[i]
 		var pos: Vector3 = _offset_for_formation(world_pos, i, actors.size())
