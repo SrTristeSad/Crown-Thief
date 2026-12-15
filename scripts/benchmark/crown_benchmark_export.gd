@@ -21,12 +21,16 @@ static func _json_value(value: Variant) -> Variant:
 				result.append(_json_value(item))
 			return result
 		TYPE_VECTOR2I, TYPE_VECTOR2:
-			return [value.x, value.y]
+			# JSON parsers return numeric values as floats. Canonicalize
+			# native and reloaded reports to the same numeric representation.
+			return [float(value.x), float(value.y)]
 		TYPE_STRING_NAME:
 			return String(value)
+		TYPE_INT:
+			return float(value)
 		TYPE_FLOAT:
 			return value if is_finite(value) else null
-		TYPE_NIL, TYPE_BOOL, TYPE_INT, TYPE_STRING:
+		TYPE_NIL, TYPE_BOOL, TYPE_STRING:
 			return value
 	return str(value)
 
