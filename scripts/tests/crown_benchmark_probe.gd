@@ -5,6 +5,7 @@ const Metrics = preload("res://scripts/benchmark/crown_benchmark_metrics.gd")
 const Screen = preload("res://scripts/benchmark/crown_benchmark.gd")
 const Menu = preload("res://scripts/scenes/main_menu.gd")
 const ReportExport = preload("res://scripts/benchmark/crown_benchmark_export.gd")
+const Diagnosis = preload("res://scripts/benchmark/crown_benchmark_diagnosis.gd")
 var failures: Array[String] = []
 
 
@@ -16,6 +17,7 @@ func _expect(condition: bool, message: String) -> void:
 func _ready() -> void:
 	await _test_scene_preload()
 	_test_report_export()
+	_test_diagnosis()
 	_test_temporary_graphics()
 	await _test_graphics_suite()
 	_test_starting_art_plan()
@@ -165,6 +167,7 @@ func _ready() -> void:
 	var origin: Vector3 = first.global_position
 	screen._begin_measurement()
 	_expect(first.state == Unit.STATE_MOVE and screen._phase == Screen.PHASE_MEASURE, "screen issues real movement orders")
+	_expect(NavSystem._benchmark_path_timing and NavSystem.path_metrics()["timed_queries"] >= 50, "real initial orders measured with path timer")
 	for i: int in range(24):
 		await get_tree().physics_frame
 	_expect(first.global_position.distance_to(origin) > 0.05, "unit physically advances, not just a static model")
@@ -178,6 +181,11 @@ func _ready() -> void:
 	_expect(screen._result["target_seconds"] == 120.0 and screen._output.text.contains("120s real measurement"), "report states selected duration")
 	_expect(screen._result["metrics"]["checkpoints"].size() >= 1 and screen._output.text.contains("TIMELINE") and screen._output.text.contains("FX pool:"), "report includes workload and pool checkpoints")
 	_expect(not GameState.match_active and not first.is_physics_processing(), "finished benchmark stops simulation")
+	_expect(not NavSystem._benchmark_path_timing and screen._result["metrics"]["navigation"]["timed_queries"] >= 50 and screen._result["metrics"]["navigation"]["timed_usec"] >= 0, "path measurements recorded and timer disabled after abort")
+	var timed_before: int = int(NavSystem.path_metrics()["timed_queries"])
+	NavSystem.find_walkable_path(Vector3(-5, 0, -2), Vector3(-4, 0, -2))
+	_expect(int(NavSystem.path_metrics()["timed_queries"]) == timed_before, "ordinary path requests do not run the benchmark timer")
+	_expect(not screen._result["diagnosis"]["sufficient"] and screen._output.text.contains("Insufficient complete measurement"), "aborted report never asserts a diagnosis")
 	_expect(SettingsState.to_dict() == original_graphics, "measured abort restores every player preference")
 	_expect(screen._result["graphics_profile"] == "Performance" and screen._result["settings"]["render_scale_percent"] == 60 and screen._output.text.contains("Graphics profile: Performance"), "report retains tested settings after restoration")
 	screen.free()
@@ -547,3 +555,41 @@ func _test_graphics_suite() -> void:
 	_expect(aborted._phase == Screen.PHASE_DONE and aborted._suite_status == "ABORTED" and not aborted._suite_running and aborted._export_button.disabled, "abort before first measurement stops suite")
 	_expect(SettingsState.to_dict() == original, "suite abort restores settings")
 	aborted.free()
+
+
+func _test_diagnosis() -> void:
+	# These intentionally artificial counters verify screening rules only.
+	var sample: Dictionary = {
+		"status": "COMPLETE", "headless": false, "simulation_seconds": 14.0,
+		"physics_ticks_per_second": 60, "fps_limit": 0,
+		"metrics": {"seconds": 20.0, "fps": 30.0, "p99_ms": 100.0,
+			"engine_average": {"physics_ms": 15.0},
+			"navigation": {"queries": 1000, "astar_searches": 250, "timed_queries": 1000, "timed_usec": 3000000},
+			"combat": {"candidates": 200, "full_scan": 1000}},
+	}
+	var result: Dictionary = Diagnosis.analyze(sample)
+	var codes: Array[String] = []
+	for hint: Dictionary in result["hints"]:
+		codes.append(String(hint["code"]))
+	_expect(result["sufficient"] and codes.has("simulation_slow") and codes.has("physics_pressure") and codes.has("navigation_pressure") and codes.has("frame_throughput_low") and codes.has("frame_spikes"), "screening recognizes measured pressure signals")
+	_expect(is_equal_approx(result["evidence"]["path_wall_percent"], 15.0) and is_equal_approx(result["evidence"]["path_mean_ms"], 3.0) and is_equal_approx(result["evidence"]["combat_candidate_ratio"], 0.2), "diagnosis uses correct elapsed units")
+	sample["headless"] = true
+	result = Diagnosis.analyze(sample)
+	codes.clear()
+	for hint: Dictionary in result["hints"]:
+		codes.append(String(hint["code"]))
+	_expect(not codes.has("frame_throughput_low") and not codes.has("frame_spikes") and codes.has("navigation_pressure"), "headless excludes graphical claims but retains measured path evidence")
+	sample["status"] = "ABORTED"
+	_expect(not Diagnosis.analyze(sample)["sufficient"], "aborted measurement excluded")
+	sample["status"] = "COMPLETE"
+	sample["metrics"]["seconds"] = 2.0
+	_expect(not Diagnosis.analyze(sample)["sufficient"], "short run excluded")
+	sample["headless"] = false
+	sample["metrics"]["seconds"] = 20.0
+	sample["metrics"]["p99_ms"] = 40.0
+	sample["metrics"]["engine_average"]["physics_ms"] = 1.0
+	sample["metrics"]["navigation"] = {"queries": -1, "timed_queries": -1, "timed_usec": -1}
+	sample["simulation_seconds"] = 20.0
+	sample["fps_limit"] = 30
+	result = Diagnosis.analyze(sample)
+	_expect(result["hints"].is_empty() and not result["evidence"].has("path_calls"), "FPS cap and unavailable counters avoid false warnings")
