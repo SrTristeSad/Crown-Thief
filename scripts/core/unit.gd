@@ -173,9 +173,16 @@ const CUSTOM_TARGET_REACHED := 0.7       # final-target tolerance
 # while in MOVE / ATTACK_MOVE, we re-plan the path. Covers avoidance
 # lockups against neighbours.
 const STUCK_DIST_THRESHOLD := 0.25
-const STUCK_TIME_LIMIT := 0.5
+const STUCK_TIME_LIMIT := 0.75
+const STUCK_RETRY_MAX := 3.0
+const NO_ROUTE_RETRY := 1.0
 var _stuck_check_pos: Vector3 = Vector3.ZERO
 var _stuck_check_time: float = 0.0
+var _stuck_retries: int = 0
+var _route_waiting: bool = false
+var _route_retry_left: float = 0.0
+var _route_revision: int = -1
+var _route_goal: Vector3 = Vector3.INF
 # Path-trace logging — toggle via Unit.PATH_TRACE_ENABLED. Each selected
 # unit emits a [path] line every PATH_TRACE_INTERVAL seconds while it is
 # in MOVE / ATTACK_MOVE so we can inspect agent + planned-path state in
@@ -764,6 +771,7 @@ func _physics_process(delta: float) -> void:
 		_update_hpbar()
 		return
 
+	_route_retry_left = maxf(0.0, _route_retry_left - delta)
 	match state:
 		STATE_IDLE:
 			_idle_tick(delta)
@@ -1110,6 +1118,7 @@ func _attack_tick(_delta: float) -> void:
 			move_target = target.global_position
 			_plan_custom_path(target.global_position)
 		_step_along_path()
+		_check_stuck(_delta)
 		return
 	# In range — face and attack
 	_halt_navigation_velocity()
@@ -1121,58 +1130,98 @@ func _attack_tick(_delta: float) -> void:
 
 
 func _step_along_path() -> void:
-	# Walk the NavSystem-computed waypoint list. Advance to the next
-	# waypoint once we're within CUSTOM_WAYPOINT_REACHED of the current
-	# one — this gives a smooth gait instead of decelerating at each
-	# node. Speed + facing fed through the avoidance pipeline so RVO
-	# still adjusts for nearby agents.
+	# Recheck paths only when actual map walkability changes. A failed
+	# route waits for a bounded retry instead of pushing into a blocker.
+	if _route_waiting:
+		if _route_retry_left <= 0.0 or _route_revision != NavSystem.path_revision():
+			_plan_custom_path(move_target)
+		if _route_waiting:
+			_halt_navigation_velocity()
+			return
+	if NavSystem.is_ready_for_queries() and _route_revision != NavSystem.path_revision():
+		_route_revision = NavSystem.path_revision()
+		if not _remaining_route_clear():
+			_plan_custom_path(move_target)
+			if _route_waiting:
+				_halt_navigation_velocity()
+				return
 	var speed: float = get_march_move_speed()
 	_agent.max_speed = speed
 	var next_pos: Vector3 = _current_custom_waypoint()
+	while next_pos != Vector3.INF:
+		var dir: Vector3 = next_pos - global_position
+		dir.y = 0.0
+		var last: bool = _custom_path_index >= _custom_path.size() - 1
+		var tolerance: float = CUSTOM_TARGET_REACHED if last else CUSTOM_WAYPOINT_REACHED
+		if dir.length() > tolerance:
+			break
+		# Do not skip a corner while the next segment is still blocked.
+		if not last and dir.length() > 0.25 and NavSystem.is_ready_for_queries() and not NavSystem.has_line_of_sight(global_position, _custom_path[_custom_path_index + 1]):
+			break
+		_custom_path_index += 1
+		next_pos = _current_custom_waypoint()
 	if next_pos == Vector3.INF:
 		_apply_or_request_navigation_velocity(Vector3.ZERO)
 		return
 	var dir: Vector3 = next_pos - global_position
 	dir.y = 0.0
-	if dir.length() <= CUSTOM_WAYPOINT_REACHED:
-		# Reached the current waypoint — advance to the next one this
-		# same frame so motion does not stutter.
-		_custom_path_index += 1
-		next_pos = _current_custom_waypoint()
-		if next_pos == Vector3.INF:
-			_apply_or_request_navigation_velocity(Vector3.ZERO)
-			return
-		dir = next_pos - global_position
-		dir.y = 0.0
+	var distance: float = dir.length()
 	var desired_velocity := Vector3.ZERO
-	if dir.length() > 0.01:
-		dir = dir.normalized()
-		desired_velocity = dir * speed
+	if distance > 0.01:
+		var travel_speed: float = speed
+		if _custom_path_index >= _custom_path.size() - 1:
+			travel_speed = minf(speed, maxf(0.4, distance * 3.0))
+		dir /= distance
+		desired_velocity = dir * travel_speed
 		_face(global_position + dir)
 	_apply_or_request_navigation_velocity(desired_velocity)
 
 
+func _remaining_route_clear() -> bool:
+	var previous: Vector3 = global_position
+	var previous_clear: bool = NavSystem.has_line_of_sight(previous, previous)
+	for i: int in range(_custom_path_index, _custom_path.size()):
+		var point: Vector3 = _custom_path[i]
+		var point_clear: bool = NavSystem.has_line_of_sight(point, point)
+		# Existing range-based interactions intentionally approach a
+		# building centre. Keep that final endpoint contract only.
+		var interaction_endpoint: bool = i == _custom_path.size() - 1 and state not in [STATE_MOVE, STATE_ATTACK_MOVE]
+		if not point_clear and not interaction_endpoint:
+			return false
+		if previous_clear and point_clear and not NavSystem.has_line_of_sight(previous, point):
+			return false
+		previous = point
+		previous_clear = point_clear
+	return true
+
 func _plan_custom_path(world_pos: Vector3) -> void:
-	# Get a fresh waypoint list from the AStar3D nav grid. If the grid
-	# is not ready yet (first frame, autoloads racing) we leave the
-	# path empty and the unit walks directly toward move_target via
-	# the fallback in _step_along_path → _check_stuck eventually
-	# re-plans.
+	if _route_waiting and _route_goal.distance_to(world_pos) <= 0.25 and _route_retry_left > 0.0 and _route_revision == NavSystem.path_revision():
+		return
 	_custom_path.clear()
 	_custom_path_index = 0
+	_route_goal = world_pos
+	_route_revision = NavSystem.path_revision()
+	_route_waiting = false
+	_route_retry_left = 0.0
+	if not world_pos.is_finite():
+		return
 	if NavSystem == null or not NavSystem.is_ready_for_queries():
+		# Preserve the old bootstrap fallback until a grid exists.
 		_custom_path.append(world_pos)
 		return
-	var pts: Array[Vector3] = NavSystem.find_path(global_position, world_pos)
+	var pts: Array[Vector3]
+	if state in [STATE_MOVE, STATE_ATTACK_MOVE]:
+		pts = NavSystem.find_walkable_path(global_position, world_pos)
+	else:
+		pts = NavSystem.find_path(global_position, world_pos)
 	if pts.is_empty():
-		_custom_path.append(world_pos)
+		_route_waiting = true
+		_route_retry_left = NO_ROUTE_RETRY
+		_halt_navigation_velocity()
 		return
 	_custom_path = pts
-	# Skip the first waypoint if it sits behind us (it's just the
-	# closest grid cell to our current position — we're already there).
 	if _custom_path.size() > 1 and _custom_path[0].distance_to(global_position) < CELL_NEAR_START:
 		_custom_path_index = 1
-
 
 func remaining_order_path(destination: Vector3, limit: int = 16) -> Array[Vector3]:
 	# Visual read-only copy. A stale path for a previous target must not
@@ -1194,12 +1243,14 @@ func _current_custom_waypoint() -> Vector3:
 
 
 func _custom_path_finished() -> bool:
-	if _custom_path.is_empty():
+	if _route_waiting:
+		return false
+	if _custom_path.is_empty() or _custom_path_index >= _custom_path.size():
 		return true
-	if _custom_path_index >= _custom_path.size():
-		return true
-	# We are at/within tolerance of the final destination.
-	var dist: float = global_position.distance_to(move_target)
+	# Walkable ground commands can snap a blocked click to a safe edge.
+	# Finish at that actual endpoint, while preserving the requested
+	# move_target for command history and gameplay code.
+	var dist: float = global_position.distance_to(_custom_path[-1])
 	return dist <= CUSTOM_TARGET_REACHED
 
 
@@ -1249,29 +1300,71 @@ func _halt_navigation_velocity() -> void:
 
 
 func _check_stuck(delta: float) -> void:
-	# If the unit barely moves for STUCK_TIME_LIMIT while a path was
-	# active, force a fresh path query. Common causes: the building
-	# completed between command and now (path planned through the now-
-	# blocked tile), or RVO has trapped the unit in an avoidance
-	# deadlock against several neighbours.
-	var moved: float = global_position.distance_to(_stuck_check_pos)
-	if moved > STUCK_DIST_THRESHOLD:
+	if _route_waiting or _custom_path_index >= _custom_path.size() or get_march_move_speed() <= 0.1:
 		_stuck_check_pos = global_position
 		_stuck_check_time = 0.0
 		return
-	_stuck_check_time += delta
-	if _stuck_check_time >= STUCK_TIME_LIMIT:
-		# Re-plan the path from our current position — the original
-		# plan may have been invalidated by a new obstacle (building
-		# completing nearby) or a temporary RVO lockup.
-		_plan_custom_path(move_target)
-		_stuck_check_time = 0.0
+	var moved: float = global_position.distance_to(_stuck_check_pos)
+	var threshold: float = minf(STUCK_DIST_THRESHOLD, get_march_move_speed() * STUCK_TIME_LIMIT * 0.4)
+	if moved > threshold:
 		_stuck_check_pos = global_position
+		_stuck_check_time = 0.0
+		_stuck_retries = 0
+		return
+	_stuck_check_time += delta
+	var retry_interval: float = minf(STUCK_RETRY_MAX, STUCK_TIME_LIMIT * (1.0 + float(_stuck_retries)))
+	if _stuck_check_time < retry_interval:
+		return
+	_stuck_retries = mini(_stuck_retries + 1, 4)
+	_plan_custom_path(move_target)
+	# A repeated stall with a valid static route often means a crowd.
+	# Try a small, reachable side step; never disable RVO or collisions.
+	if not _route_waiting and _stuck_retries >= 2 and state in [STATE_MOVE, STATE_ATTACK_MOVE]:
+		_try_crowd_detour()
+	_stuck_check_time = 0.0
+	_stuck_check_pos = global_position
 
+
+func _try_crowd_detour() -> bool:
+	if not NavSystem.is_ready_for_queries() or not NavSystem.has_line_of_sight(global_position, global_position):
+		return false
+	var next: Vector3 = _current_custom_waypoint()
+	if next == Vector3.INF:
+		return false
+	var forward: Vector3 = next - global_position
+	forward.y = 0.0
+	if forward.length_squared() < 4.0:
+		return false
+	forward = forward.normalized()
+	var right := Vector3(forward.z, 0, -forward.x)
+	# Prefer the right side relative to travel direction. Opposing
+	# movements naturally try opposite sides without random state.
+	for side: float in [1.0, -1.0]:
+		var raw: Vector3 = global_position + forward * 0.85 + right * side * 1.6
+		var point := Vector3(roundf(raw.x), 0, roundf(raw.z))
+		if point.distance_squared_to(global_position) < 1.0 or not NavSystem.area_inside_grid(point, Vector2.ONE) or not NavSystem.has_line_of_sight(global_position, point):
+			continue
+		var route: Array[Vector3] = NavSystem.find_walkable_path(point, move_target)
+		if route.is_empty():
+			continue
+		if route[0].distance_squared_to(point) > 0.01:
+			route.push_front(point)
+		_custom_path = route
+		_custom_path_index = 0
+		return true
+	return false
+
+
+func _reset_route_retry() -> void:
+	_route_waiting = false
+	_route_retry_left = 0.0
+	_route_goal = Vector3.INF
+	_clear_stuck_tracker()
 
 func _clear_stuck_tracker() -> void:
 	_stuck_check_pos = global_position
 	_stuck_check_time = 0.0
+	_stuck_retries = 0
 	_path_trace_timer = 0.0
 
 
@@ -1613,6 +1706,7 @@ func _build_tick(_delta: float) -> void:
 		move_target = _build_target_pos
 		_plan_custom_path(_build_target_pos)
 	_step_along_path()
+	_check_stuck(_delta)
 
 
 func _repair_tick(delta: float) -> void:
@@ -1633,8 +1727,11 @@ func _repair_tick(delta: float) -> void:
 	to_b.y = 0.0
 	if to_b.length() > REPAIR_RANGE:
 		_agent.target_position = pos
-		move_target = pos
+		if move_target.distance_to(pos) > CUSTOM_WAYPOINT_REACHED or _custom_path_finished() or _custom_path.is_empty():
+			move_target = pos
+			_plan_custom_path(pos)
 		_step_along_path()
+		_check_stuck(delta)
 		return
 	velocity = Vector3.ZERO
 	move_and_slide()
@@ -1690,6 +1787,7 @@ func _move_or_gather_harvest(delta: float) -> void:
 			move_target = source_pos
 			_plan_custom_path(source_pos)
 		_step_along_path()
+		_check_stuck(delta)
 		_emit_path_trace(delta, "HRV-G d=%.1f r=%.1f" % [to_source.length(), gather_range])
 		return
 	velocity = Vector3.ZERO
@@ -1729,6 +1827,7 @@ func _move_or_deposit_harvest() -> void:
 			move_target = dropoff_pos
 			_plan_custom_path(dropoff_pos)
 		_step_along_path()
+		_check_stuck(get_physics_process_delta_time())
 		_emit_path_trace(get_physics_process_delta_time(), "HRV-D d=%.1f r=%.1f" % [to_dropoff.length(), deposit_range])
 		return
 	velocity = Vector3.ZERO
@@ -1923,9 +2022,9 @@ func move_to(world_pos: Vector3) -> void:
 	move_target = world_pos
 	target = null
 	_agent.target_position = world_pos
-	_plan_custom_path(world_pos)
 	state = STATE_MOVE
-	_clear_stuck_tracker()
+	_reset_route_retry()
+	_plan_custom_path(world_pos)
 
 
 func attack_move_to(world_pos: Vector3) -> void:
@@ -1937,9 +2036,9 @@ func attack_move_to(world_pos: Vector3) -> void:
 	move_target = world_pos
 	target = null
 	_agent.target_position = world_pos
-	_plan_custom_path(world_pos)
 	state = STATE_ATTACK_MOVE
-	_clear_stuck_tracker()
+	_reset_route_retry()
+	_plan_custom_path(world_pos)
 
 
 func attack_target(t: Node3D) -> void:
@@ -1953,6 +2052,9 @@ func attack_target(t: Node3D) -> void:
 	target = t
 	_agent.target_position = t.global_position
 	state = STATE_ATTACK
+	_reset_route_retry()
+	_custom_path.clear()
+	_custom_path_index = 0
 
 
 func start_repair(b: Node) -> void:
@@ -1970,6 +2072,8 @@ func start_repair(b: Node) -> void:
 		move_target = b.global_position
 		_agent.target_position = b.global_position
 	state = STATE_REPAIR
+	_reset_route_retry()
+	_plan_custom_path(move_target)
 
 
 func start_harvest(source: Node) -> bool:
@@ -2009,6 +2113,8 @@ func start_harvest(source: Node) -> bool:
 	move_target = destination
 	_agent.target_position = destination
 	state = STATE_HARVEST
+	_reset_route_retry()
+	_plan_custom_path(destination)
 	return true
 
 
@@ -2035,8 +2141,9 @@ func start_build(p_building_id: StringName, world_pos: Vector3) -> void:
 	move_target = world_pos
 	target = null
 	_agent.target_position = world_pos
-	_plan_custom_path(world_pos)
 	state = STATE_BUILD
+	_reset_route_retry()
+	_plan_custom_path(world_pos)
 
 
 func _try_instant_deploy_building(p_building_id: StringName, world_pos: Vector3) -> bool:
@@ -2108,6 +2215,10 @@ func stop() -> void:
 	target = null
 	velocity = Vector3.ZERO
 	state = STATE_IDLE
+	_custom_path.clear()
+	_custom_path_index = 0
+	_reset_route_retry()
+	_halt_navigation_velocity()
 
 
 func apply_damage(amount: int, source: Object = null) -> void:

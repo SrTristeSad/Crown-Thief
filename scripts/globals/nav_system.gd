@@ -21,6 +21,8 @@ const GRID_HALF_EXTENT := 90      # cells from origin to map edge (per axis)
 # next to each other (overlapping margins used to lock paths up).
 const DISABLE_MARGIN_CELLS := 0.5
 const Y_LEVEL := 0.0              # ground plane
+const PATH_CACHE_LIMIT := 384
+const PATH_CACHE_MAX_POINTS := 256
 
 var astar: AStar3D = null
 var _disabled_keys: Dictionary = {}  # cell id -> number of owner reservations
@@ -31,6 +33,15 @@ var _grid_half_x: int = 0
 var _grid_half_z: int = 0
 var _grid_width: int = 0
 var _grid_height: int = 0
+# Cached grid-only routes (including failed searches). Exact world
+# endpoints are never cached, and callers receive independent copies.
+var _path_cache: Dictionary = {}
+var _path_cache_fifo: Array[Vector2i] = []
+var _revision: int = 0
+var _path_queries: int = 0
+var _direct_hits: int = 0
+var _cache_hits: int = 0
+var _astar_searches: int = 0
 
 
 func is_ready_for_queries() -> bool:
@@ -41,6 +52,8 @@ func build_grid(map_half_extent_x: float = -1.0, map_half_extent_z: float = -1.0
 	# Build a fresh AStar3D grid covering the map. Caller may pass map
 	# half-extents (in metres); otherwise we use GRID_HALF_EXTENT.
 	astar = AStar3D.new()
+	_invalidate_paths()
+	reset_path_metrics()
 	_disabled_keys.clear()
 	_owner_cells.clear()
 	_legacy_disabled.clear()
@@ -86,7 +99,10 @@ func _area_cells(centre: Vector3, fp_x: float, fp_z: float) -> Array[int]:
 
 func _refresh_cell(id: int) -> void:
 	if astar != null and astar.has_point(id):
-		astar.set_point_disabled(id, int(_disabled_keys.get(id, 0)) > 0 or _legacy_disabled.has(id))
+		var blocked: bool = int(_disabled_keys.get(id, 0)) > 0 or _legacy_disabled.has(id)
+		if astar.is_point_disabled(id) != blocked:
+			astar.set_point_disabled(id, blocked)
+			_invalidate_paths()
 
 
 func disable_area(centre: Vector3, fp_x: float, fp_z: float) -> void:
@@ -153,28 +169,94 @@ func construction_site_clear(centre: Vector3, fp: Vector2) -> bool:
 	return true
 
 
-func find_path(from: Vector3, to: Vector3) -> Array[Vector3]:
-	if not is_ready_for_queries():
-		return []
-	# Snap to the nearest ENABLED cell on both ends so we can plan even
-	# when the unit is standing inside a disabled footprint (just
-	# finished construction, building dropped on top of it, etc) or
-	# the destination click landed on an obstacle.
-	var from_id: int = astar.get_closest_point(Vector3(from.x, Y_LEVEL, from.z), false)
-	var to_id: int = astar.get_closest_point(Vector3(to.x, Y_LEVEL, to.z), false)
-	if from_id == -1 or to_id == -1:
-		return []
+func path_revision() -> int:
+	return _revision
+
+
+func _invalidate_paths() -> void:
+	_revision += 1
+	if not _path_cache.is_empty():
+		_path_cache.clear()
+		_path_cache_fifo.clear()
+
+
+func reset_path_metrics() -> void:
+	_path_queries = 0
+	_direct_hits = 0
+	_cache_hits = 0
+	_astar_searches = 0
+
+
+func path_metrics() -> Dictionary:
+	return {"queries": _path_queries, "direct": _direct_hits, "cache_hits": _cache_hits,
+		"astar_searches": _astar_searches, "cached_routes": _path_cache.size(), "revision": _revision}
+
+
+func _nearest_walkable_id(point: Vector3) -> int:
+	# Ordinary queries do not need to scan AStar's full point set.
+	var cell: Vector2i = _world_to_cell(point)
+	if _is_cell_walkable(cell.x, cell.y):
+		return _cell_id(cell.x, cell.y, _grid_height)
+	return astar.get_closest_point(Vector3(point.x, Y_LEVEL, point.z), false)
+
+
+func _grid_route(from_id: int, to_id: int) -> Array[Vector3]:
+	var key := Vector2i(from_id, to_id)
+	if _path_cache.has(key):
+		_cache_hits += 1
+		var stored: Array[Vector3] = _path_cache[key]
+		return stored.duplicate()
+	_astar_searches += 1
 	var ids: PackedInt64Array = astar.get_id_path(from_id, to_id)
-	if ids.is_empty():
-		return []
-	var pts: Array[Vector3] = []
-	for id in ids:
-		pts.append(astar.get_point_position(id))
-	# Stamp the actual click destination on the tail so the unit
-	# completes the move past the final grid-aligned cell.
-	if pts.size() > 0 and pts[pts.size() - 1].distance_to(Vector3(to.x, Y_LEVEL, to.z)) > 0.1:
-		pts.append(Vector3(to.x, Y_LEVEL, to.z))
-	return _smooth_path(pts)
+	var points: Array[Vector3] = []
+	for id: int in ids:
+		points.append(astar.get_point_position(id))
+	points = _smooth_path(points)
+	if points.size() <= PATH_CACHE_MAX_POINTS:
+		if _path_cache_fifo.size() >= PATH_CACHE_LIMIT:
+			var oldest: Vector2i = _path_cache_fifo.pop_front()
+			_path_cache.erase(oldest)
+		_path_cache[key] = points.duplicate()
+		_path_cache_fifo.append(key)
+	return points
+
+
+func find_path(from: Vector3, to: Vector3) -> Array[Vector3]:
+	# Keep the original interaction contract: building-centre requests
+	# can terminate at the requested centre for range-based work/combat.
+	return _find_path(from, to, true)
+
+
+func find_walkable_path(from: Vector3, to: Vector3) -> Array[Vector3]:
+	# Ground movement must end in a walkable cell, never inside a wall.
+	return _find_path(from, to, false)
+
+
+func _find_path(from: Vector3, to: Vector3, allow_blocked_endpoint: bool) -> Array[Vector3]:
+	var result: Array[Vector3] = []
+	if not is_ready_for_queries() or not from.is_finite() or not to.is_finite():
+		return result
+	_path_queries += 1
+	var origin := Vector3(from.x, Y_LEVEL, from.z)
+	var requested := Vector3(to.x, Y_LEVEL, to.z)
+	if has_line_of_sight(origin, requested):
+		_direct_hits += 1
+		result.append(origin)
+		if origin.distance_squared_to(requested) > 0.0001:
+			result.append(requested)
+		return result
+	var from_id: int = _nearest_walkable_id(origin)
+	var to_id: int = _nearest_walkable_id(requested)
+	if from_id < 0 or to_id < 0:
+		return result
+	result = _grid_route(from_id, to_id)
+	if result.is_empty():
+		return result
+	# Do not modify the cached route. Append the exact requested target
+	# only if it is walkable, or when an interaction explicitly needs it.
+	if result[-1].distance_to(requested) > 0.1 and (allow_blocked_endpoint or has_line_of_sight(result[-1], requested)):
+		result.append(requested)
+	return result
 
 
 # --- internals ---
@@ -221,7 +303,7 @@ func has_line_of_sight(from_world: Vector3, to_world: Vector3) -> bool:
 	# false the moment any sampled cell is disabled (or off-grid). Used
 	# by the path smoother to decide whether two waypoints can be joined
 	# by a straight segment.
-	if not is_ready_for_queries():
+	if not is_ready_for_queries() or not from_world.is_finite() or not to_world.is_finite():
 		return false
 	var from_cell: Vector2i = _world_to_cell(from_world)
 	var to_cell: Vector2i = _world_to_cell(to_world)

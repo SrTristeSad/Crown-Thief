@@ -1,0 +1,101 @@
+extends Node3D
+const Catalog = preload("res://scripts/data/faction_catalog.gd")
+var failures: Array[String] = []
+
+
+func _expect(condition: bool, message: String) -> void:
+	if not condition:
+		failures.append(message)
+
+
+func _unit(id: StringName, pos: Vector3) -> Unit:
+	var unit := Unit.new()
+	unit.setup(id, 1)
+	add_child(unit)
+	unit.global_position = pos
+	unit.set_physics_process(false)
+	return unit
+
+
+func _ready() -> void:
+	GameState.reset_match()
+	GameState.register_player(1, GameState.HUMAN, &"dardanor", 5000)
+	GameState.register_player(2, GameState.AI, &"mirgath", 5000)
+	NavSystem.build_grid(25, 18)
+	# Open ground skips AStar, even with non-grid-aligned endpoints.
+	var open: Array[Vector3] = NavSystem.find_path(Vector3(-8.2, 0, -4), Vector3(8.4, 0, -4))
+	_expect(open.size() == 2 and open[-1] == Vector3(8.4, 0, -4), "open ground takes exact direct route")
+	_expect(int(NavSystem.path_metrics()["astar_searches"]) == 0, "direct route skips AStar")
+	NavSystem.reserve_area(101, Vector3.ZERO, 4.0, 8.0)
+	var rev: int = NavSystem.path_revision()
+	var start := Vector3(-12, 0, 0)
+	var finish := Vector3(12, 0, 0)
+	NavSystem.reset_path_metrics()
+	var first: Array[Vector3] = NavSystem.find_walkable_path(start, finish)
+	_expect(first.size() >= 3 and first[-1] == finish, "obstacle requires a detour")
+	var second: Array[Vector3] = NavSystem.find_walkable_path(start, finish)
+	_expect(first == second and NavSystem.path_metrics()["astar_searches"] == 1 and NavSystem.path_metrics()["cache_hits"] == 1, "identical route reuses cache")
+	first.clear()
+	_expect(not NavSystem.find_walkable_path(start, finish).is_empty(), "caller cannot mutate cached route")
+	NavSystem.reserve_area(101, Vector3.ZERO, 4.0, 8.0)
+	_expect(NavSystem.path_revision() == rev, "same reservation does not invalidate")
+	NavSystem.reserve_area(102, Vector3.ZERO, 4.0, 8.0)
+	_expect(NavSystem.path_revision() == rev, "overlapping owner does not change walkability")
+	NavSystem.release_area(101)
+	_expect(NavSystem.path_revision() == rev, "remaining owner keeps route cache valid")
+	NavSystem.release_area(102)
+	_expect(NavSystem.path_revision() > rev and NavSystem.path_metrics()["cached_routes"] == 0, "last owner release invalidates")
+	_expect(NavSystem.find_walkable_path(start, finish).size() == 2, "opening restores direct route")
+	# A blocked ground destination is snapped to a free cell; the
+	# existing building-centre interaction contract remains available.
+	NavSystem.reserve_area(103, Vector3.ZERO, 4.0, 4.0)
+	var blocked_click: Array[Vector3] = NavSystem.find_walkable_path(start, Vector3.ZERO)
+	var interaction: Array[Vector3] = NavSystem.find_path(start, Vector3.ZERO)
+	_expect(not blocked_click.is_empty() and NavSystem.has_line_of_sight(blocked_click[-1], blocked_click[-1]), "movement stops at walkable edge")
+	_expect(not interaction.is_empty() and interaction[-1] == Vector3.ZERO, "interaction endpoint unchanged")
+	NavSystem.release_area(103)
+	# Divide the entire map. Two identical unreachable requests should
+	# run one AStar search, then safely wait for a gate/route to reopen.
+	NavSystem.reserve_area(104, Vector3.ZERO, 2.0, 40.0)
+	NavSystem.reset_path_metrics()
+	var unreachable: Array[Vector3] = NavSystem.find_walkable_path(start, finish)
+	_expect(unreachable.is_empty(), "no path through fully blocked map")
+	_expect(NavSystem.find_walkable_path(start, finish).is_empty(), "negative result cached")
+	_expect(NavSystem.path_metrics()["astar_searches"] == 1 and NavSystem.path_metrics()["cache_hits"] == 1, "negative cache avoids repeated search")
+	var soldier: Unit = _unit(&"footguard", start)
+	soldier.move_to(finish)
+	_expect(soldier._route_waiting and soldier._custom_path.is_empty() and not soldier._custom_path_finished(), "blocked soldier waits instead of walking directly")
+	var queries: int = NavSystem.path_metrics()["queries"]
+	for i: int in range(10):
+		soldier._plan_custom_path(finish)
+	_expect(NavSystem.path_metrics()["queries"] == queries, "retry cooldown suppresses repeated requests")
+	soldier._step_along_path()
+	_expect(soldier.velocity == Vector3.ZERO and soldier.move_target == finish, "blocked soldier holds its order")
+	NavSystem.release_area(104)
+	soldier._step_along_path()
+	_expect(not soldier._route_waiting and not soldier._custom_path.is_empty(), "map change wakes waiting soldier")
+	# Existing route becomes invalid after a new wall crosses it.
+	NavSystem.reserve_area(105, Vector3.ZERO, 4.0, 8.0)
+	soldier._step_along_path()
+	_expect(soldier._custom_path.size() >= 3 and soldier._remaining_route_clear(), "active route replanned when obstacle appears")
+	NavSystem.release_area(105)
+	soldier.move_to(finish)
+	_expect(soldier._try_crowd_detour(), "crowd recovery finds a local side step")
+	_expect(absf(soldier._custom_path[0].z) >= 1.0 and soldier.move_target == finish, "side step preserves strategic destination")
+	_expect(soldier._remaining_route_clear(), "detour uses only valid grid segments")
+	soldier.stop()
+	_expect(not soldier._route_waiting and soldier._custom_path.is_empty(), "stop clears waiting and stale route")
+	# Large group repeatedly requesting the same corridor.
+	NavSystem.reserve_area(106, Vector3.ZERO, 4.0, 8.0)
+	NavSystem.reset_path_metrics()
+	for i: int in range(64):
+		var route: Array[Vector3] = NavSystem.find_walkable_path(start, finish)
+		_expect(not route.is_empty(), "large-group route available")
+	var metrics: Dictionary = NavSystem.path_metrics()
+	_expect(metrics.queries == 64 and metrics.astar_searches == 1 and metrics.cache_hits == 63, "64 identical queries need only one AStar search")
+	print("[Crown Navigation metrics] ", metrics)
+	NavSystem.release_area(106)
+	for failure: String in failures:
+		push_error(failure)
+	print("[Crown Navigation] ", "PASS" if failures.is_empty() else "FAIL")
+	get_tree().quit(0 if failures.is_empty() else 1)
