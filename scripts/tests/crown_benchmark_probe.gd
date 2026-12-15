@@ -31,8 +31,9 @@ func _ready() -> void:
 				if int(entry["team"]) == 2:
 					enemy_count += 1
 			@warning_ignore("integer_division")
-			_expect(enemy_count == (count / 2 if mode == &"battle" else 0), "mode has correct team distribution")
+			_expect(enemy_count == (0 if mode == &"march" else count / 2), "mode has correct team distribution")
 	_expect(Plan.entries(500, &"march").is_empty() and Plan.entries(50, &"invalid").is_empty(), "invalid workloads rejected")
+	_expect(Plan.MODES.has(&"sustained") and Plan.REINFORCEMENT_BATCH == 8, "bounded sustained mode is available")
 
 	var recorder = Metrics.new()
 	recorder.begin(1000000, {"queries": 10, "direct": 5, "cache_hits": 2, "astar_searches": 3, "epoch": 8})
@@ -74,6 +75,7 @@ func _ready() -> void:
 	_expect(extended.finish({"epoch": 2}).checkpoints.is_empty() and extended.finish({"epoch": 2}).slow_frames == [0, 0, 0], "next measurement clears checkpoint state")
 
 
+	await _test_sustained_reinforcements()
 	var menu := Menu.new()
 	add_child(menu)
 	_expect(menu.find_child("BenchmarkButton", true, false) is Button, "main menu exposes benchmark")
@@ -81,7 +83,8 @@ func _ready() -> void:
 	var screen := Screen.new()
 	add_child(screen)
 	screen.set_process(false)
-	_expect(screen.find_child("BenchmarkCount", true, false) is OptionButton and screen._count_picker.item_count == 4, "user can select all four workloads")
+	_expect(screen.find_child("BenchmarkCount", true, false) is OptionButton and screen._count_picker.item_count == 4, "user can select all four army sizes")
+	_expect(screen._mode_picker.item_count == Plan.MODES.size(), "all three benchmark modes selectable")
 	_expect(screen.find_child("BenchmarkDuration", true, false) is OptionButton and screen._duration_picker.item_count == 3 and Plan.MEASURE_DURATIONS == [20, 60, 120], "user can select short or extended measurements")
 	screen._duration_picker.select(2)
 	# Exercise the actual UI flow and simulate 50 real units. Advance
@@ -323,3 +326,58 @@ func _test_starting_art_plan() -> void:
 	_expect(unique.size() == paths.size(), "duplicate starting squads share a single resource request")
 	_expect(GameState.players.size() == players_before and MapSession.selected_faction_gameplay == &"dardanor", "planning leaves match and map selection intact")
 	MapSession.clear()
+
+
+func _test_sustained_reinforcements() -> void:
+	var arena := Arena.new()
+	add_child(arena)
+	if not arena.prepare(50, &"sustained"):
+		_expect(false, "sustained arena prepared")
+		arena.free()
+		return
+	while arena.spawned_count() < 50:
+		if arena.spawn_batch() <= 0:
+			break
+	_expect(arena.spawned_count() == 50 and arena.counts().team1 == 25 and arena.counts().team2 == 25, "sustained mode starts balanced")
+	_expect(arena.tick_reinforcements() == 0, "no reinforcements during preparation")
+	_expect(arena.begin_warmup(), "sustained warmup")
+	_expect(arena.tick_reinforcements() == 0, "no reinforcements during warmup")
+	_expect(arena.issue_orders() == 50, "real initial attack orders")
+	for actor: Unit in arena._units:
+		actor.set_physics_process(false)
+	# Real deaths exercise player bookkeeping and removal from the combat index.
+	var existing_corpses: Array[Node] = get_tree().get_nodes_in_group("corpses")
+	for i: int in range(5):
+		arena._units[i].apply_damage(100000)
+		arena._units[25 + i].apply_damage(100000)
+	_expect(arena.counts().alive == 40, "ten casualties recorded")
+	var blocker: Unit = arena._units[5]
+	var original_position: Vector3 = blocker.global_position
+	blocker.global_position = arena._entries[0]["start"]
+	await get_tree().process_frame
+	await get_tree().process_frame
+	GameState.match_time = arena._next_reinforcement_time - 0.01
+	_expect(arena.tick_reinforcements() == 0, "replacement cadence respects simulation clock")
+	GameState.match_time = arena._next_reinforcement_time
+	_expect(arena.tick_reinforcements() == 8 and arena.counts().alive == 48, "first replacement batch bounded")
+	_expect(arena.reinforcement_metrics().team1 > 0 and arena.reinforcement_metrics().team2 > 0, "both factions receive replacements")
+	_expect(not is_instance_valid(arena._units[0]) and arena.reinforcement_metrics().blocked_attempts > 0, "occupied spawn is not forced")
+	_expect(arena.tick_reinforcements() == 0, "no duplicate batch at same time")
+	GameState.match_time = arena._next_reinforcement_time
+	_expect(arena.tick_reinforcements() == 1 and arena.counts().alive == 49, "only available vacancy filled")
+	blocker.global_position = original_position
+	GameState.match_time = arena._next_reinforcement_time
+	_expect(arena.tick_reinforcements() == 1 and arena.counts().alive == 50, "vacant slot filled after clearing")
+	var replacement: Unit = arena._units[0]
+	_expect(replacement.team == 1 and replacement.unit_id == arena._entries[0]["id"] and replacement.hp == replacement.max_hp and replacement.state == Unit.STATE_ATTACK_MOVE, "replacement is a new real unit with original roster and attack order")
+	_expect(arena.reinforcement_metrics().replacements == 10 and arena.reinforcement_metrics().team1 == 5 and arena.reinforcement_metrics().team2 == 5, "replacement counters match casualties")
+	_expect(arena.counts().team1 == 25 and arena.counts().team2 == 25, "target army sizes restored")
+	_expect(arena._units.size() == 50, "slot array remains bounded")
+	arena.freeze()
+	GameState.match_time += 10.0
+	_expect(arena.tick_reinforcements() == 0, "freeze stops reinforcements")
+	arena.free()
+	for corpse: Node in get_tree().get_nodes_in_group("corpses"):
+		if not existing_corpses.has(corpse):
+			corpse.free()
+	_expect(GameState.players.is_empty(), "sustained arena cleans up players")
