@@ -25,6 +25,7 @@ const LOCKSTEP_MAX_FUTURE_TICKS := 120
 const LOCKSTEP_MAX_TICK_DRIFT := 4
 const LOCKSTEP_ORDER_HISTORY_LIMIT := 256
 const UNIT_STATE_DEAD := 4
+const PLAYER_MARCH_REFRESH := 0.25
 const REF_META := &"command_ref"
 const REF_PREFIX := "cmd://"
 const REF_UNIT := &"unit"
@@ -64,6 +65,9 @@ const SUPPORTED_KINDS: Array[StringName] = [
 	KIND_FACTION_POWER,
 ]
 
+var _player_marches: Dictionary = {}
+var _next_player_march_id: int = 1
+var _player_march_accum: float = 0.0
 var _sequence_by_team: Dictionary = {}
 var _history: Array[Dictionary] = []
 var _last_command: Dictionary = {}
@@ -98,6 +102,7 @@ func reset_match_refs() -> void:
 
 
 func reset_for_match() -> void:
+	_clear_player_marches()
 	reset_history()
 	reset_match_refs()
 	reset_sync_state()
@@ -115,6 +120,8 @@ func _process(delta: float) -> void:
 
 
 func _physics_process(delta: float) -> void:
+	if GameState.match_active and not MultiplayerState.has_multiplayer_match() and MultiplayerState.can_advance_simulation():
+		_tick_player_marches(delta)
 	if not _should_advance_lockstep():
 		return
 	_lockstep_accum += delta
@@ -544,6 +551,8 @@ func _apply_move(actors: Array[Node], world_pos: Vector3, attack_move: bool, mod
 				# The normal order resets previous march limits. Apply the
 				# shared pace afterwards, only to successful explicit layouts.
 				unit.set_formation_march_limit(march_speed)
+			if not MultiplayerState.has_multiplayer_match():
+				_register_player_march(layout)
 			return layout.size()
 	for i in range(actors.size()):
 		var actor: Node = actors[i]
@@ -555,6 +564,98 @@ func _apply_move(actors: Array[Node], world_pos: Vector3, attack_move: bool, mod
 			actor.move_to(pos)
 			applied += 1
 	return applied
+
+
+func _register_player_march(layout: Array[Dictionary]) -> void:
+	if layout.size() < 2:
+		return
+	var members: Array[Unit] = []
+	for entry: Dictionary in layout:
+		var unit: Unit = entry["unit"]
+		if is_instance_valid(unit) and not unit.dead and unit.state in [Unit.STATE_MOVE, Unit.STATE_ATTACK_MOVE]:
+			unit._leave_player_formation()
+			members.append(unit)
+	if members.size() < 2:
+		return
+	var id: int = _next_player_march_id
+	_next_player_march_id += 1
+	_player_marches[id] = members
+	for unit: Unit in members:
+		unit._player_formation_id = id
+	_refresh_player_march(id)
+
+
+func release_player_march_member(id: int, unit: Unit) -> void:
+	if not _player_marches.has(id):
+		return
+	var members: Array = _player_marches[id]
+	members.erase(unit)
+	if members.size() < 2:
+		_disband_player_march(id)
+
+
+func _disband_player_march(id: int) -> void:
+	var members: Array = _player_marches.get(id, [])
+	_player_marches.erase(id)
+	for actor: Variant in members:
+		if is_instance_valid(actor) and actor._player_formation_id == id:
+			actor._player_formation_id = 0
+			actor.set_formation_march_limit(0.0)
+
+
+func _clear_player_marches() -> void:
+	for id: int in _player_marches.keys():
+		_disband_player_march(id)
+	_player_march_accum = 0.0
+	_next_player_march_id = 1
+
+
+func _tick_player_marches(delta: float) -> void:
+	if _player_marches.is_empty():
+		_player_march_accum = 0.0
+		return
+	_player_march_accum += delta
+	if _player_march_accum < PLAYER_MARCH_REFRESH:
+		return
+	_player_march_accum = 0.0
+	# One bounded scan of active order members, not an all-army search
+	# per soldier. New orders remove memberships immediately.
+	for id: int in _player_marches.keys():
+		_refresh_player_march(id)
+
+
+func _refresh_player_march(id: int) -> void:
+	if not _player_marches.has(id):
+		return
+	var members: Array = _player_marches[id]
+	var remaining: Array[Unit] = []
+	var slowest: float = INF
+	var mobile: int = 0
+	for actor: Variant in members:
+		if not is_instance_valid(actor) or actor._player_formation_id != id:
+			continue
+		var unit: Unit = actor as Unit
+		if unit.dead or unit.state not in [Unit.STATE_MOVE, Unit.STATE_ATTACK_MOVE]:
+			unit._player_formation_id = 0
+			unit.set_formation_march_limit(0.0)
+			continue
+		remaining.append(unit)
+		# Keep temporarily disabled or route-waiting units enrolled so
+		# they can rejoin the pace once they can march again.
+		if unit._route_waiting:
+			continue
+		var speed: float = unit.formation_mobile_speed()
+		if not is_finite(speed) or speed <= 0.1:
+			continue
+		mobile += 1
+		slowest = minf(slowest, speed)
+	_player_marches[id] = remaining
+	if remaining.size() < 2:
+		_disband_player_march(id)
+		return
+	var pace: float = slowest if mobile >= 2 else 0.0
+	for unit: Unit in remaining:
+		unit.set_formation_march_limit(pace)
 
 
 func _apply_attack_target(actors: Array[Node], target: Node) -> int:
