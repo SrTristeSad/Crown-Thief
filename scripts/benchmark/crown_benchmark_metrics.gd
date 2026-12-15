@@ -109,7 +109,7 @@ func finish(nav: Dictionary, graphical: bool = true, combat: Dictionary = {}) ->
 		var valid: bool = nav.has(key) and _nav_start.has(key) and nav.get("epoch", -1) == _nav_start.get("epoch", -2) and int(nav.get(key, 0)) >= int(_nav_start.get(key, 0))
 		deltas[key] = int(nav.get(key, 0)) - int(_nav_start.get(key, 0)) if valid else -1
 	var combat_deltas: Dictionary = {}
-	for key: String in ["queries", "candidates", "full_scan", "fallbacks", "cell_changes", "empty_cache_hits", "cell_probes", "bucket_snapshot_hits", "bucket_snapshot_builds", "melee_distribution_checks", "melee_redirects"]:
+	for key: String in ["queries", "candidates", "full_scan", "fallbacks", "cell_changes", "empty_cache_hits", "cell_probes", "bucket_snapshot_hits", "bucket_snapshot_builds", "melee_distribution_checks", "melee_redirects", "melee_approach_checks", "melee_approach_planned"]:
 		var valid: bool = combat.has(key) and _combat_start.has(key) and combat.get("epoch", -1) == _combat_start.get("epoch", -2) and int(combat.get(key, 0)) >= int(_combat_start.get(key, 0))
 		combat_deltas[key] = int(combat.get(key, 0)) - int(_combat_start.get(key, 0)) if valid else -1
 	return {"seconds": seconds, "frames": _frames,
@@ -165,6 +165,7 @@ static func format_report(result: Dictionary) -> String:
 		lines.append("Combat empty-cache hits: %s | Cell probes: %s" % [_display(combat.get("empty_cache_hits", -1), 0), _display(combat.get("cell_probes", -1), 0)])
 		lines.append("Combat bucket snapshot reuse: %s hits | %s builds" % [_display(combat.get("bucket_snapshot_hits", -1), 0), _display(combat.get("bucket_snapshot_builds", -1), 0)])
 		lines.append("Melee target distribution: %s checks | %s redirects" % [_display(combat.get("melee_distribution_checks", -1), 0), _display(combat.get("melee_redirects", -1), 0)])
+		lines.append("Melee approach positions: %s checks | %s planned" % [_display(combat.get("melee_approach_checks", -1), 0), _display(combat.get("melee_approach_planned", -1), 0)])
 	if bool(stats["sample_truncated"]):
 		lines.append("Percentiles use the first %d intervals (bounded sample)." % int(stats["interval_samples"]))
 	if bool(result["headless"]):
