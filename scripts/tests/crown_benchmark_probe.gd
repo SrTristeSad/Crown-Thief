@@ -16,6 +16,7 @@ func _expect(condition: bool, message: String) -> void:
 func _ready() -> void:
 	await _test_scene_preload()
 	_test_report_export()
+	_test_temporary_graphics()
 	_test_starting_art_plan()
 	# Verify all workload sizes without allocating 400 models in CI.
 	for count: int in Plan.COUNTS:
@@ -82,12 +83,18 @@ func _ready() -> void:
 	add_child(menu)
 	_expect(menu.find_child("BenchmarkButton", true, false) is Button, "main menu exposes benchmark")
 	menu.free()
+	var original_graphics: Dictionary = SettingsState.to_dict()
 	var screen := Screen.new()
 	add_child(screen)
 	screen.set_process(false)
 	_expect(screen.find_child("BenchmarkCount", true, false) is OptionButton and screen._count_picker.item_count == 4, "user can select all four army sizes")
 	_expect(screen._mode_picker.item_count == Plan.MODES.size(), "all three benchmark modes selectable")
 	_expect(screen.find_child("BenchmarkDuration", true, false) is OptionButton and screen._duration_picker.item_count == 3 and Plan.MEASURE_DURATIONS == [20, 60, 120], "user can select short or extended measurements")
+	_expect(screen.find_child("BenchmarkGraphicsProfile", true, false) is OptionButton and screen._profile_picker.item_count == 5, "benchmark offers current and four existing graphics presets")
+	screen._profile_picker.select(2)
+	screen._adaptive_picker.set_pressed_no_signal(not SettingsState.adaptive_visuals)
+	screen._refresh_profile_summary()
+	_expect(SettingsState.to_dict() == original_graphics and screen._profile_summary.text.contains("60%"), "profile selection is draft only")
 	screen._duration_picker.select(2)
 	# Exercise the actual UI flow and simulate 50 real units. Advance
 	# preparation manually, skipping the real-time warmup delay in CI.
@@ -95,6 +102,8 @@ func _ready() -> void:
 	screen._mode_picker.select(0)
 	screen._start_button.pressed.emit()
 	_expect(screen._measure_seconds == 120.0 and screen._duration_picker.disabled, "selected duration is fixed for current run")
+	_expect(SettingsState.render_scale_percent == 60 and SettingsState.shadow_quality == 1 and SettingsState.antialiasing == 0 and SettingsState.adaptive_visuals != original_graphics["adaptive_visuals"], "selected benchmark profile applied during preparation")
+	_expect(screen._profile_picker.disabled and screen._adaptive_picker.disabled, "graphics controls locked during run")
 	await get_tree().process_frame
 	await get_tree().process_frame
 	var arena = screen._arena
@@ -168,6 +177,8 @@ func _ready() -> void:
 	_expect(screen._result["target_seconds"] == 120.0 and screen._output.text.contains("120s real measurement"), "report states selected duration")
 	_expect(screen._result["metrics"]["checkpoints"].size() >= 1 and screen._output.text.contains("TIMELINE") and screen._output.text.contains("FX pool:"), "report includes workload and pool checkpoints")
 	_expect(not GameState.match_active and not first.is_physics_processing(), "finished benchmark stops simulation")
+	_expect(SettingsState.to_dict() == original_graphics, "measured abort restores every player preference")
+	_expect(screen._result["graphics_profile"] == "Performance" and screen._result["settings"]["render_scale_percent"] == 60 and screen._output.text.contains("Graphics profile: Performance"), "report retains tested settings after restoration")
 	screen.free()
 	_expect(GameState.players.is_empty(), "arena removal resets test players")
 	# Exercise full-size real armies in both larger battle workloads.
@@ -439,3 +450,41 @@ func _test_report_export() -> void:
 	for filename: String in DirAccess.get_files_at(directory):
 		DirAccess.remove_absolute(ProjectSettings.globalize_path(directory.path_join(filename)))
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(directory))
+
+
+func _test_temporary_graphics() -> void:
+	var original: Dictionary = SettingsState.to_dict()
+	var saved_preview: Dictionary = {"render_scale_percent": 50, "shadow_quality": 0, "antialiasing": 2, "adaptive_visuals": false, "fullscreen": not original["fullscreen"], "master_volume": 0.01}
+	_expect(SettingsState.begin_benchmark_graphics(saved_preview), "temporary override accepted")
+	_expect(SettingsState.render_scale_percent == 50 and SettingsState.shadow_quality == 0 and SettingsState.antialiasing == 2 and not SettingsState.adaptive_visuals, "only requested graphics values applied")
+	_expect(SettingsState.fullscreen == original["fullscreen"] and SettingsState.master_volume == original["master_volume"], "audio and window preferences unchanged")
+	_expect(not SettingsState.begin_benchmark_graphics({"render_scale_percent": 100}), "nested override cannot replace original snapshot")
+	var path: String = "user://crown_benchmark_graphics_probe_" + str(Time.get_ticks_usec()) + ".cfg"
+	_expect(SettingsState.save_to_path(path) == OK, "settings save during preview")
+	var cfg := ConfigFile.new()
+	if cfg.load(path) == OK:
+		for key: String in original:
+			_expect(cfg.get_value("settings", key) == original[key], "temporary value never persisted: " + key)
+	else:
+		_expect(false, "read saved settings")
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
+	SettingsState.end_benchmark_graphics()
+	SettingsState.end_benchmark_graphics()
+	_expect(SettingsState.to_dict() == original, "restore idempotent")
+	var early := Screen.new()
+	add_child(early)
+	early.set_process(false)
+	early._profile_picker.select(4)
+	early._start()
+	_expect(SettingsState.antialiasing == 3, "quality preview applied")
+	early._abort()
+	_expect(SettingsState.to_dict() == original, "abort before measurement restores settings")
+	early.free()
+	var interrupted := Screen.new()
+	add_child(interrupted)
+	interrupted.set_process(false)
+	interrupted._profile_picker.select(3)
+	interrupted._start()
+	_expect(SettingsState.render_scale_percent == 80, "balanced preview applied")
+	interrupted.free()
+	_expect(SettingsState.to_dict() == original, "scene removal restores settings even before arena preparation")
