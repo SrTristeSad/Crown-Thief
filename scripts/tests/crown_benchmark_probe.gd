@@ -87,6 +87,22 @@ func _ready() -> void:
 	_expect(sample._hpbar_fg.mesh.size.x < peer_size.x and peer._hpbar_fg.mesh.size == peer_size, "damage does not resize another health bar")
 	sample.hp = original_hp
 	sample._update_hpbar()
+	_expect(not sample._hpbar_fg.visible and not sample._hpbar_bg.visible, "full health hides unselected bars")
+	sample.set_selected(true)
+	sample._update_hpbar()
+	_expect(sample._hpbar_fg.visible and sample._hpbar_bg.visible, "selection shows full health without health change")
+	var cached_ratio: float = sample._hpbar_last_ratio
+	var cached_size: Vector2 = sample._hpbar_fg.mesh.size
+	sample._update_hpbar()
+	_expect(sample._hpbar_last_ratio == cached_ratio and sample._hpbar_fg.mesh.size == cached_size, "unchanged health preserves cached fill")
+	var original_max: int = sample.max_hp
+	sample.max_hp = original_max * 2
+	sample._update_hpbar()
+	_expect(is_equal_approx(sample._hpbar_last_ratio, float(original_hp) / float(sample.max_hp)) and sample._hpbar_fg.mesh.size.x < cached_size.x, "max HP changes invalidate fill")
+	sample.max_hp = original_max
+	sample.set_selected(false)
+	sample._update_hpbar()
+	_expect(not sample._hpbar_fg.visible, "deselection hides restored full health")
 	var original_team: int = sample.team
 	var peer_color: Color = peer._ring.material_override.albedo_color
 	sample.team = 2
