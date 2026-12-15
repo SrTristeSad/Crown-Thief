@@ -10,6 +10,7 @@ var _instance: MeshInstance3D
 var _material: StandardMaterial3D
 var _timer: float = 0.0
 var _last_orders: Array[Dictionary] = []
+var _mesh_rebuilds: int = 0
 
 
 func _ready() -> void:
@@ -43,11 +44,17 @@ func _process(delta: float) -> void:
 func refresh_now() -> void:
 	if _mesh == null:
 		return
-	_mesh.clear_surfaces()
-	_last_orders.clear()
-	if not GameState.match_active or not Selection.show_order_indicators:
+	# The report is read-only; compare the exact visual state, not an
+	# approximate hash or a movement threshold. Stationary selections
+	# keep their existing geometry until a route or marker really changes.
+	var next_orders: Array[Dictionary] = []
+	if GameState.match_active and Selection.show_order_indicators:
+		next_orders = Model.selected_orders(Selection.units, Selection.building, GameState.human_team)
+	if next_orders == _last_orders:
 		return
-	_last_orders = Model.selected_orders(Selection.units, Selection.building, GameState.human_team)
+	_last_orders = next_orders
+	_mesh.clear_surfaces()
+	_mesh_rebuilds += 1
 	if _last_orders.is_empty():
 		return
 	_mesh.surface_begin(Mesh.PRIMITIVE_TRIANGLES)
