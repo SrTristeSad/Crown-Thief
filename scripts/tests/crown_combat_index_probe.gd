@@ -183,6 +183,7 @@ func _ready() -> void:
 
 	_test_melee_distribution()
 	_test_melee_approach()
+	_test_ranged_approach()
 
 	for failure: String in failures:
 		push_error(failure)
@@ -280,4 +281,62 @@ func _test_melee_approach() -> void:
 	second._attack_tick(0.0)
 	_expect(second.target == null and second.state == Unit.STATE_IDLE and not second._melee_approach_point.is_finite(), "invalid target clears approach reservation")
 	for actor: Unit in [first, second, foe]:
+		actor.free()
+
+
+func _test_ranged_approach() -> void:
+	var center := Vector3(-35, 0, 0)
+	var foe: Unit = _unit(&"pit_reaver", 2, center)
+	var outward := Vector3.LEFT
+	var screen_direction: Vector3 = outward.rotated(Vector3.UP, deg_to_rad(30.0))
+	var front: Unit = _unit(&"footguard", 1, center + screen_direction * 4.8)
+	front.attack_target(foe)
+	var first: Unit = _unit(&"longbow_marshal", 1, center + outward * 20.0)
+	var reach: float = float(first.data["attack_range"])
+	var origin: Vector3 = center + outward * (reach + 3.0)
+	var second: Unit = _unit(&"longbow_marshal", 1, origin + Vector3(0, 0, 0.1))
+	CombatIndex.reset_metrics()
+	first.attack_target(foe)
+	first._attack_tick(0.0)
+	_expect(not first._ranged_approach_point.is_finite() and CombatIndex.metrics().ranged_approach_checks == 0, "distant archer uses conventional navigation")
+	# Enter the local planning envelope without issuing a new attack.
+	first.global_position = origin
+	NavSystem.reset_path_metrics()
+	first._attack_tick(0.0)
+	var point_a: Vector3 = first._ranged_approach_point
+	_expect(point_a.is_finite() and point_a.distance_to(center) < reach and NavSystem.has_line_of_sight(origin, point_a), "nearby archer selects a reachable firing waypoint within range")
+	_expect(absf(point_a.z - center.z) > 0.5 and CombatIndex.metrics().ranged_screened_approaches == 1, "infantry-screened angle preferred over unscreened straight approach")
+	second.attack_target(foe)
+	second._attack_tick(0.0)
+	var point_b: Vector3 = second._ranged_approach_point
+	var clearance: float = first._agent.radius + second._agent.radius + Unit.MELEE_APPROACH_CLEARANCE
+	_expect(point_b.is_finite() and point_a.distance_to(point_b) >= clearance - 0.001, "second archer avoids reserved firing position")
+	_expect(first.target == foe and second.target == foe and first.move_target == center and first.global_position == origin and first._agent.avoidance_enabled, "firing waypoint preserves target, position and avoidance")
+	_expect(CombatIndex.metrics().ranged_approach_planned == 2 and NavSystem.path_metrics().queries == 0, "local ranged approaches avoid speculative A-star searches")
+	# Enter attack range early. Do not force the archer to walk to the
+	# suggested position, retreat, or change its existing attack rules.
+	var in_range: Vector3 = center + outward * (reach - 1.0)
+	first.global_position = in_range
+	first.attack_cooldown_left = 1.0
+	var checks: int = int(CombatIndex.metrics().ranged_approach_checks)
+	first._attack_tick(0.0)
+	_expect(first.target == foe and first.state == Unit.STATE_ATTACK and first.global_position == in_range and CombatIndex.metrics().ranged_approach_checks == checks, "already-in-range archer holds position")
+	first.global_position = origin
+	foe.global_position = center + Vector3(1.5, 0, 0)
+	first._attack_tick(0.0)
+	_expect(first.target == foe and first._ranged_approach_point.is_finite() and first._ranged_approach_point.distance_to(foe.global_position) < reach and first._ranged_approach_point != point_a, "moving enemy refreshes the firing approach")
+	NavSystem.reserve_area(18002, foe.global_position, (reach + 1.0) * 2.0, (reach + 1.0) * 2.0)
+	_expect(not first._remaining_route_clear() and first._choose_ranged_approach(foe, reach).is_empty(), "blocked firing ring rejects speculative waypoints")
+	first._plan_attack_path(reach)
+	_expect(not first._ranged_approach_point.is_finite() and first.target == foe and first._ranged_attempt_target_id == foe.get_instance_id() and NavSystem.path_metrics().queries > 0, "blocked approach falls back once to ordinary routing")
+	NavSystem.release_area(18002)
+	first.stop()
+	_expect(first._ranged_approach_target_id == 0 and first._ranged_attempt_target_id == 0 and not first._ranged_approach_point.is_finite(), "stop clears temporary ranged approach state")
+	var mounted: Unit = _unit(&"horse_archer", 1, origin)
+	mounted.attack_target(foe)
+	_expect(not mounted._uses_ranged_approach(), "mounted fire-while-moving units keep their original behavior")
+	foe.state = Unit.STATE_DEAD
+	second._attack_tick(0.0)
+	_expect(second.state == Unit.STATE_IDLE and second.target == null and not second._ranged_approach_point.is_finite(), "dead target releases ranged reservation")
+	for actor: Unit in [first, second, front, foe, mounted]:
 		actor.free()
