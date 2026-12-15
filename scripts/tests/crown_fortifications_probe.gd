@@ -26,7 +26,9 @@ func _check_bounds(model: Node3D, fp: Vector2, limit: float) -> void:
 
 
 func _ready() -> void:
-	_expect(Fort.build(&"ashen", &"keep", Vector2(6, 6)) == null, "other faction retains its own architecture")
+	_expect(Fort.build(&"unknown", &"keep", Vector2(6, 6)) == null, "unknown faction rejected")
+	_expect(Fort.build_producer(&"unknown", &"farm", Vector2(3, 3)) == null, "unknown producer faction rejected")
+	_expect(Fort.build_producer(&"dardanor", &"unknown", Vector2(3, 3)) == null, "unknown producer role rejected")
 	_expect(Fort.build(&"dardanor", &"farm", Vector2(3, 3)) == null, "other building role retains its own art")
 	_expect(Fort.build(&"dardanor", &"tower", Vector2.ZERO) == null, "invalid footprint rejected")
 	_expect(Fort.siege_path(&"unknown").is_empty(), "unknown siege type rejected")
@@ -64,6 +66,41 @@ func _ready() -> void:
 			_expect(forward.dot(direction.normalized()) > 0.99, "ballista +X points at target")
 			_check_bounds(tower, Vector2(3, 3), 6.8)
 		tower.free()
+	# The selected Castle and Survival kits cover all eight factions.
+	for faction: StringName in Fort.FACTIONS:
+		var faction_keep: Node3D = Fort.build(faction, &"keep", Vector2(6, 6))
+		var faction_tower: Node3D = Fort.build(faction, &"tower", Vector2(3, 3))
+		_expect(faction_keep != null and faction_tower != null, "%s uses selected modular fortifications" % faction)
+		if faction_keep != null:
+			_check_bounds(faction_keep, Vector2(6, 6), 6.4)
+			_expect(faction_keep.get_meta("crown_faction") == faction, "%s identity retained" % faction)
+			faction_keep.free()
+		if faction_tower != null:
+			_check_bounds(faction_tower, Vector2(3, 3), 6.8)
+			faction_tower.free()
+		for role: StringName in Fort.PRODUCER_ROLES:
+			var production: Node3D = Fort.build_producer(faction, role, Vector2(4, 3))
+			_expect(production != null, "%s/%s uses committed modular assets" % [faction, role])
+			if production != null:
+				_check_bounds(production, Vector2(4, 3), 3.5)
+				_expect(production.get_meta("crown_modular_producer") == role, "%s composition role" % role)
+				_expect(production.get_child_count() == Fort.PRODUCER_LAYOUTS[role].size(), "%s complete layout" % role)
+				for piece: Node in production.get_children():
+					var source: String = String(piece.get_meta("crown_source", ""))
+					_expect(ResourceLoader.exists(Art.ROOT + source, "PackedScene"), "%s uses a committed source mesh" % role)
+				production.free()
+	# Check runtime integration for the faction seen in the reported screenshot.
+	GameState.reset_match()
+	GameState.register_player(GameState.TEAM_KINGDOM, GameState.HUMAN, &"granmar", 1000)
+	for role: StringName in [&"keep", &"tower", &"farm", &"mine", &"barracks", &"archery", &"stable", &"siege_workshop"]:
+		var building := Building.new()
+		building.setup(role, GameState.TEAM_KINGDOM, true)
+		add_child(building)
+		var actual_model := building.get_node_or_null("VisualRoot/FactionModel") as Node3D
+		_expect(actual_model != null and actual_model.has_meta("crown_art"), "%s real Granmar building uses selected artwork" % role)
+		_expect(building.get_footprint() == FactionDB.building(role).footprint, "%s unchanged footprint" % role)
+		GameState.get_player(GameState.TEAM_KINGDOM).remove_building(building)
+		building.free()
 	# Real building integration and unchanged tier balance.
 	GameState.reset_match()
 	GameState.register_player(GameState.TEAM_KINGDOM, GameState.HUMAN, &"dardanor", 1000)

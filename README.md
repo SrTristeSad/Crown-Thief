@@ -8,6 +8,10 @@ O Crown Thief deixa de carregar os modelos Blender herdados de unidades e edific
 
 Os marcos de mapa, bandeiras, texturas, interface, audio, regras, faccoes e mapas ainda em uso permanecem ate sua substituicao. Creditos e licencas foram preservados. O historico abaixo documenta etapas anteriores, nao a lista atual de recursos.
 
+## Arquitetura modular — 0.1.80
+
+Os oito povos utilizam as fortificacoes Kenney Castle, com variacoes do telhado central e os marcadores de identidade existentes. As seis funcoes de producao (fazenda, mina, quartel, campo de arqueiros, estabulo e oficina de cerco) possuem composicoes distintas feitas com modelos do Castle Kit e Survival Kit. Os modelos medievais selecionados de KayKit, quando instalados, continuam tendo prioridade para os produtores compativeis. As composicoes preservam a fundacao, os limites de escala e a simulacao originais; nao adicionam recursos nem colisores. Ainda sao uma etapa de transicao artistica e nao foram aprovadas visualmente em partida. O pacote de personagens continua pendente.
+
 ## Origem
 
 Recuperação da revisão 3D exata que serviu de base ao projeto Dead-Harvest-2 antes da adaptação visual 2D.

@@ -242,6 +242,8 @@ func _setup_visuals() -> void:
 	var glb_instance: Node3D = CrownFortScript.build(faction_visual_id, visual_id, fp)
 	if glb_instance == null:
 		glb_instance = CrownArtScript.building_model(faction_visual_id, visual_id, fp)
+	if glb_instance == null:
+		glb_instance = CrownFortScript.build_producer(faction_visual_id, visual_id, fp)
 	if glb_instance != null:
 		_visual_root.add_child(glb_instance)
 		glb_instance.name = "FactionModel"
