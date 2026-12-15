@@ -36,6 +36,9 @@ const RANGED_APPROACH_EXTRA_DISTANCE := 5.0
 const RANGED_APPROACH_MARGIN := 0.6
 const RANGED_SCREEN_DEPTH := 5.0
 const RANGED_SCREEN_WIDTH := 2.25
+const SIEGE_APPROACH_EXTRA_DISTANCE := 6.0
+const SIEGE_APPROACH_MARGIN := 0.35
+const SIEGE_APPROACH_CLEARANCE := 0.2
 const BUILD_ARRIVE_RADIUS := 3.0
 const REPAIR_RANGE := 4.0
 const REPAIR_RATE := 30.0  # HP per second restored to a damaged building
@@ -154,6 +157,9 @@ var _melee_approach_target_id: int = 0
 var _ranged_approach_point: Vector3 = Vector3.INF
 var _ranged_approach_target_id: int = 0
 var _ranged_attempt_target_id: int = 0
+var _siege_approach_point: Vector3 = Vector3.INF
+var _siege_approach_target_id: int = 0
+var _siege_attempt_target_id: int = 0
 
 # Builder construction state (only meaningful when can_build()).
 var _build_pending_id: StringName = &""
@@ -1267,6 +1273,7 @@ func _attack_tick(_delta: float) -> void:
 	if target == null or not is_instance_valid(target) or _is_dead(target) or not can_attack_target(target):
 		_clear_attack_approach()
 		_ranged_attempt_target_id = 0
+		_siege_attempt_target_id = 0
 		target = null
 		state = STATE_IDLE
 		return
@@ -1283,7 +1290,8 @@ func _attack_tick(_delta: float) -> void:
 				or move_target.distance_to(target.global_position) > CUSTOM_WAYPOINT_REACHED
 				or _custom_path_index >= _custom_path.size()
 				or _attack_approach_stale(effective_range)
-				or (dist <= effective_range + RANGED_APPROACH_EXTRA_DISTANCE and _ranged_attempt_target_id != target.get_instance_id() and _uses_ranged_approach())):
+				or (dist <= effective_range + RANGED_APPROACH_EXTRA_DISTANCE and _ranged_attempt_target_id != target.get_instance_id() and _uses_ranged_approach())
+				or (dist <= effective_range + SIEGE_APPROACH_EXTRA_DISTANCE and _siege_attempt_target_id != target.get_instance_id() and _uses_siege_approach())):
 			_plan_attack_path(effective_range)
 		_step_along_path()
 		_check_stuck(_delta)
@@ -1302,10 +1310,12 @@ func _clear_attack_approach() -> void:
 	_melee_approach_target_id = 0
 	_ranged_approach_point = Vector3.INF
 	_ranged_approach_target_id = 0
+	_siege_approach_point = Vector3.INF
+	_siege_approach_target_id = 0
 
 
 func _has_attack_approach() -> bool:
-	return _melee_approach_point.is_finite() or _ranged_approach_point.is_finite()
+	return _melee_approach_point.is_finite() or _ranged_approach_point.is_finite() or _siege_approach_point.is_finite()
 
 
 func _attack_approach_stale(reach: float) -> bool:
@@ -1313,6 +1323,8 @@ func _attack_approach_stale(reach: float) -> bool:
 		return _melee_approach_target_id != target.get_instance_id() or _melee_approach_point.distance_to(target.global_position) > reach
 	if _ranged_approach_point.is_finite():
 		return _ranged_approach_target_id != target.get_instance_id() or _ranged_approach_point.distance_to(target.global_position) > reach
+	if _siege_approach_point.is_finite():
+		return _siege_approach_target_id != target.get_instance_id() or _siege_approach_point.distance_to(target.global_position) > reach
 	return false
 
 
@@ -1458,6 +1470,75 @@ func _choose_ranged_approach(foe: Unit, reach: float, avoid: Vector3 = Vector3.I
 	return {"point": best, "screened": best_screened} if best.is_finite() else {}
 
 
+func _uses_siege_approach() -> bool:
+	# Keep the existing attack range and building-target contracts.
+	# Catapults firing at units and all LAN orders are unchanged.
+	return state == STATE_ATTACK and is_siege() and is_instance_valid(target) and target is Building and can_attack_target(target) and data.get("siege_kind", &"") in [&"ram", &"catapult"] and not MultiplayerState.has_multiplayer_match()
+
+
+func _choose_siege_approach(building: Building, reach: float, avoid: Vector3 = Vector3.INF) -> Vector3:
+	if _agent == null or not _agent.avoidance_enabled or not NavSystem.is_ready_for_queries():
+		return Vector3.INF
+	var origin: Vector3 = global_position
+	var center: Vector3 = building.global_position
+	var outward: Vector3 = origin - center
+	outward.y = 0.0
+	if not is_finite(reach) or reach <= SIEGE_APPROACH_MARGIN or origin.distance_to(center) > reach + SIEGE_APPROACH_EXTRA_DISTANCE or outward.length_squared() <= 0.01:
+		return Vector3.INF
+	outward = outward.normalized()
+	var ring: float = reach - SIEGE_APPROACH_MARGIN
+	var half: Vector2 = building.get_footprint() * 0.5
+	var occupants: Array[Dictionary] = []
+	var nearby_radius: float = reach + SIEGE_APPROACH_EXTRA_DISTANCE
+	var scanned: int = 0
+	for side: int in [team, building.team, GameState.TEAM_NEUTRAL]:
+		var candidates: Array[Node] = CombatIndex.candidates(StringName("team_%d" % side), center, nearby_radius, false)
+		scanned += candidates.size()
+		if scanned > MELEE_SPREAD_MAX_CANDIDATES:
+			return Vector3.INF
+		for actor: Node in candidates:
+			if not is_instance_valid(actor) or actor == self or not actor is Unit:
+				continue
+			var other := actor as Unit
+			if other.dead or other._agent == null or center.distance_to(other.global_position) > nearby_radius:
+				continue
+			var clearance: float = _agent.radius + other._agent.radius + SIEGE_APPROACH_CLEARANCE
+			occupants.append({"point": other.global_position, "clearance": clearance})
+			if other.team != team or other.state != STATE_ATTACK or other._is_hard_disabled() or other.target != building:
+				continue
+			var other_reach: float = float(other.data.get("attack_range", 0.0)) + other._building_edge_radius(building)
+			if other._siege_approach_target_id == building.get_instance_id() and other._siege_approach_point.is_finite() and other.global_position.distance_to(center) > other_reach and other._siege_approach_point.distance_to(center) <= other_reach:
+				occupants.append({"point": other._siege_approach_point, "clearance": clearance})
+	# Rams use the close siege radius, catapults the long siege radius.
+	# Never navigate to the building centre when a clear stand-off
+	# position exists. The grid remains the authority on traversability.
+	for angle: float in [0.0, 20.0, -20.0, 40.0, -40.0, 65.0, -65.0, 90.0, -90.0]:
+		var point: Vector3 = center + outward.rotated(Vector3.UP, deg_to_rad(angle)) * ring
+		point.y = 0.0
+		if point.distance_to(center) > reach - 0.1 or (avoid.is_finite() and point.distance_to(avoid) < 0.35):
+			continue
+		if not NavSystem.area_inside_grid(point, Vector2.ONE) or not NavSystem.has_line_of_sight(origin, point):
+			continue
+		# Also stay outside the physical building footprint, including
+		# rotated walls/gates; the legacy grid can be more conservative.
+		var local: Vector3 = building.to_local(point)
+		var edge := Vector2(maxf(0.0, absf(local.x) - half.x), maxf(0.0, absf(local.z) - half.y))
+		if edge.length() < _agent.radius + SIEGE_APPROACH_CLEARANCE:
+			continue
+		var available: bool = true
+		for entry: Dictionary in occupants:
+			var occupied_point: Vector3 = entry["point"]
+			var offset: Vector3 = point - occupied_point
+			offset.y = 0.0
+			var clearance: float = entry["clearance"]
+			if offset.length_squared() < clearance * clearance:
+				available = false
+				break
+		if available:
+			return point
+	return Vector3.INF
+
+
 func _set_direct_attack_path(point: Vector3) -> void:
 	_custom_path = [point]
 	_custom_path_index = 0
@@ -1478,6 +1559,7 @@ func _plan_attack_path(reach: float, avoid_previous: bool = false) -> void:
 	# save and order contracts; only the final movement waypoint differs.
 	var melee_avoid: Vector3 = _melee_approach_point if avoid_previous else Vector3.INF
 	var ranged_avoid: Vector3 = _ranged_approach_point if avoid_previous else Vector3.INF
+	var siege_avoid: Vector3 = _siege_approach_point if avoid_previous else Vector3.INF
 	move_target = target.global_position
 	if _uses_melee_approach():
 		var point: Vector3 = _choose_melee_approach(target as Unit, reach, melee_avoid)
@@ -1500,6 +1582,16 @@ func _plan_attack_path(reach: float, avoid_previous: bool = false) -> void:
 			_ranged_approach_point = choice["point"]
 			_ranged_approach_target_id = target.get_instance_id()
 			_set_direct_attack_path(_ranged_approach_point)
+			return
+	elif _uses_siege_approach() and global_position.distance_to(move_target) <= reach + SIEGE_APPROACH_EXTRA_DISTANCE:
+		_siege_attempt_target_id = target.get_instance_id()
+		var point: Vector3 = _choose_siege_approach(target as Building, reach, siege_avoid)
+		CombatIndex.record_siege_approach(StringName(data.get("siege_kind", &"")), point.is_finite())
+		if point.is_finite():
+			_clear_attack_approach()
+			_siege_approach_point = point
+			_siege_approach_target_id = target.get_instance_id()
+			_set_direct_attack_path(point)
 			return
 	_plan_custom_path(move_target)
 
@@ -1812,8 +1904,8 @@ func _check_stuck(delta: float) -> void:
 		recovered = _try_crowd_detour()
 	if not recovered:
 		NavSystem.record_crowd_replan()
-		if _uses_melee_approach() or _uses_ranged_approach():
-			_plan_attack_path(float(data.get("attack_range", 0.0)), true)
+		if _uses_melee_approach() or _uses_ranged_approach() or _uses_siege_approach():
+			_plan_attack_path(float(data.get("attack_range", 0.0)) + _building_edge_radius(target), true)
 		else:
 			_plan_custom_path(move_target)
 	_stuck_check_time = 0.0
@@ -1894,6 +1986,7 @@ func _crowd_detour_clear(point: Vector3) -> bool:
 func _reset_route_retry() -> void:
 	_clear_attack_approach()
 	_ranged_attempt_target_id = 0
+	_siege_attempt_target_id = 0
 	_leave_player_formation()
 	_crowd_rejoin_pending = false
 	_route_waiting = false
@@ -2239,6 +2332,7 @@ func _try_auto_acquire_enemy() -> bool:
 	_leave_player_formation()
 	_clear_attack_approach()
 	_ranged_attempt_target_id = 0
+	_siege_attempt_target_id = 0
 	target = enemy
 	state = STATE_ATTACK
 	return true
@@ -2896,6 +2990,7 @@ func _apply_final_damage(final_amount: int, source: Object = null) -> void:
 func _die(source: Object = null) -> void:
 	_clear_attack_approach()
 	_ranged_attempt_target_id = 0
+	_siege_attempt_target_id = 0
 	_leave_player_formation()
 	_clear_harvest_assignment()
 	state = STATE_DEAD
