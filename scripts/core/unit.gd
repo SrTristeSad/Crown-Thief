@@ -32,6 +32,10 @@ const MELEE_SPREAD_ALLY_MARGIN := 2.0
 const MELEE_APPROACH_LOCAL_DISTANCE := 6.0
 const MELEE_APPROACH_CLEARANCE := 0.12
 const MELEE_APPROACH_TOLERANCE := 0.08
+const RANGED_APPROACH_EXTRA_DISTANCE := 5.0
+const RANGED_APPROACH_MARGIN := 0.6
+const RANGED_SCREEN_DEPTH := 5.0
+const RANGED_SCREEN_WIDTH := 2.25
 const BUILD_ARRIVE_RADIUS := 3.0
 const REPAIR_RANGE := 4.0
 const REPAIR_RATE := 30.0  # HP per second restored to a damaged building
@@ -147,6 +151,9 @@ var _formation_march_limit: float = 0.0
 var _player_formation_id: int = 0
 var _melee_approach_point: Vector3 = Vector3.INF
 var _melee_approach_target_id: int = 0
+var _ranged_approach_point: Vector3 = Vector3.INF
+var _ranged_approach_target_id: int = 0
+var _ranged_attempt_target_id: int = 0
 
 # Builder construction state (only meaningful when can_build()).
 var _build_pending_id: StringName = &""
@@ -1258,7 +1265,8 @@ func _attack_move_tick(delta: float) -> void:
 
 func _attack_tick(_delta: float) -> void:
 	if target == null or not is_instance_valid(target) or _is_dead(target) or not can_attack_target(target):
-		_clear_melee_approach()
+		_clear_attack_approach()
+		_ranged_attempt_target_id = 0
 		target = null
 		state = STATE_IDLE
 		return
@@ -1274,7 +1282,8 @@ func _attack_tick(_delta: float) -> void:
 		if (_custom_path.is_empty()
 				or move_target.distance_to(target.global_position) > CUSTOM_WAYPOINT_REACHED
 				or _custom_path_index >= _custom_path.size()
-				or (_melee_approach_point.is_finite() and (_melee_approach_target_id != target.get_instance_id() or _melee_approach_point.distance_to(target.global_position) > effective_range))):
+				or _attack_approach_stale(effective_range)
+				or (dist <= effective_range + RANGED_APPROACH_EXTRA_DISTANCE and _ranged_attempt_target_id != target.get_instance_id() and _uses_ranged_approach())):
 			_plan_attack_path(effective_range)
 		_step_along_path()
 		_check_stuck(_delta)
@@ -1288,9 +1297,23 @@ func _attack_tick(_delta: float) -> void:
 		attack_cooldown_left = _effective_attack_cooldown()
 
 
-func _clear_melee_approach() -> void:
+func _clear_attack_approach() -> void:
 	_melee_approach_point = Vector3.INF
 	_melee_approach_target_id = 0
+	_ranged_approach_point = Vector3.INF
+	_ranged_approach_target_id = 0
+
+
+func _has_attack_approach() -> bool:
+	return _melee_approach_point.is_finite() or _ranged_approach_point.is_finite()
+
+
+func _attack_approach_stale(reach: float) -> bool:
+	if _melee_approach_point.is_finite():
+		return _melee_approach_target_id != target.get_instance_id() or _melee_approach_point.distance_to(target.global_position) > reach
+	if _ranged_approach_point.is_finite():
+		return _ranged_approach_target_id != target.get_instance_id() or _ranged_approach_point.distance_to(target.global_position) > reach
+	return false
 
 
 func _uses_melee_approach() -> bool:
@@ -1353,27 +1376,127 @@ func _choose_melee_approach(foe: Unit, reach: float, avoid: Vector3 = Vector3.IN
 	return Vector3.INF
 
 
+func _uses_ranged_approach() -> bool:
+	return state == STATE_ATTACK and get_archetype() == FactionDB.ARCH_RANGED and is_instance_valid(target) and target is Unit and not target.dead and target.team == GameState.enemy_team_of(team) and not is_hero() and not can_build() and not is_siege() and not bool(data.get("mounted_visual", false)) and not _can_fire_while_attack_moving() and not has_meta("temporary_summon") and not has_meta("mirage_decoy") and not MultiplayerState.has_multiplayer_match()
+
+
+func _choose_ranged_approach(foe: Unit, reach: float, avoid: Vector3 = Vector3.INF) -> Dictionary:
+	# Approach only. Never kite, retreat, change target, or change
+	# projectile/damage rules when an archer is already in range.
+	if reach <= 3.0 or _agent == null or not _agent.avoidance_enabled or not NavSystem.is_ready_for_queries():
+		return {}
+	var origin: Vector3 = global_position
+	var center: Vector3 = foe.global_position
+	var outward: Vector3 = origin - center
+	outward.y = 0.0
+	if origin.distance_to(center) > reach + RANGED_APPROACH_EXTRA_DISTANCE or outward.length_squared() <= 0.01:
+		return {}
+	outward = outward.normalized()
+	var ring: float = reach - RANGED_APPROACH_MARGIN
+	var occupants: Array[Dictionary] = []
+	var screens: Array[Vector3] = []
+	var nearby_radius: float = reach + RANGED_APPROACH_EXTRA_DISTANCE
+	var scanned: int = 0
+	for side: int in [team, foe.team, GameState.TEAM_NEUTRAL]:
+		var candidates: Array[Node] = CombatIndex.candidates(StringName("team_%d" % side), center, nearby_radius, false)
+		scanned += candidates.size()
+		if scanned > MELEE_SPREAD_MAX_CANDIDATES:
+			return {}
+		for actor: Node in candidates:
+			if not is_instance_valid(actor) or actor == self or actor == foe or not actor is Unit:
+				continue
+			var other := actor as Unit
+			if other.dead or other._agent == null or center.distance_to(other.global_position) > nearby_radius:
+				continue
+			var clearance: float = _agent.radius + other._agent.radius + MELEE_APPROACH_CLEARANCE
+			occupants.append({"point": other.global_position, "clearance": clearance})
+			if other.team != team or other.state != STATE_ATTACK or other._is_hard_disabled() or other.target != foe:
+				continue
+			if other.get_archetype() == FactionDB.ARCH_MELEE and other.can_attack() and other.global_position.distance_to(center) <= RANGED_SCREEN_DEPTH:
+				screens.append(other.global_position)
+			if other._ranged_approach_target_id == foe.get_instance_id() and other._ranged_approach_point.is_finite() and other.global_position.distance_to(center) > float(other.data.get("attack_range", 0.0)) and other._ranged_approach_point.distance_to(center) <= float(other.data.get("attack_range", 0.0)):
+				occupants.append({"point": other._ranged_approach_point, "clearance": clearance})
+	var best: Vector3 = Vector3.INF
+	var best_screened: bool = false
+	var best_distance: float = INF
+	# Small deterministic fan toward the same side of the enemy.
+	# Prefer a reachable point screened by actual allied melee troops;
+	# otherwise keep the closest clear candidate. No A* per candidate.
+	for angle: float in [0.0, 15.0, -15.0, 30.0, -30.0]:
+		var direction: Vector3 = outward.rotated(Vector3.UP, deg_to_rad(angle))
+		var point: Vector3 = center + direction * ring
+		point.y = 0.0
+		if point.distance_to(center) > reach - 0.1 or (avoid.is_finite() and point.distance_to(avoid) < 0.35):
+			continue
+		if not NavSystem.area_inside_grid(point, Vector2.ONE) or not NavSystem.has_line_of_sight(origin, point):
+			continue
+		var available: bool = true
+		for entry: Dictionary in occupants:
+			var occupied_point: Vector3 = entry["point"]
+			var offset: Vector3 = point - occupied_point
+			offset.y = 0.0
+			var clearance: float = entry["clearance"]
+			if offset.length_squared() < clearance * clearance:
+				available = false
+				break
+		if not available:
+			continue
+		var screened: bool = false
+		for ally_pos: Vector3 in screens:
+			var relative: Vector3 = ally_pos - center
+			relative.y = 0.0
+			var depth: float = relative.dot(direction)
+			var lateral: Vector3 = relative - direction * depth
+			if depth > 0.25 and depth < ring - 1.0 and lateral.length_squared() <= RANGED_SCREEN_WIDTH * RANGED_SCREEN_WIDTH:
+				screened = true
+				break
+		var distance: float = origin.distance_squared_to(point)
+		if not best.is_finite() or (screened and not best_screened) or (screened == best_screened and distance < best_distance):
+			best = point
+			best_screened = screened
+			best_distance = distance
+	return {"point": best, "screened": best_screened} if best.is_finite() else {}
+
+
+func _set_direct_attack_path(point: Vector3) -> void:
+	_custom_path = [point]
+	_custom_path_index = 0
+	_route_goal = move_target
+	_route_revision = NavSystem.path_revision()
+	_route_waiting = false
+	_route_retry_left = 0.0
+	_crowd_rejoin_pending = false
+	_passage_axis = Vector3.ZERO
+
+
 func _plan_attack_path(reach: float, avoid_previous: bool = false) -> void:
 	# Keep the enemy centre as the strategic target for existing attack,
 	# save and order contracts; only the final movement waypoint differs.
-	var avoid: Vector3 = _melee_approach_point if avoid_previous else Vector3.INF
+	var melee_avoid: Vector3 = _melee_approach_point if avoid_previous else Vector3.INF
+	var ranged_avoid: Vector3 = _ranged_approach_point if avoid_previous else Vector3.INF
 	move_target = target.global_position
 	if _uses_melee_approach():
-		var point: Vector3 = _choose_melee_approach(target as Unit, reach, avoid)
+		var point: Vector3 = _choose_melee_approach(target as Unit, reach, melee_avoid)
 		if point.is_finite():
+			_clear_attack_approach()
 			_melee_approach_point = point
 			_melee_approach_target_id = target.get_instance_id()
-			_custom_path = [point]
-			_custom_path_index = 0
-			_route_goal = move_target
-			_route_revision = NavSystem.path_revision()
-			_route_waiting = false
-			_route_retry_left = 0.0
-			_crowd_rejoin_pending = false
-			_passage_axis = Vector3.ZERO
+			_set_direct_attack_path(point)
 			CombatIndex.record_melee_approach(true)
 			return
 		CombatIndex.record_melee_approach(false)
+	elif _uses_ranged_approach() and global_position.distance_to(move_target) <= reach + RANGED_APPROACH_EXTRA_DISTANCE:
+		# Mark the local attempt even when no direct point is available,
+		# avoiding a repeat on every frame of a conventional route.
+		_ranged_attempt_target_id = target.get_instance_id()
+		var choice: Dictionary = _choose_ranged_approach(target as Unit, reach, ranged_avoid)
+		CombatIndex.record_ranged_approach(not choice.is_empty(), bool(choice.get("screened", false)))
+		if not choice.is_empty():
+			_clear_attack_approach()
+			_ranged_approach_point = choice["point"]
+			_ranged_approach_target_id = target.get_instance_id()
+			_set_direct_attack_path(_ranged_approach_point)
+			return
 	_plan_custom_path(move_target)
 
 
@@ -1410,7 +1533,7 @@ func _step_along_path_impl() -> void:
 		var dir: Vector3 = next_pos - global_position
 		dir.y = 0.0
 		var last: bool = _custom_path_index >= _custom_path.size() - 1
-		var tolerance: float = MELEE_APPROACH_TOLERANCE if last and _melee_approach_point.is_finite() else (CROWD_WAYPOINT_REACHED if _crowd_rejoin_pending else (CUSTOM_TARGET_REACHED if last else CUSTOM_WAYPOINT_REACHED))
+		var tolerance: float = MELEE_APPROACH_TOLERANCE if last and _has_attack_approach() else (CROWD_WAYPOINT_REACHED if _crowd_rejoin_pending else (CUSTOM_TARGET_REACHED if last else CUSTOM_WAYPOINT_REACHED))
 		if dir.length() > tolerance:
 			break
 		# Do not skip a corner while the next segment is still blocked.
@@ -1524,7 +1647,7 @@ func _remaining_route_clear() -> bool:
 		var point_clear: bool = NavSystem.has_line_of_sight(point, point)
 		# Existing range-based interactions intentionally approach a
 		# building centre. Keep that final endpoint contract only.
-		var interaction_endpoint: bool = i == _custom_path.size() - 1 and state not in [STATE_MOVE, STATE_ATTACK_MOVE] and not _melee_approach_point.is_finite()
+		var interaction_endpoint: bool = i == _custom_path.size() - 1 and state not in [STATE_MOVE, STATE_ATTACK_MOVE] and not _has_attack_approach()
 		if not point_clear and not interaction_endpoint:
 			return false
 		if previous_clear and point_clear and not NavSystem.has_line_of_sight(previous, point):
@@ -1536,7 +1659,7 @@ func _remaining_route_clear() -> bool:
 func _plan_custom_path(world_pos: Vector3) -> void:
 	if _route_waiting and _route_goal.distance_to(world_pos) <= 0.25 and _route_retry_left > 0.0 and _route_revision == NavSystem.path_revision():
 		return
-	_clear_melee_approach()
+	_clear_attack_approach()
 	_custom_path.clear()
 	_custom_path_index = 0
 	_crowd_rejoin_pending = false
@@ -1685,7 +1808,7 @@ func _check_stuck(delta: float) -> void:
 		recovered = _try_crowd_detour()
 	if not recovered:
 		NavSystem.record_crowd_replan()
-		if _uses_melee_approach():
+		if _uses_melee_approach() or _uses_ranged_approach():
 			_plan_attack_path(float(data.get("attack_range", 0.0)), true)
 		else:
 			_plan_custom_path(move_target)
@@ -1765,7 +1888,8 @@ func _crowd_detour_clear(point: Vector3) -> bool:
 
 
 func _reset_route_retry() -> void:
-	_clear_melee_approach()
+	_clear_attack_approach()
+	_ranged_attempt_target_id = 0
 	_leave_player_formation()
 	_crowd_rejoin_pending = false
 	_route_waiting = false
@@ -2109,7 +2233,8 @@ func _try_auto_acquire_enemy() -> bool:
 			attack_cooldown_left = _effective_attack_cooldown()
 		return false
 	_leave_player_formation()
-	_clear_melee_approach()
+	_clear_attack_approach()
+	_ranged_attempt_target_id = 0
 	target = enemy
 	state = STATE_ATTACK
 	return true
@@ -2765,6 +2890,8 @@ func _apply_final_damage(final_amount: int, source: Object = null) -> void:
 
 
 func _die(source: Object = null) -> void:
+	_clear_attack_approach()
+	_ranged_attempt_target_id = 0
 	_leave_player_formation()
 	_clear_harvest_assignment()
 	state = STATE_DEAD
