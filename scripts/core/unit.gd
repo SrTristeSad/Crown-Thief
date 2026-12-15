@@ -1470,6 +1470,10 @@ func _set_direct_attack_path(point: Vector3) -> void:
 
 
 func _plan_attack_path(reach: float, avoid_previous: bool = false) -> void:
+	# An empty route during a bounded retry must not run the local
+	# approach search again on every physics frame.
+	if _route_waiting and _route_goal.distance_to(target.global_position) <= 0.25 and _route_retry_left > 0.0 and _route_revision == NavSystem.path_revision():
+		return
 	# Keep the enemy centre as the strategic target for existing attack,
 	# save and order contracts; only the final movement waypoint differs.
 	var melee_avoid: Vector3 = _melee_approach_point if avoid_previous else Vector3.INF
