@@ -96,6 +96,7 @@ func _ready() -> void:
 	print("[Crown Navigation metrics] ", metrics)
 	NavSystem.release_area(106)
 	_test_visibility_reuse()
+	_test_crowd_recovery(soldier)
 	for failure: String in failures:
 		push_error(failure)
 	print("[Crown Navigation] ", "PASS" if failures.is_empty() else "FAIL")
@@ -159,3 +160,57 @@ func _test_visibility_reuse() -> void:
 	_expect(NavSystem._los_cache.size() == NavSystem.LOS_CACHE_LIMIT and NavSystem._los_fifo.size() == NavSystem.LOS_CACHE_LIMIT, "visibility cache remains bounded under many distinct queries")
 	NavSystem.build_grid(25, 18)
 	_expect(NavSystem.path_metrics().cached_los_segments == 0 and NavSystem._los_cursor == 0, "grid rebuild clears visibility cache and eviction cursor")
+
+
+func _test_crowd_recovery(soldier: Unit) -> void:
+	NavSystem.build_grid(25, 18)
+	var start := Vector3(-12, 0, 0)
+	var finish := Vector3(12, 0, 0)
+	soldier.global_position = start
+	soldier.move_to(finish)
+	soldier.set_formation_march_limit(2.0)
+	var original: Array[Vector3] = soldier._custom_path.duplicate()
+	var original_index: int = soldier._custom_path_index
+	# Right of eastbound travel is negative Z; block only that side.
+	var blocker: Unit = _unit(&"footguard", Vector3(-11, 0, -2))
+	NavSystem.reset_path_metrics()
+	soldier._stuck_retries = 1
+	soldier._stuck_check_time = Unit.STUCK_TIME_LIMIT * 2.0
+	soldier._check_stuck(0.01)
+	var detour: Dictionary = NavSystem.path_metrics()
+	_expect(detour.crowd_detours == 1 and detour.crowd_rejoins == 1 and detour.crowd_replans == 0 and detour.queries == 0, "repeated crowd stall reuses route without a full request")
+	_expect(soldier._custom_path[0].z > 0.0, "occupied right side chooses free left side")
+	_expect(soldier._custom_path.size() == original.size() - original_index + 1 and soldier._custom_path[-1] == original[-1], "side step preserves remaining waypoints and destination")
+	_expect(soldier.global_position == start and soldier.move_target == finish and soldier.state == Unit.STATE_MOVE and soldier._remaining_route_clear(), "detour keeps movement order and does not teleport")
+	_expect(soldier._crowd_rejoin_pending and soldier._agent.avoidance_enabled, "avoidance remains enabled during recovery")
+	var reuse_count: int = detour.crowd_rejoins
+	# A stalled unfinished side step cannot accumulate another prefix.
+	soldier._try_crowd_detour()
+	_expect(NavSystem.path_metrics().crowd_rejoins == reuse_count, "pending side step cannot repeatedly grow route")
+	blocker.free()
+	soldier.global_position = start
+	soldier.attack_move_to(finish)
+	var right_blocker: Unit = _unit(&"footguard", Vector3(-11, 0, -2))
+	var left_blocker: Unit = _unit(&"footguard", Vector3(-11, 0, 2))
+	NavSystem.reset_path_metrics()
+	soldier._stuck_retries = 1
+	soldier._stuck_check_time = Unit.STUCK_TIME_LIMIT * 2.0
+	soldier._check_stuck(0.01)
+	var blocked: Dictionary = NavSystem.path_metrics()
+	_expect(blocked.crowd_detours == 0 and blocked.crowd_replans == 1 and blocked.queries == 1, "both occupied sides fall back to normal route planning")
+	_expect(soldier.state == Unit.STATE_ATTACK_MOVE and soldier.move_target == finish, "fallback preserves attack-move order")
+	right_blocker.free()
+	left_blocker.free()
+	# A static wall changing the current route forces the authoritative
+	# planner instead of reusing a stale suffix.
+	soldier.global_position = start
+	soldier.move_to(finish)
+	NavSystem.reserve_area(999, Vector3.ZERO, 4.0, 8.0)
+	NavSystem.reset_path_metrics()
+	soldier._stuck_retries = 1
+	soldier._stuck_check_time = Unit.STUCK_TIME_LIMIT * 2.0
+	soldier._check_stuck(0.01)
+	_expect(NavSystem.path_metrics().crowd_replans == 1 and soldier._remaining_route_clear() and soldier._route_revision == NavSystem.path_revision(), "stale route replanned when static obstacle changes")
+	NavSystem.release_area(999)
+	soldier.stop()
+	_expect(not soldier._crowd_rejoin_pending and soldier._custom_path.is_empty(), "stop clears pending side step")
