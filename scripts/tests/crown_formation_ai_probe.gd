@@ -135,6 +135,7 @@ func _ready() -> void:
 	_test_crossing_waves(ai, gate, enemy, troops)
 	_test_narrow_breach_fallback(troops[0], troops[1], troops[4], ram)
 	_test_interior_targets(ai, gate, enemy, troops[0], ram, catapult)
+	_test_siege_escorts(ai, enemy, troops, ram, guard, worker)
 	for failure: String in failures:
 		push_error(failure)
 	print("[Crown Formation AI] ", "PASS" if failures.is_empty() else "FAIL")
@@ -371,3 +372,60 @@ func _test_interior_targets(ai: Node, gate: Building, enemy: Building, soldier: 
 	ai._refresh_interior_orders(enemy)
 	_expect(ai._current_wave_objective(enemy) == enemy and catapult.target == enemy, "keep becomes final objective")
 	ai._reset_interior_assault()
+
+
+func _test_siege_escorts(ai: Node, enemy: Building, troops: Array[Unit], ram: Unit, guard: Unit, worker: Unit) -> void:
+	ai._clear_formation()
+	ai._clear_crossing(null)
+	ai._reset_interior_assault()
+	ai._siege_escorts.clear()
+	ai._wave_members.clear()
+	ai._retreat_orders.clear()
+	ai._siege_wave_units.clear()
+	NavSystem.build_grid(75, 50)
+	ram.stop()
+	ram.global_position = Vector3(0, 0, 32)
+	ai._siege_wave_units.append(ram)
+	var escort: Unit = troops[0]
+	var reserve: Unit = troops[1]
+	var crossing: Unit = troops[2]
+	var retreating: Unit = troops[3]
+	var archer: Unit = troops[4]
+	var candidates: Array[Unit] = [escort, reserve, crossing, retreating, archer, guard, worker]
+	for unit: Unit in candidates:
+		unit.stop()
+		unit.global_position = Vector3(0, 0, 30)
+		ai._wave_members[unit.get_instance_id()] = true
+	escort.global_position = Vector3(0, 0, 27)
+	reserve.global_position = Vector3(-8, 0, 32)
+	crossing.global_position = Vector3(0, 0, 31)
+	retreating.global_position = Vector3(1, 0, 32)
+	ai._formation_orders.append({"unit": crossing})
+	ai._retreat_orders[retreating.get_instance_id()] = {}
+	ai._manage_siege_escorts(enemy)
+	_expect(ai._siege_escorts.size() == 1 and ai._siege_escorts.has(escort.get_instance_id()), "escort budget reserves half of available infantry")
+	_expect(not ai._siege_escorts.has(crossing.get_instance_id()) and not ai._siege_escorts.has(retreating.get_instance_id()) and not ai._siege_escorts.has(guard.get_instance_id()), "crossing troops, withdrawing units and guards excluded")
+	_expect(not ai._siege_escorts.has(archer.get_instance_id()) and not ai._siege_escorts.has(worker.get_instance_id()), "ranged troops and workers excluded")
+	var posts: Array[Vector3] = []
+	var post: Vector3 = Siege.escort_post(escort, ram, enemy.global_position, -1.0, posts)
+	_expect(post.is_finite() and NavSystem.has_line_of_sight(post, post), "flank position is navigable")
+	if post.is_finite():
+		posts.append(post)
+		var alternate: Vector3 = Siege.escort_post(reserve, ram, enemy.global_position, 1.0, posts)
+		_expect(alternate.is_finite() and alternate.distance_squared_to(post) >= 9.0, "opposing flank avoids occupied post")
+	var decoy: Unit = _unit(&"pit_reaver", 2, Vector3(2, 0, 32))
+	var attacker: Unit = _unit(&"pit_reaver", 2, Vector3(6, 0, 32))
+	attacker.attack_target(ram)
+	var threats: Array[Unit] = [decoy, attacker]
+	_expect(Siege.escort_threat(escort, ram, threats) == attacker, "direct attacker outranks nearby threat")
+	ai._manage_siege_escorts(enemy)
+	_expect(escort.target == attacker, "escort intercepts attacker")
+	ai._manage_wave_combat(enemy)
+	_expect(escort.target == attacker, "ordinary combat does not overwrite escort interception")
+	ram.dead = true
+	ai._manage_siege_escorts(enemy)
+	_expect(ai._siege_escorts.is_empty(), "destroyed machine releases escort")
+	_expect(escort.target == attacker, "release preserves an active infantry fight")
+	ai._clear_formation()
+	ai._retreat_orders.clear()
+	ai._siege_wave_units.clear()
