@@ -25,6 +25,9 @@ var _melee_distribution_checks: int = 0
 var _melee_redirects: int = 0
 var _melee_approach_checks: int = 0
 var _melee_approach_planned: int = 0
+var _ranged_approach_checks: int = 0
+var _ranged_approach_planned: int = 0
+var _ranged_screened_approaches: int = 0
 var _epoch: int = 0
 
 
@@ -52,6 +55,9 @@ func reset_metrics() -> void:
 	_melee_redirects = 0
 	_melee_approach_checks = 0
 	_melee_approach_planned = 0
+	_ranged_approach_checks = 0
+	_ranged_approach_planned = 0
+	_ranged_screened_approaches = 0
 	_epoch += 1
 
 
@@ -61,7 +67,8 @@ func metrics() -> Dictionary:
 		"cell_probes": _cell_probes, "bucket_snapshot_hits": _bucket_snapshot_hits,
 		"bucket_snapshot_builds": _bucket_snapshot_builds, "melee_distribution_checks": _melee_distribution_checks,
 		"melee_redirects": _melee_redirects, "melee_approach_checks": _melee_approach_checks,
-		"melee_approach_planned": _melee_approach_planned, "epoch": _epoch}
+		"melee_approach_planned": _melee_approach_planned, "ranged_approach_checks": _ranged_approach_checks,
+		"ranged_approach_planned": _ranged_approach_planned, "ranged_screened_approaches": _ranged_screened_approaches, "epoch": _epoch}
 
 
 func record_melee_distribution() -> void:
@@ -76,6 +83,14 @@ func record_melee_approach(planned: bool) -> void:
 	_melee_approach_checks += 1
 	if planned:
 		_melee_approach_planned += 1
+
+
+func record_ranged_approach(planned: bool, screened: bool) -> void:
+	_ranged_approach_checks += 1
+	if planned:
+		_ranged_approach_planned += 1
+		if screened:
+			_ranged_screened_approaches += 1
 
 
 func tracked_count() -> int:
