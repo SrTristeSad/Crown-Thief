@@ -139,6 +139,7 @@ func _ready() -> void:
 	_test_siege_escorts(ai, enemy, troops, ram, guard, worker)
 	_test_siege_recovery(ai, enemy, worker)
 	_test_army_regroup(ai, enemy, guard, worker)
+	_test_adaptive_siege(ai, enemy)
 	for failure: String in failures:
 		push_error(failure)
 	print("[Crown Formation AI] ", "PASS" if failures.is_empty() else "FAIL")
@@ -564,3 +565,67 @@ func _test_army_regroup(ai: Node, enemy: Building, guard: Unit, worker: Unit) ->
 	GameState.match_time = ai._regroup_deadline + 0.1
 	ai._manage_army_regroup(enemy)
 	_expect(not ai._regroup_active and ai._wave_peak == 0 and ai._regroup_orders.is_empty(), "expired regroup releases old wave without forcing another attack")
+
+
+func _test_adaptive_siege(ai: Node, enemy: Building) -> void:
+	ai._clear_formation()
+	ai._clear_crossing(null)
+	ai._clear_siege_recovery(null)
+	ai._clear_army_regroup()
+	ai._reset_interior_assault()
+	ai._failed_approaches.clear()
+	ai._assault_entry.clear()
+	ai._adaptive_assault = false
+	ai._breach_active = false
+	ai._active_breach = null
+	var opponent := GameState.get_player(2) as Player
+	for node in opponent.buildings:
+		if is_instance_valid(node) and node is Building and node != enemy:
+			node.dead = true
+	for node in opponent.units:
+		if is_instance_valid(node) and node is Unit:
+			node.dead = true
+	NavSystem.build_grid(75, 50)
+	var original: Building = _building(&"gate_ns", 2, Vector3(20, 0, 0))
+	var north: Building = _building(&"gate_ns", 2, Vector3(20, 0, 20))
+	var south: Building = _building(&"gate_ns", 2, Vector3(20, 0, -20))
+	var tower: Building = _building(&"tower", 2, Vector3(12, 0, 26))
+	var defenses: Array[Building] = [original, north, south]
+	var home: Vector3 = ai._keep.global_position
+	var target: Vector3 = enemy.global_position
+	var now: float = GameState.match_time
+	_expect(Siege.choose_breach(home, target, defenses) == original, "ordinary attack selects frontal gate")
+	var history: Array[Dictionary] = []
+	history = Siege.remember_failure(history, original.global_position, now)
+	_expect(Siege.near_failed_approach(original.global_position + Vector3(2, 0, 0), history), "memory covers rebuilt barrier in same sector")
+	_expect(Siege.choose_adaptive_breach(home, target, defenses, opponent, history, now) == south, "adaptive attack chooses less defended flank")
+	var frontal_only: Array[Building] = [original]
+	_expect(Siege.choose_adaptive_breach(home, target, frontal_only, opponent, history, now) == original, "single viable approach retains normal fallback")
+	_expect(Siege.choose_adaptive_breach(home, target, defenses, opponent, history, now + Siege.FAILED_APPROACH_SECONDS + 1.0) == original, "expired failure restores ordinary choice")
+	NavSystem.build_grid(75, 6)
+	_expect(Siege.choose_adaptive_breach(home, target, defenses, opponent, history, now) == original, "unreachable flanks do not replace ordinary route")
+	NavSystem.build_grid(75, 50)
+	original._register_nav_obstacle()
+	north._register_nav_obstacle()
+	south._register_nav_obstacle()
+	tower._register_nav_obstacle()
+	ai._assault_entry = ai._capture_breach_site(original)
+	ai._begin_army_regroup()
+	_expect(ai._failed_approaches.size() == 1 and Siege.near_failed_approach(original.global_position, ai._failed_approaches), "defeat records failed approach before clearing assault state")
+	ai._clear_army_regroup()
+	ai._send_attack_wave(enemy, defenses)
+	_expect(ai._adaptive_assault and ai._active_breach == south, "renewed wave uses chosen alternative")
+	GameState.match_time += Siege.FAILED_APPROACH_SECONDS + 1.0
+	ai._send_attack_wave(enemy, defenses)
+	_expect(ai._active_breach == south and ai._adaptive_assault, "reinforcements preserve active direction after memory expiry")
+	south.dead = true
+	ai._refresh_breach_orders(enemy, defenses)
+	_expect(not ai._breach_active and ai._interior_enabled, "opened flank does not redirect to original frontal gate")
+	ai._send_attack_wave(enemy, defenses)
+	_expect(not ai._breach_active and ai._adaptive_assault, "interior assault retains adapted direction")
+	ai._clear_formation()
+	ai._clear_crossing(null)
+	ai._failed_approaches.clear()
+	ai._assault_entry.clear()
+	ai._adaptive_assault = false
+	ai._reset_interior_assault()
