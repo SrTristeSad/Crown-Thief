@@ -8,19 +8,60 @@ const Budget = preload("res://scripts/ui/crown_visual_budget.gd")
 const SPLASH_RADIUS := 2.6
 const SPLASH_LIMIT := 5
 const SPLASH_FRACTION := 0.12
+const RESOURCE_CACHE_LIMIT := 64
+static var _box_meshes: Dictionary = {}
+static var _materials: Dictionary = {}
+static var _wheel_mesh: CylinderMesh
+static var _stone_mesh: SphereMesh
+
+
+static func _shared_box(size: Vector3) -> BoxMesh:
+	if _box_meshes.has(size):
+		return _box_meshes[size]
+	var box := BoxMesh.new()
+	box.size = size
+	if _box_meshes.size() < RESOURCE_CACHE_LIMIT:
+		_box_meshes[size] = box
+	return box
+
+
+static func _shared_material(color: Color, roughness: float = 0.9) -> StandardMaterial3D:
+	var key: Array = [color, roughness]
+	if _materials.has(key):
+		return _materials[key]
+	var mat := StandardMaterial3D.new()
+	mat.albedo_color = color
+	mat.roughness = roughness
+	if _materials.size() < RESOURCE_CACHE_LIMIT:
+		_materials[key] = mat
+	return mat
+
+
+static func _shared_wheel() -> CylinderMesh:
+	if _wheel_mesh == null:
+		_wheel_mesh = CylinderMesh.new()
+		_wheel_mesh.top_radius = 0.26
+		_wheel_mesh.bottom_radius = 0.26
+		_wheel_mesh.height = 0.16
+	return _wheel_mesh
+
+
+static func _shared_stone() -> SphereMesh:
+	if _stone_mesh == null:
+		_stone_mesh = SphereMesh.new()
+		_stone_mesh.radius = 0.16
+		_stone_mesh.height = 0.32
+		_stone_mesh.radial_segments = 8
+		_stone_mesh.rings = 4
+	return _stone_mesh
 
 
 static func _mesh(parent: Node3D, label: String, size: Vector3, pos: Vector3, color: Color) -> MeshInstance3D:
-	var box := BoxMesh.new()
-	box.size = size
 	var node := MeshInstance3D.new()
 	node.name = label
-	node.mesh = box
+	node.mesh = _shared_box(size)
 	node.position = pos
-	var mat := StandardMaterial3D.new()
-	mat.albedo_color = color
-	mat.roughness = 0.9
-	node.material_override = mat
+	node.material_override = _shared_material(color)
 	parent.add_child(node)
 	return node
 
@@ -49,16 +90,10 @@ static func model(kind: StringName, color: Color, demolished: bool = false) -> N
 		for x: float in [-0.53, 0.53]:
 			for z: float in [-0.52, 0.52]:
 				var wheel := MeshInstance3D.new()
-				var cylinder := CylinderMesh.new()
-				cylinder.top_radius = 0.26
-				cylinder.bottom_radius = 0.26
-				cylinder.height = 0.16
-				wheel.mesh = cylinder
+				wheel.mesh = _shared_wheel()
 				wheel.rotation.z = PI * 0.5
 				wheel.position = Vector3(x, 0.26, z)
-				var mat := StandardMaterial3D.new()
-				mat.albedo_color = Color("#4b4030")
-				wheel.material_override = mat
+				wheel.material_override = _shared_material(Color("#4b4030"), 1.0)
 				root.add_child(wheel)
 		if kind == &"ram":
 			_mesh(root, "RamBeam", Vector3(0.30, 0.30, 1.95), Vector3(0, 0.77, 0.08), Color("#4f3725"))
@@ -93,15 +128,8 @@ static func launch(parent: Node, start: Vector3, finish: Vector3) -> void:
 		return
 	var stone := MeshInstance3D.new()
 	stone.name = "CrownSiegeStoneFx"
-	var mesh := SphereMesh.new()
-	mesh.radius = 0.16
-	mesh.height = 0.32
-	mesh.radial_segments = 8
-	mesh.rings = 4
-	stone.mesh = mesh
-	var mat := StandardMaterial3D.new()
-	mat.albedo_color = Color("#77736b")
-	stone.material_override = mat
+	stone.mesh = _shared_stone()
+	stone.material_override = _shared_material(Color("#77736b"), 1.0)
 	parent.add_child(stone)
 	Budget.track_effect(stone, &"siege_stone")
 	stone.global_position = start
