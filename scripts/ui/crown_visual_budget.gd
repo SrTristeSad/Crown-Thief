@@ -18,6 +18,7 @@ const CAPS: Dictionary = {
 	&"build": 16,
 	&"siege_stone": 24,
 	&"wreck": 16,
+	&"damage_number": 96,
 	&"power": 24,
 }
 
