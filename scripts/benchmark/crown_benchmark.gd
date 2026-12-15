@@ -5,6 +5,9 @@ const Arena = preload("res://scripts/benchmark/crown_benchmark_arena.gd")
 const Metrics = preload("res://scripts/benchmark/crown_benchmark_metrics.gd")
 const PerformanceReport = preload("res://scripts/ui/crown_performance_report.gd")
 const Tokens = preload("res://scripts/ui/hud_theme.gd")
+const FxPool = preload("res://scripts/scenes/crown_fx_pool.gd")
+const VisualBudget = preload("res://scripts/ui/crown_visual_budget.gd")
+const POOLED_KINDS: Array[StringName] = [&"arrow", &"siege_stone", &"hit", &"wreck", &"damage_number"]
 const PHASE_CONFIG := 0
 const PHASE_SPAWN := 1
 const PHASE_WARMUP := 2
@@ -26,6 +29,7 @@ var _metrics = Metrics.new()
 var _engine_sampler = PerformanceReport.new()
 var _count: int = 100
 var _mode: StringName = &"march"
+var _measure_seconds: float = Plan.MEASURE_SECONDS
 var _settings: Dictionary = {}
 var _setup_start: int = 0
 var _setup_seconds: float = 0.0
@@ -36,6 +40,7 @@ var _sample_at: int = 0
 var _result: Dictionary = {}
 var _count_picker: OptionButton
 var _mode_picker: OptionButton
+var _duration_picker: OptionButton
 var _start_button: Button
 var _abort_button: Button
 var _again_button: Button
@@ -81,7 +86,7 @@ func _build_ui() -> void:
 	var title := _label("PERFORMANCE BENCHMARK", 22)
 	Tokens.style_title(title, 22)
 	box.add_child(title)
-	var note := _label("Choose an initial army size and workload. Uses your current graphics settings. 3s warmup + 20s measured after spawning.", 14, true)
+	var note := _label("Choose an initial army size and workload. Uses your current graphics settings. 3s warmup, then the selected measurement duration.", 14, true)
 	note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	box.add_child(note)
 	var choices := HBoxContainer.new()
@@ -101,6 +106,14 @@ func _build_ui() -> void:
 	_mode_picker.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	Tokens.style_command_button(_mode_picker, Vector2(230, 38), true)
 	choices.add_child(_mode_picker)
+	_duration_picker = OptionButton.new()
+	_duration_picker.name = "BenchmarkDuration"
+	for seconds: int in Plan.MEASURE_DURATIONS:
+		_duration_picker.add_item("%d s" % seconds)
+	_duration_picker.select(0)
+	_duration_picker.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	Tokens.style_command_button(_duration_picker, Vector2(100, 38), true)
+	choices.add_child(_duration_picker)
 	var buttons := HBoxContainer.new()
 	box.add_child(buttons)
 	_start_button = _button("Start", _start)
@@ -156,10 +169,12 @@ func _start() -> void:
 		return
 	_count = Plan.COUNTS[_count_picker.selected]
 	_mode = Plan.MODES[_mode_picker.selected]
+	_measure_seconds = float(Plan.MEASURE_DURATIONS[_duration_picker.selected])
 	_settings = SettingsState.to_dict()
 	_phase = PHASE_SPAWN
 	_count_picker.disabled = true
 	_mode_picker.disabled = true
+	_duration_picker.disabled = true
 	_start_button.disabled = true
 	_abort_button.disabled = false
 	_status.text = "Preparing fixed benchmark arena..."
@@ -205,11 +220,12 @@ func _process(_delta: float) -> void:
 			_metrics.record(now)
 			if now >= _sample_at:
 				_sample_at = now + 500000
-				_metrics.record_engine(_engine_sampler.capture(get_viewport(), null, false))
-				var live: Dictionary = _arena.counts()
-				_status.text = "Measuring: %.1f / %.1f s | %d alive" % [_metrics.elapsed(), Plan.MEASURE_SECONDS, live.alive]
-				_progress.value = 100.0 * clampf(_metrics.elapsed() / Plan.MEASURE_SECONDS, 0.0, 1.0)
-			if _metrics.elapsed() >= Plan.MEASURE_SECONDS:
+				var sample: Dictionary = _capture_sample()
+				_metrics.record_engine(sample)
+				_metrics.record_checkpoint(sample)
+				_status.text = "Measuring: %.1f / %.1f s | %d alive" % [_metrics.elapsed(), _measure_seconds, int(sample["alive"])]
+				_progress.value = 100.0 * clampf(_metrics.elapsed() / _measure_seconds, 0.0, 1.0)
+			if _metrics.elapsed() >= _measure_seconds:
 				_finish("COMPLETE")
 
 
@@ -219,6 +235,7 @@ func _begin_measurement() -> void:
 	_memory_before_measurement = _memory_snapshot()
 	var now: int = Time.get_ticks_usec()
 	_metrics.begin(now, NavSystem.path_metrics(), CombatIndex.metrics())
+	_metrics.record_checkpoint(_capture_sample())
 	_arena.issue_orders()
 	_order_ms = float(Time.get_ticks_usec() - now) / 1000.0
 	_sample_at = now
@@ -227,13 +244,40 @@ func _begin_measurement() -> void:
 	_progress.value = 0
 
 
+# Read the owner used by Unit._effect_parent(), not the arena child.
+# These counters are presentation-only and sampled at the existing cadence.
+func _capture_sample() -> Dictionary:
+	var sample: Dictionary = _engine_sampler.capture(get_viewport(), null, false)
+	var live: Dictionary = _arena.counts()
+	sample["alive"] = int(live["alive"])
+	sample["fighting"] = int(live["fighting"])
+	var owner: Node = get_tree().current_scene
+	if not is_instance_valid(owner):
+		owner = self
+	var idle: Dictionary = owner.get_meta(FxPool.IDLE_META, {})
+	var idle_count: int = 0
+	var active_count: int = 0
+	for kind: StringName in POOLED_KINDS:
+		for node: Variant in idle.get(kind, []):
+			if is_instance_valid(node) and not node.is_queued_for_deletion():
+				idle_count += 1
+		active_count += get_tree().get_node_count_in_group(StringName(VisualBudget.GROUP_PREFIX + String(kind)))
+	sample["fx_active"] = active_count
+	sample["fx_idle"] = idle_count
+	sample["fx_allocations"] = int(owner.get_meta(FxPool.ALLOCATIONS_META, 0))
+	sample["fx_reuses"] = int(owner.get_meta(FxPool.REUSES_META, 0))
+	return sample
+
+
 func _finish(status: String) -> void:
 	# Capture before freezing or clearing any actors. An abort remains
 	# visibly marked and can never be confused with a complete run.
 	# The final process frame was already recorded. Abort also uses the
 	# last complete interval rather than inventing a partial frame.
 	var headless: bool = DisplayServer.get_name().to_lower() == "headless"
+	_metrics.record_checkpoint(_capture_sample(), true)
 	_result = {"version": ProjectSettings.get_setting("application/config/version", ""),
+		"target_seconds": _measure_seconds,
 		"mode": _mode, "initial": _count, "status": status, "settings": _settings.duplicate(),
 		"viewport": Vector2i(get_viewport().get_visible_rect().size),
 		"renderer": RenderingServer.get_current_rendering_method(),
