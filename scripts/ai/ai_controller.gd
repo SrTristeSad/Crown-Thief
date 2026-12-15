@@ -9,6 +9,7 @@ const CrownSiegePlanner = preload("res://scripts/ai/crown_siege_planner.gd")
 const CrownDefensePlanner = preload("res://scripts/ai/crown_defense_planner.gd")
 const CrownGuardPlanner = preload("res://scripts/ai/crown_guard_planner.gd")
 const CrownFormationPlanner = preload("res://scripts/ai/crown_formation_planner.gd")
+const CrownBattlePlanner = preload("res://scripts/ai/crown_battle_planner.gd")
 const CrownBarrierScript = preload("res://scripts/maps/crown_barriers.gd")
 
 @export var team: int = 2
@@ -27,6 +28,8 @@ var _formation_orders: Array[Dictionary] = []
 var _formation_phase: int = 0
 var _formation_deadline: float = 0.0
 var _formation_objective: Building = null
+var _wave_members: Dictionary = {}  # local IDs of ordinary offensive troops
+var _battle_cursor: int = 0
 var _breach_active: bool = false
 var _active_breach: Building = null
 var _breach_units: Array[Unit] = []
@@ -330,6 +333,7 @@ func _think() -> void:
 				break
 	if _keep == null:
 		_clear_formation()
+		_wave_members.clear()
 		return
 
 	# Recompute reserves every think tick; builders spend only on arrival.
@@ -355,6 +359,7 @@ func _think() -> void:
 	_train_from_producers()
 	_refresh_breach_orders(enemy_keep, defenses)
 	_tick_formation(enemy_keep)
+	_manage_wave_combat(enemy_keep)
 
 	# 4) Train hero from keep if we can afford and haven't yet.
 	if not built:
@@ -995,7 +1000,7 @@ func _manage_base_guards(enemy_keep: Building) -> void:
 			if not retain:
 				if unit.state != Unit.STATE_IDLE or unit.global_position.distance_to(home) > CrownGuardPlanner.POST_RADIUS:
 					continue
-				if _breach_units.has(unit) or _in_formation(unit):
+				if _breach_units.has(unit) or _in_formation(unit) or _wave_members.has(unit.get_instance_id()):
 					continue
 			var arch: StringName = unit.get_archetype()
 			if not threatened and int(counts.get(arch, 0)) <= int(required.get(arch, 0)):
@@ -1131,6 +1136,8 @@ func _send_attack_wave(enemy_keep: Building, defenses: Array[Building]) -> void:
 		if unit.dead or unit.can_build() or not unit.can_attack() or _is_guard(unit):
 			continue
 		attackers.append(unit)
+		if p.kind == GameState.AI and CrownBattlePlanner.eligible(unit):
+			_wave_members[unit.get_instance_id()] = true
 		if _breach_active:
 			_breach_units.append(unit)
 		if local.size() < CrownFormationPlanner.MAX_MEMBERS and is_instance_valid(_keep) and CrownFormationPlanner.eligible(unit, _keep.global_position):
@@ -1149,6 +1156,73 @@ func _send_attack_wave(enemy_keep: Building, defenses: Array[Building]) -> void:
 		if unit.state == Unit.STATE_ATTACK and is_instance_valid(unit.target):
 			continue
 		_order_wave_unit(unit, objective)
+
+
+func _manage_wave_combat(enemy_keep: Building) -> void:
+	var p := GameState.get_player(team) as Player
+	if p == null or p.kind != GameState.AI or not is_instance_valid(enemy_keep) or enemy_keep.dead:
+		_wave_members.clear()
+		_battle_cursor = 0
+		return
+	if _wave_members.is_empty():
+		return
+	var objective: Building = enemy_keep
+	if _breach_active and is_instance_valid(_active_breach) and CrownSiegePlanner.is_blocking_barrier(_active_breach):
+		objective = _active_breach
+	var allies: Array[Unit] = []
+	var candidates: Array[Unit] = []
+	var live_members: Dictionary = {}
+	for node in p.units:
+		if not is_instance_valid(node) or not node is Unit or node.dead or node.team != team:
+			continue
+		var unit: Unit = node
+		allies.append(unit)
+		var id: int = unit.get_instance_id()
+		if not _wave_members.has(id) or not CrownBattlePlanner.eligible(unit) or _is_guard(unit):
+			continue
+		live_members[id] = true
+		if _in_formation(unit) or unit.state not in [Unit.STATE_IDLE, Unit.STATE_ATTACK, Unit.STATE_ATTACK_MOVE]:
+			continue
+		candidates.append(unit)
+	_wave_members = live_members
+	if candidates.is_empty():
+		_battle_cursor = 0
+		return
+	var enemy := GameState.get_player(GameState.enemy_team_of(team)) as Player
+	var enemies: Array[Unit] = []
+	if enemy != null:
+		for node in enemy.units:
+			if is_instance_valid(node) and node is Unit and not node.dead and node.team == enemy.team:
+				enemies.append(node)
+	# Round-robin budget ensures that larger waves are not all replanned
+	# on one frame, and the same early units cannot monopolize decisions.
+	var batch: Array[Unit] = []
+	var count: int = mini(candidates.size(), CrownBattlePlanner.MAX_PER_TICK)
+	for i: int in range(count):
+		batch.append(candidates[(_battle_cursor + i) % candidates.size()])
+	_battle_cursor = (_battle_cursor + count) % candidates.size()
+	for order: Dictionary in CrownBattlePlanner.allocate(batch, allies, enemies):
+		var unit: Unit = order["unit"]
+		var target: Variant = order["target"]
+		if is_instance_valid(target):
+			if unit.state != Unit.STATE_ATTACK or unit.target != target:
+				unit.attack_target(target)
+			continue
+		# Preserve a valid nearby pursuit and existing structural attacks.
+		# If combat ended (or an opponent fled too far), resume the wave
+		# instead of leaving the soldier idle indefinitely.
+		if unit.state == Unit.STATE_ATTACK and is_instance_valid(unit.target):
+			if unit.target is Building and not unit.target.dead:
+				continue
+			if CrownBattlePlanner.valid_enemy(unit, unit.target) and unit.global_position.distance_to(unit.target.global_position) <= CrownBattlePlanner.MAX_CHASE:
+				continue
+		if unit.state == Unit.STATE_IDLE or unit.state == Unit.STATE_ATTACK:
+			var fp: Vector2 = objective.get_footprint()
+			var reach: float = float(unit.data.get("attack_range", 1.0)) + maxf(fp.x, fp.y) * 0.5
+			if unit.global_position.distance_to(objective.global_position) <= reach:
+				unit.attack_target(objective)
+			else:
+				_order_wave_unit(unit, objective)
 
 
 func _in_formation(unit: Unit) -> bool:

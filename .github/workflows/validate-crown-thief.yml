@@ -121,3 +121,9 @@ jobs:
           timeout 180 /tmp/godot/godot --headless --path . --scene res://scenes/tests/crown_formation_ai_probe.tscn 2>&1 | tee /tmp/crown-formation-ai.log
           grep -F '[Crown Formation AI] PASS' /tmp/crown-formation-ai.log
           if grep -E 'SCRIPT ERROR:|Parse Error:|Failed to load script' /tmp/crown-formation-ai.log; then exit 1; fi
+      - name: Test local tactical targets, damage estimates and wave continuation
+        run: |
+          set -euo pipefail
+          timeout 180 /tmp/godot/godot --headless --path . --scene res://scenes/tests/crown_battle_ai_probe.tscn 2>&1 | tee /tmp/crown-battle-ai.log
+          grep -F '[Crown Battle AI] PASS' /tmp/crown-battle-ai.log
+          if grep -E 'SCRIPT ERROR:|Parse Error:|Failed to load script' /tmp/crown-battle-ai.log; then exit 1; fi
