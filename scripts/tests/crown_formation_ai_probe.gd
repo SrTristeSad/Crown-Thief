@@ -130,6 +130,7 @@ func _ready() -> void:
 	var small: Array[Unit] = [troops[0], catapult]
 	_expect(Planner.slots(small).is_empty(), "small groups use normal attack orders")
 	_expect(guard.state == Unit.STATE_IDLE and worker.state == Unit.STATE_IDLE, "reserved units not commanded")
+	_test_crossing(ai, gate, enemy, troops, guard, worker)
 	_test_narrow_breach_fallback(troops[0], troops[1], troops[4], ram)
 	for failure: String in failures:
 		push_error(failure)
@@ -192,3 +193,24 @@ func _test_narrow_breach_fallback(first: Unit, second: Unit, archer: Unit, ram: 
 	_expect(fallback.size() == units.size(), "ordinary formation still fits narrow terrain")
 	for entry: Dictionary in fallback:
 		_expect(not bool(entry.get("breach_lane", false)) and NavSystem.has_line_of_sight(entry["rally"], entry["rally"]) and NavSystem.has_line_of_sight(entry["approach"], entry["approach"]), "fallback retains valid individual waypoints")
+
+
+func _test_crossing(ai: Node, gate: Building, enemy: Building, troops: Array[Unit], guard: Unit, worker: Unit) -> void:
+	ai._clear_formation()
+	NavSystem.build_grid(75, 50)
+	ai._breach_units.clear()
+	var chosen: Array[Unit] = [troops[0], troops[4], troops[5], troops[8], troops[9], guard, worker]
+	for i: int in range(chosen.size()):
+		var unit: Unit = chosen[i]
+		unit.stop()
+		unit.global_position = Vector3(15, 0, float(i) - 3.0)
+		ai._breach_units.append(unit)
+	var crossing: Array[Dictionary] = ai._plan_breach_crossing(gate, enemy)
+	_expect(crossing.size() == 3, "crossing excludes siege, guards and workers")
+	if crossing.size() == 3:
+		_expect(crossing[0]["role"] == &"front" and crossing[1]["role"] == &"ranged" and crossing[2]["role"] == &"flank", "crossing uses infantry-led order")
+		var front: Vector3 = crossing[0]["approach"]
+		var rear: Vector3 = crossing[2]["approach"]
+		_expect(front.x > rear.x and rear.x > gate.global_position.x, "distinct points beyond opening")
+	gate._register_nav_obstacle()
+	_expect(ai._plan_breach_crossing(gate, enemy).is_empty(), "closed passage rejects crossing")
