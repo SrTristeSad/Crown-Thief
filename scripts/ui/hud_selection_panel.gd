@@ -24,6 +24,7 @@ var _box: VBoxContainer = null
 var _refresh_pending: bool = false
 var _refreshing: bool = false
 var _refresh_timer: float = 0.0
+var _multi_health_bar: ProgressBar = null
 
 
 func _ready() -> void:
@@ -54,6 +55,14 @@ func _ready() -> void:
 
 
 func _process(delta: float) -> void:
+	if _refresh_pending:
+		return
+	if is_instance_valid(_multi_health_bar) and Selection.units.size() > 1:
+		_refresh_timer -= delta
+		if _refresh_timer <= 0.0:
+			_refresh_timer = REFRESH_INTERVAL
+			_refresh_multi_health()
+		return
 	if not _needs_periodic_refresh():
 		return
 	_refresh_timer -= delta
@@ -126,6 +135,7 @@ func _refresh() -> void:
 	if _refreshing:
 		return
 	_refreshing = true
+	_multi_health_bar = null
 	for c in _box.get_children():
 		_box.remove_child(c)
 		c.queue_free()
@@ -210,7 +220,8 @@ func _render_unit_selection(units: Array) -> void:
 	_box.add_child(hdr)
 
 	if hp_max_sum > 0:
-		_box.add_child(_make_hp_bar(hp_sum, hp_max_sum))
+		_multi_health_bar = _make_hp_bar(hp_sum, hp_max_sum)
+		_box.add_child(_multi_health_bar)
 
 	var chips := HFlowContainer.new()
 	chips.add_theme_constant_override("h_separation", 6)
@@ -222,6 +233,30 @@ func _render_unit_selection(units: Array) -> void:
 		chips.add_child(_make_type_chip("%s x %d" % [name_str, int(counts[uid])]))
 
 	_add_command_row(units)
+
+
+func _refresh_multi_health() -> void:
+	# A large selection only needs a new aggregate health value, not
+	# new labels, chips, command buttons or build-panel refresh signals.
+	if not is_instance_valid(_multi_health_bar) or Selection.units.size() <= 1:
+		return
+	var hp_sum: int = 0
+	var max_sum: int = 0
+	for node in Selection.units:
+		if is_instance_valid(node) and "hp" in node and "max_hp" in node:
+			hp_sum += int(node.hp)
+			max_sum += int(node.max_hp)
+	var maximum: float = float(maxi(1, max_sum))
+	var current: float = float(clampi(hp_sum, 0, maxi(0, max_sum)))
+	if _multi_health_bar.max_value == maximum and _multi_health_bar.value == current:
+		return
+	_multi_health_bar.max_value = maximum
+	_multi_health_bar.value = current
+	var fill := _multi_health_bar.get_theme_stylebox("fill") as StyleBoxFlat
+	if fill != null:
+		var color: Color = HUDThemeScript.hp_color(current / maximum)
+		if fill.bg_color != color:
+			fill.bg_color = color
 
 
 func _multi_select_header(units: Array) -> String:
