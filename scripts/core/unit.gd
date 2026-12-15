@@ -265,6 +265,7 @@ var _mesh: MeshInstance3D
 var _ring: MeshInstance3D
 var _hpbar_bg: MeshInstance3D
 var _hpbar_fg: MeshInstance3D
+var _hpbar_last_ratio: float = -1.0
 var _shape: CollisionShape3D
 var _nav_velocity_pending: bool = false
 var _nav_resting: bool = false
@@ -789,6 +790,7 @@ func _make_model_material(color: Color) -> StandardMaterial3D:
 
 
 func _setup_hpbar() -> void:
+	_hpbar_last_ratio = -1.0
 	# Selection ring (flat disk on ground)
 	_ring = MeshInstance3D.new()
 	var ring_mesh := _shared_visual_mesh(Vector4(0.95 if is_siege() else 0.55, 1.10 if is_siege() else 0.7, 0, 0), &"ring")
@@ -2131,17 +2133,20 @@ func _update_hpbar() -> void:
 	if _hpbar_fg == null:
 		return
 	var ratio := float(hp) / float(max_hp) if max_hp > 0 else 0.0
-	# Resize the underlying QuadMesh rather than scaling the node — with
-	# BILLBOARD_ENABLED the billboard shader can ignore the node-side
-	# scale, leaving the bar stuck at full width while HP drops.
-	var fg_mesh: QuadMesh = _hpbar_fg.mesh as QuadMesh
-	if fg_mesh != null:
-		fg_mesh.size = Vector2(0.96 * max(0.001, ratio), fg_mesh.size.y)
-	_hpbar_fg.position.x = -((1.0 - ratio) * 0.48)
-	# Hide bar at full HP unless selected.
+	# A stationary health value does not require a mesh update. Keep the
+	# original billboard geometry (individual for each unit), including
+	# the left-aligned fill, and handle selection independently of HP.
+	if ratio != _hpbar_last_ratio:
+		var fg_mesh: QuadMesh = _hpbar_fg.mesh as QuadMesh
+		if fg_mesh != null:
+			fg_mesh.size = Vector2(0.96 * max(0.001, ratio), fg_mesh.size.y)
+		_hpbar_fg.position.x = -((1.0 - ratio) * 0.48)
+		_hpbar_last_ratio = ratio
 	var visible_now := selected or ratio < 1.0
-	_hpbar_bg.visible = visible_now
-	_hpbar_fg.visible = visible_now
+	if _hpbar_bg.visible != visible_now:
+		_hpbar_bg.visible = visible_now
+	if _hpbar_fg.visible != visible_now:
+		_hpbar_fg.visible = visible_now
 
 
 # --- Public API ---
