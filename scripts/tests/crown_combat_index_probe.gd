@@ -181,7 +181,56 @@ func _ready() -> void:
 	for actor: Building in extra_buildings:
 		actor.free()
 
+	_test_melee_distribution()
+
 	for failure: String in failures:
 		push_error(failure)
 	print("[Crown Combat Index] ", "PASS" if failures.is_empty() else "FAIL")
 	get_tree().quit(0 if failures.is_empty() else 1)
+
+
+func _test_melee_distribution() -> void:
+	var origin := Vector3(-35, 0, 20)
+	var attacker: Unit = _unit(&"footguard", 1, origin)
+	var ally_a: Unit = _unit(&"footguard", 1, origin + Vector3(-0.5, 0, 0.5))
+	var ally_b: Unit = _unit(&"footguard", 1, origin + Vector3(0, 0, -0.5))
+	var reach: float = float(attacker.data.get("attack_range", 0.0))
+	var radius: float = reach * Unit.AUTO_ACQUIRE_RANGE_MULT
+	var nearest_point: Vector3 = origin + Vector3(reach * 0.65, 0, 0)
+	var alternate_point: Vector3 = origin + Vector3(0, 0, reach * 0.65 + minf(0.25, reach * 0.2))
+	var nearest: Unit = _unit(&"pit_reaver", 2, nearest_point)
+	var alternate: Unit = _unit(&"pit_reaver", 2, alternate_point)
+	_expect(reach > 0.0 and attacker._find_enemy_in_range(radius) == nearest, "melee fixture has distinct nearby targets")
+	ally_a.attack_target(nearest)
+	CombatIndex.reset_metrics()
+	attacker.attack_move_to(origin + Vector3(8, 0, 0))
+	_expect(attacker._try_auto_acquire_enemy() and attacker.target == nearest, "one allied attacker preserves focus fire")
+	_expect(CombatIndex.metrics().melee_redirects == 0, "uncongested target not redirected")
+	ally_b.attack_target(nearest)
+	attacker.attack_move_to(origin + Vector3(8, 0, 0))
+	_expect(attacker._uses_melee_distribution(), "ordinary advancing infantry eligible for spread")
+	_expect(attacker._try_auto_acquire_enemy() and attacker.target == alternate and attacker.state == Unit.STATE_ATTACK, "crowded nearest enemy redirects to close unoccupied enemy")
+	_expect(CombatIndex.metrics().melee_distribution_checks >= 2 and CombatIndex.metrics().melee_redirects == 1, "distribution metrics record actual redirected acquisition")
+	_expect(attacker._find_enemy_in_range(radius) == nearest, "ordinary exact query remains unchanged")
+	attacker.attack_target(nearest)
+	_expect(attacker.target == nearest and not attacker._uses_melee_distribution(), "explicit attack preserves commanded enemy")
+	ally_b.add_status_effect(&"stun", 0.0, 1.0)
+	attacker.attack_move_to(origin + Vector3(8, 0, 0))
+	_expect(attacker._try_auto_acquire_enemy() and attacker.target == nearest, "incapacitated ally does not count toward crowding")
+	ally_b._tick_status_effects(1.1)
+	alternate.global_position = origin + Vector3(0, 0, radius + 0.1)
+	attacker.attack_move_to(origin + Vector3(8, 0, 0))
+	_expect(attacker._try_auto_acquire_enemy() and attacker.target == nearest, "distribution never expands acquisition radius")
+	nearest.global_position = origin + Vector3(reach * 0.95, 0, 0)
+	alternate.global_position = origin + Vector3(0, 0, reach * 1.1)
+	attacker.attack_move_to(origin + Vector3(8, 0, 0))
+	_expect(attacker._try_auto_acquire_enemy() and attacker.target == nearest, "immediately attackable nearest enemy not replaced by chase")
+	nearest.global_position = nearest_point
+	alternate.global_position = alternate_point
+	var archer: Unit = _unit(&"longbow_marshal", 1, origin)
+	archer.attack_move_to(origin + Vector3(8, 0, 0))
+	_expect(not archer._uses_melee_distribution(), "ranged target selection unaffected")
+	attacker.stop()
+	_expect(not attacker._uses_melee_distribution(), "idle defenders preserve existing acquisition")
+	for unit: Unit in [attacker, ally_a, ally_b, nearest, alternate, archer]:
+		unit.free()
