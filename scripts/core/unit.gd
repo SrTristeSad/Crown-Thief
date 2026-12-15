@@ -199,6 +199,56 @@ var _visual_root: Node3D
 # capsule rig when no .blend exists for this faction/unit. Cache mirrors
 # Building._faction_model_cache.
 static var _unit_model_cache: Dictionary = {}
+# Immutable visual resources only; nodes, animations and mutable HP geometry remain per actor.
+static var _visual_mesh_cache: Dictionary = {}
+static var _visual_material_cache: Dictionary = {}
+const VISUAL_CACHE_LIMIT := 512
+
+static func _shared_visual_mesh(key: Vector4, kind: StringName) -> PrimitiveMesh:
+	var cache_key := [kind, key]
+	if _visual_mesh_cache.has(cache_key):
+		return _visual_mesh_cache[cache_key]
+	var mesh: PrimitiveMesh
+	match kind:
+		&"capsule":
+			var capsule := CapsuleMesh.new()
+			capsule.radius = key.x
+			capsule.height = key.y
+			mesh = capsule
+		&"box":
+			var box := BoxMesh.new()
+			box.size = Vector3(key.x, key.y, key.z)
+			mesh = box
+		&"ring":
+			var ring := TorusMesh.new()
+			ring.inner_radius = key.x
+			ring.outer_radius = key.y
+			mesh = ring
+		_:
+			var quad := QuadMesh.new()
+			quad.size = Vector2(key.x, key.y)
+			mesh = quad
+	if _visual_mesh_cache.size() < VISUAL_CACHE_LIMIT:
+		_visual_mesh_cache[cache_key] = mesh
+	return mesh
+
+static func _shared_visual_material(color: Color, kind: StringName) -> StandardMaterial3D:
+	var key := [kind, color]
+	if _visual_material_cache.has(key):
+		return _visual_material_cache[key]
+	var mat := StandardMaterial3D.new()
+	mat.albedo_color = color
+	if kind == &"model":
+		mat.roughness = 0.85
+	else:
+		mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		if kind == &"hp":
+			mat.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
+			mat.no_depth_test = true
+	if _visual_material_cache.size() < VISUAL_CACHE_LIMIT:
+		_visual_material_cache[key] = mat
+	return mat
+
 var _anim_player: AnimationPlayer = null
 var _crown_unit_model: Node3D = null
 var _crown_unit_origin: Vector3 = Vector3.ZERO
@@ -710,9 +760,7 @@ func _add_team_overlay(parent: Node3D, mounted: bool, height_scale: float) -> vo
 
 
 func _add_capsule_mesh(parent: Node3D, node_name: String, color: Color, pos: Vector3, radius: float, height: float, rot_degrees: Vector3 = Vector3.ZERO) -> MeshInstance3D:
-	var mesh := CapsuleMesh.new()
-	mesh.radius = radius
-	mesh.height = height
+	var mesh := _shared_visual_mesh(Vector4(radius, height, 0, 0), &"capsule")
 	var node := MeshInstance3D.new()
 	node.name = node_name
 	node.mesh = mesh
@@ -724,8 +772,7 @@ func _add_capsule_mesh(parent: Node3D, node_name: String, color: Color, pos: Vec
 
 
 func _add_box_mesh(parent: Node3D, node_name: String, color: Color, pos: Vector3, size: Vector3, rot_degrees: Vector3 = Vector3.ZERO) -> MeshInstance3D:
-	var mesh := BoxMesh.new()
-	mesh.size = size
+	var mesh := _shared_visual_mesh(Vector4(size.x, size.y, size.z, 0), &"box")
 	var node := MeshInstance3D.new()
 	node.name = node_name
 	node.mesh = mesh
@@ -737,22 +784,15 @@ func _add_box_mesh(parent: Node3D, node_name: String, color: Color, pos: Vector3
 
 
 func _make_model_material(color: Color) -> StandardMaterial3D:
-	var mat := StandardMaterial3D.new()
-	mat.albedo_color = color
-	mat.roughness = 0.85
-	return mat
+	return _shared_visual_material(color, &"model")
 
 
 func _setup_hpbar() -> void:
 	# Selection ring (flat disk on ground)
 	_ring = MeshInstance3D.new()
-	var ring_mesh := TorusMesh.new()
-	ring_mesh.inner_radius = 0.95 if is_siege() else 0.55
-	ring_mesh.outer_radius = 1.10 if is_siege() else 0.7
+	var ring_mesh := _shared_visual_mesh(Vector4(0.95 if is_siege() else 0.55, 1.10 if is_siege() else 0.7, 0, 0), &"ring")
 	_ring.mesh = ring_mesh
-	var ring_mat := StandardMaterial3D.new()
-	ring_mat.albedo_color = Color(0.2, 1.0, 0.2)
-	ring_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	var ring_mat := _shared_visual_material(Color(0.2, 1.0, 0.2), &"ring")
 	_ring.material_override = ring_mat
 	_ring.position.y = 0.05
 	_ring.visible = false
@@ -760,14 +800,9 @@ func _setup_hpbar() -> void:
 
 	# HP bar background
 	_hpbar_bg = MeshInstance3D.new()
-	var bg := QuadMesh.new()
-	bg.size = Vector2(1.0, 0.12)
+	var bg := _shared_visual_mesh(Vector4(1.0, 0.12, 0, 0), &"quad")
 	_hpbar_bg.mesh = bg
-	var bg_mat := StandardMaterial3D.new()
-	bg_mat.albedo_color = Color(0.1, 0.1, 0.1)
-	bg_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	bg_mat.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
-	bg_mat.no_depth_test = true
+	var bg_mat := _shared_visual_material(Color(0.1, 0.1, 0.1), &"hp")
 	_hpbar_bg.material_override = bg_mat
 	_hpbar_bg.position.y = 2.1
 	add_child(_hpbar_bg)
@@ -777,11 +812,7 @@ func _setup_hpbar() -> void:
 	var fg := QuadMesh.new()
 	fg.size = Vector2(0.96, 0.08)
 	_hpbar_fg.mesh = fg
-	var fg_mat := StandardMaterial3D.new()
-	fg_mat.albedo_color = Color(0.2, 1.0, 0.2)
-	fg_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	fg_mat.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
-	fg_mat.no_depth_test = true
+	var fg_mat := _shared_visual_material(Color(0.2, 1.0, 0.2), &"hp")
 	_hpbar_fg.material_override = fg_mat
 	_hpbar_fg.position.y = 2.1
 	_hpbar_fg.position.z = 0.001
@@ -2416,9 +2447,7 @@ func set_selected(value: bool) -> void:
 	selected = value
 	_visual_check_left = 0.0
 	if _ring != null:
-		var mat: StandardMaterial3D = _ring.material_override
-		if mat != null:
-			mat.albedo_color = Color(0.2, 1.0, 0.2) if team == GameState.human_team else Color(1.0, 0.25, 0.2)
+		_ring.material_override = _shared_visual_material(Color(0.2, 1.0, 0.2) if team == GameState.human_team else Color(1.0, 0.25, 0.2), &"ring")
 		_ring.visible = value
 
 
