@@ -1966,7 +1966,7 @@ func _distributed_melee_target(nearest: Unit, enemies: Array[Node], radius: floa
 		if not is_instance_valid(actor) or actor == self or not actor is Unit:
 			continue
 		var ally := actor as Unit
-		if ally.dead or ally.team != team or ally.state != STATE_ATTACK or ally.get_archetype() != FactionDB.ARCH_MELEE or not is_instance_valid(ally.target):
+		if ally.dead or ally.team != team or ally.state != STATE_ATTACK or ally.get_archetype() != FactionDB.ARCH_MELEE or not ally.can_attack() or ally._is_hard_disabled() or not is_instance_valid(ally.target):
 			continue
 		var id: int = ally.target.get_instance_id()
 		if not options.has(id) or origin.distance_to(ally.global_position) > ally_radius:
