@@ -534,12 +534,16 @@ func _apply_move(actors: Array[Node], world_pos: Vector3, attack_move: bool, mod
 	if mode != &"classic" and CrownPlayerFormation.valid_mode(mode):
 		var layout: Array[Dictionary] = CrownPlayerFormation.plan(actors, world_pos, mode)
 		if not layout.is_empty():
+			var march_speed: float = CrownPlayerFormation.march_speed(layout)
 			for entry: Dictionary in layout:
 				var unit: Unit = entry["unit"]
 				if attack_move:
 					unit.attack_move_to(entry["point"])
 				else:
 					unit.move_to(entry["point"])
+				# The normal order resets previous march limits. Apply the
+				# shared pace afterwards, only to successful explicit layouts.
+				unit.set_formation_march_limit(march_speed)
 			return layout.size()
 	for i in range(actors.size()):
 		var actor: Node = actors[i]
