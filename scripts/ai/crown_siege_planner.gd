@@ -1,4 +1,5 @@
 extends RefCounted
+const CrownBattlePlanner = preload("res://scripts/ai/crown_battle_planner.gd")
 ## Bounded siege doctrine for the existing scripted AI. Uses the same
 ## world-state knowledge as the original AI, not a new scouting system.
 const BASE_RADIUS := 48.0
@@ -118,3 +119,53 @@ static func choose_interior_tower(enemy: Player, keep: Building, breach: Vector3
 			best = building
 			best_score = score
 	return best
+
+
+# Close protection for siege machines. These distances are game units,
+# not changes to weapon range or movement statistics.
+const ESCORT_RADIUS := 16.0
+const ESCORT_THREAT_RADIUS := 12.0
+const ESCORT_OFFSET := 4.0
+const MAX_ESCORTS := 4
+
+
+static func escort_threat(escort: Unit, machine: Unit, enemies: Array[Unit]) -> Unit:
+	var best: Unit = null
+	var best_score: float = INF
+	for enemy: Unit in enemies:
+		if not CrownBattlePlanner.valid_enemy(escort, enemy) or not enemy.can_attack() or not enemy.can_attack_target(machine):
+			continue
+		var distance: float = machine.global_position.distance_to(enemy.global_position)
+		if distance > ESCORT_THREAT_RADIUS or escort.global_position.distance_to(enemy.global_position) > ESCORT_RADIUS:
+			continue
+		var score: float = distance + escort.global_position.distance_to(enemy.global_position) * 0.35
+		if enemy.state == Unit.STATE_ATTACK and enemy.target == machine:
+			score -= 20.0
+		if score < best_score:
+			best = enemy
+			best_score = score
+	return best
+
+
+static func escort_post(escort: Unit, machine: Unit, objective: Vector3, side: float, occupied: Array[Vector3]) -> Vector3:
+	if not NavSystem.is_ready_for_queries():
+		return Vector3.INF
+	var forward: Vector3 = objective - machine.global_position
+	forward.y = 0.0
+	forward = forward.normalized() if forward.length_squared() > 0.01 else Vector3.FORWARD
+	var right := Vector3(forward.z, 0, -forward.x)
+	# Avoid occupying the machine's advance lane; try alternate wing depths
+	# if a wall, building or another escort makes the primary post unusable.
+	for offset: Vector2 in [Vector2(side * ESCORT_OFFSET, 1.0), Vector2(side * 5.0, -2.0), Vector2(side * 3.0, -3.0)]:
+		var point: Vector3 = machine.global_position + right * offset.x + forward * offset.y
+		point = Vector3(roundf(point.x), 0.0, roundf(point.z))
+		if not NavSystem.area_inside_grid(point, Vector2(2, 2)) or not NavSystem.has_line_of_sight(point, point):
+			continue
+		var clear: bool = true
+		for other: Vector3 in occupied:
+			if point.distance_squared_to(other) < 9.0:
+				clear = false
+				break
+		if clear and (escort.global_position.distance_to(point) <= 1.8 or not NavSystem.find_path(escort.global_position, point).is_empty()):
+			return point
+	return Vector3.INF
