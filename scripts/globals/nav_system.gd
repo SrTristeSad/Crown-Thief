@@ -51,6 +51,8 @@ var _crowd_rejoins: int = 0
 var _crowd_replans: int = 0
 var _passage_cache: Dictionary = {}
 var _passage_yields: int = 0
+var _passage_exits: int = 0
+var _passage_shortcuts: int = 0
 var _revision: int = 0
 var _path_queries: int = 0
 var _direct_hits: int = 0
@@ -217,6 +219,14 @@ func reset_path_metrics() -> void:
 	_crowd_rejoins = 0
 	_crowd_replans = 0
 	_passage_yields = 0
+	_passage_exits = 0
+	_passage_shortcuts = 0
+
+
+func record_passage_exit(shortcut: bool) -> void:
+	_passage_exits += 1
+	if shortcut:
+		_passage_shortcuts += 1
 
 
 func record_passage_yield() -> void:
@@ -242,7 +252,8 @@ func path_metrics() -> Dictionary:
 		"astar_searches": _astar_searches, "timed_queries": _timed_queries, "timed_usec": _timed_usec, "cached_routes": _path_cache.size(), "los_cache_hits": _los_cache_hits,
 		"los_cache_misses": _los_cache_misses, "crowd_detours": _crowd_detours,
 		"crowd_rejoins": _crowd_rejoins, "crowd_replans": _crowd_replans,
-		"passage_yields": _passage_yields, "cached_los_segments": _los_cache.size(), "revision": _revision, "epoch": _metrics_epoch}
+		"passage_yields": _passage_yields, "passage_exits": _passage_exits,
+		"passage_shortcuts": _passage_shortcuts, "cached_los_segments": _los_cache.size(), "revision": _revision, "epoch": _metrics_epoch}
 
 
 func _nearest_walkable_id(point: Vector3) -> int:
