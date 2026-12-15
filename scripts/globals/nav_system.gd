@@ -23,6 +23,8 @@ const DISABLE_MARGIN_CELLS := 0.5
 const Y_LEVEL := 0.0              # ground plane
 const PATH_CACHE_LIMIT := 384
 const PATH_CACHE_MAX_POINTS := 256
+const LOS_CACHE_LIMIT := 2048
+const LOS_CACHE_MIN_SPAN := 4
 
 var astar: AStar3D = null
 var _disabled_keys: Dictionary = {}  # cell id -> number of owner reservations
@@ -37,6 +39,12 @@ var _grid_height: int = 0
 # endpoints are never cached, and callers receive independent copies.
 var _path_cache: Dictionary = {}
 var _path_cache_fifo: Array[Vector2i] = []
+# Directed grid-cell segments: Bresenham tie choices need not be symmetric.
+var _los_cache: Dictionary = {}
+var _los_fifo: Array[Vector4i] = []
+var _los_cursor: int = 0
+var _los_cache_hits: int = 0
+var _los_cache_misses: int = 0
 var _revision: int = 0
 var _path_queries: int = 0
 var _direct_hits: int = 0
@@ -182,6 +190,10 @@ func _invalidate_paths() -> void:
 	if not _path_cache.is_empty():
 		_path_cache.clear()
 		_path_cache_fifo.clear()
+	if not _los_cache.is_empty():
+		_los_cache.clear()
+		_los_fifo.clear()
+		_los_cursor = 0
 
 
 func reset_path_metrics() -> void:
@@ -192,6 +204,8 @@ func reset_path_metrics() -> void:
 	_astar_searches = 0
 	_timed_queries = 0
 	_timed_usec = 0
+	_los_cache_hits = 0
+	_los_cache_misses = 0
 
 
 func set_benchmark_path_timing(enabled: bool) -> void:
@@ -200,7 +214,8 @@ func set_benchmark_path_timing(enabled: bool) -> void:
 
 func path_metrics() -> Dictionary:
 	return {"queries": _path_queries, "direct": _direct_hits, "cache_hits": _cache_hits,
-		"astar_searches": _astar_searches, "timed_queries": _timed_queries, "timed_usec": _timed_usec, "cached_routes": _path_cache.size(), "revision": _revision, "epoch": _metrics_epoch}
+		"astar_searches": _astar_searches, "timed_queries": _timed_queries, "timed_usec": _timed_usec, "cached_routes": _path_cache.size(), "los_cache_hits": _los_cache_hits,
+		"los_cache_misses": _los_cache_misses, "cached_los_segments": _los_cache.size(), "revision": _revision, "epoch": _metrics_epoch}
 
 
 func _nearest_walkable_id(point: Vector3) -> int:
@@ -309,13 +324,16 @@ func _smooth_path(path: Array[Vector3]) -> Array[Vector3]:
 	# instead of cardinal-only staircases.
 	if path.size() < 3:
 		return path
-	var pts: Array[Vector3] = path.duplicate()
-	var i: int = 0
-	while i < pts.size() - 2:
-		if has_line_of_sight(pts[i], pts[i + 2]):
-			pts.remove_at(i + 1)
-		else:
-			i += 1
+	# The original algorithm removed the middle waypoint on every
+	# successful test, shifting the tail of the array each time. Keep
+	# the same ordered tests and corners, but append committed points.
+	var pts: Array[Vector3] = [path[0]]
+	var anchor: int = 0
+	for lookahead: int in range(2, path.size()):
+		if not has_line_of_sight(path[anchor], path[lookahead]):
+			anchor = lookahead - 1
+			pts.append(path[anchor])
+	pts.append(path[-1])
 	return pts
 
 
@@ -328,6 +346,28 @@ func has_line_of_sight(from_world: Vector3, to_world: Vector3) -> bool:
 		return false
 	var from_cell: Vector2i = _world_to_cell(from_world)
 	var to_cell: Vector2i = _world_to_cell(to_world)
+	# The result depends only on directed endpoints and grid walkability.
+	# Cheap local tests bypass the cache; exact world endpoints are never
+	# reused as movement targets. Every actual grid edit clears the cache.
+	if maxi(absi(to_cell.x - from_cell.x), absi(to_cell.y - from_cell.y)) < LOS_CACHE_MIN_SPAN:
+		return _line_of_sight_cells(from_cell, to_cell)
+	var key := Vector4i(from_cell.x, from_cell.y, to_cell.x, to_cell.y)
+	if _los_cache.has(key):
+		_los_cache_hits += 1
+		return bool(_los_cache[key])
+	_los_cache_misses += 1
+	var clear: bool = _line_of_sight_cells(from_cell, to_cell)
+	if _los_fifo.size() < LOS_CACHE_LIMIT:
+		_los_fifo.append(key)
+	else:
+		_los_cache.erase(_los_fifo[_los_cursor])
+		_los_fifo[_los_cursor] = key
+		_los_cursor = (_los_cursor + 1) % LOS_CACHE_LIMIT
+	_los_cache[key] = clear
+	return clear
+
+
+func _line_of_sight_cells(from_cell: Vector2i, to_cell: Vector2i) -> bool:
 	var dx: int = abs(to_cell.x - from_cell.x)
 	var dz: int = abs(to_cell.y - from_cell.y)
 	var sx: int = 1 if from_cell.x < to_cell.x else -1
