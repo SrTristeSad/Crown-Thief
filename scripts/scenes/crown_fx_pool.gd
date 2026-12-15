@@ -13,21 +13,29 @@ static func idle_limit(kind: StringName) -> int:
 	return mini(MAX_IDLE_PER_KIND, maxi(1, floori(float(Budget.cap_for(kind)) * 0.5)))
 
 
-static func acquire(parent: Node, kind: StringName, factory: Callable) -> Node3D:
+static func acquire(parent: Node, kind: StringName, factory: Callable, model_variant: StringName = &"") -> Node3D:
 	var pools: Dictionary = parent.get_meta(IDLE_META, {})
 	var idle: Array = pools.get(kind, [])
 	var node: Node3D = null
-	while not idle.is_empty():
-		var candidate: Variant = idle.pop_back()
-		if is_instance_valid(candidate) and candidate is Node3D and candidate.get_parent() == parent and not candidate.is_queued_for_deletion():
-			node = candidate
-			break
+	# Different wreck models can share one budget without exchanging
+	# their geometry. Preserve unmatched idle entries and the common cap.
+	for i: int in range(idle.size() - 1, -1, -1):
+		var candidate: Variant = idle[i]
+		if not is_instance_valid(candidate) or not candidate is Node3D or candidate.get_parent() != parent or candidate.is_queued_for_deletion():
+			idle.remove_at(i)
+			continue
+		if candidate.get_meta(&"crown_fx_variant", &"") != model_variant:
+			continue
+		node = candidate
+		idle.remove_at(i)
+		break
 	pools[kind] = idle
 	parent.set_meta(IDLE_META, pools)
 	if node == null:
 		node = factory.call() as Node3D
 		if node == null:
 			return null
+		node.set_meta(&"crown_fx_variant", model_variant)
 		parent.add_child(node)
 		parent.set_meta(ALLOCATIONS_META, int(parent.get_meta(ALLOCATIONS_META, 0)) + 1)
 	else:
@@ -42,7 +50,7 @@ static func release(node: Node3D, kind: StringName) -> void:
 	if not is_instance_valid(node) or node.is_queued_for_deletion():
 		return
 	var group := StringName(Budget.GROUP_PREFIX + String(kind))
-	# Idempotent: stale or duplicate release cannot add the same node twice.
+	# Releasing an already idle node cannot add it to the cache twice.
 	if not node.is_in_group(group):
 		return
 	node.remove_from_group(group)
