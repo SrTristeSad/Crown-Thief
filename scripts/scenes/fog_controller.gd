@@ -27,6 +27,9 @@ const VISION_BUILDING_DEFAULT := 18.0
 
 var _t: float = 0.0
 var _revealed_enemy_base_ids: Dictionary = {}
+var _coverage_key: Array[Vector4i] = []
+var _coverage_cache: Dictionary = {}
+var _coverage_rebuilds: int = 0
 
 
 func _process(delta: float) -> void:
@@ -45,7 +48,7 @@ func _update() -> void:
 	var friendlies_pos: PackedVector3Array = PackedVector3Array()
 	var friendlies_range: PackedFloat32Array = PackedFloat32Array()
 	_collect_friendlies(human_team, friendlies_pos, friendlies_range)
-	var coverage: Dictionary = _build_coverage(friendlies_pos, friendlies_range)
+	var coverage: Dictionary = _coverage_for_snapshot(friendlies_pos, friendlies_range)
 	# Update enemy units.
 	for n in get_tree().get_nodes_in_group("team_%d" % enemy_team):
 		_apply(n, friendlies_pos, friendlies_range, coverage)
@@ -115,28 +118,58 @@ static func _vision_cell(point: Vector3) -> Vector2i:
 	return Vector2i(floori(point.x / VISION_CELL_SIZE), floori(point.z / VISION_CELL_SIZE))
 
 
-static func _build_coverage(positions: PackedVector3Array, ranges: PackedFloat32Array) -> Dictionary:
+# The index stores source indices, not exact coordinates. An ordered
+# list of conservative cell rectangles fully describes its contents.
+# Fresh positions and ranges are still used for every 3D vision test.
+static func _coverage_signature(positions: PackedVector3Array, ranges: PackedFloat32Array) -> Array[Vector4i]:
+	var signature: Array[Vector4i] = []
 	if positions.size() <= SMALL_VISION_GROUP:
-		return {}
-	var cells: Dictionary = {}
-	var fallback: Array[int] = []
+		return signature
+	signature.resize(positions.size())
 	for i: int in range(positions.size()):
 		var point: Vector3 = positions[i]
 		var radius: float = ranges[i]
 		if not _indexable(point) or not is_finite(radius) or radius < 0.0 or radius > MAX_INDEXED_RANGE:
-			fallback.append(i)
+			# Inverted rectangle represents a full-scan fallback source.
+			signature[i] = Vector4i(1, 1, 0, 0)
 			continue
-		# Small margin protects inclusive range boundaries from rounding.
 		var extent := Vector3(radius + 0.125, 0.0, radius + 0.125)
 		var lo: Vector2i = _vision_cell(point - extent)
 		var hi: Vector2i = _vision_cell(point + extent)
-		for x: int in range(lo.x, hi.x + 1):
-			for z: int in range(lo.y, hi.y + 1):
+		signature[i] = Vector4i(lo.x, lo.y, hi.x, hi.y)
+	return signature
+
+
+static func _coverage_from_signature(signature: Array[Vector4i]) -> Dictionary:
+	if signature.is_empty():
+		return {}
+	var cells: Dictionary = {}
+	var fallback: Array[int] = []
+	for i: int in range(signature.size()):
+		var bounds: Vector4i = signature[i]
+		if bounds.x > bounds.z or bounds.y > bounds.w:
+			fallback.append(i)
+			continue
+		for x: int in range(bounds.x, bounds.z + 1):
+			for z: int in range(bounds.y, bounds.w + 1):
 				var key := Vector2i(x, z)
 				if not cells.has(key):
 					cells[key] = []
 				cells[key].append(i)
 	return {"cells": cells, "fallback": fallback}
+
+
+static func _build_coverage(positions: PackedVector3Array, ranges: PackedFloat32Array) -> Dictionary:
+	return _coverage_from_signature(_coverage_signature(positions, ranges))
+
+
+func _coverage_for_snapshot(positions: PackedVector3Array, ranges: PackedFloat32Array) -> Dictionary:
+	var signature: Array[Vector4i] = _coverage_signature(positions, ranges)
+	if signature != _coverage_key:
+		_coverage_key = signature
+		_coverage_cache = _coverage_from_signature(signature)
+		_coverage_rebuilds += 1
+	return _coverage_cache
 
 
 static func _within_vision(point: Vector3, positions: PackedVector3Array, ranges: PackedFloat32Array, coverage: Dictionary) -> bool:
