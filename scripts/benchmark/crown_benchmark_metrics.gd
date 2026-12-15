@@ -105,7 +105,7 @@ func finish(nav: Dictionary, graphical: bool = true, combat: Dictionary = {}) ->
 	for key: String in RENDER_KEYS:
 		var count: int = int(_render_counts.get(key, 0))
 		averages[key] = float(_render_sums[key]) / float(count) if count > 0 else -1.0
-	for key: String in ["queries", "direct", "cache_hits", "astar_searches", "timed_queries", "timed_usec"]:
+	for key: String in ["queries", "direct", "cache_hits", "astar_searches", "timed_queries", "timed_usec", "los_cache_hits", "los_cache_misses"]:
 		var valid: bool = nav.has(key) and _nav_start.has(key) and nav.get("epoch", -1) == _nav_start.get("epoch", -2) and int(nav.get(key, 0)) >= int(_nav_start.get(key, 0))
 		deltas[key] = int(nav.get(key, 0)) - int(_nav_start.get(key, 0)) if valid else -1
 	var combat_deltas: Dictionary = {}
@@ -154,6 +154,7 @@ static func format_report(result: Dictionary) -> String:
 		"End: %d alive (T1 %d / T2 %d) | %d arrived | %d waiting" % [ending.alive, ending.team1, ending.team2, ending.arrived, ending.waiting],
 		"Build/spawn %.2fs | Initial orders %.1fms" % [float(result["setup_seconds"]), float(result["order_ms"])],
 	]
+	lines.append("Grid visibility cache: %s hits | %s misses" % [_display(nav.get("los_cache_hits", -1), 0), _display(nav.get("los_cache_misses", -1), 0)])
 	var combat: Dictionary = stats.get("combat", {})
 	if int(combat.get("queries", -1)) >= 0:
 		lines.append("Combat broad phase: %d queries | %d candidates vs %d full-scan equivalent" % [int(combat["queries"]), int(combat["candidates"]), int(combat["full_scan"])])
