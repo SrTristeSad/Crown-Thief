@@ -11,6 +11,7 @@ const CrownBarrierScript = preload("res://scripts/maps/crown_barriers.gd")
 const CrownSiegeScript = preload("res://scripts/core/crown_siege.gd")
 const HitFxScript: Script = preload("res://scripts/scenes/hit_fx.gd")
 const CrownVisualBudget = preload("res://scripts/ui/crown_visual_budget.gd")
+const UnitTiming = preload("res://scripts/benchmark/crown_unit_timing.gd")
 const MotionTrailFxScript: Script = preload("res://scripts/scenes/motion_trail_fx.gd")
 const MuzzleFlashFxScript: Script = preload("res://scripts/scenes/muzzle_flash_fx.gd")
 const ArrowProjectileFxScript: Script = preload("res://scripts/scenes/arrow_projectile_fx.gd")
@@ -881,6 +882,15 @@ func _apply_visual_tier(tier: int) -> void:
 
 
 func _tick_adaptive_presentation(delta: float) -> void:
+	if not UnitTiming.enabled or _headless():
+		_tick_adaptive_presentation_impl(delta)
+		return
+	var started: int = Time.get_ticks_usec()
+	_tick_adaptive_presentation_impl(delta)
+	UnitTiming.record(UnitTiming.PRESENTATION, Time.get_ticks_usec() - started)
+
+
+func _tick_adaptive_presentation_impl(delta: float) -> void:
 	if _headless():
 		return
 	_visual_check_left -= delta
@@ -1257,6 +1267,15 @@ func _attack_tick(_delta: float) -> void:
 
 
 func _step_along_path() -> void:
+	if not UnitTiming.enabled:
+		_step_along_path_impl()
+		return
+	var started: int = Time.get_ticks_usec()
+	_step_along_path_impl()
+	UnitTiming.record(UnitTiming.MOVEMENT_PLAN, Time.get_ticks_usec() - started)
+
+
+func _step_along_path_impl() -> void:
 	# Recheck paths only when actual map walkability changes. A failed
 	# route waits for a bounded retry instead of pushing into a blocker.
 	if _route_waiting:
@@ -1415,6 +1434,15 @@ func _state_accepts_navigation_velocity() -> bool:
 
 
 func _apply_navigation_velocity(next_velocity: Vector3) -> void:
+	if not UnitTiming.enabled:
+		_apply_navigation_velocity_impl(next_velocity)
+		return
+	var started: int = Time.get_ticks_usec()
+	_apply_navigation_velocity_impl(next_velocity)
+	UnitTiming.record(UnitTiming.MOVEMENT_APPLY, Time.get_ticks_usec() - started)
+
+
+func _apply_navigation_velocity_impl(next_velocity: Vector3) -> void:
 	next_velocity.y = 0.0
 	velocity = next_velocity
 	move_and_slide()
@@ -1694,6 +1722,15 @@ func _find_nearest_friendly_hero(at: Vector3, radius: float) -> Unit:
 
 
 func _find_enemy_in_range(radius: float) -> Node3D:
+	if not UnitTiming.enabled:
+		return _find_enemy_in_range_impl(radius)
+	var started: int = Time.get_ticks_usec()
+	var found: Node3D = _find_enemy_in_range_impl(radius)
+	UnitTiming.record(UnitTiming.ACQUIRE, Time.get_ticks_usec() - started)
+	return found
+
+
+func _find_enemy_in_range_impl(radius: float) -> Node3D:
 	var enemy_team := GameState.enemy_team_of(team)
 	if enemy_team == GameState.TEAM_NEUTRAL:
 		return null
