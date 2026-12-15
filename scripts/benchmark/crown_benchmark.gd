@@ -15,6 +15,9 @@ const PHASE_SPAWN := 1
 const PHASE_WARMUP := 2
 const PHASE_MEASURE := 3
 const PHASE_DONE := 4
+const PHASE_BETWEEN := 5
+const SUITE_PROFILES: Array[int] = [1, 2, 3]
+const SUITE_SETTLE_SECONDS := 1.0
 var _phase: int = PHASE_CONFIG
 var _arena = null
 var _memory_before_measurement: Dictionary = {}
@@ -35,6 +38,12 @@ var _measure_seconds: float = Plan.MEASURE_SECONDS
 var _settings: Dictionary = {}
 var _graphics_preview_active: bool = false
 var _profile_name: String = "Current"
+var _suite_running: bool = false
+var _suite_index: int = 0
+var _suite_runs: Array[Dictionary] = []
+var _suite_adaptive: bool = true
+var _suite_next_usec: int = 0
+var _suite_status: String = ""
 var _setup_start: int = 0
 var _setup_seconds: float = 0.0
 var _warmup_start: int = 0
@@ -50,6 +59,7 @@ var _profile_picker: OptionButton
 var _adaptive_picker: CheckButton
 var _profile_summary: Label
 var _start_button: Button
+var _suite_button: Button
 var _abort_button: Button
 var _again_button: Button
 var _copy_button: Button
@@ -82,7 +92,7 @@ func _build_ui() -> void:
 	panel.anchor_top = 0
 	panel.offset_left = 18
 	panel.offset_top = 18
-	panel.offset_right = 660
+	panel.offset_right = 790
 	panel.offset_bottom = 670
 	Tokens.style_panel(panel, true)
 	canvas.add_child(panel)
@@ -152,6 +162,8 @@ func _build_ui() -> void:
 	box.add_child(buttons)
 	_start_button = _button("Start", _start)
 	buttons.add_child(_start_button)
+	_suite_button = _button("Run 3 profiles", _start_suite)
+	buttons.add_child(_suite_button)
 	_abort_button = _button("Abort", _abort)
 	_abort_button.disabled = true
 	buttons.add_child(_abort_button)
@@ -232,18 +244,49 @@ func _exit_tree() -> void:
 	_restore_graphics()
 
 
-func _start() -> void:
-	if _phase != PHASE_CONFIG:
-		return
+func _read_workload() -> void:
 	_count = Plan.COUNTS[_count_picker.selected]
 	_mode = Plan.MODES[_mode_picker.selected]
 	_measure_seconds = float(Plan.MEASURE_DURATIONS[_duration_picker.selected])
-	_profile_name = _profile_picker.get_item_text(_profile_picker.selected)
-	if not SettingsState.begin_benchmark_graphics(_selected_graphics()):
-		_status.text = "Another graphics preview is active."
+
+
+func _start() -> void:
+	if _phase != PHASE_CONFIG:
+		return
+	_read_workload()
+	_start_run(_profile_picker.get_item_text(_profile_picker.selected), _selected_graphics())
+
+
+func _start_suite() -> void:
+	if _phase != PHASE_CONFIG:
+		return
+	_read_workload()
+	_suite_running = true
+	_suite_index = 0
+	_suite_runs.clear()
+	_suite_status = ""
+	_suite_adaptive = _adaptive_picker.button_pressed
+	_start_suite_run()
+
+
+func _start_suite_run() -> void:
+	var profile: int = SUITE_PROFILES[_suite_index]
+	var values: Dictionary = Graphics.preset(profile)
+	values["adaptive_visuals"] = _suite_adaptive
+	_start_run(Graphics.PRESET_NAMES[profile], values)
+
+
+func _start_run(profile: String, values: Dictionary) -> void:
+	_profile_name = profile
+	if not SettingsState.begin_benchmark_graphics(values):
+		if _suite_running:
+			_end_suite("FAILED", "Another graphics preview is active.")
+		else:
+			_status.text = "Another graphics preview is active."
 		return
 	_graphics_preview_active = true
 	_settings = SettingsState.to_dict()
+	_result = {}
 	_phase = PHASE_SPAWN
 	_count_picker.disabled = true
 	_mode_picker.disabled = true
@@ -251,9 +294,11 @@ func _start() -> void:
 	_profile_picker.disabled = true
 	_adaptive_picker.disabled = true
 	_start_button.disabled = true
+	_suite_button.disabled = true
 	_abort_button.disabled = false
-	_status.text = "Preparing fixed benchmark arena..."
-	_output.text = ""
+	_status.text = _suite_prefix() + "Preparing fixed benchmark arena..."
+	_progress.value = 0
+	_output.text = ReportExport.format_suite(_suite_runs, "RUNNING") if _suite_running else ""
 	_setup_start = Time.get_ticks_usec()
 	# Allow the status to paint before the synchronous world setup.
 	call_deferred("_prepare_arena")
@@ -268,15 +313,22 @@ func _prepare_arena() -> void:
 		_finish_without_measurement("Unable to prepare arena.")
 
 
+func _suite_prefix() -> String:
+	return "%d/%d %s | " % [_suite_index + 1, SUITE_PROFILES.size(), _profile_name] if _suite_running else ""
+
+
 func _process(_delta: float) -> void:
 	var now: int = Time.get_ticks_usec()
 	match _phase:
+		PHASE_BETWEEN:
+			if now >= _suite_next_usec:
+				_start_suite_run()
 		PHASE_SPAWN:
 			if not is_instance_valid(_arena):
 				return
 			_arena.spawn_batch()
 			var spawned: int = _arena.spawned_count()
-			_status.text = "Creating units: %d / %d" % [spawned, _count]
+			_status.text = _suite_prefix() + "Creating units: %d / %d" % [spawned, _count]
 			_progress.value = 100.0 * float(spawned) / float(_count)
 			if spawned == _count:
 				_setup_seconds = float(Time.get_ticks_usec() - _setup_start) / 1000000.0
@@ -287,7 +339,7 @@ func _process(_delta: float) -> void:
 				_warmup_start = Time.get_ticks_usec()
 		PHASE_WARMUP:
 			var elapsed: float = float(now - _warmup_start) / 1000000.0
-			_status.text = "Warmup: %.1f / %.1f s" % [elapsed, Plan.WARMUP_SECONDS]
+			_status.text = _suite_prefix() + "Warmup: %.1f / %.1f s" % [elapsed, Plan.WARMUP_SECONDS]
 			_progress.value = 100.0 * clampf(elapsed / Plan.WARMUP_SECONDS, 0.0, 1.0)
 			if elapsed >= Plan.WARMUP_SECONDS:
 				_begin_measurement()
@@ -300,7 +352,7 @@ func _process(_delta: float) -> void:
 				var sample: Dictionary = _capture_sample()
 				_metrics.record_engine(sample)
 				_metrics.record_checkpoint(sample)
-				_status.text = "Measuring: %.1f / %.1f s | %d alive" % [_metrics.elapsed(), _measure_seconds, int(sample["alive"])]
+				_status.text = _suite_prefix() + "Measuring: %.1f / %.1f s | %d alive" % [_metrics.elapsed(), _measure_seconds, int(sample["alive"])]
 				if _mode == &"sustained":
 					_status.text += " | %d replacements" % int(sample["replacements"])
 				_progress.value = 100.0 * clampf(_metrics.elapsed() / _measure_seconds, 0.0, 1.0)
@@ -319,11 +371,11 @@ func _begin_measurement() -> void:
 	_order_ms = float(Time.get_ticks_usec() - now) / 1000.0
 	_sample_at = now
 	_phase = PHASE_MEASURE
-	_status.text = "Measuring..."
+	_status.text = _suite_prefix() + "Measuring..."
 	_progress.value = 0
 
 
-# Read the owner used by Unit._effect_parent(), not the arena child.
+# Read the arena-owned effect pool.
 # These counters are presentation-only and sampled at the existing cadence.
 func _capture_sample() -> Dictionary:
 	var sample: Dictionary = _engine_sampler.capture(get_viewport(), null, false)
@@ -333,9 +385,7 @@ func _capture_sample() -> Dictionary:
 	var reinforcement: Dictionary = _arena.reinforcement_metrics()
 	sample["replacements"] = int(reinforcement["replacements"])
 	sample["blocked_spawn_attempts"] = int(reinforcement["blocked_attempts"])
-	var owner: Node = get_tree().current_scene
-	if not is_instance_valid(owner):
-		owner = self
+	var owner: Node = _arena
 	var idle: Dictionary = owner.get_meta(FxPool.IDLE_META, {})
 	var idle_count: int = 0
 	var active_count: int = 0
@@ -374,6 +424,20 @@ func _finish(status: String) -> void:
 		"metrics": _metrics.finish(NavSystem.path_metrics(), not headless, CombatIndex.metrics())}
 	_arena.freeze()
 	_restore_graphics()
+	if _suite_running:
+		_suite_runs.append(_result.duplicate(true))
+		_dispose_arena()
+		if status != "COMPLETE":
+			_end_suite("ABORTED", "Graphics suite aborted.")
+		elif _suite_index + 1 >= SUITE_PROFILES.size():
+			_end_suite("COMPLETE", "Graphics suite complete.")
+		else:
+			_suite_index += 1
+			_phase = PHASE_BETWEEN
+			_suite_next_usec = Time.get_ticks_usec() + int(SUITE_SETTLE_SECONDS * 1000000.0)
+			_status.text = "Preparing next profile..."
+			_output.text = ReportExport.format_suite(_suite_runs, "RUNNING")
+		return
 	_phase = PHASE_DONE
 	_status.text = "Benchmark " + status.to_lower() + "."
 	_output.text = _format_full_report()
@@ -386,10 +450,37 @@ func _finish(status: String) -> void:
 		_progress.value = 100
 
 
-func _finish_without_measurement(message: String) -> void:
+func _dispose_arena() -> void:
+	if is_instance_valid(_arena):
+		_arena.freeze()
+		_arena.free()
+	_arena = null
+
+
+func _end_suite(status: String, message: String) -> void:
+	_restore_graphics()
+	_dispose_arena()
+	_suite_running = false
+	_suite_status = status
+	_phase = PHASE_DONE
+	_status.text = message
+	_output.text = ReportExport.format_suite(_suite_runs, status)
+	_abort_button.disabled = true
+	_again_button.disabled = false
+	_copy_button.disabled = _suite_runs.is_empty()
+	_export_button.disabled = _suite_runs.is_empty()
+	_baseline_button.disabled = true
+	if status == "COMPLETE":
+		_progress.value = 100
+
+
+func _finish_without_measurement(message: String, suite_status: String = "FAILED") -> void:
 	if is_instance_valid(_arena):
 		_arena.freeze()
 	_restore_graphics()
+	if _suite_running:
+		_end_suite(suite_status, message)
+		return
 	_phase = PHASE_DONE
 	_status.text = message
 	_output.text = "No measurement report was produced."
@@ -400,8 +491,8 @@ func _finish_without_measurement(message: String) -> void:
 func _abort() -> void:
 	if _phase == PHASE_MEASURE:
 		_finish("ABORTED")
-	elif _phase in [PHASE_SPAWN, PHASE_WARMUP]:
-		_finish_without_measurement("Aborted before measurement.")
+	elif _phase in [PHASE_SPAWN, PHASE_WARMUP, PHASE_BETWEEN]:
+		_finish_without_measurement("Aborted before measurement.", "ABORTED")
 
 
 func _new_test() -> void:
@@ -412,7 +503,7 @@ func _new_test() -> void:
 
 
 func _back() -> void:
-	if _phase in [PHASE_SPAWN, PHASE_WARMUP, PHASE_MEASURE]:
+	if _phase in [PHASE_SPAWN, PHASE_WARMUP, PHASE_MEASURE, PHASE_BETWEEN]:
 		_abort()
 	if is_instance_valid(_arena):
 		_arena.freeze()
@@ -420,14 +511,15 @@ func _back() -> void:
 
 
 func _copy_report() -> void:
-	if not _result.is_empty() and DisplayServer.get_name().to_lower() != "headless":
+	if (not _result.is_empty() or not _suite_runs.is_empty()) and DisplayServer.get_name().to_lower() != "headless":
 		DisplayServer.clipboard_set(_format_full_report())
 
 
 func _export_report() -> void:
-	if _result.is_empty():
+	if _result.is_empty() and _suite_runs.is_empty():
 		return
-	var exported: Dictionary = ReportExport.export_report(_result, _format_full_report())
+	var data: Dictionary = ReportExport.suite_report(_suite_runs, _suite_status) if not _suite_status.is_empty() else _result
+	var exported: Dictionary = ReportExport.export_report(data, _format_full_report())
 	var error: int = int(exported["error"])
 	if error == OK:
 		_status.text = "Saved TXT + JSON to " + ProjectSettings.globalize_path(String(exported["json"]).get_base_dir())
@@ -448,6 +540,8 @@ func _set_baseline() -> void:
 
 
 func _format_full_report() -> String:
+	if not _suite_status.is_empty():
+		return ReportExport.format_suite(_suite_runs, _suite_status)
 	var report: String = Metrics.format_report(_result)
 	for phase: String in ["start", "end"]:
 		var snapshot: Dictionary = _result.get("memory_" + phase, {})
