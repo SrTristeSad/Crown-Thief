@@ -62,6 +62,11 @@ func _ready() -> void:
 	foe_ranged.hp = foe_ranged.max_hp
 	var infantry: Array[Unit] = [soldier, other, third]
 	var weak_and_healthy: Array[Unit] = [foe_melee, foe_ranged]
+	var no_enemies: Array[Unit] = []
+	var empty_orders: Array[Dictionary] = Battle.allocate(infantry, infantry, no_enemies)
+	_expect(empty_orders.size() == infantry.size(), "empty enemy list preserves one order per eligible participant")
+	for i: int in range(empty_orders.size()):
+		_expect(empty_orders[i]["unit"] == infantry[i] and empty_orders[i]["target"] == null and not empty_orders[i]["pressured"], "empty enemy order preserves participant, null target and no pressure")
 	var orders: Array[Dictionary] = Battle.allocate(infantry, infantry, weak_and_healthy)
 	var weak_count: int = 0
 	var healthy_count: int = 0
