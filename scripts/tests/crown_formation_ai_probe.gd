@@ -1,0 +1,125 @@
+extends Node3D
+const AI = preload("res://scripts/ai/ai_controller.gd")
+const Planner = preload("res://scripts/ai/crown_formation_planner.gd")
+const Catalog = preload("res://scripts/data/faction_catalog.gd")
+var failures: Array[String] = []
+
+
+func _expect(condition: bool, message: String) -> void:
+	if not condition:
+		failures.append(message)
+
+
+func _building(id: StringName, team: int, pos: Vector3) -> Building:
+	var building := Building.new()
+	building.setup(id, team, true)
+	add_child(building)
+	building.global_position = pos
+	building.set_physics_process(false)
+	building._register_nav_obstacle()
+	return building
+
+
+func _unit(id: StringName, team: int, pos: Vector3) -> Unit:
+	var unit := Unit.new()
+	unit.setup(id, team)
+	add_child(unit)
+	unit.global_position = pos
+	unit.set_physics_process(false)
+	return unit
+
+
+func _ready() -> void:
+	GameState.reset_match()
+	GameState.register_player(1, GameState.AI, &"dardanor", 5000)
+	GameState.register_player(2, GameState.AI, &"mirgath", 5000)
+	NavSystem.build_grid(75, 50)
+	var home: Building = _building(&"keep", 1, Vector3(-45, 0, 0))
+	var enemy: Building = _building(&"keep", 2, Vector3(45, 0, 0))
+	var gate: Building = _building(&"gate_ns", 2, Vector3(25, 0, 0))
+	var ai := AI.new()
+	ai.team = 1
+	add_child(ai)
+	ai.set_process(false)
+	ai._keep = home
+	GameState.match_time = 300.0
+	var troops: Array[Unit] = []
+	for n: int in range(4):
+		troops.append(_unit(&"footguard", 1, Vector3(-39, 0, -5 + n * 2)))
+	for n: int in range(2):
+		troops.append(_unit(&"longbow_marshal", 1, Vector3(-41, 0, 3 + n * 2)))
+		troops.append(_unit(&"lance_knight", 1, Vector3(-38, 0, 6 + n * 2)))
+	var catapult: Unit = _unit(Catalog.siege_unit_id(&"dardanor", &"catapult"), 1, Vector3(-38, 0, -7))
+	var ram: Unit = _unit(Catalog.siege_unit_id(&"dardanor", &"ram"), 1, Vector3(-41, 0, -8))
+	troops.append(catapult)
+	troops.append(ram)
+	var worker: Unit = _unit(&"mason", 1, Vector3(-40, 0, 9))
+	var guard: Unit = _unit(&"footguard", 1, Vector3(-39, 0, 10))
+	ai._guard_orders[guard.get_instance_id()] = {"cursor": 0, "post": -1, "retry": 0.0}
+	var layout: Array[Dictionary] = Planner.slots(troops)
+	_expect(layout.size() == troops.size(), "every mixed participant receives a slot")
+	var front: float = -INF
+	var ranged: float = INF
+	var artillery: float = INF
+	var ram_depth: float = INF
+	var flank_sides: Array[float] = []
+	for entry: Dictionary in layout:
+		var offset: Vector2 = entry["offset"]
+		match entry["role"]:
+			&"front":
+				front = maxf(front, offset.y)
+			&"ranged":
+				ranged = offset.y
+			&"artillery":
+				artillery = offset.y
+			&"ram":
+				ram_depth = offset.y
+			&"flank":
+				flank_sides.append(offset.x)
+	_expect(front > ram_depth and ram_depth > ranged and ranged > artillery, "front, ram, ranged, artillery ordered")
+	_expect(flank_sides.size() == 2 and flank_sides[0] * flank_sides[1] < 0.0, "cavalry assigned opposite flanks")
+	var defenses: Array[Building] = ai._enemy_barriers(enemy)
+	ai._send_attack_wave(enemy, defenses)
+	_expect(ai._formation_orders.size() == troops.size(), "AI starts actual mixed formation")
+	_expect(ai._formation_phase == Planner.PHASE_RALLY, "rally phase")
+	_expect(not ai._in_formation(worker) and not ai._in_formation(guard), "worker and reserve excluded")
+	if not ai._formation_orders.is_empty():
+		var unique: Dictionary = {}
+		for entry: Dictionary in ai._formation_orders:
+			var unit: Unit = entry["unit"]
+			var point: Vector3 = entry["rally"]
+			unique[point] = true
+			_expect(unit.move_target == point, "rally uses individual destination")
+			_expect(NavSystem.has_line_of_sight(point, point), "rally destination clear")
+			_expect(unit.get_march_move_speed() == unit.get_effective_move_speed(), "rally has no forced speed cap")
+			unit.global_position = point
+			unit.state = Unit.STATE_IDLE
+		_expect(unique.size() == troops.size(), "no two members share a rally destination")
+		ai._tick_formation(enemy)
+		_expect(ai._formation_phase == Planner.PHASE_APPROACH, "assembled army advances")
+		var speed: float = Planner.march_speed(ai._formation_orders)
+		_expect(speed > 0.0 and is_equal_approx(speed, catapult.get_effective_move_speed()), "speed follows slowest machine")
+		var soldier: Unit = troops[0]
+		_expect(is_equal_approx(soldier.get_march_move_speed(), speed), "infantry marches at group pace")
+		_expect(soldier.get_effective_move_speed() >= speed, "base movement stat unchanged")
+		var invader: Unit = _unit(&"pit_reaver", 2, soldier.global_position + Vector3(2, 0, 0))
+		soldier.attack_target(invader)
+		ai._tick_formation(enemy)
+		_expect(ai._formation_orders.is_empty(), "enemy contact releases formation")
+		_expect(soldier.target == invader, "existing combat preserved")
+		_expect(catapult.target == gate and ram.target == gate, "siege receives structural objective")
+		_expect(is_equal_approx(soldier.get_march_move_speed(), soldier.get_effective_move_speed()), "march cap cleared")
+		for unit: Unit in troops:
+			unit.stop()
+		ai._send_attack_wave(enemy, defenses)
+		if not ai._formation_orders.is_empty():
+			GameState.match_time = ai._formation_deadline + 1.0
+			ai._tick_formation(enemy)
+			_expect(ai._formation_orders.is_empty(), "timeout prevents permanent gathering")
+	var small: Array[Unit] = [troops[0], catapult]
+	_expect(Planner.slots(small).is_empty(), "small groups use normal attack orders")
+	_expect(guard.state == Unit.STATE_IDLE and worker.state == Unit.STATE_IDLE, "reserved units not commanded")
+	for failure: String in failures:
+		push_error(failure)
+	print("[Crown Formation AI] ", "PASS" if failures.is_empty() else "FAIL")
+	get_tree().quit(0 if failures.is_empty() else 1)

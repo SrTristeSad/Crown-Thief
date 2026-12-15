@@ -8,6 +8,7 @@ extends Node
 const CrownSiegePlanner = preload("res://scripts/ai/crown_siege_planner.gd")
 const CrownDefensePlanner = preload("res://scripts/ai/crown_defense_planner.gd")
 const CrownGuardPlanner = preload("res://scripts/ai/crown_guard_planner.gd")
+const CrownFormationPlanner = preload("res://scripts/ai/crown_formation_planner.gd")
 const CrownBarrierScript = preload("res://scripts/maps/crown_barriers.gd")
 
 @export var team: int = 2
@@ -22,6 +23,10 @@ var _income_handicap_timer: float = 0.0
 var _spending_floor: int = 0
 var _defense_plan: Array[Dictionary] = []
 var _guard_orders: Dictionary = {}  # instance id -> patrol cursor and retry state
+var _formation_orders: Array[Dictionary] = []
+var _formation_phase: int = 0
+var _formation_deadline: float = 0.0
+var _formation_objective: Building = null
 var _breach_active: bool = false
 var _active_breach: Building = null
 var _breach_units: Array[Unit] = []
@@ -324,6 +329,7 @@ func _think() -> void:
 				_keep = k
 				break
 	if _keep == null:
+		_clear_formation()
 		return
 
 	# Recompute reserves every think tick; builders spend only on arrival.
@@ -348,6 +354,7 @@ func _think() -> void:
 	_train_siege_units(score)
 	_train_from_producers()
 	_refresh_breach_orders(enemy_keep, defenses)
+	_tick_formation(enemy_keep)
 
 	# 4) Train hero from keep if we can afford and haven't yet.
 	if not built:
@@ -790,6 +797,8 @@ func _train_hero_if_possible() -> void:
 
 
 func _maybe_send_wave() -> void:
+	if not _formation_orders.is_empty():
+		return
 	var enemy_keep: Building = _enemy_keep()
 	if enemy_keep == null:
 		return
@@ -986,7 +995,7 @@ func _manage_base_guards(enemy_keep: Building) -> void:
 			if not retain:
 				if unit.state != Unit.STATE_IDLE or unit.global_position.distance_to(home) > CrownGuardPlanner.POST_RADIUS:
 					continue
-				if _breach_units.has(unit):
+				if _breach_units.has(unit) or _in_formation(unit):
 					continue
 			var arch: StringName = unit.get_archetype()
 			if not threatened and int(counts.get(arch, 0)) <= int(required.get(arch, 0)):
@@ -1107,20 +1116,161 @@ func _send_attack_wave(enemy_keep: Building, defenses: Array[Building]) -> void:
 	var p := GameState.get_player(team) as Player
 	if p == null or not is_instance_valid(enemy_keep):
 		return
+	_clear_formation()
 	var breach: Building = CrownSiegePlanner.choose_breach(_keep.global_position, enemy_keep.global_position, defenses) if is_instance_valid(_keep) else null
 	_active_breach = breach
 	_breach_active = breach != null
 	_breach_units.clear()
 	var objective: Building = breach if breach != null else enemy_keep
+	var local: Array[Unit] = []
+	var attackers: Array[Unit] = []
 	for node in p.units:
 		if not is_instance_valid(node) or not node is Unit:
 			continue
 		var unit: Unit = node
 		if unit.dead or unit.can_build() or not unit.can_attack() or _is_guard(unit):
 			continue
-		_order_wave_unit(unit, objective)
+		attackers.append(unit)
 		if _breach_active:
 			_breach_units.append(unit)
+		if local.size() < CrownFormationPlanner.MAX_MEMBERS and is_instance_valid(_keep) and CrownFormationPlanner.eligible(unit, _keep.global_position):
+			local.append(unit)
+	# Only mixed local reserves form up. Distant reinforcements and
+	# already engaged units keep ordinary combat behavior.
+	if p.kind == GameState.AI and is_instance_valid(_keep):
+		var fp: Vector2 = objective.get_footprint()
+		_formation_orders = CrownFormationPlanner.plan(local, _keep.global_position, objective.global_position, maxf(fp.x, fp.y) * 0.5)
+	if not _formation_orders.is_empty():
+		_formation_objective = objective
+		_start_formation_phase(CrownFormationPlanner.PHASE_RALLY)
+	for unit: Unit in attackers:
+		if _in_formation(unit):
+			continue
+		if unit.state == Unit.STATE_ATTACK and is_instance_valid(unit.target):
+			continue
+		_order_wave_unit(unit, objective)
+
+
+func _in_formation(unit: Unit) -> bool:
+	for entry: Dictionary in _formation_orders:
+		var node: Variant = entry.get("unit")
+		if is_instance_valid(node) and node == unit:
+			return true
+	return false
+
+
+func _clear_formation() -> void:
+	for entry: Dictionary in _formation_orders:
+		var node: Variant = entry.get("unit")
+		if is_instance_valid(node) and node is Unit:
+			node.set_formation_march_limit(0.0)
+	_formation_orders.clear()
+	_formation_phase = 0
+	_formation_objective = null
+	_formation_deadline = 0.0
+
+
+func _start_formation_phase(phase: int) -> void:
+	_formation_phase = phase
+	var key: String = "rally" if phase == CrownFormationPlanner.PHASE_RALLY else "approach"
+	var speed: float = CrownFormationPlanner.march_speed(_formation_orders)
+	_formation_deadline = GameState.match_time + CrownFormationPlanner.phase_timeout(_formation_orders, key, speed)
+	for entry: Dictionary in _formation_orders:
+		var node: Variant = entry.get("unit")
+		if not is_instance_valid(node) or not node is Unit or node.dead:
+			continue
+		var unit: Unit = node
+		var destination: Vector3 = entry[key]
+		if unit.is_siege():
+			unit.move_to(destination)
+		else:
+			unit.attack_move_to(destination)
+		# Rally at each unit's own pace, then advance together at the
+		# slowest mobile member's speed, preserving all native stat buffs.
+		unit.set_formation_march_limit(speed if phase == CrownFormationPlanner.PHASE_APPROACH else 0.0)
+
+
+func _release_formation(objective: Building) -> void:
+	var former: Array[Dictionary] = _formation_orders.duplicate()
+	_clear_formation()
+	if not is_instance_valid(objective) or objective.dead:
+		return
+	for entry: Dictionary in former:
+		var node: Variant = entry.get("unit")
+		if not is_instance_valid(node) or not node is Unit or node.dead:
+			continue
+		var unit: Unit = node
+		if _is_guard(unit):
+			continue
+		# Don't cancel a soldier's current fight just to reissue the
+		# strategic order. Siege retains its dedicated structural target.
+		if not unit.is_siege() and unit.state == Unit.STATE_ATTACK and is_instance_valid(unit.target):
+			continue
+		_order_wave_unit(unit, objective)
+
+
+func _tick_formation(enemy_keep: Building) -> void:
+	if _formation_orders.is_empty():
+		return
+	var p := GameState.get_player(team) as Player
+	if p == null or p.kind != GameState.AI:
+		_clear_formation()
+		return
+	if not is_instance_valid(enemy_keep) or enemy_keep.dead:
+		_clear_formation()
+		return
+	if not is_instance_valid(_formation_objective) or _formation_objective.dead:
+		_release_formation(enemy_keep)
+		return
+	var active: Array[Dictionary] = []
+	for entry: Dictionary in _formation_orders:
+		var node: Variant = entry.get("unit")
+		if is_instance_valid(node) and node is Unit and not node.dead and not _is_guard(node):
+			active.append(entry)
+		elif is_instance_valid(node) and node is Unit:
+			node.set_formation_march_limit(0.0)
+	_formation_orders = active
+	if active.size() < 2:
+		_release_formation(_formation_objective)
+		return
+	var key: String = "rally" if _formation_phase == CrownFormationPlanner.PHASE_RALLY else "approach"
+	var arrived: int = 0
+	var speed: float = CrownFormationPlanner.march_speed(active)
+	for entry: Dictionary in active:
+		var unit: Unit = entry["unit"]
+		var destination: Vector3 = entry[key]
+		if unit.state == Unit.STATE_ATTACK and is_instance_valid(unit.target):
+			_release_formation(_formation_objective)
+			return
+		if not NavSystem.is_ready_for_queries() or not NavSystem.has_line_of_sight(destination, destination):
+			_release_formation(_formation_objective)
+			return
+		if unit.global_position.distance_to(destination) <= CrownFormationPlanner.ARRIVAL_RADIUS:
+			arrived += 1
+		elif unit.state == Unit.STATE_IDLE:
+			# A failed/consumed path is never a reason to walk through a wall.
+			if NavSystem.find_path(unit.global_position, destination).is_empty():
+				_release_formation(_formation_objective)
+				return
+			if unit.is_siege():
+				unit.move_to(destination)
+			else:
+				unit.attack_move_to(destination)
+		unit.set_formation_march_limit(speed if _formation_phase == CrownFormationPlanner.PHASE_APPROACH else 0.0)
+	if GameState.match_time >= _formation_deadline:
+		_release_formation(_formation_objective)
+	elif arrived == active.size():
+		if _formation_phase == CrownFormationPlanner.PHASE_RALLY:
+			# A portcullis may have closed since the plan was built.
+			for entry: Dictionary in active:
+				var unit: Unit = entry["unit"]
+				var point: Vector3 = entry["approach"]
+				if not NavSystem.has_line_of_sight(point, point) or NavSystem.find_path(unit.global_position, point).is_empty():
+					_release_formation(_formation_objective)
+					return
+			_start_formation_phase(CrownFormationPlanner.PHASE_APPROACH)
+		else:
+			_release_formation(_formation_objective)
 
 
 func _order_wave_unit(unit: Unit, objective: Building) -> void:
@@ -1136,11 +1286,13 @@ func _refresh_breach_orders(enemy_keep: Building, defenses: Array[Building]) -> 
 	if not _breach_active:
 		return
 	if not is_instance_valid(enemy_keep) or enemy_keep.dead:
+		_clear_formation()
 		_breach_active = false
 		_breach_units.clear()
 		return
 	if is_instance_valid(_active_breach) and CrownSiegePlanner.is_blocking_barrier(_active_breach):
 		return
+	_clear_formation()
 	var previous: Building = _active_breach if is_instance_valid(_active_breach) else null
 	var next: Building = CrownSiegePlanner.choose_breach(_keep.global_position, enemy_keep.global_position, defenses) if is_instance_valid(_keep) else null
 	var objective: Building = next if next != null else enemy_keep

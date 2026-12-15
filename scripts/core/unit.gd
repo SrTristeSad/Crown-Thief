@@ -131,6 +131,8 @@ var target: Node3D = null
 var move_target: Vector3 = Vector3.ZERO
 var attack_cooldown_left: float = 0.0
 var selected: bool = false
+# Transient AI march cap: never alters base stats or status effects.
+var _formation_march_limit: float = 0.0
 
 # Builder construction state (only meaningful when can_build()).
 var _build_pending_id: StringName = &""
@@ -1127,7 +1129,7 @@ func _step_along_path() -> void:
 	# one — this gives a smooth gait instead of decelerating at each
 	# node. Speed + facing fed through the avoidance pipeline so RVO
 	# still adjusts for nearby agents.
-	var speed: float = get_effective_move_speed()
+	var speed: float = get_march_move_speed()
 	_agent.max_speed = speed
 	var next_pos: Vector3 = _current_custom_waypoint()
 	if next_pos == Vector3.INF:
@@ -1928,6 +1930,7 @@ func _update_hpbar() -> void:
 func move_to(world_pos: Vector3) -> void:
 	if state == STATE_DEAD:
 		return
+	set_formation_march_limit(0.0)
 	_clear_harvest_assignment()
 	_reset_charge_window()
 	move_target = world_pos
@@ -1941,6 +1944,7 @@ func move_to(world_pos: Vector3) -> void:
 func attack_move_to(world_pos: Vector3) -> void:
 	if state == STATE_DEAD:
 		return
+	set_formation_march_limit(0.0)
 	_clear_harvest_assignment()
 	_reset_charge_window()
 	move_target = world_pos
@@ -1954,6 +1958,7 @@ func attack_move_to(world_pos: Vector3) -> void:
 func attack_target(t: Node3D) -> void:
 	if state == STATE_DEAD or t == null or not can_attack_target(t):
 		return
+	set_formation_march_limit(0.0)
 	if not can_attack():
 		move_to(t.global_position)
 		return
@@ -2111,6 +2116,7 @@ func _instant_deployed_tower_count() -> int:
 
 
 func stop() -> void:
+	set_formation_march_limit(0.0)
 	_clear_harvest_assignment()
 	target = null
 	velocity = Vector3.ZERO
@@ -2435,6 +2441,17 @@ func get_faction_id() -> StringName:
 	if data.is_empty():
 		return &""
 	return FactionDB.normalize_faction_id(data.get("faction", &""))
+
+
+func set_formation_march_limit(limit: float) -> void:
+	_formation_march_limit = maxf(0.0, limit) if is_finite(limit) else 0.0
+
+
+func get_march_move_speed() -> float:
+	var speed: float = get_effective_move_speed()
+	if _formation_march_limit > 0.0 and state in [STATE_MOVE, STATE_ATTACK_MOVE]:
+		return minf(speed, _formation_march_limit)
+	return speed
 
 
 func get_effective_move_speed() -> float:
