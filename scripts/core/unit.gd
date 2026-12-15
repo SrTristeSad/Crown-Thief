@@ -1339,15 +1339,16 @@ func _choose_melee_approach(foe: Unit, reach: float, avoid: Vector3 = Vector3.IN
 			continue
 		if not NavSystem.area_inside_grid(point, Vector2.ONE) or not NavSystem.has_line_of_sight(origin, point):
 			continue
-		var free: bool = true
+		var available: bool = true
 		for entry: Dictionary in occupants:
-			var offset: Vector3 = point - Vector3(entry["point"])
+			var occupied_point: Vector3 = entry["point"]
+			var offset: Vector3 = point - occupied_point
 			offset.y = 0.0
 			var clearance: float = entry["clearance"]
 			if offset.length_squared() < clearance * clearance:
-				free = false
+				available = false
 				break
-		if free:
+		if available:
 			return point
 	return Vector3.INF
 
