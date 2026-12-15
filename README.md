@@ -249,3 +249,27 @@ No Linux, execute `python3 tools/validate_crown_thief.py --godot /caminho/godot 
 Os arquivos de log e o summary.json ficam em `build/validation/run-*` (pasta ignorada pelo Git). A saida do programa e zero apenas quando todos os testes solicitados passam. A CI preserva os logs em um artefato quando o executor chega a iniciar a tarefa. Falhas antes da atribuicao de um executor continuam dependendo da infraestrutura, disponibilidade e limites da conta GitHub.
 
 A CI cancela validacoes obsoletas na mesma branch, evitando que cada commit intermediario consuma um executor simultaneamente. A validacao de commits de importacao de arte explicitamente selecionados continua independente. Uma execucao cancelada nao conta como aprovada.
+
+
+### Diagnostico isolado — 0.1.60
+
+Para listar os testes disponiveis sem iniciar o Godot:
+
+```bat
+VALIDAR.bat --suite full --list
+```
+
+Para executar somente a navegacao ou selecionar varias cenas:
+
+```bat
+VALIDAR.bat --probe crown_navigation_probe
+VALIDAR.bat --probe crown_navigation_probe --probe crown_combat_index_probe --keep-going
+```
+
+O executor exige um marcador PASS completo, codigo de saida zero e ausencia dos erros de script/shader monitorados. Um processo que excede seu limite de tempo tem sua arvore de subprocessos encerrada (grupo de processos no Linux; taskkill no Windows). O resumo JSON e atualizado atomicamente apos cada teste concluido; uma execucao interrompida permanece INCOMPLETE. O arquivo `tools/test_validate_crown_thief.py` exercita o executor independentemente do Godot, com subprocessos Python e resultados simulados para o agendamento das cenas:
+
+```bat
+py -3 tools\test_validate_crown_thief.py -v
+```
+
+Esses testes verificam somente a infraestrutura de validacao; nao substituem os testes de jogo. A CI roda essa verificacao antes de baixar Godot e instalar Blender.
