@@ -96,6 +96,7 @@ func _ready() -> void:
 		var unit: Unit = entry["unit"]
 		_expect(unit.move_target == entry["point"], "actual movement uses planned destination")
 	_expect(foe.state == Unit.STATE_IDLE, "enemy actor rejected")
+	_test_formation_pace(actors, expected, rider, catapult, foe)
 	Selection.command_formation = &"classic"
 	_expect(controller._formation_command_data().is_empty(), "classic commands remain unchanged")
 	controller.free()
@@ -136,3 +137,43 @@ func _contains_approx(points: PackedVector2Array, expected: Vector2) -> bool:
 		if point.is_equal_approx(expected):
 			return true
 	return false
+
+
+func _test_formation_pace(actors: Array[Node], layout: Array[Dictionary], rider: Unit, catapult: Unit, foe: Unit) -> void:
+	# Use actual faction attributes, not hard-coded expected speeds.
+	var pace: float = INF
+	for entry: Dictionary in layout:
+		var unit: Unit = entry["unit"]
+		if unit.get_effective_move_speed() > 0.1:
+			pace = minf(pace, unit.get_effective_move_speed())
+	_expect(is_finite(pace) and pace > 0.0 and is_equal_approx(Formation.march_speed(layout), pace), "shared pace uses slowest mobile member")
+	for entry: Dictionary in layout:
+		var unit: Unit = entry["unit"]
+		_expect(is_equal_approx(unit._formation_march_limit, pace) and is_equal_approx(unit.get_march_move_speed(), minf(unit.get_effective_move_speed(), pace)), "serialized attack-move applies shared pace")
+	_expect(foe._formation_march_limit == 0.0, "enemy unit unaffected by allied formation")
+	# The existing individual movement and combat methods must clear
+	# the temporary cap without changing the actor's attributes.
+	var normal_speed: float = rider.get_effective_move_speed()
+	rider.attack_target(foe)
+	_expect(rider.state == Unit.STATE_ATTACK and rider._formation_march_limit == 0.0 and is_equal_approx(rider.get_march_move_speed(), normal_speed), "direct attack releases formation pace")
+	rider.move_to(Vector3(4, 0, 10))
+	_expect(rider._formation_march_limit == 0.0 and is_equal_approx(rider.get_march_move_speed(), normal_speed), "new independent move releases cap")
+	var group_destination := Vector3(12, 0, -10)
+	var line: Array[Dictionary] = Formation.plan(actors, group_destination, &"line")
+	_expect(line.size() == actors.size(), "line layout remains available")
+	var moved: Dictionary = CommandBus.submit_local_command(&"move", 1, actors, null, group_destination, {"formation": "line"})
+	_expect(bool(moved.get("ok", false)) and int(moved.get("applied", 0)) == actors.size(), "serialized move also applies shared pace")
+	for entry: Dictionary in line:
+		var unit: Unit = entry["unit"]
+		_expect(unit.state == Unit.STATE_MOVE and unit.move_target == entry["point"] and is_equal_approx(unit._formation_march_limit, pace), "line movement preserves slot and pace")
+	catapult.stop()
+	_expect(catapult._formation_march_limit == 0.0, "stop releases shared pace")
+	var single: Array[Dictionary] = [{"unit": rider}]
+	_expect(Formation.march_speed(single) == 0.0, "single actor has no shared pace")
+	var empty: Array[Dictionary] = []
+	_expect(Formation.march_speed(empty) == 0.0, "empty layout has no shared pace")
+	var classic: Dictionary = CommandBus.submit_local_command(&"move", 1, actors, null, Vector3(6, 0, 12), {})
+	_expect(bool(classic.get("ok", false)) and int(classic.get("applied", 0)) == actors.size(), "classic movement remains available")
+	for actor: Node in actors:
+		var unit: Unit = actor as Unit
+		_expect(unit._formation_march_limit == 0.0 and is_equal_approx(unit.get_march_move_speed(), unit.get_effective_move_speed()), "classic mode restores independent speeds")
