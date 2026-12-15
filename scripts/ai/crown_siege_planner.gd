@@ -169,3 +169,122 @@ static func escort_post(escort: Unit, machine: Unit, objective: Vector3, side: f
 		if clear and (escort.global_position.distance_to(point) <= 1.8 or not NavSystem.find_path(escort.global_position, point).is_empty()):
 			return point
 	return Vector3.INF
+
+
+# A failed approach is a temporary preference, not a permanent ban.
+# Positions survive destruction and reconstruction of the same wall.
+const FAILED_APPROACH_SECONDS := 180.0
+const FAILED_APPROACH_RADIUS := 12.0
+const MAX_FAILED_APPROACHES := 3
+const ALTERNATE_CORRIDOR_WIDTH := 28.0
+const MAX_ALTERNATE_CHECKS := 8
+
+
+static func recent_failures(history: Array[Dictionary], now: float) -> Array[Dictionary]:
+	var result: Array[Dictionary] = []
+	for entry: Dictionary in history:
+		if now < float(entry["until"]):
+			result.append(entry)
+	return result
+
+
+static func remember_failure(history: Array[Dictionary], point: Vector3, now: float) -> Array[Dictionary]:
+	var result: Array[Dictionary] = recent_failures(history, now)
+	for i: int in range(result.size() - 1, -1, -1):
+		var previous: Vector3 = result[i]["point"]
+		if previous.distance_to(point) <= FAILED_APPROACH_RADIUS:
+			result.remove_at(i)
+	result.append({"point": point, "until": now + FAILED_APPROACH_SECONDS})
+	while result.size() > MAX_FAILED_APPROACHES:
+		result.pop_front()
+	return result
+
+
+static func near_failed_approach(point: Vector3, history: Array[Dictionary]) -> bool:
+	for entry: Dictionary in history:
+		var previous: Vector3 = entry["point"]
+		if previous.distance_to(point) <= FAILED_APPROACH_RADIUS:
+			return true
+	return false
+
+
+static func _approach_point(origin: Vector3, building: Building) -> Vector3:
+	var centre: Vector3 = building.global_position
+	var forward: Vector3 = centre - origin
+	forward.y = 0.0
+	if forward.length_squared() < 1.0:
+		return Vector3.INF
+	forward = forward.normalized()
+	var right := Vector3(forward.z, 0, -forward.x)
+	var footprint: Vector2 = building.get_footprint()
+	var radius: float = maxf(footprint.x, footprint.y) * 0.5
+	for lateral: float in [0.0, -4.0, 4.0]:
+		var raw: Vector3 = centre - forward * (radius + 4.0) + right * lateral
+		var point := Vector3(roundf(raw.x), 0, roundf(raw.z))
+		if not NavSystem.area_inside_grid(point, Vector2(2, 2)) or not NavSystem.has_line_of_sight(point, point):
+			continue
+		var path: Array[Vector3] = NavSystem.find_walkable_path(origin, point)
+		if not path.is_empty() and path[-1].distance_to(point) <= 1.5:
+			return point
+	return Vector3.INF
+
+
+static func choose_adaptive_breach(origin: Vector3, destination: Vector3, defenses: Array[Building], enemy: Player, history: Array[Dictionary], now: float) -> Building:
+	var fallback: Building = choose_breach(origin, destination, defenses)
+	var failures: Array[Dictionary] = recent_failures(history, now)
+	if failures.is_empty() or not NavSystem.is_ready_for_queries():
+		return fallback
+	var forward: Vector3 = destination - origin
+	forward.y = 0.0
+	var distance: float = forward.length()
+	if distance < 1.0:
+		return fallback
+	forward = forward.normalized()
+	var ranked: Array[Dictionary] = []
+	for building: Building in defenses:
+		if not is_instance_valid(building) or not is_blocking_barrier(building):
+			continue
+		var point: Vector3 = building.global_position
+		var delta: Vector3 = point - origin
+		delta.y = 0.0
+		var progress: float = delta.dot(forward)
+		var lateral: float = (delta - forward * progress).length()
+		if progress <= 0.0 or progress >= distance or lateral > ALTERNATE_CORRIDOR_WIDTH or point.distance_to(destination) > BASE_RADIUS:
+			continue
+		if near_failed_approach(point, failures):
+			continue
+		var score: float = delta.length() * 0.25 + lateral * 0.5 + float(building.hp) * 0.012
+		if building.is_gate():
+			score -= 5.0
+		ranked.append({"building": building, "score": score})
+	if ranked.is_empty():
+		return fallback
+	ranked.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return float(a["score"]) < float(b["score"]))
+	var towers: Array[Building] = []
+	var enemies: Array[Unit] = []
+	if enemy != null:
+		for node in enemy.buildings:
+			if is_instance_valid(node) and node is Building and not node.dead and not node.under_construction and node.get_building_id() == &"tower":
+				towers.append(node)
+		for node in enemy.units:
+			if is_instance_valid(node) and node is Unit and not node.dead and node.can_attack():
+				enemies.append(node)
+	var enemy_index: Dictionary = CrownBattlePlanner.index_units(enemies)
+	var best: Building = null
+	var best_score: float = INF
+	# Only a bounded shortlist requires path searches and local danger checks.
+	for i: int in range(mini(MAX_ALTERNATE_CHECKS, ranked.size())):
+		var entry: Dictionary = ranked[i]
+		var building: Building = entry["building"]
+		var point: Vector3 = _approach_point(origin, building)
+		if not point.is_finite():
+			continue
+		var score: float = float(entry["score"])
+		for tower: Building in towers:
+			if tower.global_position.distance_to(point) <= 16.0:
+				score += 12.0
+		score += float(CrownBattlePlanner.nearby(enemy_index, point, 12.0).size()) * 4.0
+		if score < best_score:
+			best_score = score
+			best = building
+	return best if is_instance_valid(best) else fallback
