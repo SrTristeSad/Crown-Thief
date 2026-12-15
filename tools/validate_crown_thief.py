@@ -6,6 +6,7 @@ import os
 from pathlib import Path
 import re
 import shutil
+import signal
 import subprocess
 import sys
 import tempfile
@@ -58,6 +59,24 @@ def engine_path(requested):
     raise FileNotFoundError("Godot not found. Pass --godot with the Godot console executable.")
 
 
+def stop_process_tree(process):
+    """Stop the engine and its helpers (e.g. Blender or Xvfb) on timeout."""
+    if os.name == "nt":
+        try:
+            subprocess.run(["taskkill", "/PID", str(process.pid), "/T", "/F"],
+                           stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=15)
+        except (OSError, subprocess.TimeoutExpired):
+            pass
+    else:
+        try:
+            os.killpg(process.pid, signal.SIGKILL)
+        except ProcessLookupError:
+            pass
+    if process.poll() is None:
+        process.kill()
+    process.wait()
+
+
 def run_check(name, command, marker, timeout, directory, env=None):
     log = directory / (name + ".log")
     start = time.monotonic()
@@ -66,19 +85,27 @@ def run_check(name, command, marker, timeout, directory, env=None):
     code = None
     with log.open("wb") as output:
         try:
-            result = subprocess.run(command, cwd=ROOT, stdout=output,
-                                    stderr=subprocess.STDOUT, timeout=timeout, env=env)
-            code = result.returncode
-            if code != 0:
-                problem = f"exit code {code}"
-        except subprocess.TimeoutExpired:
-            problem = f"timeout after {timeout}s"
+            process = subprocess.Popen(command, cwd=ROOT, stdout=output,
+                                       stderr=subprocess.STDOUT, env=env,
+                                       start_new_session=(os.name != "nt"),
+                                       creationflags=subprocess.CREATE_NEW_PROCESS_GROUP if os.name == "nt" else 0)
+            try:
+                code = process.wait(timeout=timeout)
+                if code != 0:
+                    problem = f"exit code {code}"
+            except subprocess.TimeoutExpired:
+                stop_process_tree(process)
+                code = process.returncode
+                problem = f"timeout after {timeout}s"
+            except KeyboardInterrupt:
+                stop_process_tree(process)
+                raise
         except OSError as exc:
             problem = f"launch failed: {exc}"
     data = log.read_text(encoding="utf-8", errors="replace")
     if not problem and ERROR_PATTERN.search(data):
         problem = "script or shader error in log"
-    if not problem and marker and marker not in data:
+    if not problem and marker and marker not in {line.strip() for line in data.splitlines()}:
         problem = "missing expected PASS marker"
     elapsed = round(time.monotonic() - start, 3)
     print(f"[{'FAIL' if problem else 'PASS'}] {name} ({elapsed:.1f}s)" +
@@ -92,7 +119,10 @@ def run_check(name, command, marker, timeout, directory, env=None):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--godot", default=os.environ.get("GODOT_BIN"))
-    parser.add_argument("--suite", choices=("smoke", "full"), default="smoke")
+    scope = parser.add_mutually_exclusive_group()
+    scope.add_argument("--suite", choices=("smoke", "full"), default="smoke")
+    scope.add_argument("--probe", action="append", choices=[row[0] for row in PROBES],
+                       help="Run one specific probe; repeat to select multiple probes.")
     parser.add_argument("--skip-import", action="store_true",
                         help="Use previously imported project; does not skip script errors in probes.")
     parser.add_argument("--software-graphics", action="store_true",
@@ -104,7 +134,13 @@ def main():
     parser.add_argument("--probe-timeout", type=int, default=180)
     parser.add_argument("--list", action="store_true", help="List selected probes without running Godot.")
     args = parser.parse_args()
-    probes = PROBES[:SMOKE_COUNT] if args.suite == "smoke" else PROBES
+    if args.probe:
+        selected = set(args.probe)
+        probes = [row for row in PROBES if row[0] in selected]
+        suite_name = "custom"
+    else:
+        probes = PROBES[:SMOKE_COUNT] if args.suite == "smoke" else PROBES
+        suite_name = args.suite
     if args.import_timeout <= 0 or args.probe_timeout <= 0:
         parser.error("timeouts must be positive")
     for name, _, _ in probes:
@@ -120,7 +156,7 @@ def main():
         parser.error(str(exc))
     if args.software_graphics and (not sys.platform.startswith("linux") or not shutil.which("xvfb-run")):
         parser.error("--software-graphics requires Linux and xvfb-run")
-    if args.skip_import and not (ROOT / ".godot").is_dir():
+    if args.skip_import and not (ROOT / ".godot" / "imported").is_dir():
         parser.error("--skip-import requires a previously imported project")
     if args.log_dir:
         directory = args.log_dir.resolve()
@@ -131,11 +167,14 @@ def main():
         directory = Path(tempfile.mkdtemp(prefix="run-", dir=parent))
     print(f"Logs: {directory}", flush=True)
     rows = []
-    summary = {"suite": args.suite, "expected_probes": len(probes),
+    summary = {"suite": suite_name, "expected_probes": len(probes),
+               "selected_probes": [row[0] for row in probes],
                "skip_import": args.skip_import, "software_graphics": args.software_graphics,
-               "status": "INCOMPLETE", "checks": rows}
+               "status": "INCOMPLETE", "completed_probes": 0, "checks": rows}
     def save():
-        (directory / "summary.json").write_text(json.dumps(summary, indent=2), encoding="utf-8")
+        temporary = directory / "summary.json.tmp"
+        temporary.write_text(json.dumps(summary, indent=2), encoding="utf-8")
+        temporary.replace(directory / "summary.json")
     save()
     base = [godot, "--path", str(ROOT)]
     rows.append(run_check("engine-version", [godot, "--version"], "", 30, directory))
@@ -154,6 +193,7 @@ def main():
                 command = ["xvfb-run", "-a"] + command
             rows.append(run_check(name, command + ["--scene", scene], marker, args.probe_timeout, directory, env))
             completed += 1
+            summary["completed_probes"] = completed
             save()
             if not rows[-1]["ok"] and not args.keep_going:
                 break
