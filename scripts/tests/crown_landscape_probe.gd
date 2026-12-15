@@ -87,6 +87,22 @@ func _ready() -> void:
 	World._batch_bone_piles(decor)
 	_expect(decor.get_child_count() == 3, "repeated batching is idempotent")
 	decor.free()
+	var vegetation := Node3D.new()
+	add_child(vegetation)
+	for i: int in range(4):
+		World._spawn_bush(vegetation, {"pos": [4 + i * 2, 0, 4], "scale": 0.8 + i * 0.2}, "desert")
+	World._batch_bush_lobes(vegetation)
+	var batches: int = 0
+	var instances: int = 0
+	for child: Node in vegetation.get_children():
+		if child is MultiMeshInstance3D:
+			batches += 1
+			instances += child.multimesh.instance_count
+			_expect(child.is_in_group(&"crown_nature_visual"), "bush batch retains adaptive shadow registration")
+	_expect(batches == 3 and instances == 12, "four bushes retain twelve lobes in three batches")
+	World._batch_bush_lobes(vegetation)
+	_expect(vegetation.get_child_count() == 7, "bush batching is idempotent")
+	vegetation.free()
 	for failure: String in failures:
 		push_error(failure)
 	root.free()
