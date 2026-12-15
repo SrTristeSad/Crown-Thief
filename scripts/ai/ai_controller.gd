@@ -42,6 +42,10 @@ var _breach_active: bool = false
 var _active_breach: Building = null
 var _breach_units: Array[Unit] = []
 var _breach_site: Dictionary = {}
+var _interior_enabled: bool = false
+var _interior_breach: Vector3 = Vector3.ZERO
+var _interior_target: Building = null
+var _siege_wave_units: Array[Unit] = []
 var _crossing_pending: Array[Dictionary] = []
 var _crossing_assembled: Array[Dictionary] = []
 var _crossing_reform: bool = false
@@ -360,6 +364,8 @@ func _think() -> void:
 		_clear_formation()
 		_clear_crossing(null)
 		_breach_site.clear()
+		_reset_interior_assault()
+		_siege_wave_units.clear()
 		_wave_members.clear()
 		_retreat_orders.clear()
 		_retreat_locks.clear()
@@ -390,6 +396,7 @@ func _think() -> void:
 	_train_siege_units(score)
 	_train_from_producers()
 	_refresh_breach_orders(enemy_keep, defenses)
+	_refresh_interior_orders(enemy_keep)
 	_tick_formation(enemy_keep)
 	_tick_crossing(enemy_keep)
 	_manage_wave_recovery(enemy_keep)
@@ -1168,7 +1175,10 @@ func _send_attack_wave(enemy_keep: Building, defenses: Array[Building]) -> void:
 	_breach_site = _capture_breach_site(breach)
 	_breach_active = breach != null
 	_breach_units.clear()
-	var objective: Building = breach if breach != null else enemy_keep
+	_siege_wave_units.clear()
+	if breach != null or p.kind != GameState.AI or MultiplayerState.has_multiplayer_match():
+		_reset_interior_assault()
+	var objective: Building = _current_wave_objective(enemy_keep)
 	var local: Array[Unit] = []
 	var attackers: Array[Unit] = []
 	for node in p.units:
@@ -1178,6 +1188,8 @@ func _send_attack_wave(enemy_keep: Building, defenses: Array[Building]) -> void:
 		if unit.dead or unit.can_build() or not unit.can_attack() or _is_guard(unit) or _is_retreating(unit):
 			continue
 		attackers.append(unit)
+		if unit.is_siege():
+			_siege_wave_units.append(unit)
 		if p.kind == GameState.AI and CrownBattlePlanner.eligible(unit):
 			_wave_members[unit.get_instance_id()] = true
 		if _breach_active:
@@ -1221,6 +1233,8 @@ func _is_retreating(unit: Node) -> bool:
 func _current_wave_objective(enemy_keep: Building) -> Building:
 	if _breach_active and is_instance_valid(_active_breach) and CrownSiegePlanner.is_blocking_barrier(_active_breach):
 		return _active_breach
+	if _interior_enabled and CrownSiegePlanner.valid_interior_tower(_interior_target, enemy_keep, _interior_breach):
+		return _interior_target
 	return enemy_keep
 
 
@@ -1414,9 +1428,8 @@ func _manage_wave_combat(enemy_keep: Building) -> void:
 		return
 	if _wave_members.is_empty():
 		return
-	var objective: Building = enemy_keep
-	if _breach_active and is_instance_valid(_active_breach) and CrownSiegePlanner.is_blocking_barrier(_active_breach):
-		objective = _active_breach
+	var objective: Building = _current_wave_objective(enemy_keep)
+	var interior: bool = _interior_enabled and objective != enemy_keep
 	var allies: Array[Unit] = []
 	var candidates: Array[Unit] = []
 	var live_members: Dictionary = {}
@@ -1460,10 +1473,14 @@ func _manage_wave_combat(enemy_keep: Building) -> void:
 		# If combat ended (or an opponent fled too far), resume the wave
 		# instead of leaving the soldier idle indefinitely.
 		if unit.state == Unit.STATE_ATTACK and is_instance_valid(unit.target):
-			if unit.target is Building and not unit.target.dead:
+			if unit.target is Building and not unit.target.dead and (not interior or unit.target == objective):
 				continue
 			if CrownBattlePlanner.valid_enemy(unit, unit.target) and unit.global_position.distance_to(unit.target.global_position) <= CrownBattlePlanner.MAX_CHASE:
 				continue
+		if interior and unit.can_attack_target(objective):
+			if unit.state != Unit.STATE_ATTACK or unit.target != objective:
+				unit.attack_target(objective)
+			continue
 		if unit.state == Unit.STATE_IDLE or unit.state == Unit.STATE_ATTACK:
 			var fp: Vector2 = objective.get_footprint()
 			var reach: float = float(unit.data.get("attack_range", 1.0)) + maxf(fp.x, fp.y) * 0.5
@@ -1638,6 +1655,8 @@ func _order_wave_unit(unit: Unit, objective: Building) -> void:
 		return
 	if unit.is_siege():
 		unit.attack_target(objective)
+	elif _interior_enabled and is_instance_valid(_interior_target) and objective == _interior_target and unit.can_attack_target(objective):
+		unit.attack_target(objective)
 	else:
 		# Escorts retain attack-move, so they can fight troops near the
 		# breach rather than ignoring them to hit a stone wall.
@@ -1651,6 +1670,7 @@ func _refresh_breach_orders(enemy_keep: Building, defenses: Array[Building]) -> 
 		_clear_formation()
 		_clear_crossing(null)
 		_breach_site.clear()
+		_reset_interior_assault()
 		_breach_active = false
 		_breach_units.clear()
 		return
@@ -1661,10 +1681,20 @@ func _refresh_breach_orders(enemy_keep: Building, defenses: Array[Building]) -> 
 	var previous: Building = _active_breach if is_instance_valid(_active_breach) else null
 	var next: Building = CrownSiegePlanner.choose_breach(_keep.global_position, enemy_keep.global_position, defenses) if is_instance_valid(_keep) else null
 	var objective: Building = next if next != null else enemy_keep
-	_clear_crossing(objective)
 	var player := GameState.get_player(team) as Player
-	if player != null and player.kind == GameState.AI and not MultiplayerState.has_multiplayer_match():
-		var site: Dictionary = _capture_breach_site(previous) if is_instance_valid(previous) else _breach_site
+	var site: Dictionary = _capture_breach_site(previous) if is_instance_valid(previous) else _breach_site
+	var local_ai: bool = player != null and player.kind == GameState.AI and not MultiplayerState.has_multiplayer_match()
+	if next == null and local_ai and not site.is_empty():
+		_interior_enabled = true
+		_interior_breach = site["centre"]
+		var enemy := GameState.get_player(GameState.enemy_team_of(team)) as Player
+		_interior_target = CrownSiegePlanner.choose_interior_tower(enemy, enemy_keep, _interior_breach)
+		if is_instance_valid(_interior_target):
+			objective = _interior_target
+	else:
+		_reset_interior_assault()
+	_clear_crossing(objective)
+	if local_ai:
 		_queue_breach_crossing(site, previous, enemy_keep, objective)
 	for node in _breach_units:
 		if not is_instance_valid(node) or not node is Unit:
@@ -1681,6 +1711,46 @@ func _refresh_breach_orders(enemy_keep: Building, defenses: Array[Building]) -> 
 	_breach_active = next != null
 	if not _breach_active:
 		_breach_units.clear()
+
+
+func _reset_interior_assault() -> void:
+	_interior_enabled = false
+	_interior_target = null
+	_interior_breach = Vector3.ZERO
+
+
+func _refresh_interior_orders(enemy_keep: Building) -> void:
+	if not _interior_enabled:
+		return
+	var player := GameState.get_player(team) as Player
+	if player == null or player.kind != GameState.AI or MultiplayerState.has_multiplayer_match() or not is_instance_valid(enemy_keep) or enemy_keep.dead:
+		_reset_interior_assault()
+		return
+	if _breach_active and CrownSiegePlanner.is_blocking_barrier(_active_breach):
+		_reset_interior_assault()
+		return
+	if not CrownSiegePlanner.valid_interior_tower(_interior_target, enemy_keep, _interior_breach):
+		var enemy := GameState.get_player(GameState.enemy_team_of(team)) as Player
+		_interior_target = CrownSiegePlanner.choose_interior_tower(enemy, enemy_keep, _interior_breach)
+	var objective: Building = _current_wave_objective(enemy_keep)
+	# A tower can fall while troops are still crossing. Keep their reserved
+	# waypoints and only change the strategic destination on completion.
+	if _crossing_in_progress:
+		_crossing_objective = objective
+		if not _formation_orders.is_empty():
+			_formation_objective = objective
+	# Siege machines are deliberately absent from the infantry combat planner.
+	# Retarget them separately without commandeering guards or withdrawing units.
+	var live: Array[Unit] = []
+	for unit: Unit in _siege_wave_units:
+		if not is_instance_valid(unit) or unit.dead:
+			continue
+		live.append(unit)
+		if _is_guard(unit) or _is_retreating(unit) or _in_formation(unit) or not unit.can_attack_target(objective):
+			continue
+		if unit.state != Unit.STATE_ATTACK or unit.target != objective:
+			unit.attack_target(objective)
+	_siege_wave_units = live
 
 
 func _capture_breach_site(barrier: Building) -> Dictionary:
