@@ -95,7 +95,67 @@ func _ready() -> void:
 	_expect(metrics.queries == 64 and metrics.astar_searches == 1 and metrics.cache_hits == 63, "64 identical queries need only one AStar search")
 	print("[Crown Navigation metrics] ", metrics)
 	NavSystem.release_area(106)
+	_test_visibility_reuse()
 	for failure: String in failures:
 		push_error(failure)
 	print("[Crown Navigation] ", "PASS" if failures.is_empty() else "FAIL")
 	get_tree().quit(0 if failures.is_empty() else 1)
+
+
+func _legacy_smooth(path: Array[Vector3]) -> Array[Vector3]:
+	var pts: Array[Vector3] = path.duplicate()
+	var i: int = 0
+	while i < pts.size() - 2:
+		if NavSystem._line_of_sight_cells(NavSystem._world_to_cell(pts[i]), NavSystem._world_to_cell(pts[i + 2])):
+			pts.remove_at(i + 1)
+		else:
+			i += 1
+	return pts
+
+
+func _test_visibility_reuse() -> void:
+	# Fresh isolated grid and obstacle; exact directed cell pairs are
+	# reused even when the original world endpoints differ within a cell.
+	NavSystem.build_grid(25, 18)
+	NavSystem.reset_path_metrics()
+	var origin := Vector3(-12, 0, -4)
+	var goal := Vector3(12, 0, -4)
+	_expect(NavSystem.has_line_of_sight(origin, goal), "long open corridor visible")
+	var cold: Dictionary = NavSystem.path_metrics()
+	for i: int in range(64):
+		_expect(NavSystem.has_line_of_sight(origin + Vector3(0.1, 0, 0.2), goal + Vector3(-0.2, 0, 0.1)), "same-cell corridor remains visible")
+	var warm: Dictionary = NavSystem.path_metrics()
+	_expect(cold.los_cache_misses == 1 and warm.los_cache_hits == 64 and warm.los_cache_misses == 1, "64 repeated visibility checks reuse one grid traversal")
+	var route: Array[Vector3] = NavSystem.find_walkable_path(origin, goal + Vector3(0.2, 0, 0.1))
+	_expect(route.size() == 2 and route[-1] == goal + Vector3(0.2, 0, 0.1), "visibility cache preserves exact destination")
+	NavSystem.reserve_area(901, Vector3(0, 0, -4), 4.0, 8.0)
+	_expect(NavSystem.path_metrics().cached_los_segments == 0 and not NavSystem.has_line_of_sight(origin, goal), "new blocker invalidates cached clear corridor")
+	_expect(not NavSystem.has_line_of_sight(origin, goal), "blocked corridor cached")
+	var blocked: Dictionary = NavSystem.path_metrics()
+	NavSystem.reserve_area(902, Vector3(0, 0, -4), 4.0, 8.0)
+	NavSystem.release_area(901)
+	_expect(NavSystem.path_metrics().revision == blocked.revision and not NavSystem.has_line_of_sight(origin, goal), "overlapping obstacle owners preserve valid cache")
+	NavSystem.release_area(902)
+	_expect(NavSystem.has_line_of_sight(origin, goal), "last owner release invalidates cached blocked corridor")
+	NavSystem.reserve_area(903, Vector3.ZERO, 4.0, 8.0)
+	# Compare against the unchanged directed traversal, including
+	# reverse directions and smoothing around real blocked cells.
+	for i: int in range(80):
+		var from := Vector3(-20 + float(i % 9), 0, -16 + float(i % 33))
+		var to := Vector3(14 + float(i % 8), 0, 16 - float((i * 7) % 33))
+		_expect(NavSystem.has_line_of_sight(from, to) == NavSystem._line_of_sight_cells(NavSystem._world_to_cell(from), NavSystem._world_to_cell(to)), "cached forward visibility matches original traversal")
+		_expect(NavSystem.has_line_of_sight(to, from) == NavSystem._line_of_sight_cells(NavSystem._world_to_cell(to), NavSystem._world_to_cell(from)), "cached reverse visibility matches original traversal")
+		var ids: PackedInt64Array = NavSystem.astar.get_id_path(NavSystem._nearest_walkable_id(from), NavSystem._nearest_walkable_id(to))
+		var path: Array[Vector3] = []
+		for id: int in ids:
+			path.append(NavSystem.astar.get_point_position(id))
+		_expect(NavSystem._smooth_path(path) == _legacy_smooth(path), "linear waypoint compaction matches original smoothing")
+	NavSystem.release_area(903)
+	# Fill and cycle through the FIFO without growing beyond the limit.
+	for x: int in range(-24, 25):
+		for z: int in range(-18, 19):
+			NavSystem.has_line_of_sight(Vector3(x, 0, z), Vector3(25, 0, 18))
+			NavSystem.has_line_of_sight(Vector3(x, 0, z), Vector3(-25, 0, -18))
+	_expect(NavSystem._los_cache.size() == NavSystem.LOS_CACHE_LIMIT and NavSystem._los_fifo.size() == NavSystem.LOS_CACHE_LIMIT, "visibility cache remains bounded under many distinct queries")
+	NavSystem.build_grid(25, 18)
+	_expect(NavSystem.path_metrics().cached_los_segments == 0 and NavSystem._los_cursor == 0, "grid rebuild clears visibility cache and eviction cursor")
