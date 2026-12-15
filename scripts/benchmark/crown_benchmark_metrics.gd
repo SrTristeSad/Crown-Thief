@@ -3,7 +3,8 @@ extends RefCounted
 ## sample list is used only for percentiles; total throughput is exact.
 const Plan = preload("res://scripts/benchmark/crown_benchmark_plan.gd")
 const MAX_INTERVALS := 20000
-const RENDER_KEYS: Array[String] = ["draw_calls", "primitives", "video_mib", "memory_mib", "process_ms", "physics_ms"]
+const RENDER_KEYS: Array[String] = ["draw_calls", "primitives", "video_mib", "memory_mib", "process_ms", "physics_ms", "nodes", "resources", "fx_active", "fx_idle"]
+const SLOW_FRAME_MS: Array[float] = [1000.0 / 30.0, 50.0, 100.0]
 var _start: int = -1
 var _last: int = -1
 var _frames: int = 0
@@ -14,6 +15,9 @@ var _render_counts: Dictionary = {}
 var _render_peaks: Dictionary = {}
 var _nav_start: Dictionary = {}
 var _combat_start: Dictionary = {}
+var _slow_frames: Array[int] = [0, 0, 0]
+var _checkpoints: Array[Dictionary] = []
+var _window_worst_ms: float = 0.0
 
 
 func begin(now: int, nav: Dictionary, combat: Dictionary = {}) -> void:
@@ -27,6 +31,9 @@ func begin(now: int, nav: Dictionary, combat: Dictionary = {}) -> void:
 	_render_peaks.clear()
 	_nav_start = nav.duplicate()
 	_combat_start = combat.duplicate()
+	_slow_frames = [0, 0, 0]
+	_checkpoints.clear()
+	_window_worst_ms = 0.0
 
 
 func record(now: int) -> void:
@@ -36,6 +43,10 @@ func record(now: int) -> void:
 	_last = now
 	_frames += 1
 	_worst_ms = maxf(_worst_ms, interval)
+	_window_worst_ms = maxf(_window_worst_ms, interval)
+	for i: int in range(SLOW_FRAME_MS.size()):
+		if interval > SLOW_FRAME_MS[i]:
+			_slow_frames[i] += 1
 	if _intervals.size() < MAX_INTERVALS:
 		_intervals.append(interval)
 
@@ -52,6 +63,27 @@ func record_engine(sample: Dictionary) -> void:
 		_render_sums[key] = float(_render_sums.get(key, 0.0)) + value
 		_render_counts[key] = int(_render_counts.get(key, 0)) + 1
 		_render_peaks[key] = maxf(float(_render_peaks.get(key, 0.0)), value)
+
+
+# Checkpoints are measured at actual sample times, not idealized
+# ten-second boundaries. Never split a stalled frame into fake frames.
+func record_checkpoint(sample: Dictionary, force: bool = false) -> void:
+	if _start < 0:
+		return
+	var seconds: float = elapsed()
+	var previous: Dictionary = _checkpoints.back() if not _checkpoints.is_empty() else {}
+	var span: float = seconds - float(previous.get("seconds", 0.0))
+	if not previous.is_empty() and (span <= 0.0 or (not force and span < Plan.CHECKPOINT_SECONDS)):
+		return
+	var row: Dictionary = sample.duplicate()
+	row["seconds"] = seconds
+	row["frames"] = _frames
+	row["window_seconds"] = span
+	row["window_frames"] = _frames - int(previous.get("frames", 0))
+	row["window_fps"] = float(row["window_frames"]) / span if span > 0.0 else -1.0
+	row["window_worst_ms"] = _window_worst_ms if span > 0.0 else -1.0
+	_checkpoints.append(row)
+	_window_worst_ms = 0.0
 
 
 static func percentile(values: Array[float], fraction: float) -> float:
@@ -83,6 +115,7 @@ func finish(nav: Dictionary, graphical: bool = true, combat: Dictionary = {}) ->
 		"p99_ms": percentile(_intervals, 0.99) if graphical else -1.0,
 		"worst_ms": _worst_ms if graphical and _frames > 0 else -1.0,
 		"interval_samples": _intervals.size(), "sample_truncated": _frames > _intervals.size(),
+		"slow_frames": _slow_frames.duplicate(), "checkpoints": _checkpoints.duplicate(true),
 		"engine_average": averages, "engine_peak": _render_peaks.duplicate(), "navigation": deltas, "combat": combat_deltas}
 
 
@@ -126,6 +159,21 @@ static func format_report(result: Dictionary) -> String:
 		lines.append("Percentiles use the first %d intervals (bounded sample)." % int(stats["interval_samples"]))
 	if bool(result["headless"]):
 		lines.append("Headless: graphics FPS and frame percentiles unavailable.")
-	lines.append("Fixed camera, 3s warmup, up to 20s real measurement. Battle losses change the live workload.")
+	var slow: Array = stats.get("slow_frames", [])
+	if slow.size() == 3 and not bool(result["headless"]):
+		lines.append("Slow frames >33.3 / >50 / >100 ms: %d / %d / %d (overlapping thresholds)" % [slow[0], slow[1], slow[2]])
+	var peak: Dictionary = stats["engine_peak"]
+	lines.append("Peak sampled nodes %s | resources %s | pooled active %s | idle %s" % [_display(peak.get("nodes", -1), 0), _display(peak.get("resources", -1), 0), _display(peak.get("fx_active", -1), 0), _display(peak.get("fx_idle", -1), 0)])
+	var checkpoints: Array = stats.get("checkpoints", [])
+	if not checkpoints.is_empty():
+		lines.append("TIMELINE | real seconds / live units / fighting / FPS / worst ms / engine MiB / pooled nodes")
+		for row: Dictionary in checkpoints:
+			lines.append("%.1fs | %d | %d | %s | %s | %s | %s active + %s idle" % [float(row["seconds"]), int(row.get("alive", 0)), int(row.get("fighting", 0)), _display(-1 if result["headless"] else row["window_fps"]), _display(-1 if result["headless"] else row["window_worst_ms"]), _display(row.get("memory_mib", -1)), _display(row.get("fx_active", -1), 0), _display(row.get("fx_idle", -1), 0)])
+		var first: Dictionary = checkpoints.front()
+		var last: Dictionary = checkpoints.back()
+		var created: int = int(last.get("fx_allocations", 0)) - int(first.get("fx_allocations", 0))
+		var reused: int = int(last.get("fx_reuses", 0)) - int(first.get("fx_reuses", 0))
+		lines.append("FX pool: %d new roots | %d reused roots during measurement" % [created, reused])
+	lines.append("Fixed camera, 3s warmup, up to %ds real measurement. No reinforcements; battle losses change the live workload." % int(result.get("target_seconds", Plan.MEASURE_SECONDS)))
 	lines.append("Engine counters are sampled, not total RAM or exclusive GPU timings. No data is uploaded.")
 	return "\n".join(lines)
