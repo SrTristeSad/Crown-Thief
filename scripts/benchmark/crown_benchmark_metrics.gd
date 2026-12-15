@@ -139,6 +139,7 @@ static func format_report(result: Dictionary) -> String:
 	var lines: Array[String] = [
 		"CROWN THIEF | BENCHMARK %s" % String(result["version"]),
 		"%s | %d initial units | %s" % [String(result["mode"]).capitalize(), int(result["initial"]), String(result["status"])],
+		"Graphics profile: %s" % String(result.get("graphics_profile", "Current")), 
 		"3D %d%% | Shadows %d | AA %d | Adaptive %s" % [int(settings["render_scale_percent"]), int(settings["shadow_quality"]), int(settings["antialiasing"]), str(settings["adaptive_visuals"])],
 		"Viewport %dx%d | Renderer %s" % [dimensions.x, dimensions.y, String(result["renderer"])],
 		"CPU: %s (%d logical) | GPU: %s" % [String(result.get("cpu", "N/A")), int(result.get("logical_cpus", 0)), String(result.get("gpu", "N/A"))],
