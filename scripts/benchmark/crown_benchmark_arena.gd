@@ -55,6 +55,7 @@ func spawn_batch(limit: int = Plan.SPAWN_BATCH) -> int:
 func _create_slot_unit(index: int) -> Unit:
 	var entry: Dictionary = _entries[index]
 	var unit := Unit.new()
+	unit.presentation_parent_override = self
 	unit.setup(entry["id"], int(entry["team"]))
 	unit.position = entry["start"]
 	unit.rotation.y = float(entry["yaw"])
