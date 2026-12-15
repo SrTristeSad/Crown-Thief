@@ -219,12 +219,17 @@ func _begin_measurement() -> void:
 func _finish(status: String) -> void:
 	# Capture before freezing or clearing any actors. An abort remains
 	# visibly marked and can never be confused with a complete run.
-	_metrics.record(Time.get_ticks_usec())
+	# The final process frame was already recorded. Abort also uses the
+	# last complete interval rather than inventing a partial frame.
 	var headless: bool = DisplayServer.get_name().to_lower() == "headless"
 	_result = {"version": ProjectSettings.get_setting("application/config/version", ""),
 		"mode": _mode, "initial": _count, "status": status, "settings": _settings.duplicate(),
 		"viewport": Vector2i(get_viewport().get_visible_rect().size),
 		"renderer": RenderingServer.get_current_rendering_method(),
+		"cpu": OS.get_processor_name(), "logical_cpus": OS.get_processor_count(),
+		"gpu": RenderingServer.get_video_adapter_name() if not headless else "N/A",
+		"vsync": int(DisplayServer.window_get_vsync_mode()) if not headless else -1,
+		"fps_limit": Engine.max_fps,
 		"simulation_seconds": maxf(0.0, GameState.match_time - _simulation_start),
 		"setup_seconds": _setup_seconds, "order_ms": _order_ms, "headless": headless,
 		"ending": _arena.counts(), "metrics": _metrics.finish(NavSystem.path_metrics(), not headless)}

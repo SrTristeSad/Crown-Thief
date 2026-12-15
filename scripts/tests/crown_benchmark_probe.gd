@@ -55,29 +55,42 @@ func _ready() -> void:
 	add_child(screen)
 	screen.set_process(false)
 	_expect(screen.find_child("BenchmarkCount", true, false) is OptionButton and screen._count_picker.item_count == 4, "user can select all four workloads")
-	screen.free()
-
-	# A real 50-unit simulation smoke test. It intentionally does not
-	# assert performance numbers on a headless shared CI machine.
-	var arena := Arena.new()
-	add_child(arena)
-	_expect(arena.prepare(50, &"march"), "arena environment and grid initialized")
-	_expect(arena.spawn_batch() == 20 and arena.spawned_count() == 20, "incremental spawning")
-	_expect(arena.spawn_batch() == 20 and arena.spawn_batch() == 10, "exact final spawn batch")
+	# Exercise the actual UI flow and simulate 50 real units. Advance
+	# preparation manually, skipping the real-time warmup delay in CI.
+	screen._count_picker.select(0)
+	screen._mode_picker.select(0)
+	screen._start_button.pressed.emit()
+	await get_tree().process_frame
+	await get_tree().process_frame
+	var arena = screen._arena
+	_expect(is_instance_valid(arena), "screen prepares arena")
+	if not is_instance_valid(arena):
+		push_error("Benchmark arena not created")
+		get_tree().quit(1)
+		return
+	screen._process(0.0)
+	_expect(arena.spawned_count() == 20, "incremental spawning")
+	screen._process(0.0)
+	screen._process(0.0)
+	_expect(arena.spawned_count() == 50 and screen._phase == Screen.PHASE_WARMUP, "exact final batch, warmup entered")
 	_expect(arena.counts().alive == 50 and arena.counts().team2 == 0, "50 real friendly units registered")
-	_expect(arena.begin_warmup(), "warmup activates real physics")
 	await get_tree().physics_frame
 	await get_tree().physics_frame
 	var first: Unit = arena._units[0]
 	var origin: Vector3 = first.global_position
-	_expect(arena.issue_orders() == 50 and first.state == Unit.STATE_MOVE, "all units receive normal movement orders")
+	screen._begin_measurement()
+	_expect(first.state == Unit.STATE_MOVE and screen._phase == Screen.PHASE_MEASURE, "screen issues real movement orders")
 	for i: int in range(24):
 		await get_tree().physics_frame
 	_expect(first.global_position.distance_to(origin) > 0.05, "unit physically advances, not just a static model")
 	_expect(arena.counts().alive == 50, "march has no combat losses")
-	arena.freeze()
+	screen._process(0.0)
+	var frames: int = screen._metrics._frames
+	screen._abort_button.pressed.emit()
+	_expect(screen._result["status"] == "ABORTED" and screen._result["metrics"]["frames"] == frames, "abort does not count a partial frame")
+	_expect(screen._result["headless"] and screen._result["metrics"]["fps"] == -1.0 and screen._output.text.contains("50 initial units"), "real user report, graphical performance unavailable")
 	_expect(not GameState.match_active and not first.is_physics_processing(), "finished benchmark stops simulation")
-	arena.free()
+	screen.free()
 	_expect(GameState.players.is_empty(), "arena removal resets test players")
 	for failure: String in failures:
 		push_error(failure)

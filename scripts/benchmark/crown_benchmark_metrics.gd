@@ -99,6 +99,8 @@ static func format_report(result: Dictionary) -> String:
 		"%s | %d initial units | %s" % [String(result["mode"]).capitalize(), int(result["initial"]), String(result["status"])],
 		"3D %d%% | Shadows %d | AA %d | Adaptive %s" % [int(settings["render_scale_percent"]), int(settings["shadow_quality"]), int(settings["antialiasing"]), str(settings["adaptive_visuals"])],
 		"Viewport %dx%d | Renderer %s" % [dimensions.x, dimensions.y, String(result["renderer"])],
+		"CPU: %s (%d logical) | GPU: %s" % [String(result.get("cpu", "N/A")), int(result.get("logical_cpus", 0)), String(result.get("gpu", "N/A"))],
+		"VSync mode %s | FPS limit %s" % [_display(result.get("vsync", -1), 0), "Unlimited" if int(result.get("fps_limit", 0)) == 0 else str(result["fps_limit"])],
 		"Real %.2fs | Simulation %.2fs | Frames %d" % [float(stats["seconds"]), float(result["simulation_seconds"]), int(stats["frames"])],
 		"Average FPS %s | P95 frame %s ms | P99 %s ms" % [_display(stats["fps"]), _display(stats["p95_ms"]), _display(stats["p99_ms"])],
 		"Worst frame %s ms | Interval samples %d" % [_display(stats["worst_ms"]), int(stats["interval_samples"])],
