@@ -632,7 +632,8 @@ func _construction_tick(delta: float) -> void:
 			_visual_root.scale.y = 1.0
 		if _build_ring != null:
 			_build_ring.visible = false
-		BuildCompleteFxScript.spawn(_effect_parent(), global_position, data.footprint, GameState.team_overlay_color(team))
+		if is_visible_in_tree() and not _in_fog:
+			BuildCompleteFxScript.spawn(_effect_parent(), global_position, data.footprint, GameState.team_overlay_color(team))
 		build_complete.emit()
 		if has_node("/root/AudioDirector"):
 			AudioDirector.on_building_complete(get_faction_id(), building_id)

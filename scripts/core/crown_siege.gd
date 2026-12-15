@@ -4,6 +4,7 @@ extends RefCounted
 const Art = preload("res://scripts/data/crown_art.gd")
 const Fort = preload("res://scripts/maps/crown_fortifications.gd")
 const HitFx = preload("res://scripts/scenes/hit_fx.gd")
+const Budget = preload("res://scripts/ui/crown_visual_budget.gd")
 const SPLASH_RADIUS := 2.6
 const SPLASH_LIMIT := 5
 const SPLASH_FRACTION := 0.12
@@ -87,7 +88,8 @@ static func stone_position(start: Vector3, finish: Vector3, t: float) -> Vector3
 
 
 static func launch(parent: Node, start: Vector3, finish: Vector3) -> void:
-	if parent == null or not is_instance_valid(parent) or DisplayServer.get_name().to_lower() == "headless":
+	if not Budget.can_spawn(parent, (start + finish) * 0.5, &"siege_stone"):
+		HitFx.spawn(parent, finish)
 		return
 	var stone := MeshInstance3D.new()
 	stone.name = "CrownSiegeStoneFx"
@@ -101,6 +103,7 @@ static func launch(parent: Node, start: Vector3, finish: Vector3) -> void:
 	mat.albedo_color = Color("#77736b")
 	stone.material_override = mat
 	parent.add_child(stone)
+	Budget.track_effect(stone, &"siege_stone")
 	stone.global_position = start
 	var flight: float = clampf(start.distance_to(finish) / 19.0, 0.22, 0.9)
 	var tween := stone.create_tween()
@@ -117,13 +120,14 @@ static func launch(parent: Node, start: Vector3, finish: Vector3) -> void:
 
 
 static func wreck(parent: Node, kind: StringName, color: Color, at: Vector3, yaw: float) -> void:
-	if parent == null or not is_instance_valid(parent) or DisplayServer.get_name().to_lower() == "headless":
+	if not Budget.can_spawn(parent, at, &"wreck"):
 		return
 	var debris: Node3D = model(kind, color, true)
 	if debris == null:
 		return
 	debris.name = "SiegeWreckFx"
 	parent.add_child(debris)
+	Budget.track_effect(debris, &"wreck")
 	debris.global_position = at
 	debris.rotation.y = yaw
 	debris.get_tree().create_timer(12.0).timeout.connect(func() -> void:

@@ -3,13 +3,15 @@ class_name MotionTrailFx
 ## Faint ground smudge behind moving units. Spawned at a throttled cadence by
 ## Unit so there is no persistent process cost after the tween.
 
+const Budget = preload("res://scripts/ui/crown_visual_budget.gd")
+
 const DURATION := 0.46
 const START_RADIUS := 0.18
 const END_SCALE := Vector3(1.85, 1.0, 1.85)
 
 
 static func spawn(parent: Node, at: Vector3, color: Color) -> void:
-	if parent == null or not is_instance_valid(parent):
+	if not Budget.can_spawn(parent, at, &"trail"):
 		return
 	var trail := MeshInstance3D.new()
 	trail.name = "MotionTrailFx"
@@ -30,6 +32,7 @@ static func spawn(parent: Node, at: Vector3, color: Color) -> void:
 	trail.material_override = mat
 	trail.position = Vector3(at.x, 0.035, at.z)
 	parent.add_child(trail)
+	Budget.track_effect(trail, &"trail")
 
 	var tween := trail.create_tween()
 	tween.set_parallel(true)

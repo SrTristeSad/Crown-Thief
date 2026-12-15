@@ -3,13 +3,15 @@ class_name BuildCompleteFx
 ## Build-completion visual feedback: a brief team-color flash plus a low
 ## dust ring around the finished footprint. Code-built and self-cleaning.
 
+const Budget = preload("res://scripts/ui/crown_visual_budget.gd")
+
 const DUST_DURATION := 0.58
 const FLASH_DURATION := 0.22
 const DUST_COLOR := Color(0.74, 0.66, 0.50, 0.42)
 
 
 static func spawn(parent: Node, at: Vector3, footprint: Vector2, team_color: Color) -> void:
-	if parent == null or not is_instance_valid(parent):
+	if not Budget.can_spawn(parent, at, &"build"):
 		return
 	var base_radius: float = maxf(maxf(footprint.x, footprint.y) * 0.42, 0.75)
 	var end_radius: float = base_radius + 1.15
@@ -29,6 +31,7 @@ static func spawn(parent: Node, at: Vector3, footprint: Vector2, team_color: Col
 	dust.material_override = dust_mat
 	dust.position = Vector3(at.x, 0.08, at.z)
 	parent.add_child(dust)
+	Budget.track_effect(dust, &"build")
 
 	var flash := MeshInstance3D.new()
 	flash.name = "BuildCompleteFlash"
@@ -46,6 +49,7 @@ static func spawn(parent: Node, at: Vector3, footprint: Vector2, team_color: Col
 	flash.material_override = flash_mat
 	flash.position = Vector3(at.x, 0.22, at.z)
 	parent.add_child(flash)
+	flash.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 
 	var tween := dust.create_tween()
 	tween.set_parallel(true)

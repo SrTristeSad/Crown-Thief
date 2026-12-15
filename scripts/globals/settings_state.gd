@@ -15,6 +15,7 @@ const DEFAULTS := {
 	"music_volume": 0.70,
 	"sfx_volume": 0.92,
 	"fullscreen": false,
+	"adaptive_visuals": true,
 	"edge_scroll": true,
 	"camera_speed": 1.0,
 }
@@ -23,6 +24,7 @@ var master_volume: float = 0.84
 var music_volume: float = 0.70
 var sfx_volume: float = 0.92
 var fullscreen: bool = false
+var adaptive_visuals: bool = true
 var edge_scroll: bool = true
 var camera_speed: float = 1.0
 
@@ -69,6 +71,7 @@ func to_dict() -> Dictionary:
 		"music_volume": music_volume,
 		"sfx_volume": sfx_volume,
 		"fullscreen": fullscreen,
+		"adaptive_visuals": adaptive_visuals,
 		"edge_scroll": edge_scroll,
 		"camera_speed": camera_speed,
 	}
@@ -83,6 +86,8 @@ func apply_dict(data: Dictionary, apply_runtime: bool = true) -> void:
 		sfx_volume = _clamp_unit_float(data.sfx_volume)
 	if data.has("fullscreen"):
 		fullscreen = bool(data.fullscreen)
+	if data.has("adaptive_visuals"):
+		adaptive_visuals = bool(data.adaptive_visuals)
 	if data.has("edge_scroll"):
 		edge_scroll = bool(data.edge_scroll)
 	if data.has("camera_speed"):

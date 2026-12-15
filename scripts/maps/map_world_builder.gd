@@ -27,6 +27,7 @@ const TREE_BLOCKER_COLLISION_LAYER := 0b1000000
 const MapCatalogScript := preload("res://scripts/data/map_catalog.gd")
 const CrownArtScript := preload("res://scripts/data/crown_art.gd")
 const CrownLandscapeScript := preload("res://scripts/maps/crown_landscape.gd")
+const CrownNatureVisualBudget := preload("res://scripts/maps/crown_nature_visual_budget.gd")
 
 
 static func build_match_world(parent: Node3D, map: Dictionary) -> Dictionary:
@@ -42,6 +43,7 @@ static func build_match_world(parent: Node3D, map: Dictionary) -> Dictionary:
 	NavSystem.build_grid(size.x * 0.5, size.y * 0.5)
 	_register_players(map)
 	_spawn_objects(parent, map, ctx, true)
+	_attach_nature_budget(parent)
 	# Re-bake the navmesh now that the keeps / starting farms / props
 	# are in the tree. SYNCHRONOUS (on_thread = false) so the bake is
 	# finished before the first unit gets a path query — otherwise the
@@ -63,7 +65,13 @@ static func build_match_environment(parent: Node3D, map: Dictionary) -> Dictiona
 	var ctx: Dictionary = _build_environment(parent, map)
 	if bool(ctx.get("ok", false)):
 		_spawn_objects(parent, map, ctx, false)
+		_attach_nature_budget(parent)
 	return ctx
+
+
+static func _attach_nature_budget(parent: Node3D) -> void:
+	if parent.get_node_or_null("NatureVisualBudget") == null:
+		parent.add_child(CrownNatureVisualBudget.new())
 
 
 static func build_editor_preview_world(parent: Node3D, map: Dictionary) -> Dictionary:
@@ -466,6 +474,7 @@ static func _spawn_palm_tree(parent: Node3D, obj: Dictionary) -> void:
 	var body := Node3D.new()
 	body.name = "PalmTree"
 	parent.add_child(body)
+	body.add_to_group(CrownNatureVisualBudget.GROUP)
 	body.global_position = pos
 	body.rotation.y = rot_y
 	var trunk_h: float = 4.2 * s
@@ -503,6 +512,7 @@ static func _spawn_pine_tree(parent: Node3D, obj: Dictionary, climate: String = 
 	var body := Node3D.new()
 	body.name = "PineTree"
 	parent.add_child(body)
+	body.add_to_group(CrownNatureVisualBudget.GROUP)
 	body.global_position = pos
 	body.rotation.y = rot_y
 	var trunk_h: float = 2.0 * s
@@ -545,6 +555,7 @@ static func _spawn_dead_tree(parent: Node3D, obj: Dictionary) -> void:
 	var body := Node3D.new()
 	body.name = "DeadTree"
 	parent.add_child(body)
+	body.add_to_group(CrownNatureVisualBudget.GROUP)
 	body.global_position = pos
 	body.rotation.y = rot_y
 	var trunk_h: float = 3.0 * s
@@ -735,6 +746,7 @@ static func _spawn_bush(parent: Node3D, obj: Dictionary, climate: String = "fore
 	var body := Node3D.new()
 	body.name = "Bush"
 	parent.add_child(body)
+	body.add_to_group(CrownNatureVisualBudget.GROUP)
 	body.global_position = pos
 	body.rotation.y = rot_y
 	for i in range(3):
@@ -762,6 +774,7 @@ static func _spawn_cactus(parent: Node3D, obj: Dictionary) -> void:
 	var body := Node3D.new()
 	body.name = "Cactus"
 	parent.add_child(body)
+	body.add_to_group(CrownNatureVisualBudget.GROUP)
 	body.global_position = pos
 	body.rotation.y = rot_y
 	var trunk := MeshInstance3D.new()
@@ -868,6 +881,7 @@ static func spawn_tree_prop(parent: Node3D, pos: Vector3, rot_y: float = 0.0,
 	var body := Node3D.new()
 	body.name = "RegrownTree" if regrown else "Tree"
 	parent.add_child(body)
+	body.add_to_group(CrownNatureVisualBudget.GROUP)
 	body.add_to_group("trees")
 	if regrown:
 		body.add_to_group("regrown_trees")
@@ -952,6 +966,7 @@ static func _spawn_rock(parent: Node3D, obj: Dictionary, climate: String = "fore
 	var body := Node3D.new()
 	body.name = "Rock"
 	parent.add_child(body)
+	body.add_to_group(CrownNatureVisualBudget.GROUP)
 	body.global_position = pos
 	body.rotation.y = rot_y
 

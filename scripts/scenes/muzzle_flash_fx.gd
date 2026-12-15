@@ -2,12 +2,14 @@ extends RefCounted
 class_name MuzzleFlashFx
 ## Brief ranged-attack flash near the firing unit, before the target hit spark.
 
+const Budget = preload("res://scripts/ui/crown_visual_budget.gd")
+
 const DURATION := 0.12
 const FLASH_COLOR := Color(1.0, 0.74, 0.32, 0.72)
 
 
 static func spawn(parent: Node, from_pos: Vector3, to_pos: Vector3, team_color: Color) -> void:
-	if parent == null or not is_instance_valid(parent):
+	if not Budget.can_spawn(parent, from_pos, &"muzzle"):
 		return
 	var dir: Vector3 = to_pos - from_pos
 	dir.y = 0.0
@@ -35,6 +37,7 @@ static func spawn(parent: Node, from_pos: Vector3, to_pos: Vector3, team_color: 
 	flash.material_override = mat
 	flash.position = Vector3(from_pos.x + offset.x, maxf(0.6, from_pos.y + 0.85), from_pos.z + offset.z)
 	parent.add_child(flash)
+	Budget.track_effect(flash, &"muzzle")
 
 	var tween := flash.create_tween()
 	tween.set_parallel(true)

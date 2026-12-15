@@ -9,6 +9,7 @@ class_name ArrowProjectileFx
 ## determinism is unaffected by its tweens.
 
 const HitFxScript: Script = preload("res://scripts/scenes/hit_fx.gd")
+const Budget = preload("res://scripts/ui/crown_visual_budget.gd")
 
 const FLIGHT_SPEED := 26.0          # m/s — fast enough to read as an arrow
 const MIN_FLIGHT_TIME := 0.10
@@ -20,12 +21,12 @@ const FLETCH_ALPHA := 0.9
 
 
 static func spawn(parent: Node, from: Vector3, to: Vector3, fletch_color: Color) -> void:
-	if parent == null or not is_instance_valid(parent):
+	if not from.is_finite() or not to.is_finite():
 		return
 	var distance: float = from.distance_to(to)
-	# Headless runs (probes, soaks) get the pre-tracer behavior: the spark
-	# lands immediately and no flight node is spawned.
-	if distance < 0.5 or DisplayServer.get_name().to_lower() == "headless":
+	# If a tracer is too distant or its pool is full, retain a simple
+	# impact cue when the destination itself is visible and affordable.
+	if distance < 0.5 or not Budget.can_spawn(parent, (from + to) * 0.5, &"arrow"):
 		HitFxScript.spawn(parent, to)
 		return
 
@@ -58,6 +59,7 @@ static func spawn(parent: Node, from: Vector3, to: Vector3, fletch_color: Color)
 	fc.a = FLETCH_ALPHA
 	fletch.material_override = _flat_material(fc)
 	arrow.add_child(fletch)
+	Budget.track_effect(arrow, &"arrow")
 
 	var flight_time: float = clampf(distance / FLIGHT_SPEED, MIN_FLIGHT_TIME, MAX_FLIGHT_TIME)
 	var arc_peak: float = distance * ARC_HEIGHT_PER_METER

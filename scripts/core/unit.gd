@@ -8,6 +8,7 @@ const CrownArtScript = preload("res://scripts/data/crown_art.gd")
 const CrownBarrierScript = preload("res://scripts/maps/crown_barriers.gd")
 const CrownSiegeScript = preload("res://scripts/core/crown_siege.gd")
 const HitFxScript: Script = preload("res://scripts/scenes/hit_fx.gd")
+const CrownVisualBudget = preload("res://scripts/ui/crown_visual_budget.gd")
 const MotionTrailFxScript: Script = preload("res://scripts/scenes/motion_trail_fx.gd")
 const MuzzleFlashFxScript: Script = preload("res://scripts/scenes/muzzle_flash_fx.gd")
 const ArrowProjectileFxScript: Script = preload("res://scripts/scenes/arrow_projectile_fx.gd")
@@ -202,6 +203,12 @@ var _crown_unit_origin: Vector3 = Vector3.ZERO
 var _crown_attack_tween: Tween = null
 var _anim_names: Dictionary = {}  # logical String -> exposed StringName
 var _anim_locked_until: float = 0.0
+var _visual_tier: int = CrownVisualBudget.FULL
+var _visual_check_left: float = 0.0
+var _visual_anim_accum: float = 0.0
+var _visual_original_callback: int = AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_IDLE
+var _visual_original_active: bool = true
+var _visual_shadow_records: Array[Dictionary] = []
 var _mesh: MeshInstance3D
 var _ring: MeshInstance3D
 var _hpbar_bg: MeshInstance3D
@@ -250,6 +257,12 @@ func _ready() -> void:
 	_setup_collision()
 	_setup_nav()
 	_setup_visuals()
+	_visual_shadow_records = CrownVisualBudget.capture_shadows(_visual_root)
+	if is_instance_valid(_anim_player):
+		_visual_original_callback = _anim_player.callback_mode_process
+		_visual_original_active = _anim_player.active
+		if _headless():
+			_anim_player.active = false
 	_setup_hpbar()
 
 	# Register with player
@@ -476,7 +489,7 @@ static func _headless() -> bool:
 func _play_model_anim(logical: String, lock_seconds: float = 0.0) -> void:
 	# Animations are pure presentation — never burn track processing in
 	# headless runs (probes, soaks at 20x time-scale).
-	if _anim_player == null or _headless():
+	if _anim_player == null or _headless() or _visual_tier == CrownVisualBudget.OUTSIDE:
 		return
 	if not _anim_names.has(logical):
 		if logical == "attack" and is_instance_valid(_crown_unit_model):
@@ -787,10 +800,49 @@ func _physics_process(delta: float) -> void:
 			_build_tick(delta)
 		STATE_HARVEST:
 			_harvest_tick(delta)
-	_tick_work_anim(delta)
-	_tick_model_anim()
-	_tick_motion_trail(delta)
+	_tick_adaptive_presentation(delta)
 	_update_hpbar()
+
+
+func _apply_visual_tier(tier: int) -> void:
+	if tier == _visual_tier:
+		return
+	_visual_tier = tier
+	_visual_anim_accum = 0.0
+	CrownVisualBudget.apply_animation_tier(_anim_player, tier, _visual_original_callback, _visual_original_active)
+	CrownVisualBudget.set_shadows(_visual_shadow_records, tier <= CrownVisualBudget.REDUCED)
+	if tier == CrownVisualBudget.OUTSIDE:
+		_motion_trail_accum = 0.0
+		if _visual_root != null:
+			_visual_root.position.y = 0.0
+
+
+func _tick_adaptive_presentation(delta: float) -> void:
+	if _headless():
+		return
+	_visual_check_left -= delta
+	if _visual_check_left <= 0.0:
+		_visual_check_left = 0.25
+		var viewport: Viewport = get_viewport()
+		var camera: Camera3D = viewport.get_camera_3d() if viewport != null else null
+		_apply_visual_tier(CrownVisualBudget.tier_for(global_position + Vector3.UP, camera, is_visible_in_tree() and not _in_fog, selected, _visual_tier))
+	if _visual_tier == CrownVisualBudget.OUTSIDE:
+		return
+	if _visual_tier == CrownVisualBudget.FULL:
+		_tick_work_anim(delta)
+		_tick_model_anim()
+		_tick_motion_trail(delta)
+		return
+	_motion_trail_accum = 0.0
+	_visual_anim_accum += delta
+	if _visual_anim_accum < CrownVisualBudget.animation_interval(_visual_tier):
+		return
+	var elapsed: float = _visual_anim_accum
+	_visual_anim_accum = 0.0
+	_tick_work_anim(elapsed)
+	_tick_model_anim()
+	if is_instance_valid(_anim_player) and _anim_player.active and _anim_player.is_playing():
+		_anim_player.advance(elapsed)
 
 
 func _is_actively_working() -> bool:
@@ -1450,10 +1502,12 @@ func _perform_attack() -> void:
 	var target_was_alive := not _is_dead(target)
 	var target_hp_before: int = _target_hp(target)
 	var hit_pos: Vector3 = _signature_on_hit_target_pos(target)
+	var visible_impact: bool = target is Node3D and target.is_visible_in_tree()
+	var visible_attack: bool = visible_impact and is_visible_in_tree() and not _in_fog
 	_play_model_anim("attack", 0.6)
-	if is_siege():
+	if is_siege() and visible_attack:
 		_siege_attack_feedback(hit_pos)
-	elif data.archetype == FactionDB.ARCH_RANGED:
+	elif data.archetype == FactionDB.ARCH_RANGED and visible_attack:
 		MuzzleFlashFxScript.spawn(_effect_parent(), global_position, hit_pos, GameState.team_overlay_color(team))
 		# Cosmetic tracer — damage below stays instant; the impact spark
 		# spawns when the arrow lands instead of on the same frame.
@@ -1465,7 +1519,7 @@ func _perform_attack() -> void:
 		# Splash affects at most five other enemy troops, never allies or buildings.
 		var splash: int = maxi(1, int(round(float(dmg) * CrownSiegeScript.SPLASH_FRACTION)))
 		_apply_limited_area_damage(hit_pos, CrownSiegeScript.SPLASH_RADIUS, splash, target, CrownSiegeScript.SPLASH_LIMIT)
-	elif data.archetype != FactionDB.ARCH_RANGED:
+	elif data.archetype != FactionDB.ARCH_RANGED and visible_impact:
 		HitFxScript.spawn(_effect_parent(), hit_pos)
 	_apply_life_drain_on_hit(damage_dealt)
 	_apply_roster_on_hit(target, dmg, target_killed, hit_pos)
@@ -1476,7 +1530,7 @@ func _perform_attack() -> void:
 
 
 func _siege_attack_feedback(hit_pos: Vector3) -> void:
-	if _headless() or not is_visible_in_tree():
+	if _headless() or not is_visible_in_tree() or _visual_tier == CrownVisualBudget.OUTSIDE:
 		return
 	if data.get("siege_kind") == &"catapult":
 		CrownSiegeScript.launch(_effect_parent(), global_position + Vector3.UP * 1.1, hit_pos + Vector3.UP * 0.35)
@@ -1663,6 +1717,7 @@ func set_fog_visible(v: bool) -> void:
 	if v == not _in_fog:
 		return  # no change
 	_in_fog = not v
+	_visual_check_left = 0.0
 	if v:
 		# Becoming visible — restore selection-layer bit.
 		if _fog_layer_cache != 0:
@@ -2327,6 +2382,7 @@ func _is_combat_stat_unit() -> bool:
 
 func set_selected(value: bool) -> void:
 	selected = value
+	_visual_check_left = 0.0
 	if _ring != null:
 		var mat: StandardMaterial3D = _ring.material_override
 		if mat != null:
@@ -3754,6 +3810,9 @@ func _effect_parent() -> Node:
 
 
 func _spawn_power_fx(at: Vector3, radius: float, color: Color) -> void:
+	var parent: Node = _effect_parent()
+	if not is_visible_in_tree() or not CrownVisualBudget.can_spawn(parent, at, &"power"):
+		return
 	# Lightweight ground ring that fades over ~1s. No particle systems.
 	var fx := MeshInstance3D.new()
 	var torus := TorusMesh.new()
@@ -3766,7 +3825,8 @@ func _spawn_power_fx(at: Vector3, radius: float, color: Color) -> void:
 	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	fx.material_override = mat
 	fx.position = Vector3(at.x, 0.1, at.z)
-	_effect_parent().add_child(fx)
+	parent.add_child(fx)
+	CrownVisualBudget.track_effect(fx, &"power")
 	var tween := fx.create_tween()
 	tween.set_parallel(true)
 	tween.tween_property(mat, "albedo_color:a", 0.0, 1.0)

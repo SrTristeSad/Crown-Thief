@@ -163,3 +163,9 @@ jobs:
           timeout 180 /tmp/godot/godot --headless --path . --scene res://scenes/tests/crown_navigation_probe.tscn 2>&1 | tee /tmp/crown-navigation.log
           grep -F '[Crown Navigation] PASS' /tmp/crown-navigation.log
           if grep -E 'SCRIPT ERROR:|Parse Error:|Failed to load script' /tmp/crown-navigation.log; then exit 1; fi
+      - name: Test adaptive presentation, animation tiers, shadow restoration and headless FX
+        run: |
+          set -euo pipefail
+          timeout 180 /tmp/godot/godot --headless --path . --scene res://scenes/tests/crown_visual_budget_probe.tscn 2>&1 | tee /tmp/crown-visual-budget.log
+          grep -F '[Crown Visual Budget] PASS' /tmp/crown-visual-budget.log
+          if grep -E 'SCRIPT ERROR:|Parse Error:|Failed to load script' /tmp/crown-visual-budget.log; then exit 1; fi

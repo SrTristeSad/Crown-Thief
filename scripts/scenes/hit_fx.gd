@@ -7,6 +7,8 @@ class_name HitFx
 ## the player a visible "I just landed a hit" cue. DamageNumberFx carries
 ## the exact damage amount while this spark marks impact location.
 
+const Budget = preload("res://scripts/ui/crown_visual_budget.gd")
+
 const SPARK_DURATION := 0.22
 const SPARK_START_RADIUS := 0.25
 const SPARK_END_RADIUS := 0.95
@@ -15,7 +17,7 @@ const SPARK_COLOR := Color(1.0, 0.96, 0.78)  # warm white
 
 
 static func spawn(parent: Node, at: Vector3) -> void:
-	if parent == null or not is_instance_valid(parent):
+	if not Budget.can_spawn(parent, at, &"hit"):
 		return
 	var fx := MeshInstance3D.new()
 	var torus := TorusMesh.new()
@@ -31,6 +33,7 @@ static func spawn(parent: Node, at: Vector3) -> void:
 	fx.material_override = mat
 	fx.position = Vector3(at.x, max(0.1, at.y + 0.6), at.z)
 	parent.add_child(fx)
+	Budget.track_effect(fx, &"hit")
 
 	var tween := fx.create_tween()
 	tween.set_parallel(true)

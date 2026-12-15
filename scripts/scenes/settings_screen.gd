@@ -268,6 +268,7 @@ func _build_display_panel(expanded: bool) -> Panel:
 		panel.custom_minimum_size = Vector2(0, 300)
 	var body: VBoxContainer = panel.get_node("Body")
 	body.add_child(_make_toggle_row("Fullscreen", "fullscreen", "FullscreenToggle"))
+	body.add_child(_make_toggle_row("Adaptive visuals", "adaptive_visuals", "AdaptiveVisualsToggle"))
 	body.add_child(_make_value_row("Window mode", "Fullscreen" if bool(_draft.get("fullscreen", false)) else "Windowed"))
 	body.add_child(_make_value_row("Resolution", "Viewport native"))
 	body.add_child(_make_value_row("Frame pacing", "Engine default"))

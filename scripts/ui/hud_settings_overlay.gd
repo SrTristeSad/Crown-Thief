@@ -26,8 +26,8 @@ func _ready() -> void:
 	anchor_bottom = 0.5
 	offset_left = -300
 	offset_right = 300
-	offset_top = -240
-	offset_bottom = 240
+	offset_top = -264
+	offset_bottom = 264
 	visible = false
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	HUDThemeScript.style_panel(self, true)
@@ -72,6 +72,7 @@ func _populate() -> void:
 	HUDThemeScript.style_title(display_rule, 13)
 	vb.add_child(display_rule)
 	vb.add_child(_make_toggle("Fullscreen", "fullscreen", "HudFullscreenToggle"))
+	vb.add_child(_make_toggle("Adaptive visuals", "adaptive_visuals", "HudAdaptiveVisualsToggle"))
 
 	var audio_rule := Label.new()
 	audio_rule.text = "AUDIO"
