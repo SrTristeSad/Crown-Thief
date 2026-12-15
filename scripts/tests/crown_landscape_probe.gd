@@ -66,6 +66,27 @@ func _ready() -> void:
 	_expect(int(unknown.get_shader_parameter("surface_kind")) == 0, "unknown surface fallback")
 	_expect(World._ground_texture_for_climate("glacier").ends_with("/snow.jpg"), "glacier texture alias")
 	_expect(World._hdri_path_for_climate("lowland").ends_with("/interior.hdr"), "lowland sky alias")
+	var decor := Node3D.new()
+	add_child(decor)
+	World._spawn_bone_pile(decor, {"pos": [4, 0, 4], "scale": 1.2, "rot_y": 25})
+	World._spawn_bone_pile(decor, {"pos": [8, 0, 8], "scale": 0.8})
+	var expected: Array[Transform3D] = []
+	for pile: Node in decor.get_children():
+		for part: Node in pile.get_children():
+			var instance := part as MeshInstance3D
+			var pose: Transform3D = instance.global_transform
+			pose.basis = pose.basis * Basis.from_scale((instance.mesh as BoxMesh).size)
+			expected.append(pose)
+	World._batch_bone_piles(decor)
+	var batch := decor.get_node_or_null("BoneBatch") as MultiMeshInstance3D
+	_expect(batch != null and decor.get_child_count() == 3, "two authored roots and one static batch")
+	if batch != null:
+		_expect(batch.multimesh.instance_count == expected.size(), "all decorative instances retained")
+		for i: int in range(batch.multimesh.instance_count):
+			_expect((batch.global_transform * batch.multimesh.get_instance_transform(i)).is_equal_approx(expected[i]), "original decorative world transform")
+	World._batch_bone_piles(decor)
+	_expect(decor.get_child_count() == 3, "repeated batching is idempotent")
+	decor.free()
 	for failure: String in failures:
 		push_error(failure)
 	root.free()
