@@ -79,30 +79,11 @@ var _build_ring: MeshInstance3D
 var _shape: CollisionShape3D
 var _assigned_harvesters: Array = []
 
-# Cache of faction model PackedScenes keyed by "<faction>/<building>". Loading
-# the .blend once per resource path keeps Godot's import cache hot and avoids
-# re-resolving on every building placement.
-static var _faction_model_cache: Dictionary = {}
 const VISUAL_GEOMETRY_CACHE_LIMIT := 256
 static var _box_geometry: Dictionary = {}
 static var _ring_geometry: Dictionary = {}
 static var _health_background: QuadMesh
 var _hpbar_last_ratio: float = -1.0
-
-
-static func _faction_model_packed(faction_id: StringName, visual_id: StringName) -> PackedScene:
-	if faction_id == &"" or visual_id == &"":
-		return null
-	var key: String = "%s/%s" % [faction_id, visual_id]
-	if _faction_model_cache.has(key):
-		return _faction_model_cache[key]
-	var path: String = "res://assets/factions/%s/buildings/%s.blend" % [faction_id, visual_id]
-	if not ResourceLoader.exists(path):
-		_faction_model_cache[key] = null
-		return null
-	var packed: PackedScene = load(path)
-	_faction_model_cache[key] = packed
-	return packed
 
 
 func setup(p_building_id: StringName, p_team: int, instant: bool = false) -> void:
@@ -261,10 +242,6 @@ func _setup_visuals() -> void:
 	var glb_instance: Node3D = CrownFortScript.build(faction_visual_id, visual_id, fp)
 	if glb_instance == null:
 		glb_instance = CrownArtScript.building_model(faction_visual_id, visual_id, fp)
-	if glb_instance == null:
-		var glb_packed: PackedScene = _faction_model_packed(faction_visual_id, visual_id)
-		if glb_packed != null:
-			glb_instance = glb_packed.instantiate()
 	if glb_instance != null:
 		_visual_root.add_child(glb_instance)
 		glb_instance.name = "FactionModel"

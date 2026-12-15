@@ -2,6 +2,12 @@
 
 RTS medieval de fantasia em 3D, desenvolvido em Godot 4.6+ e GDScript.
 
+## Limpeza visual — 0.1.79
+
+O Crown Thief deixa de carregar os modelos Blender herdados de unidades e edificios. A colecao antiga, seus metadados de importacao, backups e geradores dedicados foram removidos da arvore atual. A arte Kenney Castle e Kenney Survival continua integrada. Os perfis KayKit continuam preparados, mas os pacotes ainda nao estao incorporados; enquanto faltarem modelos, a geometria procedural e apenas uma representacao provisoria para testar as mecanicas, nao a arte final.
+
+Os marcos de mapa, bandeiras, texturas, interface, audio, regras, faccoes e mapas ainda em uso permanecem ate sua substituicao. Creditos e licencas foram preservados. O historico abaixo documenta etapas anteriores, nao a lista atual de recursos.
+
 ## Origem
 
 Recuperação da revisão 3D exata que serviu de base ao projeto Dead-Harvest-2 antes da adaptação visual 2D.

@@ -6,9 +6,8 @@ var _failures: PackedStringArray = []
 func _ready() -> void:
 	GameState.reset_match()
 
-	# Dardanor units are covered by _expect_dardanor_model_path() — they
-	# ship rigged .blend models, so the capsule-marker contract no longer
-	# applies to them.
+	# Dardanor units are covered by _expect_dardanor_model_path().
+	# Retired Blender assets must not be required for any unit.
 	var expectations := {
 		&"drudge": [&"ToolHammer"],
 		&"pit_reaver": [&"WeaponSpear"],
@@ -63,9 +62,8 @@ func _ready() -> void:
 
 
 func _expect_dardanor_model_path() -> void:
-	# Dardanor units ship rigged .blend models (idle/walk/attack). With the
-	# owning faction registered, the model path must take precedence over
-	# the code-built capsule rig and expose all three animations.
+	# Selected art is optional until the full asset pack is integrated.
+	# Every roster entry must still have visible geometry and team color.
 	GameState.reset_match()
 	GameState.human_team = GameState.TEAM_KINGDOM
 	GameState.register_player(GameState.TEAM_KINGDOM, GameState.HUMAN, &"dardanor", 0)
@@ -81,12 +79,16 @@ func _expect_dardanor_model_path() -> void:
 		await get_tree().process_frame
 		var visual_root: Node = _find_descendant(unit, "VisualRoot")
 		var model: Node = _find_descendant(unit, "FactionModel") if visual_root != null else null
-		_expect(model != null, "%s loads its Dardanor faction model" % String(unit_id))
+		_expect(visual_root != null and _mesh_count(visual_root) >= 4, "%s has visible geometry" % String(unit_id))
 		_expect(_find_descendant(unit, "TeamOverlay") != null,
-			"%s keeps the team overlay on the model path" % String(unit_id))
-		var anim_names: Dictionary = unit.get("_anim_names")
-		for logical in ["idle", "walk", "attack"]:
-			_expect(anim_names.has(logical), "%s resolves the %s animation" % [String(unit_id), logical])
+			"%s keeps its team overlay" % String(unit_id))
+		if model != null:
+			_expect(unit.get("_crown_unit_model") == model, "%s uses selected Crown art" % String(unit_id))
+			var anim_names: Dictionary = unit.get("_anim_names")
+			for logical: String in ["idle", "walk"]:
+				_expect(anim_names.has(logical), "%s resolves the %s animation" % [String(unit_id), logical])
+		else:
+			_expect(_find_descendant(unit, "Body") != null and _find_descendant(unit, "Head") != null, "%s has procedural placeholder" % String(unit_id))
 		remove_child(unit)
 		unit.free()
 	GameState.reset_match()
@@ -100,7 +102,10 @@ func _expect_unit_model(unit_id: StringName, required_parts: Array) -> void:
 
 	var visual_root: Node = _find_descendant(unit, "VisualRoot")
 	_expect(visual_root != null, "%s has a named VisualRoot" % String(unit_id))
-	if visual_root != null:
+	if visual_root != null and _find_descendant(visual_root, "FactionModel") != null:
+		_expect(unit.get("_crown_unit_model") != null, "%s uses selected Crown art" % String(unit_id))
+		_expect(_find_descendant(unit, "TeamOverlay") != null, "%s keeps its team overlay" % String(unit_id))
+	elif visual_root != null:
 		_expect(_mesh_count(visual_root) >= 4, "%s is built from multiple visible mesh parts" % String(unit_id))
 		_expect(_find_descendant(visual_root, "Body") != null, "%s has a Body mesh" % String(unit_id))
 		_expect(_find_descendant(visual_root, "Head") != null, "%s has a Head mesh" % String(unit_id))

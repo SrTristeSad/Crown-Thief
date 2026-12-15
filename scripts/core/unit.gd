@@ -227,10 +227,7 @@ const PATH_TRACE_INTERVAL := 0.5
 const FACING_TURN_RATE := 12.0  # lerp weight per second toward target yaw
 var _path_trace_timer: float = 0.0
 var _visual_root: Node3D
-# Faction unit model (preferred visual). Falls back to the code-built
-# capsule rig when no .blend exists for this faction/unit. Cache mirrors
-# Building._faction_model_cache.
-static var _unit_model_cache: Dictionary = {}
+# Selected Crown art, with a temporary procedural visual when unavailable.
 # Immutable visual resources only; nodes, animations and mutable HP geometry remain per actor.
 static var _visual_mesh_cache: Dictionary = {}
 static var _visual_material_cache: Dictionary = {}
@@ -522,33 +519,12 @@ func _setup_visuals() -> void:
 		_build_humanoid_visual(_visual_root)
 
 
-static func _unit_model_packed(faction_id: StringName, p_unit_id: StringName) -> PackedScene:
-	if faction_id == &"" or p_unit_id == &"":
-		return null
-	var key: String = "%s/%s" % [faction_id, p_unit_id]
-	if _unit_model_cache.has(key):
-		return _unit_model_cache[key]
-	var path: String = "res://assets/factions/%s/units/%s.blend" % [faction_id, p_unit_id]
-	if not ResourceLoader.exists(path):
-		_unit_model_cache[key] = null
-		return null
-	var packed: PackedScene = load(path)
-	_unit_model_cache[key] = packed
-	return packed
-
-
 func _setup_model_visual(mounted: bool) -> bool:
 	var model: Node3D = CrownArtScript.unit_model(unit_id, mounted)
 	if model == null:
-		var packed: PackedScene = _unit_model_packed(get_faction_id(), unit_id)
-		if packed == null:
-			return false
-		model = packed.instantiate() as Node3D
-		if model == null:
-			return false
-	else:
-		_crown_unit_model = model
-		_crown_unit_origin = model.position
+		return false
+	_crown_unit_model = model
+	_crown_unit_origin = model.position
 	model.name = "FactionModel"
 	_visual_root.add_child(model)
 	_anim_player = _find_animation_player(model)

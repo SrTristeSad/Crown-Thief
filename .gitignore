@@ -31,3 +31,6 @@ Thumbs.db
 .agents/
 .claude/
 .blender-toolkit/
+
+# Blender backup files are not runtime resources
+*.blend1

@@ -10,9 +10,9 @@ func _ready() -> void:
 	if not Art.building_path(&"verdant", &"mine").ends_with("/building_mine_green.gltf"):
 		failures.append("Verdant mine path")
 	if not Art.building_path(&"ashen", &"keep").is_empty():
-		failures.append("Ashen architecture must retain its original fallback")
+		failures.append("Ashen architecture must use the temporary procedural fallback")
 	if not Art.building_path(&"dardanor", &"stable").is_empty():
-		failures.append("Stables must retain their original fallback")
+		failures.append("Stables must use the temporary procedural fallback")
 	var wrapper := Node3D.new()
 	var offset := Node3D.new()
 	offset.position = Vector3(5.0, 2.0, -3.0)
@@ -47,7 +47,7 @@ func _ready() -> void:
 			failures.append("installed castle could not be instantiated")
 	else:
 		if real != null:
-			failures.append("missing model must use original fallback")
+			failures.append("missing model must use temporary procedural fallback")
 	if real != null:
 		real.free()
 	# Identical animation catalogs reuse names, not playback state.

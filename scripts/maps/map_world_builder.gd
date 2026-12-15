@@ -514,9 +514,6 @@ static func starting_art_paths(map: Dictionary) -> Array[String]:
 					paths[CrownArtScript.ROOT + String(profile["model"])] = true
 					for gear: Dictionary in profile.get("gear", []):
 						paths[CrownArtScript.ROOT + String(gear["path"])] = true
-				var visual_faction: StringName = FactionDB.normalize_faction_id(data.get("faction", &""))
-				if visual_faction != &"":
-					paths["res://assets/factions/%s/units/%s.blend" % [visual_faction, uid]] = true
 			"building":
 				if faction == &"" or FactionDB.building(id).is_empty():
 					continue
@@ -524,7 +521,6 @@ static func starting_art_paths(map: Dictionary) -> Array[String]:
 				var art_path: String = CrownArtScript.building_path(faction, visual_id)
 				if not art_path.is_empty():
 					paths[art_path] = true
-				paths["res://assets/factions/%s/buildings/%s.blend" % [faction, visual_id]] = true
 	var result: Array[String] = []
 	for path: String in paths:
 		result.append(path)

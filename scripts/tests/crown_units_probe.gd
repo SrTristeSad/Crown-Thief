@@ -9,8 +9,8 @@ func _expect(value: bool, description: String) -> void:
 
 
 func _ready() -> void:
-	_expect(Art.unit_profile(&"lance_knight", true).is_empty(), "mounted units retain original rig")
-	_expect(Art.unit_profile(&"commander_bevan").is_empty(), "heroes retain original rig")
+	_expect(Art.unit_profile(&"lance_knight", true).is_empty(), "mounted units use a temporary procedural rig")
+	_expect(Art.unit_profile(&"commander_bevan").is_empty(), "heroes use a temporary procedural rig")
 	_expect(Art.unit_profile(&"footguard", true).is_empty(), "mounted guard rejects infantry model")
 	var player := AnimationPlayer.new()
 	var library := AnimationLibrary.new()
@@ -52,6 +52,14 @@ func _ready() -> void:
 	_expect(absf(bounds.size.y - 1.9) < 0.001, "unit scale")
 	_expect(absf(bounds.position.y) < 0.001, "feet on ground")
 	wrapper.free()
+	# Retired legacy model directories must not be present in the shipped project.
+	for faction: String in ["dardanor", "mirgath", "verdant", "ashen", "sahanar", "granmar", "pirust", "houndar"]:
+		for folder: String in ["units", "buildings"]:
+			var legacy_dir: String = "res://assets/factions/%s/%s" % [faction, folder]
+			var directory := DirAccess.open(legacy_dir)
+			if directory != null:
+				for filename: String in directory.get_files():
+					_expect(not filename.ends_with(".blend") and not filename.ends_with(".blend1") and not filename.ends_with(".blend.import"), "retired model remains: %s/%s" % [legacy_dir, filename])
 	# With the separate art archive installed, every supported unit must
 	# instantiate with the genuine skeleton, animations and all equipment.
 	for unit_id: StringName in Art.UNIT_PROFILES:
