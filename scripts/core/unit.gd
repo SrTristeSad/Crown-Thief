@@ -137,6 +137,7 @@ var attack_cooldown_left: float = 0.0
 var selected: bool = false
 # Transient AI march cap: never alters base stats or status effects.
 var _formation_march_limit: float = 0.0
+var _player_formation_id: int = 0
 
 # Builder construction state (only meaningful when can_build()).
 var _build_pending_id: StringName = &""
@@ -368,6 +369,7 @@ func _notification(what: int) -> void:
 
 
 func _exit_tree() -> void:
+	_leave_player_formation()
 	if is_instance_valid(CombatIndex):
 		CombatIndex.unregister_actor(self)
 	_combat_index_group = &""
@@ -1218,6 +1220,7 @@ func _set_nav_resting(resting: bool) -> void:
 
 func _move_tick(delta: float) -> void:
 	if _custom_path_finished():
+		_leave_player_formation()
 		state = STATE_IDLE
 		_halt_navigation_velocity()
 		move_and_slide()
@@ -1233,6 +1236,7 @@ func _attack_move_tick(delta: float) -> void:
 	if _try_auto_acquire_enemy():
 		return
 	if _custom_path_finished():
+		_leave_player_formation()
 		state = STATE_IDLE
 		_halt_navigation_velocity()
 		move_and_slide()
@@ -1658,6 +1662,7 @@ func _crowd_detour_clear(point: Vector3) -> bool:
 
 
 func _reset_route_retry() -> void:
+	_leave_player_formation()
 	_crowd_rejoin_pending = false
 	_route_waiting = false
 	_route_retry_left = 0.0
@@ -1923,6 +1928,7 @@ func _try_auto_acquire_enemy() -> bool:
 			_perform_attack()
 			attack_cooldown_left = _effective_attack_cooldown()
 		return false
+	_leave_player_formation()
 	target = enemy
 	state = STATE_ATTACK
 	return true
@@ -2578,6 +2584,7 @@ func _apply_final_damage(final_amount: int, source: Object = null) -> void:
 
 
 func _die(source: Object = null) -> void:
+	_leave_player_formation()
 	_clear_harvest_assignment()
 	state = STATE_DEAD
 	if unit_id == &"master_korrin":
@@ -2862,6 +2869,23 @@ func get_faction_id() -> StringName:
 	if data.is_empty():
 		return &""
 	return FactionDB.normalize_faction_id(data.get("faction", &""))
+
+
+func _leave_player_formation() -> void:
+	if _player_formation_id == 0:
+		return
+	var previous: int = _player_formation_id
+	_player_formation_id = 0
+	set_formation_march_limit(0.0)
+	var bus := get_node_or_null("/root/CommandBus")
+	if is_instance_valid(bus):
+		bus.release_player_march_member(previous, self)
+
+
+func formation_mobile_speed() -> float:
+	if dead or _is_hard_disabled():
+		return 0.0
+	return get_effective_move_speed()
 
 
 func set_formation_march_limit(limit: float) -> void:
