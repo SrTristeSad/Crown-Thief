@@ -181,6 +181,9 @@ const STUCK_TIME_LIMIT := 0.75
 const STUCK_RETRY_MAX := 3.0
 const CROWD_DETOUR_CLEARANCE := 1.2
 const CROWD_WAYPOINT_REACHED := 0.45
+const PASSAGE_LOOKAHEAD := 3.0
+const PASSAGE_GAP := 0.35
+const PASSAGE_RESPONSE_SECONDS := 0.6
 const NO_ROUTE_RETRY := 1.0
 var _stuck_check_pos: Vector3 = Vector3.ZERO
 var _stuck_check_time: float = 0.0
@@ -1322,9 +1325,52 @@ func _step_along_path_impl() -> void:
 		if _crowd_rejoin_pending or _custom_path_index >= _custom_path.size() - 1:
 			travel_speed = minf(speed, maxf(0.4, distance * 3.0))
 		dir /= distance
+		travel_speed = _passage_follow_speed(dir, travel_speed)
 		desired_velocity = dir * travel_speed
 		_face(global_position + dir)
 	_apply_or_request_navigation_velocity(desired_velocity)
+
+
+func _passage_follow_speed(forward: Vector3, speed: float) -> float:
+	# Only marching units in a narrow passage yield to allied units
+	# travelling ahead in the same direction. No target, formation or
+	# collision changes; the normal RVO solver still owns movement.
+	if state not in [STATE_MOVE, STATE_ATTACK_MOVE] or _crowd_rejoin_pending or _agent == null or not _agent.avoidance_enabled or speed <= 0.0 or team == GameState.TEAM_NEUTRAL or _uses_pale_charger_pass_through():
+		return speed
+	var origin: Vector3 = global_position
+	if not NavSystem.is_narrow_passage(origin, forward):
+		return speed
+	var limited: float = speed
+	for actor: Node in CombatIndex.candidates(StringName("team_%d" % team), origin, PASSAGE_LOOKAHEAD, false):
+		if not is_instance_valid(actor) or actor == self or not actor is Unit:
+			continue
+		var leader := actor as Unit
+		if leader.dead or leader.team != team or leader._route_waiting or leader.state not in [STATE_MOVE, STATE_ATTACK_MOVE] or leader._agent == null or not leader._agent.avoidance_enabled or leader._uses_pale_charger_pass_through():
+			continue
+		var ahead: Vector3 = leader.global_position - origin
+		ahead.y = 0.0
+		var along: float = ahead.dot(forward)
+		if along <= 0.0 or along > PASSAGE_LOOKAHEAD or ahead.length_squared() > PASSAGE_LOOKAHEAD * PASSAGE_LOOKAHEAD:
+			continue
+		var radius_sum: float = _agent.radius + leader._agent.radius
+		var lateral: Vector3 = ahead - forward * along
+		if lateral.length_squared() > (radius_sum + 0.2) * (radius_sum + 0.2):
+			continue
+		var destination: Vector3 = leader._current_custom_waypoint()
+		if destination == Vector3.INF:
+			continue
+		var leader_direction: Vector3 = destination - leader.global_position
+		leader_direction.y = 0.0
+		if leader_direction.length_squared() < 0.01 or leader_direction.normalized().dot(forward) < 0.75:
+			continue
+		# Actual movement, not requested velocity. A leader that stops
+		# moving permits a follower to slow without pushing past it.
+		var leader_speed: float = maxf(0.0, leader.get_real_velocity().dot(forward))
+		var gap: float = along - radius_sum - PASSAGE_GAP
+		limited = minf(limited, maxf(0.0, leader_speed + gap / PASSAGE_RESPONSE_SECONDS))
+	if limited < speed:
+		NavSystem.record_passage_yield()
+	return limited
 
 
 func _remaining_route_clear() -> bool:
