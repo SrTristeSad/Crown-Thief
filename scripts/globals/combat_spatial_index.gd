@@ -21,6 +21,8 @@ var _empty_cache_hits: int = 0
 var _cell_probes: int = 0
 var _bucket_snapshot_hits: int = 0
 var _bucket_snapshot_builds: int = 0
+var _melee_distribution_checks: int = 0
+var _melee_redirects: int = 0
 var _epoch: int = 0
 
 
@@ -44,6 +46,8 @@ func reset_metrics() -> void:
 	_cell_probes = 0
 	_bucket_snapshot_hits = 0
 	_bucket_snapshot_builds = 0
+	_melee_distribution_checks = 0
+	_melee_redirects = 0
 	_epoch += 1
 
 
@@ -51,7 +55,16 @@ func metrics() -> Dictionary:
 	return {"queries": _queries, "candidates": _candidates, "full_scan": _full_scan,
 		"fallbacks": _fallbacks, "cell_changes": _cell_changes, "empty_cache_hits": _empty_cache_hits,
 		"cell_probes": _cell_probes, "bucket_snapshot_hits": _bucket_snapshot_hits,
-		"bucket_snapshot_builds": _bucket_snapshot_builds, "epoch": _epoch}
+		"bucket_snapshot_builds": _bucket_snapshot_builds, "melee_distribution_checks": _melee_distribution_checks,
+		"melee_redirects": _melee_redirects, "epoch": _epoch}
+
+
+func record_melee_distribution() -> void:
+	_melee_distribution_checks += 1
+
+
+func record_melee_redirect() -> void:
+	_melee_redirects += 1
 
 
 func tracked_count() -> int:
