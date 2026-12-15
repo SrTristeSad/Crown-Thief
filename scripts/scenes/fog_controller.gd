@@ -8,6 +8,10 @@ class_name FogController
 ## refs directly, so this only affects what the human sees and can click.
 
 const TICK_INTERVAL := 0.2
+const VISION_CELL_SIZE := 24.0
+const MAX_INDEXED_RANGE := 64.0
+const MAX_INDEXED_COORD := 1000000.0
+const SMALL_VISION_GROUP := 8
 
 # Vision range per source (meters).
 const VISION_UNIT_DEFAULT := 18.0
@@ -41,12 +45,13 @@ func _update() -> void:
 	var friendlies_pos: PackedVector3Array = PackedVector3Array()
 	var friendlies_range: PackedFloat32Array = PackedFloat32Array()
 	_collect_friendlies(human_team, friendlies_pos, friendlies_range)
+	var coverage: Dictionary = _build_coverage(friendlies_pos, friendlies_range)
 	# Update enemy units.
 	for n in get_tree().get_nodes_in_group("team_%d" % enemy_team):
-		_apply(n, friendlies_pos, friendlies_range)
+		_apply(n, friendlies_pos, friendlies_range, coverage)
 	# Update enemy buildings.
 	for n in get_tree().get_nodes_in_group("buildings_team_%d" % enemy_team):
-		_apply(n, friendlies_pos, friendlies_range)
+		_apply(n, friendlies_pos, friendlies_range, coverage)
 
 
 func _collect_friendlies(team: int, out_pos: PackedVector3Array, out_range: PackedFloat32Array) -> void:
@@ -100,18 +105,63 @@ func _building_vision(b: Node) -> float:
 	return VISION_BUILDING_DEFAULT
 
 
-func _apply(node: Node, friendlies_pos: PackedVector3Array, friendlies_range: PackedFloat32Array) -> void:
+# Build conservative XZ coverage from each source's actual range.
+# A target still needs the original exact 3D distance comparison.
+static func _indexable(point: Vector3) -> bool:
+	return point.is_finite() and absf(point.x) <= MAX_INDEXED_COORD and absf(point.z) <= MAX_INDEXED_COORD
+
+
+static func _vision_cell(point: Vector3) -> Vector2i:
+	return Vector2i(floori(point.x / VISION_CELL_SIZE), floori(point.z / VISION_CELL_SIZE))
+
+
+static func _build_coverage(positions: PackedVector3Array, ranges: PackedFloat32Array) -> Dictionary:
+	if positions.size() <= SMALL_VISION_GROUP:
+		return {}
+	var cells: Dictionary = {}
+	var fallback: Array[int] = []
+	for i: int in range(positions.size()):
+		var point: Vector3 = positions[i]
+		var radius: float = ranges[i]
+		if not _indexable(point) or not is_finite(radius) or radius < 0.0 or radius > MAX_INDEXED_RANGE:
+			fallback.append(i)
+			continue
+		# Small margin protects inclusive range boundaries from rounding.
+		var extent := Vector3(radius + 0.125, 0.0, radius + 0.125)
+		var lo: Vector2i = _vision_cell(point - extent)
+		var hi: Vector2i = _vision_cell(point + extent)
+		for x: int in range(lo.x, hi.x + 1):
+			for z: int in range(lo.y, hi.y + 1):
+				var key := Vector2i(x, z)
+				if not cells.has(key):
+					cells[key] = []
+				cells[key].append(i)
+	return {"cells": cells, "fallback": fallback}
+
+
+static func _within_vision(point: Vector3, positions: PackedVector3Array, ranges: PackedFloat32Array, coverage: Dictionary) -> bool:
+	if coverage.is_empty() or not _indexable(point):
+		for i: int in range(positions.size()):
+			if positions[i].distance_to(point) <= ranges[i]:
+				return true
+		return false
+	var cells: Dictionary = coverage["cells"]
+	for i: int in cells.get(_vision_cell(point), []):
+		if positions[i].distance_to(point) <= ranges[i]:
+			return true
+	for i: int in coverage["fallback"]:
+		if positions[i].distance_to(point) <= ranges[i]:
+			return true
+	return false
+
+
+func _apply(node: Node, friendlies_pos: PackedVector3Array, friendlies_range: PackedFloat32Array, coverage: Dictionary = {}) -> void:
 	if not is_instance_valid(node) or not (node is Node3D):
 		return
 	if not node.has_method("set_fog_visible"):
 		return
 	var pos: Vector3 = node.global_position
-	var visible_now: bool = false
-	for i in range(friendlies_pos.size()):
-		var d: float = friendlies_pos[i].distance_to(pos)
-		if d <= friendlies_range[i]:
-			visible_now = true
-			break
+	var visible_now: bool = _within_vision(pos, friendlies_pos, friendlies_range, coverage)
 	if visible_now and node.has_method("is_camouflaged_from_team") and node.is_camouflaged_from_team(human_team):
 		visible_now = false
 	node.set_fog_visible(visible_now)
