@@ -23,6 +23,8 @@ var _bucket_snapshot_hits: int = 0
 var _bucket_snapshot_builds: int = 0
 var _melee_distribution_checks: int = 0
 var _melee_redirects: int = 0
+var _melee_approach_checks: int = 0
+var _melee_approach_planned: int = 0
 var _epoch: int = 0
 
 
@@ -48,6 +50,8 @@ func reset_metrics() -> void:
 	_bucket_snapshot_builds = 0
 	_melee_distribution_checks = 0
 	_melee_redirects = 0
+	_melee_approach_checks = 0
+	_melee_approach_planned = 0
 	_epoch += 1
 
 
@@ -56,7 +60,8 @@ func metrics() -> Dictionary:
 		"fallbacks": _fallbacks, "cell_changes": _cell_changes, "empty_cache_hits": _empty_cache_hits,
 		"cell_probes": _cell_probes, "bucket_snapshot_hits": _bucket_snapshot_hits,
 		"bucket_snapshot_builds": _bucket_snapshot_builds, "melee_distribution_checks": _melee_distribution_checks,
-		"melee_redirects": _melee_redirects, "epoch": _epoch}
+		"melee_redirects": _melee_redirects, "melee_approach_checks": _melee_approach_checks,
+		"melee_approach_planned": _melee_approach_planned, "epoch": _epoch}
 
 
 func record_melee_distribution() -> void:
@@ -65,6 +70,12 @@ func record_melee_distribution() -> void:
 
 func record_melee_redirect() -> void:
 	_melee_redirects += 1
+
+
+func record_melee_approach(planned: bool) -> void:
+	_melee_approach_checks += 1
+	if planned:
+		_melee_approach_planned += 1
 
 
 func tracked_count() -> int:
