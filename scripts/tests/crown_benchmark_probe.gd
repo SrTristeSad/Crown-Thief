@@ -438,14 +438,14 @@ func _test_report_export() -> void:
 	var path: String = directory.path_join("baseline.json")
 	_expect(ReportExport.save_baseline(baseline, path) == OK, "baseline persisted")
 	var loaded: Dictionary = ReportExport.load_baseline(path)
-	_expect(not loaded.is_empty() and loaded.get("viewport") == [1280, 720], "JSON preserves numeric viewport dimensions")
+	_expect(not loaded.is_empty() and loaded.get("viewport") == [1280.0, 720.0], "JSON preserves numeric viewport dimensions")
 	_expect(ReportExport.compare(loaded, current).get("ok", false), "persisted baseline compares to native measurement")
 	var exported: Dictionary = ReportExport.export_report(current, "Fixture report", directory)
 	var second: Dictionary = ReportExport.export_report(current, "Second fixture", directory)
 	_expect(exported.get("error") == OK and second.get("error") == OK and exported.get("json") != second.get("json"), "exports use unique files")
 	if exported.get("error") == OK:
 		var decoded: Variant = JSON.parse_string(FileAccess.get_file_as_string(exported["json"]))
-		_expect(decoded is Dictionary and decoded["schema"] == ReportExport.SCHEMA and decoded["report"]["metrics"]["checkpoints"][0]["viewport"] == [1280, 720], "export contains structured nested metrics")
+		_expect(decoded is Dictionary and decoded["schema"] == ReportExport.SCHEMA and decoded["report"]["metrics"]["checkpoints"][0]["viewport"] == [1280.0, 720.0], "export contains structured nested metrics")
 		_expect(FileAccess.get_file_as_string(exported["text"]) == "Fixture report", "text export matches report")
 	_expect(ReportExport.save_baseline(incompatible, path) == ERR_INVALID_DATA and not ReportExport.load_baseline(path).is_empty(), "invalid baseline does not overwrite valid one")
 	for filename: String in DirAccess.get_files_at(directory):
