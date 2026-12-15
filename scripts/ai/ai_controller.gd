@@ -2319,13 +2319,17 @@ func _plan_crossing_site(site: Dictionary, previous: Building, enemy_keep: Build
 		var depth: float = radius + 3.0 + float(batch_size - 1 - i % CROSSING_BATCH_SIZE) * 2.4
 		var point: Vector3 = CrownFormationPlanner.point_at(centre, forward, Vector2(0, depth))
 		if not NavSystem.area_inside_grid(point, Vector2(2, 2)) or not NavSystem.has_line_of_sight(exit_point, point) or NavSystem.find_path(unit.global_position, point).is_empty():
-			return []
+			result.clear()
+			return result
 		for j: int in range(batch_start, result.size()):
 			var other: Vector3 = result[j]["approach"]
 			if point.distance_squared_to(other) < 2.25:
-				return []
+				result.clear()
+				return result
 		result.append({"unit": unit, "role": CrownFormationPlanner.role(unit), "approach": point})
-	return result if result.size() >= 2 else []
+	if result.size() < 2:
+		result.clear()
+	return result
 
 
 func _crossing_passable() -> bool:
