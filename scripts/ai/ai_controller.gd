@@ -41,6 +41,16 @@ var _reinforce_next_at: float = 0.0
 var _breach_active: bool = false
 var _active_breach: Building = null
 var _breach_units: Array[Unit] = []
+var _breach_site: Dictionary = {}
+var _crossing_pending: Array[Dictionary] = []
+var _crossing_objective: Building = null
+var _crossing_in_progress: bool = false
+var _crossing_entrance: Vector3 = Vector3.ZERO
+var _crossing_exit: Vector3 = Vector3.ZERO
+var _crossing_next_at: float = 0.0
+
+const CROSSING_BATCH_SIZE := 3
+const CROSSING_INTERVAL := 1.0
 
 const BASE_GOLD_HANDICAP_PER_SEC := 5.0
 const DIFFICULTY_EASY := &"easy"
@@ -341,6 +351,8 @@ func _think() -> void:
 				break
 	if _keep == null:
 		_clear_formation()
+		_clear_crossing(null)
+		_breach_site.clear()
 		_wave_members.clear()
 		_retreat_orders.clear()
 		_retreat_locks.clear()
@@ -372,6 +384,7 @@ func _think() -> void:
 	_train_from_producers()
 	_refresh_breach_orders(enemy_keep, defenses)
 	_tick_formation(enemy_keep)
+	_tick_crossing(enemy_keep)
 	_manage_wave_recovery(enemy_keep)
 	_manage_wave_combat(enemy_keep)
 
@@ -822,7 +835,7 @@ func _train_hero_if_possible() -> void:
 
 
 func _maybe_send_wave() -> void:
-	if not _formation_orders.is_empty():
+	if not _formation_orders.is_empty() or _crossing_in_progress:
 		return
 	var enemy_keep: Building = _enemy_keep()
 	if enemy_keep == null:
@@ -1142,8 +1155,10 @@ func _send_attack_wave(enemy_keep: Building, defenses: Array[Building]) -> void:
 	if p == null or not is_instance_valid(enemy_keep):
 		return
 	_clear_formation()
+	_clear_crossing(enemy_keep)
 	var breach: Building = CrownSiegePlanner.choose_breach(_keep.global_position, enemy_keep.global_position, defenses) if is_instance_valid(_keep) else null
 	_active_breach = breach
+	_breach_site = _capture_breach_site(breach)
 	_breach_active = breach != null
 	_breach_units.clear()
 	var objective: Building = breach if breach != null else enemy_keep
@@ -1335,7 +1350,7 @@ func _manage_wave_recovery(enemy_keep: Building) -> void:
 
 
 func _manage_reinforcements(p: Player, members: Array[Unit], home: Vector3, enemy_index: Dictionary) -> void:
-	if not _formation_orders.is_empty() or GameState.match_time < _reinforce_next_at:
+	if not _formation_orders.is_empty() or _crossing_in_progress or GameState.match_time < _reinforce_next_at:
 		return
 	var missing: int = maxi(0, _wave_peak - members.size())
 	if missing < 2 and _retreat_orders.is_empty():
@@ -1452,6 +1467,9 @@ func _manage_wave_combat(enemy_keep: Building) -> void:
 
 
 func _in_formation(unit: Unit) -> bool:
+	for entry: Dictionary in _crossing_pending:
+		if is_instance_valid(entry.get("unit")) and entry["unit"] == unit:
+			return true
 	for entry: Dictionary in _formation_orders:
 		var node: Variant = entry.get("unit")
 		if is_instance_valid(node) and node == unit:
@@ -1492,6 +1510,17 @@ func _start_formation_phase(phase: int) -> void:
 
 func _release_formation(objective: Building) -> void:
 	var former: Array[Dictionary] = _formation_orders.duplicate()
+	if _crossing_in_progress:
+		var completed: bool = not former.is_empty() and _crossing_passable()
+		for entry: Dictionary in former:
+			var node: Variant = entry.get("unit")
+			if is_instance_valid(node) and node is Unit and not node.dead:
+				if node.global_position.distance_to(entry["approach"]) > CrownFormationPlanner.ARRIVAL_RADIUS:
+					completed = false
+		if completed and not _crossing_pending.is_empty():
+			_crossing_next_at = GameState.match_time + CROSSING_INTERVAL
+		else:
+			_clear_crossing(objective)
 	_clear_formation()
 	if not is_instance_valid(objective) or objective.dead:
 		return
@@ -1515,9 +1544,11 @@ func _tick_formation(enemy_keep: Building) -> void:
 	var p := GameState.get_player(team) as Player
 	if p == null or p.kind != GameState.AI:
 		_clear_formation()
+		_clear_crossing(null)
 		return
 	if not is_instance_valid(enemy_keep) or enemy_keep.dead:
 		_clear_formation()
+		_clear_crossing(null)
 		return
 	if not is_instance_valid(_formation_objective) or _formation_objective.dead:
 		_release_formation(enemy_keep)
@@ -1530,7 +1561,7 @@ func _tick_formation(enemy_keep: Building) -> void:
 		elif is_instance_valid(node) and node is Unit:
 			node.set_formation_march_limit(0.0)
 	_formation_orders = active
-	if active.size() < 2:
+	if active.is_empty() or (active.size() < 2 and not _crossing_in_progress) or (_crossing_in_progress and not _crossing_passable()):
 		_release_formation(_formation_objective)
 		return
 	var key: String = "rally" if _formation_phase == CrownFormationPlanner.PHASE_RALLY else "approach"
@@ -1589,22 +1620,23 @@ func _refresh_breach_orders(enemy_keep: Building, defenses: Array[Building]) -> 
 		return
 	if not is_instance_valid(enemy_keep) or enemy_keep.dead:
 		_clear_formation()
+		_clear_crossing(null)
+		_breach_site.clear()
 		_breach_active = false
 		_breach_units.clear()
 		return
 	if is_instance_valid(_active_breach) and CrownSiegePlanner.is_blocking_barrier(_active_breach):
+		_breach_site = _capture_breach_site(_active_breach)
 		return
 	_clear_formation()
 	var previous: Building = _active_breach if is_instance_valid(_active_breach) else null
 	var next: Building = CrownSiegePlanner.choose_breach(_keep.global_position, enemy_keep.global_position, defenses) if is_instance_valid(_keep) else null
 	var objective: Building = next if next != null else enemy_keep
-	# Reuse the march controller for a short crossing, not a rally back home.
+	_clear_crossing(objective)
 	var player := GameState.get_player(team) as Player
-	if player != null and player.kind == GameState.AI and not MultiplayerState.has_multiplayer_match() and is_instance_valid(previous):
-		_formation_orders = _plan_breach_crossing(previous, enemy_keep)
-		if not _formation_orders.is_empty():
-			_formation_objective = objective
-			_start_formation_phase(CrownFormationPlanner.PHASE_APPROACH)
+	if player != null and player.kind == GameState.AI and not MultiplayerState.has_multiplayer_match():
+		var site: Dictionary = _capture_breach_site(previous) if is_instance_valid(previous) else _breach_site
+		_queue_breach_crossing(site, previous, enemy_keep, objective)
 	for node in _breach_units:
 		if not is_instance_valid(node) or not node is Unit:
 			continue
@@ -1616,23 +1648,34 @@ func _refresh_breach_orders(enemy_keep: Building, defenses: Array[Building]) -> 
 			continue
 		_order_wave_unit(unit, objective)
 	_active_breach = next
+	_breach_site = _capture_breach_site(next)
 	_breach_active = next != null
 	if not _breach_active:
 		_breach_units.clear()
 
 
+func _capture_breach_site(barrier: Building) -> Dictionary:
+	if not is_instance_valid(barrier):
+		return {}
+	var footprint: Vector2 = barrier.get_footprint()
+	return {"centre": barrier.global_position, "radius": maxf(footprint.x, footprint.y) * 0.5}
+
+
 func _plan_breach_crossing(previous: Building, enemy_keep: Building) -> Array[Dictionary]:
+	return _plan_crossing_site(_capture_breach_site(previous), previous, enemy_keep)
+
+
+func _plan_crossing_site(site: Dictionary, previous: Building, enemy_keep: Building) -> Array[Dictionary]:
 	var result: Array[Dictionary] = []
-	if not NavSystem.is_ready_for_queries() or not is_instance_valid(_keep):
+	if site.is_empty() or not NavSystem.is_ready_for_queries() or not is_instance_valid(_keep):
 		return result
-	var centre: Vector3 = previous.global_position
+	var centre: Vector3 = site["centre"]
 	var forward: Vector3 = enemy_keep.global_position - centre
 	forward.y = 0.0
 	if forward.length_squared() < 1.0:
 		return result
 	forward = forward.normalized()
-	var footprint: Vector2 = previous.get_footprint()
-	var radius: float = maxf(footprint.x, footprint.y) * 0.5
+	var radius: float = site["radius"]
 	var entrance: Vector3 = CrownFormationPlanner.point_at(centre, forward, Vector2(0, -radius - 2.0))
 	var exit_point: Vector3 = CrownFormationPlanner.point_at(centre, forward, Vector2(0, radius + 2.0))
 	if not NavSystem.has_line_of_sight(entrance, exit_point):
@@ -1652,24 +1695,113 @@ func _plan_breach_crossing(previous: Building, enemy_keep: Building) -> Array[Di
 	if groups[&"front"].is_empty():
 		return result
 	# Infantry gets the deepest slots, ranged and cavalry follow.
-	# Limit the crossing group and reject blocked or duplicate destinations.
+	# Plan successive bounded groups; only one group moves at a time.
 	var candidates: Array[Unit] = []
 	for kind: StringName in [&"front", &"ranged", &"flank"]:
 		for unit: Unit in groups[kind]:
-			if candidates.size() < 6:
+			if candidates.size() < CrownFormationPlanner.MAX_MEMBERS:
 				candidates.append(unit)
 	for i: int in range(candidates.size()):
 		var unit: Unit = candidates[i]
-		var depth: float = radius + 3.0 + float(candidates.size() - 1 - i) * 2.4
+		var batch_start: int = i - i % CROSSING_BATCH_SIZE
+		var batch_size: int = mini(CROSSING_BATCH_SIZE, candidates.size() - batch_start)
+		var depth: float = radius + 3.0 + float(batch_size - 1 - i % CROSSING_BATCH_SIZE) * 2.4
 		var point: Vector3 = CrownFormationPlanner.point_at(centre, forward, Vector2(0, depth))
 		if not NavSystem.area_inside_grid(point, Vector2(2, 2)) or not NavSystem.has_line_of_sight(exit_point, point) or NavSystem.find_path(unit.global_position, point).is_empty():
 			return []
-		for entry: Dictionary in result:
-			var other: Vector3 = entry["approach"]
+		for j: int in range(batch_start, result.size()):
+			var other: Vector3 = result[j]["approach"]
 			if point.distance_squared_to(other) < 2.25:
 				return []
 		result.append({"unit": unit, "role": CrownFormationPlanner.role(unit), "approach": point})
 	return result if result.size() >= 2 else []
+
+
+func _crossing_passable() -> bool:
+	return NavSystem.is_ready_for_queries() and NavSystem.has_line_of_sight(_crossing_entrance, _crossing_exit)
+
+
+func _clear_crossing(objective: Building) -> void:
+	var waiting: Array[Dictionary] = _crossing_pending.duplicate()
+	_crossing_pending.clear()
+	_crossing_in_progress = false
+	_crossing_objective = null
+	_crossing_next_at = 0.0
+	if not is_instance_valid(objective) or objective.dead:
+		return
+	for entry: Dictionary in waiting:
+		var node: Variant = entry.get("unit")
+		if not is_instance_valid(node) or not node is Unit or node.dead or _is_guard(node) or _is_retreating(node):
+			continue
+		if node.state == Unit.STATE_ATTACK and is_instance_valid(node.target):
+			continue
+		_order_wave_unit(node, objective)
+
+
+func _queue_breach_crossing(site: Dictionary, previous: Building, enemy_keep: Building, objective: Building) -> void:
+	var planned: Array[Dictionary] = _plan_crossing_site(site, previous, enemy_keep)
+	if planned.is_empty():
+		return
+	var centre: Vector3 = site["centre"]
+	var forward: Vector3 = enemy_keep.global_position - centre
+	forward.y = 0.0
+	forward = forward.normalized()
+	var radius: float = site["radius"]
+	_crossing_entrance = CrownFormationPlanner.point_at(centre, forward, Vector2(0, -radius - 2.0))
+	_crossing_exit = CrownFormationPlanner.point_at(centre, forward, Vector2(0, radius + 2.0))
+	_crossing_pending = planned
+	_crossing_in_progress = true
+	_crossing_objective = objective
+	_crossing_next_at = GameState.match_time
+	# Hold waiting soldiers so the ordinary attack wave cannot rush the gap.
+	for entry: Dictionary in _crossing_pending:
+		var unit: Unit = entry["unit"]
+		unit.stop()
+	_tick_crossing(enemy_keep)
+
+
+func _tick_crossing(enemy_keep: Building) -> void:
+	if not _crossing_in_progress or not _formation_orders.is_empty():
+		return
+	var player := GameState.get_player(team) as Player
+	if player == null or player.kind != GameState.AI or not is_instance_valid(enemy_keep) or enemy_keep.dead:
+		_clear_crossing(null)
+		return
+	if not is_instance_valid(_crossing_objective) or _crossing_objective.dead:
+		_clear_crossing(enemy_keep)
+		return
+	if not _crossing_passable():
+		_clear_crossing(_crossing_objective)
+		return
+	if GameState.match_time < _crossing_next_at:
+		return
+	if _crossing_pending.is_empty():
+		_clear_crossing(_crossing_objective)
+		return
+	var batch: Array[Dictionary] = []
+	var count: int = mini(CROSSING_BATCH_SIZE, _crossing_pending.size())
+	# Keep original batch boundaries even when a casualty removes a member.
+	for i: int in range(count):
+		var entry: Dictionary = _crossing_pending[i]
+		var node: Variant = entry.get("unit")
+		if not is_instance_valid(node) or not node is Unit or node.dead or _is_guard(node) or _is_retreating(node):
+			continue
+		var unit: Unit = node
+		if unit.state == Unit.STATE_ATTACK and is_instance_valid(unit.target):
+			continue
+		var point: Vector3 = entry["approach"]
+		if not NavSystem.has_line_of_sight(_crossing_exit, point) or NavSystem.find_path(unit.global_position, point).is_empty():
+			_clear_crossing(_crossing_objective)
+			return
+		batch.append(entry)
+	for i: int in range(count):
+		_crossing_pending.pop_front()
+	if batch.is_empty():
+		_crossing_next_at = GameState.match_time + CROSSING_INTERVAL
+		return
+	_formation_orders = batch
+	_formation_objective = _crossing_objective
+	_start_formation_phase(CrownFormationPlanner.PHASE_APPROACH)
 
 
 func _difficulty_id() -> StringName:
