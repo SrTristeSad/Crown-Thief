@@ -1202,11 +1202,12 @@ func _finish_retreat(unit: Unit, objective: Building) -> void:
 func _update_retreat(unit: Unit, order: Dictionary, objective: Building, home: Vector3, enemy_index: Dictionary, occupied: Array[Vector3]) -> void:
 	var now: float = GameState.match_time
 	var point: Vector3 = order["point"]
-	var at_post: bool = unit.global_position.distance_to(point) <= CrownRecoveryPlanner.ARRIVAL_RADIUS
-	var safe: bool = CrownRecoveryPlanner.is_safe(point, enemy_index) and NavSystem.has_line_of_sight(point, point)
+	# An expired retreat must finish regardless of post safety.
 	if now >= float(order["deadline"]):
 		_finish_retreat(unit, objective)
 		return
+	var at_post: bool = unit.global_position.distance_to(point) <= CrownRecoveryPlanner.ARRIVAL_RADIUS
+	var safe: bool = CrownRecoveryPlanner.is_safe(point, enemy_index) and NavSystem.has_line_of_sight(point, point)
 	if at_post and safe:
 		if float(order["arrived_at"]) < 0.0:
 			order["arrived_at"] = now
@@ -1250,6 +1251,11 @@ func _manage_wave_recovery(enemy_keep: Building) -> void:
 		_retreat_locks.clear()
 		_wave_peak = 0
 		return
+	# No wave, recovery orders or locks means no possible retreat or
+	# surviving frontline anchor for reinforcements.
+	if _wave_members.is_empty() and _retreat_orders.is_empty() and _retreat_locks.is_empty():
+		_retreat_cursor = 0
+		return
 	var home: Vector3 = _keep.global_position
 	var objective: Building = _current_wave_objective(enemy_keep)
 	var enemy := GameState.get_player(GameState.enemy_team_of(team)) as Player
@@ -1285,7 +1291,8 @@ func _manage_wave_recovery(enemy_keep: Building) -> void:
 		var unit: Unit = live[id]
 		_update_retreat(unit, _retreat_orders[id], objective, home, enemy_index, occupied)
 	var limit: int = int(CrownRecoveryPlanner.profile(_difficulty_id())["retreat"])
-	var ally_index: Dictionary = CrownBattlePlanner.index_units(allies)
+	var ally_index: Dictionary = {}
+	var ally_index_ready: bool = false
 	var count: int = mini(members.size(), CrownRecoveryPlanner.MAX_SCAN)
 	for i: int in range(count):
 		if _retreat_orders.size() >= limit:
@@ -1294,6 +1301,11 @@ func _manage_wave_recovery(enemy_keep: Building) -> void:
 		var id: int = unit.get_instance_id()
 		if _is_retreating(unit) or _retreat_locks.has(id) or _in_formation(unit):
 			continue
+		if not CrownRecoveryPlanner.can_consider_retreat(unit, home):
+			continue
+		if not ally_index_ready:
+			ally_index = CrownBattlePlanner.index_units(allies)
+			ally_index_ready = true
 		var local_allies: Array[Unit] = CrownBattlePlanner.nearby(ally_index, unit.global_position, CrownBattlePlanner.PRESSURE_RADIUS)
 		var local_foes: Array[Unit] = CrownBattlePlanner.nearby(enemy_index, unit.global_position, CrownBattlePlanner.PRESSURE_RADIUS)
 		if not CrownRecoveryPlanner.should_retreat(unit, home, local_allies, local_foes):
