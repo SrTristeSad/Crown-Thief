@@ -13,6 +13,7 @@ func _ready() -> void:
 	await get_tree().process_frame
 
 	await _expect_regular_unit_details(hud)
+	await _expect_multi_unit_health()
 	await _expect_hero_status_details(hud)
 
 	Selection.clear()
@@ -69,6 +70,38 @@ func _expect_hero_status_details(hud: CanvasLayer) -> void:
 	Selection.clear()
 	remove_child(hero)
 	hero.free()
+
+
+func _expect_multi_unit_health() -> void:
+	var panel = preload("res://scripts/ui/hud_selection_panel.gd").new()
+	add_child(panel)
+	panel.set_process(false)
+	var troops: Array = []
+	for i: int in range(12):
+		var unit := Unit.new()
+		unit.setup(&"footguard", GameState.human_team)
+		add_child(unit)
+		unit.set_physics_process(false)
+		troops.append(unit)
+	Selection.select_units(troops)
+	await get_tree().process_frame
+	var bar: ProgressBar = panel._multi_health_bar
+	_expect(is_instance_valid(bar), "multi selection creates health bar")
+	if is_instance_valid(bar):
+		var children: Array = panel._box.get_children()
+		var previous: float = bar.value
+		troops[0].hp -= 10
+		panel._refresh_multi_health()
+		_expect(bar.value == previous - 10, "multi selection reflects damage")
+		_expect(panel._multi_health_bar == bar and panel._box.get_children() == children, "health refresh preserves existing controls")
+		troops[0].hp += 10
+		panel._refresh_multi_health()
+		_expect(bar.value == previous, "multi selection reflects healing")
+	Selection.clear()
+	panel.free()
+	for troop in troops:
+		troop.free()
+	await get_tree().process_frame
 
 
 func _hud_text(node: Node) -> String:
