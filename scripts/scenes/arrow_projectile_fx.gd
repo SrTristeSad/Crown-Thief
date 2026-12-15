@@ -18,6 +18,11 @@ const ARC_HEIGHT_PER_METER := 0.06  # subtle lob, not a mortar
 const SHAFT_COLOR := Color(0.62, 0.48, 0.30)   # ashwood
 const HEAD_COLOR := Color(0.78, 0.80, 0.78)    # steel
 const FLETCH_ALPHA := 0.9
+const MATERIAL_CACHE_LIMIT := 32
+static var _shaft_mesh: BoxMesh
+static var _head_mesh: BoxMesh
+static var _fletch_mesh: BoxMesh
+static var _materials: Dictionary = {}
 
 
 static func spawn(parent: Node, from: Vector3, to: Vector3, fletch_color: Color) -> void:
@@ -36,24 +41,18 @@ static func spawn(parent: Node, from: Vector3, to: Vector3, fletch_color: Color)
 	arrow.global_position = from
 
 	var shaft := MeshInstance3D.new()
-	var shaft_mesh := BoxMesh.new()
-	shaft_mesh.size = Vector3(0.035, 0.035, 0.62)
-	shaft.mesh = shaft_mesh
+	shaft.mesh = _shared_part_mesh(&"shaft")
 	shaft.material_override = _flat_material(SHAFT_COLOR)
 	arrow.add_child(shaft)
 
 	var head := MeshInstance3D.new()
-	var head_mesh := BoxMesh.new()
-	head_mesh.size = Vector3(0.07, 0.07, 0.14)
-	head.mesh = head_mesh
+	head.mesh = _shared_part_mesh(&"head")
 	head.position = Vector3(0, 0, 0.36)
 	head.material_override = _flat_material(HEAD_COLOR)
 	arrow.add_child(head)
 
 	var fletch := MeshInstance3D.new()
-	var fletch_mesh := BoxMesh.new()
-	fletch_mesh.size = Vector3(0.12, 0.02, 0.14)
-	fletch.mesh = fletch_mesh
+	fletch.mesh = _shared_part_mesh(&"fletch")
 	fletch.position = Vector3(0, 0, -0.26)
 	var fc: Color = fletch_color
 	fc.a = FLETCH_ALPHA
@@ -87,10 +86,36 @@ static func spawn(parent: Node, from: Vector3, to: Vector3, fletch_color: Color)
 	)
 
 
+# Geometry and colour are immutable for a tracer's entire flight.
+# Keep its transform, tween and impact callback independent.
+static func _shared_part_mesh(kind: StringName) -> BoxMesh:
+	match kind:
+		&"shaft":
+			if _shaft_mesh == null:
+				_shaft_mesh = BoxMesh.new()
+				_shaft_mesh.size = Vector3(0.035, 0.035, 0.62)
+			return _shaft_mesh
+		&"head":
+			if _head_mesh == null:
+				_head_mesh = BoxMesh.new()
+				_head_mesh.size = Vector3(0.07, 0.07, 0.14)
+			return _head_mesh
+		&"fletch":
+			if _fletch_mesh == null:
+				_fletch_mesh = BoxMesh.new()
+				_fletch_mesh.size = Vector3(0.12, 0.02, 0.14)
+			return _fletch_mesh
+	return null
+
+
 static func _flat_material(color: Color) -> StandardMaterial3D:
+	if _materials.has(color):
+		return _materials[color]
 	var mat := StandardMaterial3D.new()
 	mat.albedo_color = color
 	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	if color.a < 1.0:
 		mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	if _materials.size() < MATERIAL_CACHE_LIMIT:
+		_materials[color] = mat
 	return mat
