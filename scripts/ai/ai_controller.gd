@@ -1188,7 +1188,7 @@ func _train_siege_units(score: int) -> void:
 				return
 
 
-func _send_attack_wave(enemy_keep: Building, defenses: Array[Building]) -> void:
+func _send_attack_wave(enemy_keep: Building, defenses: Array[Building], prepared: Dictionary = {}) -> void:
 	if _regroup_active:
 		return
 	var p := GameState.get_player(team) as Player
@@ -1215,7 +1215,10 @@ func _send_attack_wave(enemy_keep: Building, defenses: Array[Building]) -> void:
 		var unit: Unit = node
 		if unit.dead or unit.can_build() or not unit.can_attack() or _is_guard(unit):
 			continue
-		if unit.is_siege() and (_siege_recovery_orders.has(unit.get_instance_id()) or not _is_retreating(unit)):
+		var recovering_siege: bool = unit.is_siege() and _siege_recovery_orders.has(unit.get_instance_id())
+		if not prepared.is_empty() and not prepared.has(unit.get_instance_id()) and not recovering_siege:
+			continue
+		if unit.is_siege() and (recovering_siege or not _is_retreating(unit)):
 			_siege_wave_units.append(unit)
 		if _is_retreating(unit):
 			continue
@@ -1354,25 +1357,31 @@ func _regroup_participant(unit: Unit) -> bool:
 	return is_instance_valid(unit) and not unit.dead and unit.team == team and unit.can_attack() and not unit.can_build() and not unit.has_meta("temporary_summon") and not unit.has_meta("mirage_decoy") and not _is_guard(unit) and not _siege_recovery_orders.has(unit.get_instance_id()) and (_wave_members.has(unit.get_instance_id()) or _wave_attackers.has(unit) or _siege_wave_units.has(unit))
 
 
-func _regroup_has_ready_wave(p: Player, home: Vector3, enemy_index: Dictionary) -> bool:
+func _regroup_ready_wave(p: Player, home: Vector3, enemy_index: Dictionary) -> Dictionary:
+	var prepared: Dictionary = {}
 	if not CrownRecoveryPlanner.is_safe(home, enemy_index):
-		return false
+		return prepared
 	var required: Dictionary = _guard_wave_requirements(p.faction_id)
 	if required.is_empty():
-		return false
+		return prepared
 	var counts: Dictionary = {}
 	for node in p.units:
-		if not is_instance_valid(node) or not node is Unit or node.team != team or _is_guard(node):
+		if not is_instance_valid(node) or not node is Unit or node.team != team or _is_guard(node) or _siege_recovery_orders.has(node.get_instance_id()):
 			continue
 		var unit: Unit = node
+		if unit.is_siege():
+			if not unit.dead and unit.state == Unit.STATE_IDLE and CrownRecoveryPlanner.health_ratio(unit) >= SIEGE_RETURN_HP and unit.global_position.distance_to(home) <= CrownRecoveryPlanner.REGROUP_HOME_RADIUS and CrownRecoveryPlanner.is_safe(unit.global_position, enemy_index):
+				prepared[unit.get_instance_id()] = true
+			continue
 		if not CrownRecoveryPlanner.regroup_ready(unit, home, enemy_index):
 			continue
+		prepared[unit.get_instance_id()] = true
 		var archetype: StringName = unit.get_archetype()
 		counts[archetype] = int(counts.get(archetype, 0)) + 1
 	for archetype in required:
 		if int(counts.get(archetype, 0)) < int(required[archetype]):
-			return false
-	return true
+			return {}
+	return prepared
 
 
 func _manage_army_regroup(enemy_keep: Building) -> bool:
@@ -1447,6 +1456,8 @@ func _manage_army_regroup(enemy_keep: Building) -> bool:
 		else:
 			waiting = true
 			if budget <= 0:
+				if unit.state != Unit.STATE_ATTACK or not is_instance_valid(unit.target) or not unit.target is Unit or unit.target.dead:
+					unit.stop()
 				continue
 		budget -= 1
 		var post: Vector3 = CrownRecoveryPlanner.safe_post(unit, home, enemy_index, occupied)
@@ -1462,13 +1473,15 @@ func _manage_army_regroup(enemy_keep: Building) -> bool:
 	if can_plan:
 		_regroup_next_plan_at = now + CrownRecoveryPlanner.RETRY_SECONDS
 		_regroup_cursor = (_regroup_cursor + CrownRecoveryPlanner.REGROUP_PLAN_BUDGET) % participants.size() if not participants.is_empty() else 0
-	if now - _regroup_started_at >= CrownRecoveryPlanner.REGROUP_MIN_SECONDS and not waiting and _regroup_has_ready_wave(p, home, enemy_index):
-		_clear_army_regroup()
-		_wave_members.clear()
-		_wave_peak = 0
-		_send_attack_wave(enemy_keep, _enemy_barriers(enemy_keep))
-		_wave_timer = 30.0
-		return true
+	if now - _regroup_started_at >= CrownRecoveryPlanner.REGROUP_MIN_SECONDS and not waiting:
+		var prepared: Dictionary = _regroup_ready_wave(p, home, enemy_index)
+		if not prepared.is_empty():
+			_clear_army_regroup()
+			_wave_members.clear()
+			_wave_peak = 0
+			_send_attack_wave(enemy_keep, _enemy_barriers(enemy_keep), prepared)
+			_wave_timer = 30.0
+			return true
 	if now >= _regroup_deadline:
 		# Release the old offensive membership. A later normal wave still
 		# has to satisfy the faction's usual composition and base defense.
