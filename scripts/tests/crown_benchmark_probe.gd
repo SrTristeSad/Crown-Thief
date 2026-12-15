@@ -6,6 +6,7 @@ const Screen = preload("res://scripts/benchmark/crown_benchmark.gd")
 const Menu = preload("res://scripts/scenes/main_menu.gd")
 const ReportExport = preload("res://scripts/benchmark/crown_benchmark_export.gd")
 const Diagnosis = preload("res://scripts/benchmark/crown_benchmark_diagnosis.gd")
+const UnitTiming = preload("res://scripts/benchmark/crown_unit_timing.gd")
 var failures: Array[String] = []
 
 
@@ -18,6 +19,7 @@ func _ready() -> void:
 	await _test_scene_preload()
 	_test_report_export()
 	_test_diagnosis()
+	_test_unit_timing_counters()
 	_test_temporary_graphics()
 	await _test_graphics_suite()
 	_test_starting_art_plan()
@@ -98,6 +100,8 @@ func _ready() -> void:
 	screen._adaptive_picker.set_pressed_no_signal(not SettingsState.adaptive_visuals)
 	screen._refresh_profile_summary()
 	_expect(SettingsState.to_dict() == original_graphics and screen._profile_summary.text.contains("60%"), "profile selection is draft only")
+	_expect(screen.find_child("BenchmarkUnitTiming", true, false) is CheckButton and not screen._timing_picker.button_pressed, "detailed timing is opt-in")
+	screen._timing_picker.set_pressed_no_signal(true)
 	screen._duration_picker.select(2)
 	# Exercise the actual UI flow and simulate 50 real units. Advance
 	# preparation manually, skipping the real-time warmup delay in CI.
@@ -167,11 +171,16 @@ func _ready() -> void:
 	var origin: Vector3 = first.global_position
 	screen._begin_measurement()
 	_expect(first.state == Unit.STATE_MOVE and screen._phase == Screen.PHASE_MEASURE, "screen issues real movement orders")
+	_expect(UnitTiming.enabled and screen._timing_picker.disabled, "detailed timer enabled only during measurement")
 	_expect(NavSystem._benchmark_path_timing and NavSystem.path_metrics()["timed_queries"] >= 50, "real initial orders measured with path timer")
 	for i: int in range(24):
 		await get_tree().physics_frame
 	_expect(first.global_position.distance_to(origin) > 0.05, "unit physically advances, not just a static model")
 	_expect(arena.counts().alive == 50, "march has no combat losses")
+	first._find_enemy_in_range(10.0)
+	var timed_units: Dictionary = UnitTiming.snapshot()
+	_expect(timed_units["target_acquisition"]["calls"] > 0 and timed_units["movement_planning"]["calls"] > 0 and timed_units["movement_application"]["calls"] > 0, "real unit methods measured")
+	_expect(timed_units["presentation_script"]["calls"] == 0, "headless excludes visual timing")
 	screen._process(0.0)
 	var frames: int = screen._metrics._frames
 	screen._abort_button.pressed.emit()
@@ -181,6 +190,10 @@ func _ready() -> void:
 	_expect(screen._result["target_seconds"] == 120.0 and screen._output.text.contains("120s real measurement"), "report states selected duration")
 	_expect(screen._result["metrics"]["checkpoints"].size() >= 1 and screen._output.text.contains("TIMELINE") and screen._output.text.contains("FX pool:"), "report includes workload and pool checkpoints")
 	_expect(not GameState.match_active and not first.is_physics_processing(), "finished benchmark stops simulation")
+	_expect(not UnitTiming.enabled and screen._result["unit_timing_enabled"] and screen._result["unit_timing"]["movement_planning"]["calls"] > 0 and screen._output.text.contains("DETAILED UNIT SCRIPT TIMING"), "abort captures timing and disables instrumentation")
+	var unit_snapshot: Dictionary = UnitTiming.snapshot()
+	first._find_enemy_in_range(10.0)
+	_expect(UnitTiming.snapshot() == unit_snapshot, "ordinary target lookup leaves timing counters unchanged")
 	_expect(not NavSystem._benchmark_path_timing and screen._result["metrics"]["navigation"]["timed_queries"] >= 50 and screen._result["metrics"]["navigation"]["timed_usec"] >= 0, "path measurements recorded and timer disabled after abort")
 	var timed_before: int = int(NavSystem.path_metrics()["timed_queries"])
 	NavSystem.find_walkable_path(Vector3(-5, 0, -2), Vector3(-4, 0, -2))
@@ -433,6 +446,9 @@ func _test_report_export() -> void:
 	incompatible["fps_limit"] = 60
 	_expect(not ReportExport.compare(baseline, incompatible).get("ok", false), "different FPS caps rejected")
 	incompatible = current.duplicate(true)
+	incompatible["unit_timing_enabled"] = true
+	_expect(not ReportExport.compare(baseline, incompatible).get("ok", false), "instrumented and ordinary runs cannot be compared")
+	incompatible = current.duplicate(true)
 	incompatible["status"] = "ABORTED"
 	_expect(not ReportExport.eligible(incompatible), "aborted measurement cannot become baseline")
 	incompatible = current.duplicate(true)
@@ -593,3 +609,21 @@ func _test_diagnosis() -> void:
 	sample["fps_limit"] = 30
 	result = Diagnosis.analyze(sample)
 	_expect(result["hints"].is_empty() and not result["evidence"].has("path_calls"), "FPS cap and unavailable counters avoid false warnings")
+
+
+func _test_unit_timing_counters() -> void:
+	UnitTiming.begin()
+	UnitTiming.record(UnitTiming.ACQUIRE, 100)
+	UnitTiming.record(UnitTiming.ACQUIRE, 300)
+	UnitTiming.record(UnitTiming.MOVEMENT_PLAN, 500)
+	UnitTiming.record(-1, 1000)
+	UnitTiming.record(UnitTiming.ACQUIRE, -10)
+	var snapshot: Dictionary = UnitTiming.snapshot()
+	_expect(snapshot["target_acquisition"]["calls"] == 2 and snapshot["target_acquisition"]["total_usec"] == 400 and snapshot["target_acquisition"]["mean_usec"] == 200.0 and snapshot["target_acquisition"]["peak_usec"] == 300, "timing counters aggregate measured values")
+	_expect(snapshot["presentation_script"]["mean_usec"] == -1.0, "unsampled methods reported unavailable")
+	UnitTiming.stop()
+	UnitTiming.record(UnitTiming.ACQUIRE, 100)
+	_expect(UnitTiming.snapshot() == snapshot, "disabled timer rejects samples")
+	UnitTiming.begin()
+	_expect(UnitTiming.snapshot()["target_acquisition"]["calls"] == 0, "new run resets counters")
+	UnitTiming.stop()
