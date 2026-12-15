@@ -161,6 +161,35 @@ func _ready() -> void:
 		stress.freeze()
 		stress.free()
 		await get_tree().process_frame
+	# Complete match boot must bake the final navmesh once, not first
+	# bake empty terrain and then replace it after creating actors.
+	var world := Node3D.new()
+	add_child(world)
+	var map: Dictionary = {
+		"id": "crown_boot_probe",
+		"size": [100, 80],
+		"players": [
+			{"team": 1, "kind": "human", "faction": "dardanor"},
+			{"team": 2, "kind": "ai", "faction": "mirgath"},
+		],
+		"objects": [
+			{"type": "building", "id": "keep", "team": 1, "instant": true, "pos": [-30, 0, 0]},
+			{"type": "building", "id": "keep", "team": 2, "instant": true, "pos": [30, 0, 0]},
+			{"type": "unit", "id": "footguard", "team": 1, "pos": [-18, 0, 8], "count": 2},
+			{"type": "prop", "id": "tree", "pos": [0, 0, 0]},
+		],
+	}
+	var boot: Dictionary = preload("res://scripts/maps/map_world_builder.gd").build_match_world(world, map)
+	_expect(bool(boot.get("ok", false)) and int(boot.get("navigation_bakes", 0)) == 1, "one synchronous bake for initial match")
+	var region: NavigationRegion3D = boot.get("nav_region")
+	_expect(is_instance_valid(region) and region.navigation_mesh.get_polygon_count() > 0 and not region.is_baking(), "complete navigation mesh is ready")
+	_expect(is_instance_valid(boot.get("human_keep")) and is_instance_valid(boot.get("ai_keep")), "starting keeps retained")
+	var boot_player: Player = GameState.get_player(1) as Player
+	_expect(boot_player != null and boot_player.units.size() == 2, "starting troops retained")
+	var timings: Dictionary = boot.get("build_metrics", {})
+	_expect(float(timings.get("total_ms", -1.0)) >= 0.0 and float(timings.get("navigation_ms", -1.0)) >= 0.0, "map boot reports measured timings")
+	world.free()
+	GameState.reset_match()
 	for failure: String in failures:
 		push_error(failure)
 	print("[Crown Benchmark] ", "PASS" if failures.is_empty() else "FAIL")
