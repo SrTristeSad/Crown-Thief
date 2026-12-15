@@ -148,6 +148,39 @@ func _ready() -> void:
 	await get_tree().process_frame
 	_expect(soldier._find_enemy_in_range(6.0) == _legacy_nearest(soldier, 6.0), "deferred transform updates preserve results")
 	_expect(CombatIndex.tracked_count() == previous - 1, "no duplicate registration")
+
+	# Membership snapshots must not cache actor positions or targets.
+	CombatIndex.candidates(&"team_2", Vector3.ZERO, 6.0, false)
+	var warm: Dictionary = CombatIndex.metrics()
+	first.global_position = Vector3(1, 0, 0)
+	_expect(soldier._find_enemy_in_range(6.0) == first, "same-cell movement changes nearest target immediately")
+	var same_cell: Dictionary = CombatIndex.metrics()
+	_expect(same_cell.bucket_snapshot_builds == warm.bucket_snapshot_builds and same_cell.bucket_snapshot_hits >= warm.bucket_snapshot_hits + 2, "unchanged cell memberships reuse their lists")
+	first.global_position = Vector3(-1, 0, 0)
+	_expect(soldier._find_enemy_in_range(6.0) == first, "cross-cell movement changes membership immediately")
+	var crossed: Dictionary = CombatIndex.metrics()
+	_expect(crossed.bucket_snapshot_builds > same_cell.bucket_snapshot_builds, "modified cell snapshot rebuilt")
+	first.global_position = Vector3(3, 0, 0)
+	_expect(soldier._find_enemy_in_range(6.0) == second, "tree-order tie preserved after rebuilding snapshots")
+	var local_reinforcement: Unit = _unit(&"pit_reaver", 2, Vector3(0.25, 0, 0))
+	_expect(soldier._find_enemy_in_range(6.0) == local_reinforcement, "new actor in occupied cell invalidates its snapshot")
+	local_reinforcement.free()
+	_expect(soldier._find_enemy_in_range(6.0) == second, "removed actor cannot remain a cached target")
+	# An already acquired nearby unit permits a smaller building query.
+	# Exercise a real indexed building group rather than the small-group fallback.
+	var extra_buildings: Array[Building] = []
+	for i: int in range(9):
+		extra_buildings.append(_building(&"farm", 2, Vector3(12 + float(i % 3) * 5.0, 0, 10 + floorf(float(i) / 3.0) * 5.0)))
+	var original_candidates: int = CombatIndex.candidates(&"team_2", Vector3.ZERO, 30.0, false).size() + CombatIndex.candidates(&"buildings_team_2", Vector3.ZERO, 30.0, false).size()
+	var before_narrow: Dictionary = CombatIndex.metrics()
+	_expect(soldier._find_enemy_in_range(30.0) == _legacy_nearest(soldier, 30.0), "narrow building query preserves nearest result")
+	var after_narrow: Dictionary = CombatIndex.metrics()
+	_expect(after_narrow.candidates - before_narrow.candidates < original_candidates, "nearby unit reduces building candidate work")
+	extra_buildings[0].global_position = Vector3(0.5, 0, 0)
+	_expect(soldier._find_enemy_in_range(30.0) == extra_buildings[0], "closer building still wins immediately")
+	for actor: Building in extra_buildings:
+		actor.free()
+
 	for failure: String in failures:
 		push_error(failure)
 	print("[Crown Combat Index] ", "PASS" if failures.is_empty() else "FAIL")
