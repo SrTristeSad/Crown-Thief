@@ -1474,12 +1474,18 @@ func _clear_siege_recovery(objective: Building) -> void:
 	_siege_recovery_retry.clear()
 
 
+func _urgent_building_repair(p: Player) -> bool:
+	for node in p.buildings:
+		if is_instance_valid(node) and node is Building and node.team == team and CrownEconomyPlanner.repair_priority(node) >= 2:
+			return true
+	return false
+
+
 func _find_siege_repair_worker(p: Player, machine: Unit, enemy_index: Dictionary) -> Unit:
 	# Use the same single-worker repair budget as ordinary building repair.
 	# Never divert harvesters, builders or workers repairing the base.
-	for node in p.buildings:
-		if is_instance_valid(node) and node is Building and node.team == team and CrownEconomyPlanner.repair_priority(node) >= 2:
-			return null
+	if _urgent_building_repair(p):
+		return null
 	var best: Unit = null
 	var best_distance: float = INF
 	var workers: Array[Unit] = CrownEconomyPlanner.workers(p)
@@ -1539,7 +1545,11 @@ func _manage_siege_recovery(enemy_keep: Building) -> void:
 			if not bool(order.get("arrived", false)):
 				order["arrived"] = true
 				order["deadline"] = now + SIEGE_RECOVERY_WAIT
-			if _siege_repair_worker(order, machine) == null:
+			var current_worker: Unit = _siege_repair_worker(order, machine)
+			if is_instance_valid(current_worker) and (_urgent_building_repair(p) or not CrownRecoveryPlanner.is_safe(current_worker.global_position, enemy_index)):
+				_release_siege_repair_worker(order, machine)
+				current_worker = null
+			if current_worker == null:
 				order["worker"] = null
 				var worker: Unit = _find_siege_repair_worker(p, machine, enemy_index)
 				if is_instance_valid(worker):
