@@ -3,7 +3,7 @@ extends Control
 ##
 ## Top-down 2D representation of the playable area. Drawn entirely with _draw()
 ## — no SubViewport, no second render pass. Reads camera bounds + group nodes
-## (units, buildings) once per frame.
+## (units, buildings) on a bounded presentation tick.
 ##
 ## Click (or drag) on the minimap recenters the camera at the corresponding
 ## world position. Camera bounds are clamped by the camera rig itself.
@@ -33,6 +33,7 @@ const BUILDING_SQUARE := 4.0
 const KEEP_SQUARE := 7.0
 const TREE_DOT_RADIUS := 1.6
 const TREE_CACHE_INTERVAL := 3.0
+const REDRAW_INTERVAL := 1.0 / 20.0
 
 var _camera_rig: Node3D = null
 var _bounds_min: Vector2 = Vector2(-60, -60)
@@ -40,10 +41,12 @@ var _bounds_max: Vector2 = Vector2(60, 60)
 var _dragging: bool = false
 var _tree_points: PackedVector2Array = PackedVector2Array()
 var _tree_cache_timer: float = 0.0
+var _redraw_timer: float = 0.0
 
 
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_STOP
+	resized.connect(_on_minimap_resized)
 	set_process(true)
 
 
@@ -70,13 +73,29 @@ func setup_bounds(bounds_min: Vector2, bounds_max: Vector2) -> void:
 
 
 func _process(delta: float) -> void:
-	# Cheap to redraw — handful of rects per frame, all CPU draw calls.
-	# Tree positions are near-static (only Grovekeeper regrowth changes
-	# them), so their world->minimap projection is cached on a slow tick.
+	# Keep the fog filter live in _draw, but bound the redraw frequency.
+	# Camera dragging and resizing still redraw immediately.
+	if not is_visible_in_tree():
+		_tree_cache_timer = 0.0
+		_redraw_timer = 0.0
+		return
 	_tree_cache_timer -= delta
+	_redraw_timer -= delta
 	if _tree_cache_timer <= 0.0:
 		_tree_cache_timer = TREE_CACHE_INTERVAL
 		_refresh_tree_cache()
+		_redraw_timer = 0.0
+	if _redraw_timer <= 0.0 or _dragging:
+		_redraw_timer = REDRAW_INTERVAL
+		queue_redraw()
+
+
+func _on_minimap_resized() -> void:
+	if not is_inside_tree():
+		return
+	_refresh_tree_cache()
+	_tree_cache_timer = TREE_CACHE_INTERVAL
+	_redraw_timer = 0.0
 	queue_redraw()
 
 
@@ -109,6 +128,7 @@ func _pan_to(local_pos: Vector2) -> void:
 	var x: float = clamp(world.x, _bounds_min.x, _bounds_max.x)
 	var z: float = clamp(world.y, _bounds_min.y, _bounds_max.y)
 	_camera_rig.global_position = Vector3(x, _camera_rig.global_position.y, z)
+	queue_redraw()
 
 
 # --- Drawing ---
