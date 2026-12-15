@@ -10,6 +10,7 @@ const SPLASH_RADIUS := 2.6
 const SPLASH_LIMIT := 5
 const SPLASH_FRACTION := 0.12
 const RESOURCE_CACHE_LIMIT := 64
+const WRECK_DURATION := 12.0
 static var _box_meshes: Dictionary = {}
 static var _materials: Dictionary = {}
 static var _wheel_mesh: CylinderMesh
@@ -151,18 +152,27 @@ static func launch(parent: Node, start: Vector3, finish: Vector3) -> void:
 	)
 
 
-static func wreck(parent: Node, kind: StringName, color: Color, at: Vector3, yaw: float) -> void:
-	if not Budget.can_spawn(parent, at, &"wreck"):
-		return
+static func _make_wreck(kind: StringName, color: Color) -> Node3D:
 	var debris: Node3D = model(kind, color, true)
+	if debris != null:
+		debris.name = "SiegeWreckFx"
+	return debris
+
+
+static func wreck(parent: Node, kind: StringName, color: Color, at: Vector3, yaw: float) -> void:
+	if not kind in [&"catapult", &"ram"] or not Budget.can_spawn(parent, at, &"wreck"):
+		return
+	# Demolished models have no team stripe. Keep separate model variants
+	# in the same eight-entry idle budget and preserve the 12-second life.
+	var debris: Node3D = Pool.acquire(parent, &"wreck", func() -> Node3D: return _make_wreck(kind, color), kind)
 	if debris == null:
 		return
-	debris.name = "SiegeWreckFx"
-	parent.add_child(debris)
-	Budget.track_effect(debris, &"wreck")
 	debris.global_position = at
 	debris.rotation.y = yaw
-	debris.get_tree().create_timer(12.0).timeout.connect(func() -> void:
+	var lifetime := debris.create_tween()
+	lifetime.set_pause_mode(Tween.TWEEN_PAUSE_PROCESS)
+	lifetime.tween_interval(WRECK_DURATION)
+	lifetime.tween_callback(func() -> void:
 		if is_instance_valid(debris):
-			debris.queue_free()
+			Pool.release(debris, &"wreck")
 	)
