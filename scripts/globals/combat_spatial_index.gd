@@ -19,6 +19,8 @@ var _fallbacks: int = 0
 var _cell_changes: int = 0
 var _empty_cache_hits: int = 0
 var _cell_probes: int = 0
+var _bucket_snapshot_hits: int = 0
+var _bucket_snapshot_builds: int = 0
 var _epoch: int = 0
 
 
@@ -40,13 +42,16 @@ func reset_metrics() -> void:
 	_cell_changes = 0
 	_empty_cache_hits = 0
 	_cell_probes = 0
+	_bucket_snapshot_hits = 0
+	_bucket_snapshot_builds = 0
 	_epoch += 1
 
 
 func metrics() -> Dictionary:
 	return {"queries": _queries, "candidates": _candidates, "full_scan": _full_scan,
 		"fallbacks": _fallbacks, "cell_changes": _cell_changes, "empty_cache_hits": _empty_cache_hits,
-		"cell_probes": _cell_probes, "epoch": _epoch}
+		"cell_probes": _cell_probes, "bucket_snapshot_hits": _bucket_snapshot_hits,
+		"bucket_snapshot_builds": _bucket_snapshot_builds, "epoch": _epoch}
 
 
 func tracked_count() -> int:
@@ -69,7 +74,7 @@ func sync_actor(actor: Node3D, group: StringName) -> void:
 		_remove(id, prior)
 	_cell_changes += 1
 	if not _groups.has(group):
-		_groups[group] = {"cells": {}, "count": 0, "empty_queries": {}}
+		_groups[group] = {"cells": {}, "count": 0, "empty_queries": {}, "bucket_snapshots": {}}
 	var record: Dictionary = _groups[group]
 	var cells: Dictionary = record["cells"]
 	if not cells.has(cell):
@@ -79,6 +84,8 @@ func sync_actor(actor: Node3D, group: StringName) -> void:
 		cells[cell] = {}
 	var bucket: Dictionary = cells[cell]
 	bucket[id] = actor
+	# Invalidate only the cell whose membership changed, not its neighbours.
+	record["bucket_snapshots"].erase(cell)
 	record["count"] = int(record["count"]) + 1
 	_actors[id] = {"group": group, "cell": cell}
 
@@ -98,6 +105,7 @@ func _remove(id: int, prior: Dictionary) -> void:
 	var cells: Dictionary = record["cells"]
 	var bucket: Dictionary = cells[cell]
 	bucket.erase(id)
+	record["bucket_snapshots"].erase(cell)
 	if bucket.is_empty():
 		cells.erase(cell)
 	record["count"] = int(record["count"]) - 1
@@ -111,6 +119,21 @@ func _fallback(group: StringName) -> Array[Node]:
 	_fallbacks += 1
 	_candidates += all_nodes.size()
 	return all_nodes
+
+
+func _bucket_members(record: Dictionary, cell: Vector2i, bucket: Dictionary) -> Array:
+	# Cache membership only. Each query still validates actors and checks
+	# their live positions. There is at most one list per occupied cell,
+	# and movement within a cell does not invalidate it.
+	var snapshots: Dictionary = record["bucket_snapshots"]
+	if snapshots.has(cell):
+		_bucket_snapshot_hits += 1
+		return snapshots[cell]
+	var members: Array = bucket.values()
+	members.make_read_only()
+	snapshots[cell] = members
+	_bucket_snapshot_builds += 1
+	return members
 
 
 func candidates(group: StringName, at: Vector3, radius: float, ordered: bool = true) -> Array[Node]:
@@ -149,7 +172,7 @@ func candidates(group: StringName, at: Vector3, radius: float, ordered: bool = t
 			if not cells.has(cell):
 				continue
 			var bucket: Dictionary = cells[cell]
-			for actor in bucket.values():
+			for actor in _bucket_members(record, cell, bucket):
 				if not is_instance_valid(actor) or not actor.is_inside_tree() or not actor.is_in_group(group):
 					return _fallback(group)
 				result.append(actor)
