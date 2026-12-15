@@ -40,13 +40,22 @@ var _bounds_min: Vector2 = Vector2(-60, -60)
 var _bounds_max: Vector2 = Vector2(60, 60)
 var _dragging: bool = false
 var _tree_points: PackedVector2Array = PackedVector2Array()
+var _background: Node2D
 var _tree_cache_timer: float = 0.0
 var _redraw_timer: float = 0.0
 
 
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_STOP
+	# CanvasItem keeps its draw commands until queue_redraw(). Put the
+	# static terrain on its own canvas item behind the live markers.
+	_background = Node2D.new()
+	_background.name = "StaticTerrain"
+	_background.show_behind_parent = true
+	_background.draw.connect(_draw_background)
+	add_child(_background)
 	resized.connect(_on_minimap_resized)
+	_refresh_tree_cache()
 	set_process(true)
 
 
@@ -58,6 +67,10 @@ func setup(camera_rig: Node3D) -> void:
 		_bounds_min = _camera_rig.bounds_min
 		_bounds_max = _camera_rig.bounds_max
 	_tree_cache_timer = 0.0  # bounds changed — re-project cached trees
+	if is_inside_tree():
+		_refresh_tree_cache()
+	if is_instance_valid(_background):
+		_background.queue_redraw()
 	queue_redraw()
 
 
@@ -69,6 +82,10 @@ func setup_bounds(bounds_min: Vector2, bounds_max: Vector2) -> void:
 	_bounds_min = bounds_min
 	_bounds_max = bounds_max
 	_tree_cache_timer = 0.0  # bounds changed — re-project cached trees
+	if is_inside_tree():
+		_refresh_tree_cache()
+	if is_instance_valid(_background):
+		_background.queue_redraw()
 	queue_redraw()
 
 
@@ -84,7 +101,6 @@ func _process(delta: float) -> void:
 	if _tree_cache_timer <= 0.0:
 		_tree_cache_timer = TREE_CACHE_INTERVAL
 		_refresh_tree_cache()
-		_redraw_timer = 0.0
 	if _redraw_timer <= 0.0 or _dragging:
 		_redraw_timer = REDRAW_INTERVAL
 		queue_redraw()
@@ -96,14 +112,22 @@ func _on_minimap_resized() -> void:
 	_refresh_tree_cache()
 	_tree_cache_timer = TREE_CACHE_INTERVAL
 	_redraw_timer = 0.0
+	if is_instance_valid(_background):
+		_background.queue_redraw()
 	queue_redraw()
 
 
-func _refresh_tree_cache() -> void:
-	_tree_points.clear()
+func _refresh_tree_cache() -> bool:
+	var next_points := PackedVector2Array()
 	for n in get_tree().get_nodes_in_group(&"trees"):
 		if n is Node3D:
-			_tree_points.append(_world_to_minimap(_xz_of(n)))
+			next_points.append(_world_to_minimap(_xz_of(n)))
+	if next_points == _tree_points:
+		return false
+	_tree_points = next_points
+	if is_instance_valid(_background):
+		_background.queue_redraw()
+	return true
 
 
 func _gui_input(event: InputEvent) -> void:
@@ -134,17 +158,17 @@ func _pan_to(local_pos: Vector2) -> void:
 # --- Drawing ---
 
 
-func _draw() -> void:
+func _draw_background() -> void:
 	var rect := Rect2(Vector2.ZERO, size)
-	draw_rect(rect, BG_COLOR, true)
+	_background.draw_rect(rect, BG_COLOR, true)
 	_draw_grid(rect)
-	draw_rect(rect, INNER_BORDER_COLOR, false, 1.0)
-	draw_rect(rect.grow(-2.0), BORDER_COLOR, false, 1.5)
-
-	# Tree cover (cached projections, beneath everything else).
+	_background.draw_rect(rect, INNER_BORDER_COLOR, false, 1.0)
+	_background.draw_rect(rect.grow(-2.0), BORDER_COLOR, false, 1.5)
 	for tp in _tree_points:
-		draw_circle(tp, TREE_DOT_RADIUS, TREE_COLOR)
+		_background.draw_circle(tp, TREE_DOT_RADIUS, TREE_COLOR)
 
+
+func _draw() -> void:
 	# Capturable objectives: gold diamonds so contested points read on
 	# the map at a glance.
 	for n in get_tree().get_nodes_in_group(&"map_objectives"):
@@ -193,8 +217,8 @@ func _draw_grid(rect: Rect2) -> void:
 	for i in range(1, 4):
 		var x: float = rect.position.x + rect.size.x * float(i) / 4.0
 		var y: float = rect.position.y + rect.size.y * float(i) / 4.0
-		draw_line(Vector2(x, rect.position.y), Vector2(x, rect.end.y), GRID_COLOR, 1.0)
-		draw_line(Vector2(rect.position.x, y), Vector2(rect.end.x, y), GRID_COLOR, 1.0)
+		_background.draw_line(Vector2(x, rect.position.y), Vector2(x, rect.end.y), GRID_COLOR, 1.0)
+		_background.draw_line(Vector2(rect.position.x, y), Vector2(rect.end.x, y), GRID_COLOR, 1.0)
 
 
 func _draw_camera_rect() -> void:
