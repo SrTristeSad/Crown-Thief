@@ -1853,6 +1853,12 @@ func _spawn_pending_building() -> void:
 		state = STATE_IDLE
 		_halt_navigation_velocity()
 		return
+	if _build_pending_id == &"siege_workshop" and not CrownBarrierScript.can_place(get_tree(), _build_target_pos, bdata.footprint, false):
+		GameState.notify_placement_denied(team, _build_pending_id, "occupied workshop site")
+		_build_pending_id = &""
+		state = STATE_IDLE
+		_halt_navigation_velocity()
+		return
 	# Spend gold at start-of-construction rather than dispatch. Player
 	# may have spent the reserved gold elsewhere between command and
 	# arrival — bail gracefully if so.
@@ -2012,6 +2018,17 @@ func start_harvest(source: Node) -> bool:
 	_agent.target_position = destination
 	state = STATE_HARVEST
 	return true
+
+
+func pending_structure_id() -> StringName:
+	# An existing foundation is already counted and paid for.
+	if state == STATE_BUILD and not is_instance_valid(_build_spawned):
+		return _build_pending_id
+	return &""
+
+
+func pending_structure_position() -> Vector3:
+	return _build_target_pos if pending_structure_id() != &"" else Vector3.INF
 
 
 func start_build(p_building_id: StringName, world_pos: Vector3) -> void:

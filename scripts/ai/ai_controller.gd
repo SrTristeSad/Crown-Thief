@@ -5,6 +5,8 @@ extends Node
 ## once core production is up it cycles training and sends periodic waves.
 ## No fancy planning — just enough to give the human something to fight.
 
+const CrownSiegePlanner = preload("res://scripts/ai/crown_siege_planner.gd")
+
 @export var team: int = 2
 @export var difficulty: float = 1.0  # multiplies gold-tickrate handicap
 @export_enum("Easy", "Normal", "Hard") var difficulty_level: String = "Normal"
@@ -14,6 +16,10 @@ var _keep: Building = null
 var _think_timer: float = 0.0
 var _wave_timer: float = 0.0
 var _income_handicap_timer: float = 0.0
+var _spending_floor: int = 0
+var _breach_active: bool = false
+var _active_breach: Building = null
+var _breach_units: Array[Unit] = []
 
 const BASE_GOLD_HANDICAP_PER_SEC := 5.0
 const DIFFICULTY_EASY := &"easy"
@@ -315,14 +321,24 @@ func _think() -> void:
 	if _keep == null:
 		return
 
-	# 1) Make sure we have at least one builder in the pipeline.
+	# Recompute reserves every think tick; builders spend only on arrival.
+	_spending_floor = 0
 	_train_builder_if_low()
 
-	# 2) Try to advance build order (one building per think tick).
-	var built := _try_next_build_step()
+	var enemy_keep: Building = _enemy_keep()
+	var defenses: Array[Building] = _enemy_barriers(enemy_keep)
+	var score: int = CrownSiegePlanner.threat_score(defenses)
+	var built: bool = false
+	if _needs_siege_workshop(score):
+		built = _try_siege_workshop()
+		if not built:
+			_spending_floor = int(FactionDB.building(&"siege_workshop").cost)
+	else:
+		built = _try_next_build_step()
 
-	# 3) Train units from existing producers.
+	_train_siege_units(score)
 	_train_from_producers()
+	_refresh_breach_orders(enemy_keep, defenses)
 
 	# 4) Train hero from keep if we can afford and haven't yet.
 	if not built:
@@ -342,6 +358,7 @@ func _think() -> void:
 
 	# 9) Spend spare gold upgrading the lowest-tier finished tower.
 	_upgrade_towers()
+	_spending_floor = 0
 
 
 func _upgrade_towers() -> void:
@@ -364,7 +381,7 @@ func _upgrade_towers() -> void:
 	# Only spend on tower upgrades when we have a comfortable buffer so we
 	# don't starve the build order; difficulty controls that buffer.
 	var headroom: int = _difficulty_headroom(cost, &"tower")
-	if not GameState.can_afford(team, headroom):
+	if not _can_spend(headroom):
 		return
 	best.upgrade_tier()
 
@@ -393,7 +410,7 @@ func _upgrade_signature_producer() -> void:
 		return
 	var cost: int = int(best.next_producer_upgrade_cost())
 	var headroom: int = _difficulty_headroom(cost, &"producer")
-	if not GameState.can_afford(team, headroom):
+	if not _can_spend(headroom):
 		return
 	best.upgrade_producer()
 
@@ -415,7 +432,7 @@ func _research_faction_techs() -> void:
 				continue
 			var cost: int = FactionDB.research_cost(tech_id)
 			var headroom: int = _difficulty_headroom(cost, &"research")
-			if not GameState.can_afford(team, headroom):
+			if not _can_spend(headroom):
 				continue
 			b.start_research_tech(tech_id)
 			return
@@ -530,7 +547,7 @@ func _train_builder_if_low() -> void:
 	var builder_data := FactionDB.unit(builder_id)
 	if builder_data.is_empty():
 		return
-	if not GameState.can_afford(team, FactionDB.unit_train_cost(builder_id)):
+	if not _can_spend(FactionDB.unit_train_cost(builder_id)):
 		return
 	_keep.enqueue_unit(builder_id)
 
@@ -551,48 +568,81 @@ func _try_next_build_step() -> bool:
 	for step in build_order_for_faction(p.faction_id):
 		var bid: StringName = step[0]
 		var target: int = step[1]
-		var have: int = p.count_buildings_of(bid)
+		var have: int = p.count_buildings_of(bid) + _pending_build_count(bid)
 		if have >= target:
 			continue
 		var bdata := FactionDB.building(bid)
 		if bdata.is_empty():
 			continue
-		if not GameState.can_afford(team, int(bdata.cost)):
+		if not _can_spend(int(bdata.cost)):
 			return false  # waiting on gold; don't skip ahead
 		var builder: Unit = _find_idle_builder()
 		if builder == null:
 			return false  # no idle builder; wait for one to free up or be trained
-		_place_ai_building(bid, builder)
-		return true
+		return _place_ai_building(bid, builder)
 	return false
 
 
-func _place_ai_building(bid: StringName, builder: Unit) -> void:
-	if _keep == null or builder == null:
-		return
-	var bdata := FactionDB.building(bid)
-	if bdata.is_empty():
-		return
-	if not GameState.spend(team, int(bdata.cost)):
-		return
-	var pos := _find_free_spot(bdata.footprint)
+func _pending_build_count(bid: StringName) -> int:
+	var p = GameState.get_player(team)
+	if p == null:
+		return 0
+	var count: int = 0
+	for node in p.units:
+		if is_instance_valid(node) and node is Unit and node.pending_structure_id() == bid:
+			count += 1
+	return count
+
+
+func _pending_build_cost() -> int:
+	var p = GameState.get_player(team)
+	if p == null:
+		return 0
+	var total: int = 0
+	for node in p.units:
+		if is_instance_valid(node) and node is Unit:
+			var id: StringName = node.pending_structure_id()
+			if id != &"":
+				total += int(FactionDB.building(id).get("cost", 0))
+	return total
+
+
+func _can_spend(cost: int) -> bool:
+	var p = GameState.get_player(team)
+	return p != null and int(p.gold) - _pending_build_cost() - _spending_floor >= cost
+
+
+func _place_ai_building(bid: StringName, builder: Unit) -> bool:
+	if not is_instance_valid(_keep) or not is_instance_valid(builder) or not builder.can_build_structure(bid):
+		return false
+	var bdata: Dictionary = FactionDB.building(bid)
+	if bdata.is_empty() or not _can_spend(int(bdata.cost)):
+		return false
+	var pos: Vector3 = _find_free_spot(bdata.footprint)
+	if not pos.is_finite():
+		return false
+	# Unit.start_build / Unit._spawn_pending_building own payment. The
+	# previous AI paid here AND at arrival, charging twice.
 	builder.start_build(bid, pos)
+	return builder.pending_structure_id() == bid or builder.state == Unit.STATE_IDLE
 
 
 func _find_idle_builder() -> Unit:
 	var p = GameState.get_player(team)
 	if p == null:
 		return null
-	for u in p.units:
-		if not is_instance_valid(u) or not (u is Unit):
+	var fallback: Unit = null
+	for node in p.units:
+		if not is_instance_valid(node) or not node is Unit:
 			continue
-		var unit_node: Unit = u
-		if not (unit_node.has_method("can_build") and unit_node.can_build()):
+		var builder: Unit = node
+		if not builder.can_build() or builder.dead:
 			continue
-		if unit_node.state == Unit.STATE_BUILD or unit_node.state == Unit.STATE_DEAD:
-			continue
-		return unit_node
-	return null
+		if builder.state == Unit.STATE_IDLE:
+			return builder
+		if builder.state == Unit.STATE_HARVEST and fallback == null:
+			fallback = builder
+	return fallback
 
 
 func _find_free_spot(footprint: Vector2) -> Vector3:
@@ -606,11 +656,13 @@ func _find_free_spot(footprint: Vector2) -> Vector3:
 			var pos := origin + Vector3(cos(rad) * float(r), 0, sin(rad) * float(r))
 			if _spot_clear(pos, half):
 				return pos
-	# Fallback: just offset a bit.
-	return origin + Vector3(10, 0, 10)
+	# No legal site: try again later instead of overlapping a building.
+	return Vector3.INF
 
 
 func _spot_clear(pos: Vector3, half: Vector2) -> bool:
+	if not NavSystem.area_inside_grid(pos, half * 2.0):
+		return false
 	for b in get_tree().get_nodes_in_group("buildings"):
 		if not is_instance_valid(b):
 			continue
@@ -620,6 +672,18 @@ func _spot_clear(pos: Vector3, half: Vector2) -> bool:
 		var dz: float = abs(pos.z - b.global_position.z)
 		if dx < (half.x + oh.x + 1.0) and dz < (half.y + oh.y + 1.0):
 			return false
+	var p = GameState.get_player(team)
+	if p != null:
+		for node in p.units:
+			if not is_instance_valid(node) or not node is Unit:
+				continue
+			var id: StringName = node.pending_structure_id()
+			if id == &"":
+				continue
+			var fp: Vector2 = FactionDB.building(id).footprint
+			var pending_pos: Vector3 = node.pending_structure_position()
+			if absf(pos.x - pending_pos.x) < half.x + fp.x * 0.5 + 1.0 and absf(pos.z - pending_pos.z) < half.y + fp.y * 0.5 + 1.0:
+				return false
 	return true
 
 
@@ -631,7 +695,7 @@ func _train_from_producers() -> void:
 	for b in p.buildings:
 		if not is_instance_valid(b) or b.dead or b.under_construction:
 			continue
-		if not b.is_producer():
+		if not b.is_producer() or b.get_building_id() == &"siege_workshop":
 			continue
 		if b.queue.size() >= 3:
 			continue
@@ -643,7 +707,8 @@ func _train_from_producers() -> void:
 		if unlocked.is_empty():
 			continue
 		var pick: StringName = _pick_weighted_unit(unlocked)
-		b.enqueue_unit(pick)
+		if pick != &"" and _can_spend(FactionDB.unit_train_cost(pick)):
+			b.enqueue_unit(pick)
 
 
 func _pick_weighted_unit(unit_ids: Array[StringName]) -> StringName:
@@ -701,7 +766,7 @@ func _train_hero_if_possible() -> void:
 		if not FactionDB.unit_unlocked(team, hid):
 			continue
 		var train_cost: int = FactionDB.unit_train_cost(hid)
-		if not GameState.can_afford(team, train_cost):
+		if not _can_spend(train_cost):
 			continue
 		if train_cost > pick_cost:
 			pick = hid
@@ -711,8 +776,8 @@ func _train_hero_if_possible() -> void:
 
 
 func _maybe_send_wave() -> void:
-	var target := _human_keep_position()
-	if target == Vector3.ZERO:
+	var enemy_keep: Building = _enemy_keep()
+	if enemy_keep == null:
 		return
 	var p = GameState.get_player(team)
 	if p == null or p.units.is_empty():
@@ -750,22 +815,133 @@ func _maybe_send_wave() -> void:
 	if not wave_ready:
 		return
 
-	# Send all attackers at the human keep. Skip non-combat units (builders)
-	# so they don't suicide-march into the human base.
-	for u in p.units:
-		if not (is_instance_valid(u) and u.has_method("attack_move_to")):
-			continue
-		if u.has_method("can_attack") and not u.can_attack():
-			continue
-		u.attack_move_to(target)
+	_send_attack_wave(enemy_keep, _enemy_barriers(enemy_keep))
 
 
-func _human_keep_position() -> Vector3:
-	var keeps := get_tree().get_nodes_in_group("keep_team_%d" % GameState.human_team)
-	for k in keeps:
-		if is_instance_valid(k) and not k.dead:
-			return k.global_position
-	return Vector3.ZERO
+func _enemy_keep() -> Building:
+	var enemy_team: int = GameState.enemy_team_of(team)
+	if enemy_team == GameState.TEAM_NEUTRAL:
+		return null
+	for node in get_tree().get_nodes_in_group("keep_team_%d" % enemy_team):
+		if is_instance_valid(node) and node is Building and not node.dead:
+			return node
+	return null
+
+
+func _enemy_barriers(enemy_keep: Building) -> Array[Building]:
+	var enemy := GameState.get_player(GameState.enemy_team_of(team)) as Player
+	return CrownSiegePlanner.barriers(enemy, enemy_keep)
+
+
+func _needs_siege_workshop(score: int) -> bool:
+	var p := GameState.get_player(team) as Player
+	if p == null or score < 2 or GameState.match_time < CrownSiegePlanner.earliest_workshop_time(_difficulty_id()):
+		return false
+	if p.count_buildings_of(&"siege_workshop") + _pending_build_count(&"siege_workshop") > 0:
+		return false
+	return p.count_finished_buildings_of(&"farm") + p.count_finished_buildings_of(&"mine") >= 2 and (p.has_finished_building(&"barracks") or p.has_finished_building(&"archery"))
+
+
+func _try_siege_workshop() -> bool:
+	return _place_ai_building(&"siege_workshop", _find_idle_builder())
+
+
+func _siege_count(kind: StringName) -> int:
+	var p := GameState.get_player(team) as Player
+	if p == null:
+		return 0
+	var count: int = 0
+	for node in p.units:
+		if is_instance_valid(node) and node is Unit and not node.dead and node.data.get("siege_kind", &"") == kind:
+			count += 1
+	for node in p.buildings:
+		if not is_instance_valid(node) or not node is Building or node.dead:
+			continue
+		for id: StringName in node.queue:
+			if FactionDB.unit(id).get("siege_kind", &"") == kind:
+				count += 1
+	return count
+
+
+func _train_siege_units(score: int) -> void:
+	var p := GameState.get_player(team) as Player
+	if p == null:
+		return
+	var quotas: Dictionary = CrownSiegePlanner.quotas(_difficulty_id(), score)
+	if quotas.is_empty():
+		return
+	for node in p.buildings:
+		if not is_instance_valid(node) or not node is Building or node.dead or node.under_construction:
+			continue
+		var workshop: Building = node
+		if workshop.get_building_id() != &"siege_workshop" or not workshop.queue.is_empty():
+			continue
+		for kind: StringName in [&"catapult", &"ram"]:
+			if _siege_count(kind) >= int(quotas.get(kind, 0)):
+				continue
+			for id: StringName in FactionDB.producer_units(p.faction_id, &"siege_workshop"):
+				if FactionDB.unit(id).get("siege_kind", &"") != kind:
+					continue
+				var cost: int = FactionDB.unit_train_cost(id)
+				if _can_spend(cost):
+					workshop.enqueue_unit(id)
+				else:
+					_spending_floor = maxi(_spending_floor, cost)
+				return
+
+
+func _send_attack_wave(enemy_keep: Building, defenses: Array[Building]) -> void:
+	var p := GameState.get_player(team) as Player
+	if p == null or not is_instance_valid(enemy_keep):
+		return
+	var breach: Building = CrownSiegePlanner.choose_breach(_keep.global_position, enemy_keep.global_position, defenses) if is_instance_valid(_keep) else null
+	_active_breach = breach
+	_breach_active = breach != null
+	_breach_units.clear()
+	var objective: Building = breach if breach != null else enemy_keep
+	for node in p.units:
+		if not is_instance_valid(node) or not node is Unit:
+			continue
+		var unit: Unit = node
+		if unit.dead or unit.can_build() or not unit.can_attack():
+			continue
+		_order_wave_unit(unit, objective)
+		if _breach_active:
+			_breach_units.append(unit)
+
+
+func _order_wave_unit(unit: Unit, objective: Building) -> void:
+	if unit.is_siege():
+		unit.attack_target(objective)
+	else:
+		# Escorts retain attack-move, so they can fight troops near the
+		# breach rather than ignoring them to hit a stone wall.
+		unit.attack_move_to(objective.global_position)
+
+
+func _refresh_breach_orders(enemy_keep: Building, defenses: Array[Building]) -> void:
+	if not _breach_active:
+		return
+	if not is_instance_valid(enemy_keep) or enemy_keep.dead:
+		_breach_active = false
+		_breach_units.clear()
+		return
+	if CrownSiegePlanner.is_blocking_barrier(_active_breach):
+		return
+	var previous: Building = _active_breach
+	var next: Building = CrownSiegePlanner.choose_breach(_keep.global_position, enemy_keep.global_position, defenses) if is_instance_valid(_keep) else null
+	var objective: Building = next if next != null else enemy_keep
+	for unit: Unit in _breach_units:
+		if not is_instance_valid(unit) or unit.dead:
+			continue
+		# Let escorts finish an ongoing fight with another troop.
+		if not unit.is_siege() and unit.state == Unit.STATE_ATTACK and is_instance_valid(unit.target) and unit.target != previous:
+			continue
+		_order_wave_unit(unit, objective)
+	_active_breach = next
+	_breach_active = next != null
+	if not _breach_active:
+		_breach_units.clear()
 
 
 func _difficulty_id() -> StringName:

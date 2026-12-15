@@ -97,3 +97,9 @@ jobs:
           timeout 180 /tmp/godot/godot --headless --path . --scene res://scenes/tests/crown_siege_probe.tscn 2>&1 | tee /tmp/crown-siege.log
           grep -F '[Crown Siege] PASS' /tmp/crown-siege.log
           if grep -E 'SCRIPT ERROR:|Parse Error:|Failed to load script' /tmp/crown-siege.log; then exit 1; fi
+      - name: Test adaptive siege AI, construction payment and breach retargeting
+        run: |
+          set -euo pipefail
+          timeout 180 /tmp/godot/godot --headless --path . --scene res://scenes/tests/crown_siege_ai_probe.tscn 2>&1 | tee /tmp/crown-siege-ai.log
+          grep -F '[Crown Siege AI] PASS' /tmp/crown-siege-ai.log
+          if grep -E 'SCRIPT ERROR:|Parse Error:|Failed to load script' /tmp/crown-siege-ai.log; then exit 1; fi
