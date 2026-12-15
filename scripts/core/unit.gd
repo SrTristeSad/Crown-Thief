@@ -179,6 +179,7 @@ const CUSTOM_TARGET_REACHED := 0.7       # final-target tolerance
 const STUCK_DIST_THRESHOLD := 0.25
 const STUCK_TIME_LIMIT := 0.75
 const STUCK_RETRY_MAX := 3.0
+const CROWD_DETOUR_CLEARANCE := 1.2
 const NO_ROUTE_RETRY := 1.0
 var _stuck_check_pos: Vector3 = Vector3.ZERO
 var _stuck_check_time: float = 0.0
@@ -1476,11 +1477,15 @@ func _check_stuck(delta: float) -> void:
 	if _stuck_check_time < retry_interval:
 		return
 	_stuck_retries = mini(_stuck_retries + 1, 4)
-	_plan_custom_path(move_target)
-	# A repeated stall with a valid static route often means a crowd.
-	# Try a small, reachable side step; never disable RVO or collisions.
-	if not _route_waiting and _stuck_retries >= 2 and state in [STATE_MOVE, STATE_ATTACK_MOVE]:
-		_try_crowd_detour()
+	# First retry still refreshes the route. For a repeated stall, try
+	# rejoining the existing route from a free side step BEFORE asking
+	# A* for another route. Keep attack/interaction recovery unchanged.
+	var recovered: bool = false
+	if _stuck_retries >= 2 and state in [STATE_MOVE, STATE_ATTACK_MOVE] and _route_revision == NavSystem.path_revision():
+		recovered = _try_crowd_detour()
+	if not recovered:
+		NavSystem.record_crowd_replan()
+		_plan_custom_path(move_target)
 	_stuck_check_time = 0.0
 	_stuck_check_pos = global_position
 
@@ -1502,8 +1507,21 @@ func _try_crowd_detour() -> bool:
 	for side: float in [1.0, -1.0]:
 		var raw: Vector3 = global_position + forward * 0.85 + right * side * 1.6
 		var point := Vector3(roundf(raw.x), 0, roundf(raw.z))
-		if point.distance_squared_to(global_position) < 1.0 or not NavSystem.area_inside_grid(point, Vector2.ONE) or not NavSystem.has_line_of_sight(global_position, point):
+		# Avoid immediately skipping a side step within waypoint tolerance.
+		if point.distance_squared_to(global_position) <= CUSTOM_WAYPOINT_REACHED * CUSTOM_WAYPOINT_REACHED or not NavSystem.area_inside_grid(point, Vector2.ONE) or not NavSystem.has_line_of_sight(global_position, point):
 			continue
+		if not _crowd_detour_clear(point):
+			continue
+		if state in [STATE_MOVE, STATE_ATTACK_MOVE] and _route_revision == NavSystem.path_revision() and _route_goal == move_target and NavSystem.has_line_of_sight(point, next):
+			var rejoined: Array[Vector3] = [point]
+			for i: int in range(_custom_path_index, _custom_path.size()):
+				rejoined.append(_custom_path[i])
+			_custom_path = rejoined
+			_custom_path_index = 0
+			NavSystem.record_crowd_detour(true)
+			return true
+		# No safe connection to the existing corridor: use the same
+		# authoritative walkable-route planner as a normal ground order.
 		var route: Array[Vector3] = NavSystem.find_walkable_path(point, move_target)
 		if route.is_empty():
 			continue
@@ -1511,8 +1529,27 @@ func _try_crowd_detour() -> bool:
 			route.push_front(point)
 		_custom_path = route
 		_custom_path_index = 0
+		_route_revision = NavSystem.path_revision()
+		_route_goal = move_target
+		NavSystem.record_crowd_detour(false)
 		return true
 	return false
+
+
+func _crowd_detour_clear(point: Vector3) -> bool:
+	# Only inspect local indexed soldiers when a stall needs a detour.
+	# A candidate is a suggestion to RVO, never a reserved teleport.
+	for side: int in [team, GameState.enemy_team_of(team)]:
+		if side == GameState.TEAM_NEUTRAL:
+			continue
+		for actor: Node in CombatIndex.candidates(StringName("team_%d" % side), point, CROWD_DETOUR_CLEARANCE, false):
+			if not is_instance_valid(actor) or actor == self or not actor is Unit or actor.dead:
+				continue
+			var offset: Vector3 = actor.global_position - point
+			offset.y = 0.0
+			if offset.length_squared() < CROWD_DETOUR_CLEARANCE * CROWD_DETOUR_CLEARANCE:
+				return false
+	return true
 
 
 func _reset_route_retry() -> void:
