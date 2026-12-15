@@ -83,6 +83,11 @@ var _assigned_harvesters: Array = []
 # the .blend once per resource path keeps Godot's import cache hot and avoids
 # re-resolving on every building placement.
 static var _faction_model_cache: Dictionary = {}
+const VISUAL_GEOMETRY_CACHE_LIMIT := 256
+static var _box_geometry: Dictionary = {}
+static var _ring_geometry: Dictionary = {}
+static var _health_background: QuadMesh
+var _hpbar_last_ratio: float = -1.0
 
 
 static func _faction_model_packed(faction_id: StringName, visual_id: StringName) -> PackedScene:
@@ -500,9 +505,39 @@ func _refresh_tier_mark() -> void:
 	_tier_mark.scale = Vector3(1.0, scale_y, 1.0)
 
 
-func _add_box_mesh(parent: Node3D, node_name: String, color: Color, pos: Vector3, size: Vector3, rot_degrees: Vector3 = Vector3.ZERO) -> MeshInstance3D:
+# Share only immutable geometry. Construction tint and tower tier
+# materials remain individual to each building.
+static func _shared_box_geometry(size: Vector3) -> BoxMesh:
+	if _box_geometry.has(size):
+		return _box_geometry[size]
 	var mesh := BoxMesh.new()
 	mesh.size = size
+	if _box_geometry.size() < VISUAL_GEOMETRY_CACHE_LIMIT:
+		_box_geometry[size] = mesh
+	return mesh
+
+
+static func _shared_ring_geometry(inner: float, outer: float) -> TorusMesh:
+	var key := Vector2(inner, outer)
+	if _ring_geometry.has(key):
+		return _ring_geometry[key]
+	var mesh := TorusMesh.new()
+	mesh.inner_radius = inner
+	mesh.outer_radius = outer
+	if _ring_geometry.size() < VISUAL_GEOMETRY_CACHE_LIMIT:
+		_ring_geometry[key] = mesh
+	return mesh
+
+
+static func _shared_health_background() -> QuadMesh:
+	if _health_background == null:
+		_health_background = QuadMesh.new()
+		_health_background.size = Vector2(2.5, 0.18)
+	return _health_background
+
+
+func _add_box_mesh(parent: Node3D, node_name: String, color: Color, pos: Vector3, size: Vector3, rot_degrees: Vector3 = Vector3.ZERO) -> MeshInstance3D:
+	var mesh: BoxMesh = _shared_box_geometry(size)
 	var node := MeshInstance3D.new()
 	node.name = node_name
 	node.mesh = mesh
@@ -524,12 +559,11 @@ func _make_model_material(color: Color) -> StandardMaterial3D:
 
 
 func _setup_hpbar() -> void:
+	_hpbar_last_ratio = -1.0
 	_ring = MeshInstance3D.new()
-	var ring_mesh := TorusMesh.new()
 	var fp: Vector2 = data.footprint
-	ring_mesh.inner_radius = max(fp.x, fp.y) * 0.55
-	ring_mesh.outer_radius = max(fp.x, fp.y) * 0.62
-	_ring.mesh = ring_mesh
+	var extent: float = maxf(fp.x, fp.y)
+	_ring.mesh = _shared_ring_geometry(extent * 0.55, extent * 0.62)
 	var ring_mat := StandardMaterial3D.new()
 	ring_mat.albedo_color = Color(0.2, 1.0, 0.2)
 	ring_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
@@ -539,9 +573,7 @@ func _setup_hpbar() -> void:
 	add_child(_ring)
 
 	_hpbar_bg = MeshInstance3D.new()
-	var bg := QuadMesh.new()
-	bg.size = Vector2(2.5, 0.18)
-	_hpbar_bg.mesh = bg
+	_hpbar_bg.mesh = _shared_health_background()
 	var bg_mat := StandardMaterial3D.new()
 	bg_mat.albedo_color = Color(0.1, 0.1, 0.1)
 	bg_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
@@ -573,10 +605,8 @@ func _setup_build_ring() -> void:
 	# Construction progress ring above the building
 	_build_ring = MeshInstance3D.new()
 	var fp: Vector2 = data.footprint
-	var ring_mesh := TorusMesh.new()
-	ring_mesh.inner_radius = max(fp.x, fp.y) * 0.4
-	ring_mesh.outer_radius = max(fp.x, fp.y) * 0.5
-	_build_ring.mesh = ring_mesh
+	var extent: float = maxf(fp.x, fp.y)
+	_build_ring.mesh = _shared_ring_geometry(extent * 0.4, extent * 0.5)
 	var mat := StandardMaterial3D.new()
 	mat.albedo_color = Color(0.95, 0.85, 0.3)
 	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
@@ -1168,15 +1198,20 @@ func _update_hpbar() -> void:
 	if _hpbar_fg == null:
 		return
 	var ratio := float(hp) / float(max_hp) if max_hp > 0 else 0.0
-	# Resize the QuadMesh directly; BILLBOARD_ENABLED can eat the
-	# node-side scale and leave the bar visually stuck at full width.
-	var fg_mesh: QuadMesh = _hpbar_fg.mesh as QuadMesh
-	if fg_mesh != null:
-		fg_mesh.size = Vector2(2.4 * max(0.001, ratio), fg_mesh.size.y)
-	_hpbar_fg.position.x = -((1.0 - ratio) * 1.2)
+	# Keep mutable fill geometry per building, and write it only when
+	# the health ratio changes. Selection/construction visibility is
+	# independent of this cache.
+	if ratio != _hpbar_last_ratio:
+		var fg_mesh: QuadMesh = _hpbar_fg.mesh as QuadMesh
+		if fg_mesh != null:
+			fg_mesh.size = Vector2(2.4 * max(0.001, ratio), fg_mesh.size.y)
+		_hpbar_fg.position.x = -((1.0 - ratio) * 1.2)
+		_hpbar_last_ratio = ratio
 	var visible_now := selected or under_construction or ratio < 1.0
-	_hpbar_bg.visible = visible_now
-	_hpbar_fg.visible = visible_now
+	if _hpbar_bg.visible != visible_now:
+		_hpbar_bg.visible = visible_now
+	if _hpbar_fg.visible != visible_now:
+		_hpbar_fg.visible = visible_now
 
 
 func apply_damage(amount: int, source: Node = null) -> void:
