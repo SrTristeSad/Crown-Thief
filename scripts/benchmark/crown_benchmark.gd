@@ -5,6 +5,7 @@ const Arena = preload("res://scripts/benchmark/crown_benchmark_arena.gd")
 const Metrics = preload("res://scripts/benchmark/crown_benchmark_metrics.gd")
 const PerformanceReport = preload("res://scripts/ui/crown_performance_report.gd")
 const Tokens = preload("res://scripts/ui/hud_theme.gd")
+const Graphics = preload("res://scripts/ui/crown_graphics_policy.gd")
 const ReportExport = preload("res://scripts/benchmark/crown_benchmark_export.gd")
 const FxPool = preload("res://scripts/scenes/crown_fx_pool.gd")
 const VisualBudget = preload("res://scripts/ui/crown_visual_budget.gd")
@@ -32,6 +33,8 @@ var _count: int = 100
 var _mode: StringName = &"march"
 var _measure_seconds: float = Plan.MEASURE_SECONDS
 var _settings: Dictionary = {}
+var _graphics_preview_active: bool = false
+var _profile_name: String = "Current"
 var _setup_start: int = 0
 var _setup_seconds: float = 0.0
 var _warmup_start: int = 0
@@ -43,6 +46,9 @@ var _baseline: Dictionary = {}
 var _count_picker: OptionButton
 var _mode_picker: OptionButton
 var _duration_picker: OptionButton
+var _profile_picker: OptionButton
+var _adaptive_picker: CheckButton
+var _profile_summary: Label
 var _start_button: Button
 var _abort_button: Button
 var _again_button: Button
@@ -91,7 +97,7 @@ func _build_ui() -> void:
 	var title := _label("PERFORMANCE BENCHMARK", 22)
 	Tokens.style_title(title, 22)
 	box.add_child(title)
-	var note := _label("Choose an initial army size and workload. Uses your current graphics settings. 3s warmup, then the selected measurement duration.", 14, true)
+	var note := _label("Choose an initial army size and workload. Choose a temporary graphics profile. Your saved settings will not change. 3s warmup, then the selected measurement duration.", 14, true)
 	note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	box.add_child(note)
 	var choices := HBoxContainer.new()
@@ -120,6 +126,28 @@ func _build_ui() -> void:
 	_duration_picker.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	Tokens.style_command_button(_duration_picker, Vector2(100, 38), true)
 	choices.add_child(_duration_picker)
+	var graphics_row := HBoxContainer.new()
+	box.add_child(graphics_row)
+	_profile_picker = OptionButton.new()
+	_profile_picker.name = "BenchmarkGraphicsProfile"
+	_profile_picker.add_item("Current", -1)
+	for index: int in range(Graphics.PRESETS.size()):
+		_profile_picker.add_item(Graphics.PRESET_NAMES[index], index)
+	_profile_picker.select(0)
+	_profile_picker.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	Tokens.style_command_button(_profile_picker, Vector2(230, 38), true)
+	graphics_row.add_child(_profile_picker)
+	_adaptive_picker = CheckButton.new()
+	_adaptive_picker.name = "BenchmarkAdaptiveVisuals"
+	_adaptive_picker.text = "Adaptive visuals"
+	_adaptive_picker.set_pressed_no_signal(SettingsState.adaptive_visuals)
+	graphics_row.add_child(_adaptive_picker)
+	_profile_summary = _label("", 13, true)
+	_profile_summary.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	box.add_child(_profile_summary)
+	_profile_picker.item_selected.connect(func(_index: int) -> void: _refresh_profile_summary())
+	_adaptive_picker.toggled.connect(func(_enabled: bool) -> void: _refresh_profile_summary())
+	_refresh_profile_summary()
 	var buttons := HBoxContainer.new()
 	box.add_child(buttons)
 	_start_button = _button("Start", _start)
@@ -178,17 +206,50 @@ func _button(value: String, callback: Callable) -> Button:
 	return button
 
 
+func _selected_graphics() -> Dictionary:
+	var values: Dictionary = SettingsState.benchmark_graphics_snapshot()
+	var preset_index: int = _profile_picker.selected - 1
+	if preset_index >= 0:
+		values.merge(Graphics.preset(preset_index), true)
+	values["adaptive_visuals"] = _adaptive_picker.button_pressed
+	return values
+
+
+func _refresh_profile_summary() -> void:
+	var values: Dictionary = _selected_graphics()
+	_profile_summary.text = "3D %d%% | Shadows %s | AA %s | Adaptive %s" % [
+		int(values["render_scale_percent"]), Graphics.SHADOW_OPTIONS[int(values["shadow_quality"])],
+		Graphics.AA_OPTIONS[int(values["antialiasing"])], "On" if values["adaptive_visuals"] else "Off"]
+
+
+func _restore_graphics() -> void:
+	if _graphics_preview_active:
+		_graphics_preview_active = false
+		SettingsState.end_benchmark_graphics()
+
+
+func _exit_tree() -> void:
+	_restore_graphics()
+
+
 func _start() -> void:
 	if _phase != PHASE_CONFIG:
 		return
 	_count = Plan.COUNTS[_count_picker.selected]
 	_mode = Plan.MODES[_mode_picker.selected]
 	_measure_seconds = float(Plan.MEASURE_DURATIONS[_duration_picker.selected])
+	_profile_name = _profile_picker.get_item_text(_profile_picker.selected)
+	if not SettingsState.begin_benchmark_graphics(_selected_graphics()):
+		_status.text = "Another graphics preview is active."
+		return
+	_graphics_preview_active = true
 	_settings = SettingsState.to_dict()
 	_phase = PHASE_SPAWN
 	_count_picker.disabled = true
 	_mode_picker.disabled = true
 	_duration_picker.disabled = true
+	_profile_picker.disabled = true
+	_adaptive_picker.disabled = true
 	_start_button.disabled = true
 	_abort_button.disabled = false
 	_status.text = "Preparing fixed benchmark arena..."
@@ -298,7 +359,7 @@ func _finish(status: String) -> void:
 	var headless: bool = DisplayServer.get_name().to_lower() == "headless"
 	_metrics.record_checkpoint(_capture_sample(), true)
 	_result = {"version": ProjectSettings.get_setting("application/config/version", ""),
-		"target_seconds": _measure_seconds,
+		"target_seconds": _measure_seconds, "graphics_profile": _profile_name,
 		"mode": _mode, "initial": _count, "status": status, "settings": _settings.duplicate(),
 		"viewport": Vector2i(get_viewport().get_visible_rect().size),
 		"renderer": RenderingServer.get_current_rendering_method(),
@@ -312,6 +373,7 @@ func _finish(status: String) -> void:
 		"ending": _arena.counts(), "reinforcements": _arena.reinforcement_metrics(),
 		"metrics": _metrics.finish(NavSystem.path_metrics(), not headless, CombatIndex.metrics())}
 	_arena.freeze()
+	_restore_graphics()
 	_phase = PHASE_DONE
 	_status.text = "Benchmark " + status.to_lower() + "."
 	_output.text = _format_full_report()
@@ -327,6 +389,7 @@ func _finish(status: String) -> void:
 func _finish_without_measurement(message: String) -> void:
 	if is_instance_valid(_arena):
 		_arena.freeze()
+	_restore_graphics()
 	_phase = PHASE_DONE
 	_status.text = message
 	_output.text = "No measurement report was produced."
