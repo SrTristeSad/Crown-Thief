@@ -192,6 +192,40 @@ func _ready() -> void:
 	_expect(float(timings.get("total_ms", -1.0)) >= 0.0 and float(timings.get("navigation_ms", -1.0)) >= 0.0, "map boot reports measured timings")
 	world.free()
 	GameState.reset_match()
+	# Exercise the incremental API across multiple frame boundaries, with
+	# a single authored squad larger than the per-frame object budget.
+	map["objects"][2]["count"] = 25
+	map["objects"][2]["group"] = 1
+	map["objects"][2]["squad"] = true
+	map["objects"][2]["pos"] = [-18, 0, -8]
+	map["objects"].append({"type": "objective", "id": "boot_income", "kind": "income", "owner_team": 1, "income_interval": 0.1, "pos": [0, 0, 12]})
+	var batch_world := Node3D.new()
+	add_child(batch_world)
+	var incremental: Dictionary = await MapWorldBuilder.build_match_world_incremental(batch_world, map, 5)
+	_expect(bool(incremental.get("ok", false)) and int(incremental.get("spawn_batches", 0)) == 6, "29 authored objects built in six bounded batches")
+	_expect(int(incremental.get("navigation_bakes", 0)) == 1, "incremental startup bakes navigation once")
+	var batch_player: Player = GameState.get_player(1) as Player
+	var group: Array = Selection.groups.get(1, [])
+	_expect(batch_player != null and batch_player.units.size() == 25 and group.size() == 25, "squad and control group survive batch boundaries")
+	var expected_squad: StringName = &"squad_t1_footguard_0"
+	for i: int in range(group.size()):
+		var actor: Unit = group[i]
+		_expect(actor.squad_id == expected_squad and actor.global_position.is_equal_approx(MapWorldBuilder._formation_offset(Vector3(-18, 0, -8), i, 25)), "squad identity and original formation retained")
+		_expect(not actor.is_physics_processing() and not actor.is_processing(), "starting actor stays frozen")
+	_expect(not GameState.match_active and GameState.match_time == 0.0, "simulation not started during incremental boot")
+	var objective: Node = batch_world.get_node_or_null("MapObjective_boot_income")
+	_expect(is_instance_valid(objective) and not objective.is_processing(), "objective cannot grant income during boot")
+	for frame: int in range(3):
+		await get_tree().physics_frame
+	_expect(GameState.match_time == 0.0 and batch_player.gold == 500, "no time or income advances during boot")
+	GameState.start_match()
+	MapWorldBuilder.resume_initial_actors(incremental)
+	_expect(group.size() == 25 and group[0].is_physics_processing() and objective.is_processing(), "match start restores original processing")
+	_expect(not incremental.has("boot_frozen"), "boot state released after resuming")
+	batch_world.free()
+	Selection.clear()
+	Selection.groups.clear()
+	GameState.reset_match()
 	for failure: String in failures:
 		push_error(failure)
 	print("[Crown Benchmark] ", "PASS" if failures.is_empty() else "FAIL")
