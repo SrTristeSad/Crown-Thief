@@ -1233,7 +1233,7 @@ func _is_retreating(unit: Node) -> bool:
 func _current_wave_objective(enemy_keep: Building) -> Building:
 	if _breach_active and is_instance_valid(_active_breach) and CrownSiegePlanner.is_blocking_barrier(_active_breach):
 		return _active_breach
-	if _interior_enabled and CrownSiegePlanner.valid_interior_tower(_interior_target, enemy_keep, _interior_breach):
+	if _interior_enabled and is_instance_valid(_interior_target) and CrownSiegePlanner.valid_interior_tower(_interior_target, enemy_keep, _interior_breach):
 		return _interior_target
 	return enemy_keep
 
@@ -1726,10 +1726,10 @@ func _refresh_interior_orders(enemy_keep: Building) -> void:
 	if player == null or player.kind != GameState.AI or MultiplayerState.has_multiplayer_match() or not is_instance_valid(enemy_keep) or enemy_keep.dead:
 		_reset_interior_assault()
 		return
-	if _breach_active and CrownSiegePlanner.is_blocking_barrier(_active_breach):
+	if _breach_active and is_instance_valid(_active_breach) and CrownSiegePlanner.is_blocking_barrier(_active_breach):
 		_reset_interior_assault()
 		return
-	if not CrownSiegePlanner.valid_interior_tower(_interior_target, enemy_keep, _interior_breach):
+	if not is_instance_valid(_interior_target) or not CrownSiegePlanner.valid_interior_tower(_interior_target, enemy_keep, _interior_breach):
 		var enemy := GameState.get_player(GameState.enemy_team_of(team)) as Player
 		_interior_target = CrownSiegePlanner.choose_interior_tower(enemy, enemy_keep, _interior_breach)
 	var objective: Building = _current_wave_objective(enemy_keep)
