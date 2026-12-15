@@ -141,6 +141,31 @@ func _ready() -> void:
 	World._batch_grass(grass_root)
 	_expect(grass_root.get_child_count() == 5, "grass batching is idempotent")
 	grass_root.free()
+	# Exercise the hit shader with the real OpenGL renderer and camera.
+	# The same mesh is shared but fading/expansion progress is independent.
+	var spark_a: MeshInstance3D = HitFx._make_spark(Vector3(-1.5, 0, 0))
+	var spark_b: MeshInstance3D = HitFx._make_spark(Vector3(1.5, 0, 0))
+	add_child(spark_a)
+	add_child(spark_b)
+	var spark_material_a := spark_a.material_override as ShaderMaterial
+	var spark_material_b := spark_b.material_override as ShaderMaterial
+	_expect(spark_a.mesh == spark_b.mesh and spark_material_a.shader == spark_material_b.shader, "impact geometry and shader shared")
+	_expect(spark_material_a != spark_material_b, "individual spark parameters")
+	spark_material_a.set_shader_parameter("progress", 0.75)
+	_expect(is_equal_approx(float(spark_material_b.get_shader_parameter("progress")), 0.0), "one spark fade cannot affect another")
+	_expect(is_equal_approx((spark_a.mesh as TorusMesh).outer_radius, HitFx.SPARK_START_RADIUS), "impact mesh stays unchanged")
+	_expect(is_equal_approx(float(spark_material_a.get_shader_parameter("radial_growth")), HitFx.SPARK_END_RADIUS - HitFx.SPARK_START_RADIUS), "original radial expansion retained")
+	_expect(spark_a.custom_aabb.has_point(Vector3(HitFx.SPARK_END_RADIUS - 0.001, 0, 0)), "expanded spark covered by culling bounds")
+	var camera := Camera3D.new()
+	add_child(camera)
+	camera.position = Vector3(0, 6, 8)
+	camera.look_at(Vector3.ZERO)
+	camera.make_current()
+	await get_tree().process_frame
+	await RenderingServer.frame_post_draw
+	spark_a.free()
+	spark_b.free()
+	camera.free()
 	for failure: String in failures:
 		push_error(failure)
 	root.free()
