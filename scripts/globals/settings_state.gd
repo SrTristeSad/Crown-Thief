@@ -20,6 +20,7 @@ const DEFAULTS := {
 	"render_scale_percent": 100,
 	"shadow_quality": 3,
 	"antialiasing": 0,
+	"show_performance_monitor": false,
 	"edge_scroll": true,
 	"camera_speed": 1.0,
 }
@@ -32,6 +33,7 @@ var adaptive_visuals: bool = true
 var render_scale_percent: int = 100
 var shadow_quality: int = 3
 var antialiasing: int = 0
+var show_performance_monitor: bool = false
 var edge_scroll: bool = true
 var camera_speed: float = 1.0
 
@@ -82,6 +84,7 @@ func to_dict() -> Dictionary:
 		"render_scale_percent": render_scale_percent,
 		"shadow_quality": shadow_quality,
 		"antialiasing": antialiasing,
+		"show_performance_monitor": show_performance_monitor,
 		"edge_scroll": edge_scroll,
 		"camera_speed": camera_speed,
 	}
@@ -102,6 +105,8 @@ func apply_dict(data: Dictionary, apply_runtime: bool = true) -> void:
 	render_scale_percent = int(graphics["render_scale_percent"])
 	shadow_quality = int(graphics["shadow_quality"])
 	antialiasing = int(graphics["antialiasing"])
+	if data.has("show_performance_monitor"):
+		show_performance_monitor = bool(data.show_performance_monitor)
 	if data.has("edge_scroll"):
 		edge_scroll = bool(data.edge_scroll)
 	if data.has("camera_speed"):

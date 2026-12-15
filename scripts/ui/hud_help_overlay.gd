@@ -19,6 +19,7 @@ const KEYBIND_LINES: Array[String] = [
 	"F1..F5  —  Faction power track",
 	"T  —  Tech tree  |  ? / H  —  This menu",
 	"K  —  In-match settings while paused",
+	"F10  —  Toggle performance monitor",
 	"WASD / Arrows  —  Pan camera",
 	"Space + LMB drag  —  Pan camera (Figma-style)",
 	"MMB drag  /  Alt + LMB drag  —  Yaw camera",
@@ -35,8 +36,8 @@ func _ready() -> void:
 	anchor_bottom = 0.5
 	offset_left = -340
 	offset_right = 340
-	offset_top = -240
-	offset_bottom = 240
+	offset_top = -260
+	offset_bottom = 260
 	visible = false
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	HUDThemeScript.style_panel(self, true)

@@ -175,3 +175,9 @@ jobs:
           timeout 180 /tmp/godot/godot --headless --path . --scene res://scenes/tests/crown_graphics_settings_probe.tscn 2>&1 | tee /tmp/crown-graphics-settings.log
           grep -F '[Crown Graphics Settings] PASS' /tmp/crown-graphics-settings.log
           if grep -E 'SCRIPT ERROR:|Parse Error:|Failed to load script' /tmp/crown-graphics-settings.log; then exit 1; fi
+      - name: Test local performance monitor, rate sampling and preference persistence
+        run: |
+          set -euo pipefail
+          timeout 180 /tmp/godot/godot --headless --path . --scene res://scenes/tests/crown_performance_monitor_probe.tscn 2>&1 | tee /tmp/crown-performance-monitor.log
+          grep -F '[Crown Performance Monitor] PASS' /tmp/crown-performance-monitor.log
+          if grep -E 'SCRIPT ERROR:|Parse Error:|Failed to load script' /tmp/crown-performance-monitor.log; then exit 1; fi

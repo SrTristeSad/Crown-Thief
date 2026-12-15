@@ -48,6 +48,8 @@ const HudSettingsOverlayScript: Script = preload("res://scripts/ui/hud_settings_
 var _settings_panel: Panel = null
 const HudDesyncOverlayScript: Script = preload("res://scripts/ui/hud_desync_overlay.gd")
 var _desync_panel: Panel = null
+const HudPerformanceMonitor = preload("res://scripts/ui/hud_performance_monitor.gd")
+var _performance_monitor: Panel = null
 
 func _ready() -> void:
 	if placement_path != NodePath(""):
@@ -59,6 +61,8 @@ func _ready() -> void:
 
 	_build_top_bar()
 	_build_alert_ticker()
+	_performance_monitor = HudPerformanceMonitor.new()
+	add_child(_performance_monitor)
 	_build_left_rail()
 	_build_selection_panel()
 	_build_build_panel()
@@ -445,6 +449,11 @@ func _toggle_pause() -> void:
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventKey and event.pressed and not event.echo:
+		if event.keycode == KEY_F10:
+			if GameState.match_active and (_settings_panel == null or not _settings_panel.visible):
+				SettingsState.apply_dict({"show_performance_monitor": not SettingsState.show_performance_monitor}, false)
+			get_viewport().set_input_as_handled()
+			return
 		if event.is_action_pressed("cancel_placement"):
 			if _desync_panel != null and _desync_panel.visible:
 				get_viewport().set_input_as_handled()

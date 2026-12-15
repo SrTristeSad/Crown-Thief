@@ -43,6 +43,7 @@ const KEYBINDINGS: Array = [
 		["Faction powers", "F1..F5"],
 		["Open help", "? / H"],
 		["In-match settings", "K"],
+		["Performance monitor", "F10"],
 	]],
 	["Groups", [
 		["Assign group 1-9", "Ctrl + 1..9"],

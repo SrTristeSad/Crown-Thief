@@ -11,6 +11,7 @@ var _preset: OptionButton
 var _scale: OptionButton
 var _shadow: OptionButton
 var _aa: OptionButton
+var _monitor: CheckButton
 
 
 func configure(draft: Dictionary, prefix: String = "") -> void:
@@ -29,6 +30,11 @@ func _ready() -> void:
 	_scale = _choice("3D resolution", "RenderScale", scale_names)
 	_shadow = _choice("Shadows", "ShadowQuality", Graphics.SHADOW_OPTIONS)
 	_aa = _choice("Antialiasing", "Antialiasing", Graphics.AA_OPTIONS)
+	_monitor = CheckButton.new()
+	_monitor.name = _prefix + "PerformanceMonitorToggle"
+	_monitor.text = "Performance monitor (F10)"
+	_monitor.toggled.connect(_choose_monitor)
+	add_child(_monitor)
 	var note := Label.new()
 	note.text = "Only the 3D scene is scaled. UI and controls keep their resolution. Apply to save."
 	note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -70,6 +76,7 @@ func refresh() -> void:
 	_scale.select(Graphics.SCALE_OPTIONS.find(int(values["render_scale_percent"])))
 	_shadow.select(int(values["shadow_quality"]))
 	_aa.select(int(values["antialiasing"]))
+	_monitor.set_pressed_no_signal(bool(_draft.get("show_performance_monitor", false)))
 
 
 func _choose_preset(index: int) -> void:
@@ -103,4 +110,9 @@ func _choose_aa(index: int) -> void:
 		return
 	_draft["antialiasing"] = index
 	refresh()
+	changed.emit()
+
+
+func _choose_monitor(enabled: bool) -> void:
+	_draft["show_performance_monitor"] = enabled
 	changed.emit()

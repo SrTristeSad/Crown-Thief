@@ -42,6 +42,7 @@ var _path_queries: int = 0
 var _direct_hits: int = 0
 var _cache_hits: int = 0
 var _astar_searches: int = 0
+var _metrics_epoch: int = 0
 
 
 func is_ready_for_queries() -> bool:
@@ -181,6 +182,7 @@ func _invalidate_paths() -> void:
 
 
 func reset_path_metrics() -> void:
+	_metrics_epoch += 1
 	_path_queries = 0
 	_direct_hits = 0
 	_cache_hits = 0
@@ -189,7 +191,7 @@ func reset_path_metrics() -> void:
 
 func path_metrics() -> Dictionary:
 	return {"queries": _path_queries, "direct": _direct_hits, "cache_hits": _cache_hits,
-		"astar_searches": _astar_searches, "cached_routes": _path_cache.size(), "revision": _revision}
+		"astar_searches": _astar_searches, "cached_routes": _path_cache.size(), "revision": _revision, "epoch": _metrics_epoch}
 
 
 func _nearest_walkable_id(point: Vector3) -> int:
