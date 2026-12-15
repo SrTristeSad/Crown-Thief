@@ -59,6 +59,8 @@ static func recovery_needed(projected: int, peak: int) -> bool:
 static func route_length(from: Vector3, to: Vector3) -> float:
 	if not NavSystem.is_ready_for_queries():
 		return from.distance_to(to)
+	if NavSystem.has_line_of_sight(from, to):
+		return from.distance_to(to)
 	var path: Array[Vector3] = NavSystem.find_path(from, to)
 	if path.is_empty():
 		return INF
@@ -79,15 +81,41 @@ static func yield_estimate(worker: Unit, source: Building, keep: Building) -> fl
 	var rate: float = source.harvest_gold_per_second()
 	if speed <= 0.1 or rate <= 0.0:
 		return 0.0
-	var trip: float = route_length(source.global_position, keep.global_position)
-	var initial: float = route_length(worker.global_position, source.global_position)
-	if not is_finite(trip) or not is_finite(initial):
-		return 0.0
-	var sf: Vector2 = source.get_footprint()
-	var kf: Vector2 = keep.get_footprint()
-	var edge: float = (maxf(sf.x, sf.y) + maxf(kf.x, kf.y)) * 0.5 + Unit.HARVEST_RANGE + Unit.HARVEST_DROPOFF_RANGE
 	var cargo: float = float(Unit.HARVEST_CARGO_CAPACITY)
-	return cargo / (cargo / rate + 2.0 * maxf(0.0, trip - edge) / speed + initial / (2.0 * speed))
+	# The centres are blocked by the buildings. Snapping AStar endpoints
+	# at their centres can choose the far side and invent a detour.
+	# Estimate real trips between free cells inside interaction range.
+	var source_points: Array[Vector3] = interaction_points(source, Unit.HARVEST_RANGE)
+	var keep_points: Array[Vector3] = interaction_points(keep, Unit.HARVEST_DROPOFF_RANGE)
+	var best_time: float = INF
+	for gather: Vector3 in source_points:
+		var initial: float = route_length(worker.global_position, gather)
+		if not is_finite(initial):
+			continue
+		for deposit: Vector3 in keep_points:
+			var trip: float = route_length(gather, deposit)
+			if not is_finite(trip):
+				continue
+			best_time = minf(best_time, cargo / rate + 2.0 * trip / speed + initial / (2.0 * speed))
+	return cargo / best_time if is_finite(best_time) and best_time > 0.0 else 0.0
+
+
+static func interaction_points(building: Building, reach: float) -> Array[Vector3]:
+	var points: Array[Vector3] = []
+	var fp: Vector2 = building.get_footprint()
+	var radius: float = maxf(fp.x, fp.y) * 0.5 + reach
+	var center: Vector3 = building.global_position
+	for direction: Vector3 in [Vector3.RIGHT, Vector3.LEFT, Vector3.FORWARD, Vector3.BACK]:
+		var raw: Vector3 = center + direction * floorf(radius)
+		var point := Vector3(roundf(raw.x), 0, roundf(raw.z))
+		var planar_center := Vector3(center.x, 0, center.z)
+		if point.distance_to(planar_center) > radius + 0.01:
+			continue
+		if NavSystem.is_ready_for_queries() and not NavSystem.has_line_of_sight(point, point):
+			continue
+		if not points.has(point):
+			points.append(point)
+	return points
 
 
 static func best_source(worker: Unit, options: Array[Building], keep: Building) -> Building:

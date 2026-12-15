@@ -73,13 +73,17 @@ func _ready() -> void:
 	spare.stop()
 	home.hp = home.max_hp
 	controller._economy_peak = Economy.capacity(p, false)
-	var displaced: Unit = worker_two
-	displaced._harvest_cargo = 7
+	var displaced: Array[Unit] = []
+	for collector: Unit in [worker, worker_two, worker_three]:
+		if collector._harvest_target == farm or collector._harvest_target == far_farm:
+			displaced.append(collector)
+			collector._harvest_cargo = 7
+	_expect(displaced.size() == 2, "two workers actually assigned to lost farms")
 	farm._die()
 	far_farm._die()
-	worker_two._harvest_tick(0.0)
-	worker_three._harvest_tick(0.0)
-	_expect(displaced.harvest_cargo() == 7 and displaced.state == Unit.STATE_IDLE, "lost source releases worker without deleting cargo")
+	for collector: Unit in displaced:
+		collector._harvest_tick(0.0)
+		_expect(collector.harvest_cargo() == 7 and collector.state == Unit.STATE_IDLE, "lost source releases worker without deleting cargo")
 	_expect(Economy.capacity(p) == 1 and controller._needs_economy_recovery(), "loss of established economy detected")
 	var gold: int = p.gold
 	p.gold = 99
