@@ -7,6 +7,7 @@ const Arrow = preload("res://scripts/scenes/arrow_projectile_fx.gd")
 const Muzzle = preload("res://scripts/scenes/muzzle_flash_fx.gd")
 const BuildFX = preload("res://scripts/scenes/build_complete_fx.gd")
 const Siege = preload("res://scripts/core/crown_siege.gd")
+const Damage = preload("res://scripts/scenes/damage_number_fx.gd")
 var failures: Array[String] = []
 
 
@@ -131,6 +132,8 @@ func _ready() -> void:
 	BuildFX.spawn(self, Vector3.ZERO, Vector2(4, 4), Color.WHITE)
 	Siege.launch(self, Vector3.ZERO, Vector3.RIGHT)
 	Siege.wreck(self, &"ram", Color.WHITE, Vector3.ZERO, 0.0)
+	Damage.spawn(self, Vector3.ZERO, 15)
+	_expect(Budget.cap_for(&"damage_number") == 96 and Budget.effect_allowed_at_tier(&"damage_number", Budget.DISTANT) and not Budget.effect_allowed_at_tier(&"damage_number", Budget.OUTSIDE), "damage label budget preserves visible distant feedback")
 	_expect(get_child_count() == before_count, "headless combat effects allocate no scene nodes")
 	# Reuse the fog broad-phase index, never the visibility result.
 	var fog := FogController.new()
