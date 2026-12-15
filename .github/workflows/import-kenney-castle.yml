@@ -1,0 +1,77 @@
+name: Import exact Kenney Castle Kit 2.0
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/import-kenney-castle.yml'
+permissions:
+  contents: write
+concurrency:
+  group: crown-kenney-castle-import
+  cancel-in-progress: false
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    outputs:
+      head: ${{ steps.import.outputs.head }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Download and verify the exact supplied CC0 archive
+        run: |
+          set -euo pipefail
+          # The archive is published by Kenney on OpenGameArt. The exact user-provided
+          # archive hash is mandatory; a different ZIP is never imported.
+          archive=/tmp/kenney_castle-kit.zip
+          expected=921f3f73927bb23106cae34bc21d5ab4b033a9fc120475e96f714a406e3169df
+          verified=false
+          for url in \
+            'https://opengameart.org/sites/default/files/kenney_castle-kit.zip'; do
+            rm -f "$archive"
+            if curl -fsSL --retry 2 --max-time 90 -o "$archive" "$url" && printf '%s  %s\n' "$expected" "$archive" | sha256sum --check -; then
+              verified=true
+              break
+            fi
+          done
+          if test "$verified" != true; then
+            echo 'Exact archive unavailable. Use the supplied local art ZIP; no assets changed.'
+            exit 1
+          fi
+      - name: Import GLB assets and original license
+        id: import
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          from pathlib import Path, PurePosixPath
+          import zipfile
+          root = Path('assets/crown_art/kenney_castle')
+          with zipfile.ZipFile('/tmp/kenney_castle-kit.zip') as z:
+              models = sorted(n for n in z.namelist() if n.startswith('Models/GLB format/') and n.endswith('.glb'))
+              assert len(models) == 76, f'Unexpected model count: {len(models)}'
+              files = [(n, PurePosixPath(n).name) for n in models]
+              files.extend([('Models/GLB format/Textures/colormap.png', 'Textures/colormap.png'), ('License.txt', 'LICENSE.txt')])
+              for source, relative in files:
+                  target = root / relative
+                  data = z.read(source)
+                  if target.exists() and target.read_bytes() != data:
+                      raise SystemExit(f'Refusing to overwrite modified asset: {target}')
+                  target.parent.mkdir(parents=True, exist_ok=True)
+                  target.write_bytes(data)
+          PY
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add assets/crown_art/kenney_castle
+          if ! git diff --cached --quiet; then
+            git commit -m 'Bundle verified Kenney Castle Kit 2.0 GLB assets (CC0)'
+            git push origin HEAD:main
+          fi
+          echo "head=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+  validate-import:
+    needs: import
+    permissions:
+      contents: read
+    uses: ./.github/workflows/validate-crown-thief.yml
+    with:
+      checkout_ref: ${{ needs.import.outputs.head }}

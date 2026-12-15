@@ -75,7 +75,7 @@ static func spawn(parent: Node, from: Vector3, to: Vector3, fletch_color: Color)
 			next.y += sin(ahead * PI) * arc_peak
 			arrow.global_position = pos
 			if next.distance_to(pos) > 0.001:
-				arrow.look_at(next, Vector3.UP)
+				arrow.look_at(next, Vector3.UP, true)
 	, 0.0, 1.0, flight_time)
 	tween.tween_callback(func() -> void:
 		if is_instance_valid(parent):

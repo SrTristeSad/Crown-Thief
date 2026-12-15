@@ -13,6 +13,8 @@ signal queue_changed
 const SquadScript: GDScript = preload("res://scripts/core/squad.gd")
 const CrownArtScript = preload("res://scripts/data/crown_art.gd")
 const CrownWorkyardScript = preload("res://scripts/maps/crown_workyard.gd")
+const CrownFortScript = preload("res://scripts/maps/crown_fortifications.gd")
+const CrownArrowFx = preload("res://scripts/scenes/arrow_projectile_fx.gd")
 const BuildCompleteFxScript: Script = preload("res://scripts/scenes/build_complete_fx.gd")
 
 @export var building_id: StringName = &""
@@ -60,6 +62,7 @@ var has_rally: bool = false
 
 var _visual_root: Node3D
 var _crown_workyard: Node3D = null
+var _crown_ballista: Node3D = null
 var _visual_materials: Array[StandardMaterial3D] = []
 var _visual_base_colors: Array[Color] = []
 var _mesh: MeshInstance3D
@@ -216,7 +219,9 @@ func _setup_visuals() -> void:
 
 	var visual_id: StringName = FactionDB.base_producer_for(building_id)
 	var faction_visual_id: StringName = get_faction_id()
-	var glb_instance: Node3D = CrownArtScript.building_model(faction_visual_id, visual_id, fp)
+	var glb_instance: Node3D = CrownFortScript.build(faction_visual_id, visual_id, fp)
+	if glb_instance == null:
+		glb_instance = CrownArtScript.building_model(faction_visual_id, visual_id, fp)
 	if glb_instance == null:
 		var glb_packed: PackedScene = _faction_model_packed(faction_visual_id, visual_id)
 		if glb_packed != null:
@@ -224,6 +229,11 @@ func _setup_visuals() -> void:
 	if glb_instance != null:
 		_visual_root.add_child(glb_instance)
 		glb_instance.name = "FactionModel"
+		if visual_id == &"tower":
+			var bounds: AABB = CrownArtScript.mesh_bounds(glb_instance)
+			_tier_mark = _add_box_mesh(_visual_root, "TierMark", gold_color, Vector3(0, maxf(0.8, bounds.end.y - 1.35), bounds.position.z - 0.035), Vector3(0.22, 0.66, 0.05))
+			_refresh_tier_mark()
+			_crown_ballista = glb_instance.get_node_or_null("BallistaPivot") as Node3D
 		if glb_instance.has_meta("crown_art"):
 			_add_team_overlay(fp)
 		_add_faction_sigil_plate(asset_profile, fp, gold_color)
@@ -929,6 +939,8 @@ func _refresh_visuals_after_data_change() -> void:
 	_visual_materials.clear()
 	_visual_base_colors.clear()
 	_crown_workyard = null
+	_crown_ballista = null
+	_tier_mark = null
 	_mesh = null
 	_setup_visuals()
 	_apply_construction_look(false)
@@ -955,8 +967,24 @@ func _tower_tick(delta: float) -> void:
 	if _tower_cd_left > 0.0:
 		return
 	if _tower_target.has_method("apply_damage"):
+		_crown_tower_shot(_tower_target)
 		_tower_target.apply_damage(get_effective_damage(), self)
 	_tower_cd_left = float(data.attack_cooldown)
+
+
+func _crown_tower_shot(enemy: Node3D) -> void:
+	# Keep damage, cooldown and target selection exactly as before. Do
+	# not reveal a hidden tower/target through a projectile in the fog.
+	if DisplayServer.get_name().to_lower() == "headless" or _in_fog or not is_visible_in_tree():
+		return
+	if not is_instance_valid(_crown_ballista) or not is_instance_valid(enemy) or not enemy.is_visible_in_tree():
+		return
+	var destination: Vector3 = enemy.global_position + Vector3.UP * 0.8
+	if not CrownFortScript.aim_ballista(_crown_ballista, destination):
+		return
+	var muzzle := _crown_ballista.get_node_or_null("Muzzle") as Marker3D
+	if muzzle != null:
+		CrownArrowFx.spawn(_effect_parent(), muzzle.global_position, destination, GameState.team_overlay_color(team))
 
 
 func _find_tower_target(radius: float) -> Node3D:

@@ -67,3 +67,13 @@ Sete papéis de edifício possuem perfis de decoração: fortaleza, fazenda, min
 O algoritmo procura posições determinísticas dentro da fundação, rejeita cenas com colisores/scripts e evita interseção com as malhas existentes. Se não houver espaço, o detalhe é omitido. A arquitetura KayKit de quatro tipos produtivos reserva uma faixa frontal dentro da área original, sem alterar colisões. Os suprimentos ficam ocultos durante construção/upgrade e são recriados com a aparência do produtor. As oito facções continuam com seus IDs e regras originais.
 
 Novo teste scenes/tests/crown_workyard_probe.tscn; a composição estética ainda precisa ser revisada numa partida com câmera e renderizador reais.
+
+## Fortificações — 0.1.6
+
+Dardanor recebe um protótipo arquitetônico modular usando o Kenney Castle Kit 2.0: castelo central, quatro torres de canto, muralhas e portão fechado. A torre defensiva existente recebe uma estrutura de pedra com balista visual montada sobre a plataforma. A balista gira para a direção do alvo no momento do disparo e usa o efeito cosmético de projétil já existente. A orientação visual das flechas foi corrigida para o eixo frontal da malha. O efeito não roda em headless ou quando os atores estão ocultos.
+
+As peças não adicionam colisões, modificam dano ou alcance, nem abrem passagem no terreno. O portão pertence à aparência do castelo, não é um portão construível independente. O indicador das melhorias de torre permanece visível também nos modelos importados. As sete outras facções preservam a arquitetura anterior. Se faltar um módulo, usa-se integralmente o modelo anterior.
+
+O catálogo de cerco carrega balista, catapulta, trabuco, aríete e torre de cerco, inclusive as versões demolidas. Apenas a balista está ligada à torre existente; os outros modelos ainda não são unidades treináveis.
+
+A automação import-kenney-castle.yml usa o arquivo publicado pelo autor em https://opengameart.org/content/castle-kit, conferindo o SHA-256 exato do ZIP fornecido (921f3f73927bb23106cae34bc21d5ab4b033a9fc120475e96f714a406e3169df). Ela importa 76 GLB, textura e licença CC0 e executa a validação real dos recursos. O ZIP complementar continua compatível. Novo teste: scenes/tests/crown_fortifications_probe.tscn. As proporções e encaixes modulares ainda precisam de inspeção gráfica em partida.
