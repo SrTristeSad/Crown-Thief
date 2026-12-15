@@ -25,6 +25,10 @@ const STATE_BUILD := 5
 const STATE_REPAIR := 6
 const STATE_HARVEST := 7
 const AUTO_ACQUIRE_RANGE_MULT := 1.5
+const MELEE_SPREAD_EXTRA_DISTANCE := 0.75
+const MELEE_SPREAD_CROWD := 2
+const MELEE_SPREAD_MAX_CANDIDATES := 96
+const MELEE_SPREAD_ALLY_MARGIN := 2.0
 const BUILD_ARRIVE_RADIUS := 3.0
 const REPAIR_RANGE := 4.0
 const REPAIR_RATE := 30.0  # HP per second restored to a damaged building
@@ -1870,16 +1874,16 @@ func _find_nearest_friendly_hero(at: Vector3, radius: float) -> Unit:
 	return best
 
 
-func _find_enemy_in_range(radius: float) -> Node3D:
+func _find_enemy_in_range(radius: float, spread_melee: bool = false) -> Node3D:
 	if not UnitTiming.enabled:
-		return _find_enemy_in_range_impl(radius)
+		return _find_enemy_in_range_impl(radius, spread_melee)
 	var started: int = Time.get_ticks_usec()
-	var found: Node3D = _find_enemy_in_range_impl(radius)
+	var found: Node3D = _find_enemy_in_range_impl(radius, spread_melee)
 	UnitTiming.record(UnitTiming.ACQUIRE, Time.get_ticks_usec() - started)
 	return found
 
 
-func _find_enemy_in_range_impl(radius: float) -> Node3D:
+func _find_enemy_in_range_impl(radius: float, spread_melee: bool = false) -> Node3D:
 	var enemy_team := GameState.enemy_team_of(team)
 	if enemy_team == GameState.TEAM_NEUTRAL:
 		return null
@@ -1887,7 +1891,8 @@ func _find_enemy_in_range_impl(radius: float) -> Node3D:
 	var best := radius
 	var origin: Vector3 = global_position
 	# Preserve unit-before-building priority for equal distances.
-	for u in CombatIndex.candidates(StringName("team_%d" % enemy_team), origin, radius, false):
+	var enemies: Array[Node] = CombatIndex.candidates(StringName("team_%d" % enemy_team), origin, radius, false)
+	for u: Node in enemies:
 		if not is_instance_valid(u) or not can_attack_target(u):
 			continue
 		if _is_dead(u):
@@ -1911,7 +1916,81 @@ func _find_enemy_in_range_impl(radius: float) -> Node3D:
 			best = d
 			nearest = b
 			nearest_is_building = true
+	if spread_melee and nearest is Unit and enemies.size() > 1:
+		return _distributed_melee_target(nearest as Unit, enemies, radius, best)
 	return nearest
+
+
+func _uses_melee_distribution() -> bool:
+	# Restrict the new preference to ordinary advancing melee soldiers.
+	# Explicit attacks, special summons, heroes and LAN targeting retain
+	# their existing decisions until a synchronized simulation is tested.
+	return state == STATE_ATTACK_MOVE and get_archetype() == FactionDB.ARCH_MELEE and not is_hero() and not can_build() and not is_siege() and not _can_fire_while_attack_moving() and not has_meta("temporary_summon") and not has_meta("mirage_decoy") and not MultiplayerState.has_multiplayer_match()
+
+
+func _distributed_melee_target(nearest: Unit, enemies: Array[Node], radius: float, nearest_distance: float) -> Unit:
+	# A preference, not an increase in acquisition/attack range. Keep
+	# productive focus fire and never leave an immediately attackable
+	# target for one requiring a chase. No retargeting during an attack.
+	if enemies.size() > MELEE_SPREAD_MAX_CANDIDATES or not NavSystem.is_ready_for_queries():
+		return nearest
+	var origin: Vector3 = global_position
+	var reach: float = float(data.get("attack_range", 0.0))
+	var limit: float = minf(radius, nearest_distance + MELEE_SPREAD_EXTRA_DISTANCE)
+	if nearest_distance <= reach:
+		limit = minf(limit, reach)
+	var options: Dictionary = {nearest.get_instance_id(): nearest}
+	for candidate: Node in enemies:
+		if not is_instance_valid(candidate) or candidate == nearest or not candidate is Unit:
+			continue
+		var foe := candidate as Unit
+		if foe.dead or foe.team != GameState.enemy_team_of(team) or not can_attack_target(foe):
+			continue
+		var distance: float = origin.distance_to(foe.global_position)
+		if distance >= radius or distance > limit:
+			continue
+		if not NavSystem.has_line_of_sight(origin, foe.global_position):
+			continue
+		options[foe.get_instance_id()] = foe
+	if options.size() < 2:
+		return nearest
+	# Count nearby actual attack commitments once. Very dense cells
+	# fall back to the exact nearest rule, avoiding quadratic work.
+	var ally_radius: float = limit + MELEE_SPREAD_ALLY_MARGIN
+	var allies: Array[Node] = CombatIndex.candidates(StringName("team_%d" % team), origin, ally_radius, false)
+	if allies.size() > MELEE_SPREAD_MAX_CANDIDATES:
+		return nearest
+	var load: Dictionary = {}
+	for actor: Node in allies:
+		if not is_instance_valid(actor) or actor == self or not actor is Unit:
+			continue
+		var ally := actor as Unit
+		if ally.dead or ally.team != team or ally.state != STATE_ATTACK or ally.get_archetype() != FactionDB.ARCH_MELEE or not is_instance_valid(ally.target):
+			continue
+		var id: int = ally.target.get_instance_id()
+		if not options.has(id) or origin.distance_to(ally.global_position) > ally_radius:
+			continue
+		if ally.global_position.distance_to(ally.target.global_position) > float(ally.data.get("attack_range", 0.0)) + MELEE_SPREAD_ALLY_MARGIN:
+			continue
+		load[id] = int(load.get(id, 0)) + 1
+	CombatIndex.record_melee_distribution(false)
+	var best_load: int = int(load.get(nearest.get_instance_id(), 0))
+	if best_load < MELEE_SPREAD_CROWD:
+		return nearest
+	var best: Unit = nearest
+	var best_distance: float = nearest_distance
+	for id: int in options:
+		var count: int = int(load.get(id, 0))
+		var foe: Unit = options[id]
+		var distance: float = origin.distance_to(foe.global_position)
+		if count < best_load or (count == best_load and (distance < best_distance or (distance == best_distance and CombatIndex.earlier(foe, best)))):
+			best = foe
+			best_load = count
+			best_distance = distance
+	if best != nearest:
+		CombatIndex.record_melee_redirect()
+	return best
+
 
 func _try_auto_acquire_enemy() -> bool:
 	if not can_attack():
@@ -1919,7 +1998,7 @@ func _try_auto_acquire_enemy() -> bool:
 	var acquire_radius: float = float(data.attack_range)
 	if not (_can_fire_while_attack_moving() and state == STATE_ATTACK_MOVE):
 		acquire_radius *= AUTO_ACQUIRE_RANGE_MULT
-	var enemy := _find_enemy_in_range(acquire_radius)
+	var enemy := _find_enemy_in_range(acquire_radius, _uses_melee_distribution())
 	if enemy == null:
 		return false
 	if _can_fire_while_attack_moving() and state == STATE_ATTACK_MOVE:
