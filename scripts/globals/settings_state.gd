@@ -33,6 +33,9 @@ var adaptive_visuals: bool = true
 var render_scale_percent: int = 100
 var shadow_quality: int = 3
 var antialiasing: int = 0
+# Benchmark-only temporary graphics override. Keep the saved values
+# separate so even an explicit settings save cannot persist the preview.
+var _benchmark_graphics_original: Dictionary = {}
 var show_performance_monitor: bool = false
 var edge_scroll: bool = true
 var camera_speed: float = 1.0
@@ -116,6 +119,35 @@ func apply_dict(data: Dictionary, apply_runtime: bool = true) -> void:
 	_emit_changed()
 
 
+func benchmark_graphics_snapshot() -> Dictionary:
+	var values: Dictionary = GraphicsPolicy.normalized(to_dict())
+	values["adaptive_visuals"] = adaptive_visuals
+	return values
+
+
+func begin_benchmark_graphics(values: Dictionary) -> bool:
+	if not _benchmark_graphics_original.is_empty():
+		return false
+	_benchmark_graphics_original = benchmark_graphics_snapshot()
+	var requested: Dictionary = _benchmark_graphics_original.duplicate()
+	# Accept only graphics keys, never display mode, sound or controls.
+	for key: String in _benchmark_graphics_original:
+		if values.has(key):
+			requested[key] = values[key]
+	apply_dict(requested, false)
+	apply_graphics()
+	return true
+
+
+func end_benchmark_graphics() -> void:
+	if _benchmark_graphics_original.is_empty():
+		return
+	var original: Dictionary = _benchmark_graphics_original
+	_benchmark_graphics_original = {}
+	apply_dict(original, false)
+	apply_graphics()
+
+
 func reset_defaults(apply_runtime: bool = true) -> void:
 	apply_dict(DEFAULTS.duplicate(true), apply_runtime)
 
@@ -135,6 +167,8 @@ func load_settings(apply_runtime: bool = true) -> int:
 func save_to_path(path: String) -> int:
 	var cfg := ConfigFile.new()
 	var snapshot := to_dict()
+	# Save ordinary preferences, not the temporary benchmark profile.
+	snapshot.merge(_benchmark_graphics_original, true)
 	for key in snapshot.keys():
 		cfg.set_value("settings", String(key), snapshot[key])
 	return cfg.save(path)
