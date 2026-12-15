@@ -1199,7 +1199,10 @@ func _update_retreat(unit: Unit, order: Dictionary, objective: Building, home: V
 	if at_post and safe:
 		if float(order["arrived_at"]) < 0.0:
 			order["arrived_at"] = now
-			order["deadline"] = now + CrownRecoveryPlanner.MAX_REST
+			# A second arrival must not extend the initial regroup deadline.
+			if not bool(order.get("has_arrived", false)):
+				order["deadline"] = now + CrownRecoveryPlanner.MAX_REST
+				order["has_arrived"] = true
 		if unit.state == Unit.STATE_MOVE:
 			unit.stop()
 		var waited: float = now - float(order["arrived_at"])
@@ -1211,7 +1214,11 @@ func _update_retreat(unit: Unit, order: Dictionary, objective: Building, home: V
 	# An enemy approaching the rally point interrupts regrouping.
 	# Revalidate a blocked/consumed route at a bounded interval.
 	order["arrived_at"] = -1.0
-	if now >= float(order["retry_at"]) and (not safe or unit.state != Unit.STATE_MOVE):
+	if now < float(order["retry_at"]):
+		return
+	order["retry_at"] = now + CrownRecoveryPlanner.RETRY_SECONDS
+	var reachable: bool = safe and NavSystem.is_ready_for_queries() and not NavSystem.find_path(unit.global_position, point).is_empty()
+	if not reachable or unit.state != Unit.STATE_MOVE:
 		var others: Array[Vector3] = occupied.duplicate()
 		others.erase(point)
 		var replacement: Vector3 = CrownRecoveryPlanner.safe_post(unit, home, enemy_index, others)
@@ -1221,7 +1228,6 @@ func _update_retreat(unit: Unit, order: Dictionary, objective: Building, home: V
 		occupied.erase(point)
 		occupied.append(replacement)
 		order["point"] = replacement
-		order["retry_at"] = now + CrownRecoveryPlanner.RETRY_SECONDS
 		unit.move_to(replacement)
 	_retreat_orders[unit.get_instance_id()] = order
 
@@ -1290,10 +1296,10 @@ func _manage_wave_recovery(enemy_keep: Building) -> void:
 		occupied.append(point)
 		unit.move_to(point)
 	_retreat_cursor = (_retreat_cursor + count) % members.size() if not members.is_empty() else 0
-	_manage_reinforcements(p, members, home, objective, enemy_index)
+	_manage_reinforcements(p, members, home, enemy_index)
 
 
-func _manage_reinforcements(p: Player, members: Array[Unit], home: Vector3, objective: Building, enemy_index: Dictionary) -> void:
+func _manage_reinforcements(p: Player, members: Array[Unit], home: Vector3, enemy_index: Dictionary) -> void:
 	if not _formation_orders.is_empty() or GameState.match_time < _reinforce_next_at:
 		return
 	var missing: int = maxi(0, _wave_peak - members.size())

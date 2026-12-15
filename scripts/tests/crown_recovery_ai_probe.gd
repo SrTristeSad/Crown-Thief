@@ -106,6 +106,14 @@ func _ready() -> void:
 		wounded_two.state = Unit.STATE_IDLE
 		controller._manage_wave_recovery(enemy)
 		_expect(controller._is_retreating(wounded), "arrival begins regrouping")
+		var original_deadline: float = controller._retreat_orders[wounded.get_instance_id()]["deadline"]
+		# An interrupted rest does not permit indefinitely extending the regroup.
+		wounded.global_position = first + Vector3(0, 0, 2.0)
+		controller._manage_wave_recovery(enemy)
+		wounded.global_position = first
+		wounded.state = Unit.STATE_IDLE
+		controller._manage_wave_recovery(enemy)
+		_expect(is_equal_approx(float(controller._retreat_orders[wounded.get_instance_id()]["deadline"]), original_deadline), "repeat arrival preserves deadline")
 		GameState.match_time += Recovery.REST_SECONDS + 0.1
 		controller._manage_wave_recovery(enemy)
 		_expect(not controller._is_retreating(wounded) and wounded.state == Unit.STATE_ATTACK_MOVE, "regrouped soldier resumes strategic attack")
