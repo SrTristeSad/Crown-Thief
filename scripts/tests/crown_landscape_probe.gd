@@ -167,6 +167,7 @@ func _ready() -> void:
 	spark_b.free()
 	camera.free()
 	await _test_effect_recycling()
+	await _test_wreck_and_damage_recycling()
 	for failure: String in failures:
 		push_error(failure)
 	root.free()
@@ -220,3 +221,34 @@ func _test_effect_recycling() -> void:
 	_expect(idle.get(&"hit", []).size() == pool.idle_limit(&"hit"), "idle cache is bounded and duplicate release ignored")
 	_expect(limit_owner.get_child_count() == pool.idle_limit(&"hit"), "overflow nodes freed")
 	limit_owner.free()
+
+
+func _test_wreck_and_damage_recycling() -> void:
+	var pool = preload("res://scripts/scenes/crown_fx_pool.gd")
+	var siege = preload("res://scripts/core/crown_siege.gd")
+	var damage = preload("res://scripts/scenes/damage_number_fx.gd")
+	var owner := Node3D.new()
+	add_child(owner)
+	# Exercise the same pool variant selector used by timed wrecks.
+	var ram: Node3D = pool.acquire(owner, &"wreck", func() -> Node3D: return siege._make_wreck(&"ram", Color.BLUE), &"ram")
+	pool.release(ram, &"wreck")
+	var catapult: Node3D = pool.acquire(owner, &"wreck", func() -> Node3D: return siege._make_wreck(&"catapult", Color.RED), &"catapult")
+	_expect(catapult != ram and catapult.get_meta("siege_kind") == &"catapult", "different wreck model cannot reuse ram")
+	pool.release(catapult, &"wreck")
+	siege.wreck(owner, &"ram", Color.RED, Vector3(3, 0, 2), 1.25)
+	_expect(ram.visible and ram.is_in_group(&"crown_cosmetic_wreck") and ram.global_position.is_equal_approx(Vector3(3, 0, 2)) and is_equal_approx(ram.rotation.y, 1.25), "matching wreck reused with new position and yaw")
+	_expect(not catapult.visible and pool.idle_limit(&"wreck") == 8 and is_equal_approx(siege.WRECK_DURATION, 12.0), "other wreck remains idle and common cap and lifetime retained")
+	damage.spawn(owner, Vector3.ZERO, 18, Color.BLUE)
+	var label := owner.get_node_or_null("DamageNumberFx") as Label3D
+	_expect(label != null, "damage label created")
+	if label == null:
+		owner.free()
+		return
+	_expect(label.text == "18" and label.modulate == Color.BLUE, "initial damage label text and color")
+	await get_tree().create_timer(damage.DURATION + 0.15).timeout
+	_expect(is_instance_valid(label) and not label.visible and not label.is_in_group(&"crown_cosmetic_damage_number"), "finished label is idle")
+	var allocations: int = int(owner.get_meta(pool.ALLOCATIONS_META, 0))
+	damage.spawn(owner, Vector3(4, 0, 2), 37, Color.RED)
+	_expect(int(owner.get_meta(pool.ALLOCATIONS_META, 0)) == allocations and label.visible and label.text == "37" and label.modulate == Color.RED and label.position.is_equal_approx(Vector3(4, 1.15, 2)), "recycled damage label resets amount color and position")
+	owner.free()
+	_expect(not is_instance_valid(ram) and not is_instance_valid(catapult) and not is_instance_valid(label), "active and idle effects removed with scene owner")
