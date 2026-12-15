@@ -83,3 +83,21 @@ static func safe_post(unit: Unit, home: Vector3, enemy_index: Dictionary, occupi
 
 static func eligible_reserve(unit: Unit, home: Vector3) -> bool:
 	return Battle.eligible(unit) and health_ratio(unit) >= RESERVE_HP and unit.state == Unit.STATE_IDLE and unit.get_effective_move_speed() > 0.1 and unit.global_position.distance_to(home) <= 25.0
+
+
+# An entire wave should regroup only after meaningful losses; a tiny
+# skirmish is handled by the individual recovery doctrine instead.
+const REGROUP_MIN_PEAK := 6
+const REGROUP_SURVIVOR_RATIO := 0.50
+const REGROUP_MIN_SECONDS := 12.0
+const REGROUP_MAX_SECONDS := 90.0
+const REGROUP_HOME_RADIUS := 25.0
+const REGROUP_PLAN_BUDGET := 8
+
+
+static func should_regroup(peak: int, survivors: int) -> bool:
+	return peak >= REGROUP_MIN_PEAK and float(survivors) <= float(peak) * REGROUP_SURVIVOR_RATIO
+
+
+static func regroup_ready(unit: Unit, home: Vector3, enemy_index: Dictionary) -> bool:
+	return is_instance_valid(unit) and not unit.dead and unit.can_attack() and not unit.can_build() and not unit.is_siege() and not unit.has_meta("temporary_summon") and not unit.has_meta("mirage_decoy") and health_ratio(unit) >= RESERVE_HP and unit.global_position.distance_to(home) <= REGROUP_HOME_RADIUS and unit.state == Unit.STATE_IDLE and is_safe(unit.global_position, enemy_index)
