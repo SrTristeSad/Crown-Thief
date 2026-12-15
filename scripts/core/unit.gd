@@ -520,16 +520,16 @@ func _setup_model_visual(mounted: bool) -> bool:
 	_visual_root.add_child(model)
 	_anim_player = _find_animation_player(model)
 	if _anim_player != null:
-		for logical in ["idle", "walk", "attack", "work"]:
-			var resolved: StringName = CrownArtScript.resolve_unit_clip(_anim_player, logical) if _crown_unit_model != null else _resolve_animation_name(logical)
+		_anim_names = CrownArtScript.resolve_unit_clips(_anim_player, _crown_unit_model != null)
+		for logical: String in ["idle", "walk", "attack", "work"]:
+			var resolved: StringName = _anim_names.get(logical, &"")
 			if resolved == &"":
 				continue
-			_anim_names[logical] = resolved
-			# Plain-named imported actions default to no-loop; locomotion
-			# cycles must loop (attack stays one-shot).
+			# Locomotion loops; attacks and work keep their original mode.
 			var anim: Animation = _anim_player.get_animation(resolved)
-			if anim != null:
-				anim.loop_mode = Animation.LOOP_LINEAR if logical in ["idle", "walk"] else Animation.LOOP_NONE
+			var mode: int = Animation.LOOP_LINEAR if logical in ["idle", "walk"] else Animation.LOOP_NONE
+			if anim != null and anim.loop_mode != mode:
+				anim.loop_mode = mode
 		if _anim_names.has("idle") and not _headless():
 			_anim_player.play(_anim_names["idle"])
 	# Keep the side-readability overlay the capsule rig provides.
