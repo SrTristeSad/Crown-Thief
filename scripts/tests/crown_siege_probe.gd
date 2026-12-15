@@ -86,6 +86,23 @@ func _ready() -> void:
 	var corpses_before: int = get_tree().get_nodes_in_group("corpses").size()
 	ram.apply_damage(10000)
 	_expect(get_tree().get_nodes_in_group("corpses").size() == corpses_before, "machine does not create reanimatable corpse")
+	# Identical presentation resources are shared, but each vehicle
+	# still owns its transforms and faction identification.
+	var blue: Node3D = Siege.model(&"ram", Color.BLUE)
+	var red: Node3D = Siege.model(&"ram", Color.RED)
+	var blue_stripe: MeshInstance3D = blue.get_node("TeamStripe") as MeshInstance3D
+	var red_stripe: MeshInstance3D = red.get_node("TeamStripe") as MeshInstance3D
+	_expect(blue_stripe.mesh == red_stripe.mesh, "identical stripe geometry shared")
+	_expect(blue_stripe.material_override != red_stripe.material_override, "distinct team colors preserved")
+	var old_position: Vector3 = red_stripe.position
+	blue_stripe.position.x += 1.0
+	_expect(red_stripe.position == old_position, "vehicle part transforms remain independent")
+	_expect(Siege._shared_wheel() == Siege._shared_wheel() and Siege._shared_stone() == Siege._shared_stone(), "wheel and projectile meshes reused")
+	_expect(is_equal_approx(Siege._shared_wheel().height, 0.16) and is_equal_approx(Siege._shared_stone().radius, 0.16), "original wheel and projectile dimensions")
+	_expect(Siege._shared_material(Color.BLUE) == blue_stripe.material_override, "matching materials reused")
+	_expect(Siege._shared_material(Color.BLUE, 1.0) != blue_stripe.material_override, "different roughness retains distinct resource")
+	blue.free()
+	red.free()
 	for failure: String in failures:
 		push_error(failure)
 	print("[Crown Siege] ", "PASS" if failures.is_empty() else "FAIL")
