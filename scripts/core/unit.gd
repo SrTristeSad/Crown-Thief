@@ -31,7 +31,7 @@ const MELEE_SPREAD_MAX_CANDIDATES := 96
 const MELEE_SPREAD_ALLY_MARGIN := 2.0
 const MELEE_APPROACH_LOCAL_DISTANCE := 6.0
 const MELEE_APPROACH_CLEARANCE := 0.12
-const MELEE_APPROACH_TOLERANCE := 0.2
+const MELEE_APPROACH_TOLERANCE := 0.08
 const BUILD_ARRIVE_RADIUS := 3.0
 const REPAIR_RANGE := 4.0
 const REPAIR_RATE := 30.0  # HP per second restored to a damaged building
@@ -1330,7 +1330,7 @@ func _choose_melee_approach(foe: Unit, reach: float, avoid: Vector3 = Vector3.IN
 			occupants.append({"point": other.global_position, "clearance": clearance})
 			# A live ally's pending approach point is a soft local
 			# reservation, not a lock or a persistent global slot.
-			if other.team == team and other.state == STATE_ATTACK and other.target == foe and other._melee_approach_target_id == foe.get_instance_id() and other._melee_approach_point.is_finite() and other.global_position.distance_to(center) > float(other.data.get("attack_range", 0.0)) and other._melee_approach_point.distance_to(center) <= float(other.data.get("attack_range", 0.0)):
+			if other.team == team and other.state == STATE_ATTACK and not other._is_hard_disabled() and other.target == foe and other._melee_approach_target_id == foe.get_instance_id() and other._melee_approach_point.is_finite() and other.global_position.distance_to(center) > float(other.data.get("attack_range", 0.0)) and other._melee_approach_point.distance_to(center) <= float(other.data.get("attack_range", 0.0)):
 				occupants.append({"point": other._melee_approach_point, "clearance": clearance})
 	for angle: float in [0.0, 45.0, -45.0, 90.0, -90.0]:
 		var point: Vector3 = center + outward.rotated(Vector3.UP, deg_to_rad(angle)) * ring
