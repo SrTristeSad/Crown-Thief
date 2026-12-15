@@ -27,6 +27,8 @@ var _smoke_front: CPUParticles2D = null
 var _haze: ColorRect = null
 var _puff_tex: ImageTexture = null
 var _busy: bool = false
+var _incremental_match_request: bool = false
+var _boot_label: Label
 # Own outstanding requests across screen cancellation. Godot's loader
 # cannot cancel a threaded request; harvest completed abandoned loads
 # without blocking or retaining their PackedScene.
@@ -50,6 +52,14 @@ func _ready() -> void:
 	_layer.add_child(_smoke_back)
 	_smoke_front = _make_smoke_layer(true)
 	_layer.add_child(_smoke_front)
+	_boot_label = Label.new()
+	_boot_label.set_anchors_and_offsets_preset(Control.PRESET_CENTER_WIDE)
+	_boot_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_boot_label.add_theme_font_size_override("font_size", 22)
+	_boot_label.add_theme_color_override("font_color", Color("#d4c6aa"))
+	_boot_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_boot_label.hide()
+	_layer.add_child(_boot_label)
 
 	if not OS.get_environment("BOTE_TRANSITION_DEMO").is_empty():
 		_demo_loop()
@@ -59,10 +69,16 @@ func go(scene_path: String) -> void:
 	_run(scene_path)
 
 
-func go_packed(scene: PackedScene, warmed: Array[PackedScene] = []) -> void:
+func go_packed(scene: PackedScene, warmed: Array[PackedScene] = [], incremental_match: bool = false) -> void:
 	if scene != null:
-		# Keep strong references until the new scene has entered the tree.
-		_run("", scene, warmed.duplicate())
+		# Keep strong references until match construction has finished.
+		_run("", scene, warmed.duplicate(), incremental_match)
+
+
+func consume_incremental_match_request() -> bool:
+	var requested: bool = _incremental_match_request
+	_incremental_match_request = false
+	return requested
 
 
 func request_scene_preload(path: String) -> Error:
@@ -109,7 +125,7 @@ func is_busy() -> bool:
 	return _busy
 
 
-func _run(scene_path: String, packed: PackedScene = null, warmed: Array[PackedScene] = []) -> void:
+func _run(scene_path: String, packed: PackedScene = null, warmed: Array[PackedScene] = [], incremental_match: bool = false) -> void:
 	if _busy:
 		return
 	_busy = true
@@ -126,11 +142,24 @@ func _run(scene_path: String, packed: PackedScene = null, warmed: Array[PackedSc
 	cover.tween_property(_haze, "color:a", 1.0, FADE_IN_TIME) \
 		.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN)
 	await get_tree().create_timer(FADE_IN_TIME).timeout
+	_incremental_match_request = incremental_match
 	var error: Error = get_tree().change_scene_to_packed(packed) if packed != null else get_tree().change_scene_to_file(scene_path)
 	if error != OK:
 		push_warning("Scene transition failed: %s" % error_string(error))
+	elif incremental_match:
+		await get_tree().scene_changed
+		var next_scene: Node = get_tree().current_scene
+		# Stop emitting smoke while the opaque haze covers the preparation.
+		_smoke_back.emitting = false
+		_smoke_front.emitting = false
+		_boot_label.show()
+		while is_instance_valid(next_scene) and bool(next_scene.get_meta("match_boot_pending", false)):
+			_boot_label.text = String(next_scene.get_meta("match_boot_status", "Preparing battlefield"))
+			await get_tree().process_frame
+		_boot_label.hide()
+	_incremental_match_request = false
 	await get_tree().create_timer(HOLD_TIME).timeout
-	# New scene _ready has consumed reusable resources by now.
+	# Keep the strong references through every incremental batch.
 	warmed.clear()
 	_smoke_back.emitting = false
 	_smoke_front.emitting = false
