@@ -1,13 +1,14 @@
 extends RefCounted
 class_name HitFx
 ## Combat-hit visual feedback: a small warm-white spark ring at the
-## impact point. Unshaded, queue_frees itself when the tween ends.
+## impact point. Unshaded, recycles its scene node when the tween ends.
 ##
 ## Driven from Unit._perform_attack so every melee / ranged hit gives
 ## the player a visible "I just landed a hit" cue. DamageNumberFx carries
 ## the exact damage amount while this spark marks impact location.
 
 const Budget = preload("res://scripts/ui/crown_visual_budget.gd")
+const Pool = preload("res://scripts/scenes/crown_fx_pool.gd")
 
 const SPARK_DURATION := 0.22
 const SPARK_START_RADIUS := 0.25
@@ -79,10 +80,10 @@ static func _make_spark(at: Vector3) -> MeshInstance3D:
 static func spawn(parent: Node, at: Vector3) -> void:
 	if not Budget.can_spawn(parent, at, &"hit"):
 		return
-	var fx: MeshInstance3D = _make_spark(at)
+	var fx := Pool.acquire(parent, &"hit", func() -> Node3D: return _make_spark(at)) as MeshInstance3D
+	fx.position = Vector3(at.x, maxf(0.1, at.y + 0.6), at.z)
 	var mat: ShaderMaterial = fx.material_override as ShaderMaterial
-	parent.add_child(fx)
-	Budget.track_effect(fx, &"hit")
+	mat.set_shader_parameter("progress", 0.0)
 
 	var tween := fx.create_tween()
 	tween.tween_method(func(progress: float) -> void:
@@ -90,5 +91,5 @@ static func spawn(parent: Node, at: Vector3) -> void:
 	, 0.0, 1.0, SPARK_DURATION)
 	tween.tween_callback(func() -> void:
 		if is_instance_valid(fx):
-			fx.queue_free()
+			Pool.release(fx, &"hit")
 	)
