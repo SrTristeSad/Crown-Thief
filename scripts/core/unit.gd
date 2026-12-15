@@ -184,6 +184,7 @@ const NO_ROUTE_RETRY := 1.0
 var _stuck_check_pos: Vector3 = Vector3.ZERO
 var _stuck_check_time: float = 0.0
 var _stuck_retries: int = 0
+var _crowd_rejoin_pending: bool = false
 var _route_waiting: bool = false
 var _route_retry_left: float = 0.0
 var _route_revision: int = -1
@@ -1306,6 +1307,7 @@ func _step_along_path_impl() -> void:
 		if not last and dir.length() > 0.25 and NavSystem.is_ready_for_queries() and not NavSystem.has_line_of_sight(global_position, _custom_path[_custom_path_index + 1]):
 			break
 		_custom_path_index += 1
+		_crowd_rejoin_pending = false
 		next_pos = _current_custom_waypoint()
 	if next_pos == Vector3.INF:
 		_apply_or_request_navigation_velocity(Vector3.ZERO)
@@ -1346,6 +1348,7 @@ func _plan_custom_path(world_pos: Vector3) -> void:
 		return
 	_custom_path.clear()
 	_custom_path_index = 0
+	_crowd_rejoin_pending = false
 	_route_goal = world_pos
 	_route_revision = NavSystem.path_revision()
 	_route_waiting = false
@@ -1512,12 +1515,13 @@ func _try_crowd_detour() -> bool:
 			continue
 		if not _crowd_detour_clear(point):
 			continue
-		if state in [STATE_MOVE, STATE_ATTACK_MOVE] and _route_revision == NavSystem.path_revision() and _route_goal == move_target and NavSystem.has_line_of_sight(point, next):
+		if not _crowd_rejoin_pending and state in [STATE_MOVE, STATE_ATTACK_MOVE] and _route_revision == NavSystem.path_revision() and _route_goal == move_target and NavSystem.has_line_of_sight(point, next):
 			var rejoined: Array[Vector3] = [point]
 			for i: int in range(_custom_path_index, _custom_path.size()):
 				rejoined.append(_custom_path[i])
 			_custom_path = rejoined
 			_custom_path_index = 0
+			_crowd_rejoin_pending = true
 			NavSystem.record_crowd_detour(true)
 			return true
 		# No safe connection to the existing corridor: use the same
@@ -1529,6 +1533,7 @@ func _try_crowd_detour() -> bool:
 			route.push_front(point)
 		_custom_path = route
 		_custom_path_index = 0
+		_crowd_rejoin_pending = true
 		_route_revision = NavSystem.path_revision()
 		_route_goal = move_target
 		NavSystem.record_crowd_detour(false)
@@ -1553,6 +1558,7 @@ func _crowd_detour_clear(point: Vector3) -> bool:
 
 
 func _reset_route_retry() -> void:
+	_crowd_rejoin_pending = false
 	_route_waiting = false
 	_route_retry_left = 0.0
 	_route_goal = Vector3.INF
