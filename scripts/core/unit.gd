@@ -1363,6 +1363,8 @@ func _passage_follow_speed(forward: Vector3, speed: float) -> float:
 		leader_direction.y = 0.0
 		if leader_direction.length_squared() < 0.01 or leader_direction.normalized().dot(forward) < 0.75:
 			continue
+		if not NavSystem.has_line_of_sight(origin, leader.global_position):
+			continue
 		# Actual movement, not requested velocity. A leader that stops
 		# moving permits a follower to slow without pushing past it.
 		var leader_speed: float = maxf(0.0, leader.get_real_velocity().dot(forward))
