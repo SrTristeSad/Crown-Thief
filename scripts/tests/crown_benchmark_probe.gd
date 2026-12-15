@@ -48,6 +48,31 @@ func _ready() -> void:
 	_expect(result.engine_average.video_mib < 0.0 and result.navigation.astar_searches == 4, "unavailable renderer and nav delta")
 	_expect(recorder.finish({"epoch": 9}).navigation.queries == -1, "reset counters not interpreted as valid")
 	_expect(recorder.finish({"epoch": 8}, false).fps == -1.0, "headless reports no graphics FPS")
+	_expect(result.slow_frames == [1, 1, 0], "slow frame counts use exact complete intervals")
+	# Synthetic clock exercises extended checkpoints without a two-minute
+	# sleep or treating software-rendered CI as a hardware benchmark.
+	var extended = Metrics.new()
+	extended.begin(0, {"epoch": 1})
+	extended.record_checkpoint({"alive": 400, "fighting": 0, "fx_allocations": 4, "fx_reuses": 2, "memory_mib": 100})
+	for tick: int in range(1, 1001):
+		extended.record(tick * 10000)
+	extended.record_checkpoint({"alive": 360, "fighting": 180, "fx_allocations": 40, "fx_reuses": 70, "memory_mib": 120})
+	extended.record(10120000)
+	extended.record_checkpoint({"alive": 350, "fighting": 170})
+	var interim: Dictionary = extended.finish({"epoch": 1})
+	_expect(interim.checkpoints.size() == 2, "no duplicate checkpoint between ten-second intervals")
+	extended.record_checkpoint({"alive": 350, "fighting": 170, "fx_allocations": 44, "fx_reuses": 81}, true)
+	var long_result: Dictionary = extended.finish({"epoch": 1})
+	_expect(long_result.checkpoints.size() == 3 and long_result.checkpoints[0].seconds == 0.0, "baseline and partial final window retained")
+	_expect(is_equal_approx(long_result.checkpoints[1].window_fps, 100.0) and is_equal_approx(long_result.checkpoints[1].window_worst_ms, 10.0), "first window uses its own elapsed frames")
+	_expect(is_equal_approx(long_result.checkpoints[2].window_seconds, 0.12) and long_result.checkpoints[2].window_frames == 1 and is_equal_approx(long_result.checkpoints[2].window_worst_ms, 120.0), "partial window counts a long frame once")
+	_expect(long_result.slow_frames == [1, 1, 1], "long frame counted at all applicable thresholds")
+	_expect(long_result.checkpoints[2].fx_reuses - long_result.checkpoints[0].fx_reuses == 79, "pool counters retain baseline and end")
+	extended.record_checkpoint({"alive": 350}, true)
+	_expect(extended.finish({"epoch": 1}).checkpoints.size() == 3, "zero duration checkpoint rejected")
+	extended.begin(0, {"epoch": 2})
+	_expect(extended.finish({"epoch": 2}).checkpoints.is_empty() and extended.finish({"epoch": 2}).slow_frames == [0, 0, 0], "next measurement clears checkpoint state")
+
 
 	var menu := Menu.new()
 	add_child(menu)
@@ -57,11 +82,14 @@ func _ready() -> void:
 	add_child(screen)
 	screen.set_process(false)
 	_expect(screen.find_child("BenchmarkCount", true, false) is OptionButton and screen._count_picker.item_count == 4, "user can select all four workloads")
+	_expect(screen.find_child("BenchmarkDuration", true, false) is OptionButton and screen._duration_picker.item_count == 3 and Plan.MEASURE_DURATIONS == [20, 60, 120], "user can select short or extended measurements")
+	screen._duration_picker.select(2)
 	# Exercise the actual UI flow and simulate 50 real units. Advance
 	# preparation manually, skipping the real-time warmup delay in CI.
 	screen._count_picker.select(0)
 	screen._mode_picker.select(0)
 	screen._start_button.pressed.emit()
+	_expect(screen._measure_seconds == 120.0 and screen._duration_picker.disabled, "selected duration is fixed for current run")
 	await get_tree().process_frame
 	await get_tree().process_frame
 	var arena = screen._arena
@@ -131,6 +159,8 @@ func _ready() -> void:
 	screen._abort_button.pressed.emit()
 	_expect(screen._result["status"] == "ABORTED" and screen._result["metrics"]["frames"] == frames, "abort does not count a partial frame")
 	_expect(screen._result["headless"] and screen._result["metrics"]["fps"] == -1.0 and screen._output.text.contains("50 initial units"), "real user report, graphical performance unavailable")
+	_expect(screen._result["target_seconds"] == 120.0 and screen._output.text.contains("120s real measurement"), "report states selected duration")
+	_expect(screen._result["metrics"]["checkpoints"].size() >= 1 and screen._output.text.contains("TIMELINE") and screen._output.text.contains("FX pool:"), "report includes workload and pool checkpoints")
 	_expect(not GameState.match_active and not first.is_physics_processing(), "finished benchmark stops simulation")
 	screen.free()
 	_expect(GameState.players.is_empty(), "arena removal resets test players")
