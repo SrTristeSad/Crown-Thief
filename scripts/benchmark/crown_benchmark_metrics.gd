@@ -105,8 +105,8 @@ func finish(nav: Dictionary, graphical: bool = true, combat: Dictionary = {}) ->
 	for key: String in RENDER_KEYS:
 		var count: int = int(_render_counts.get(key, 0))
 		averages[key] = float(_render_sums[key]) / float(count) if count > 0 else -1.0
-	for key: String in ["queries", "direct", "cache_hits", "astar_searches"]:
-		var valid: bool = nav.get("epoch", -1) == _nav_start.get("epoch", -2) and int(nav.get(key, 0)) >= int(_nav_start.get(key, 0))
+	for key: String in ["queries", "direct", "cache_hits", "astar_searches", "timed_queries", "timed_usec"]:
+		var valid: bool = nav.has(key) and _nav_start.has(key) and nav.get("epoch", -1) == _nav_start.get("epoch", -2) and int(nav.get(key, 0)) >= int(_nav_start.get(key, 0))
 		deltas[key] = int(nav.get(key, 0)) - int(_nav_start.get(key, 0)) if valid else -1
 	var combat_deltas: Dictionary = {}
 	for key: String in ["queries", "candidates", "full_scan", "fallbacks", "cell_changes", "empty_cache_hits", "cell_probes"]:
