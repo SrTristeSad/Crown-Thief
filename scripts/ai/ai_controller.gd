@@ -49,6 +49,9 @@ var _breach_active: bool = false
 var _active_breach: Building = null
 var _breach_units: Array[Unit] = []
 var _breach_site: Dictionary = {}
+var _failed_approaches: Array[Dictionary] = []
+var _assault_entry: Dictionary = {}
+var _adaptive_assault: bool = false
 var _interior_enabled: bool = false
 var _interior_breach: Vector3 = Vector3.ZERO
 var _interior_target: Building = null
@@ -380,6 +383,9 @@ func _think() -> void:
 		_clear_formation()
 		_clear_crossing(null)
 		_breach_site.clear()
+		_failed_approaches.clear()
+		_assault_entry.clear()
+		_adaptive_assault = false
 		_reset_interior_assault()
 		_clear_siege_recovery(null)
 		_siege_wave_units.clear()
@@ -1196,9 +1202,27 @@ func _send_attack_wave(enemy_keep: Building, defenses: Array[Building], prepared
 		return
 	_clear_formation()
 	_clear_crossing(enemy_keep)
-	var breach: Building = CrownSiegePlanner.choose_breach(_keep.global_position, enemy_keep.global_position, defenses) if is_instance_valid(_keep) else null
+	var breach: Building = null
+	var local_ai: bool = p.kind == GameState.AI and not MultiplayerState.has_multiplayer_match()
+	_failed_approaches = CrownSiegePlanner.recent_failures(_failed_approaches, GameState.match_time)
+	if is_instance_valid(_keep):
+		if local_ai and not _failed_approaches.is_empty():
+			# Periodic reinforcements must not pull an adapted attack
+			# back toward the failed sector while its breach is intact.
+			if _adaptive_assault and is_instance_valid(_active_breach) and CrownSiegePlanner.is_blocking_barrier(_active_breach):
+				breach = _active_breach
+			else:
+				var enemy := GameState.get_player(GameState.enemy_team_of(team)) as Player
+				breach = CrownSiegePlanner.choose_adaptive_breach(_keep.global_position, enemy_keep.global_position, defenses, enemy, _failed_approaches, GameState.match_time)
+		else:
+			breach = CrownSiegePlanner.choose_breach(_keep.global_position, enemy_keep.global_position, defenses)
+	_adaptive_assault = local_ai and not _failed_approaches.is_empty() and is_instance_valid(breach)
 	_active_breach = breach
 	_breach_site = _capture_breach_site(breach)
+	if not _breach_site.is_empty():
+		_assault_entry = _breach_site.duplicate()
+	elif not _interior_enabled:
+		_assault_entry.clear()
 	_breach_active = breach != null
 	_breach_units.clear()
 	_siege_escorts.clear()
@@ -1336,6 +1360,11 @@ func _clear_army_regroup() -> void:
 
 
 func _begin_army_regroup() -> void:
+	if not _assault_entry.is_empty():
+		var failed_point: Vector3 = _assault_entry["centre"]
+		_failed_approaches = CrownSiegePlanner.remember_failure(_failed_approaches, failed_point, GameState.match_time)
+	_assault_entry.clear()
+	_adaptive_assault = false
 	_regroup_active = true
 	_regroup_started_at = GameState.match_time
 	_regroup_deadline = GameState.match_time + CrownRecoveryPlanner.REGROUP_MAX_SECONDS
@@ -2150,7 +2179,14 @@ func _refresh_breach_orders(enemy_keep: Building, defenses: Array[Building]) -> 
 		return
 	_clear_formation()
 	var previous: Building = _active_breach if is_instance_valid(_active_breach) else null
-	var next: Building = CrownSiegePlanner.choose_breach(_keep.global_position, enemy_keep.global_position, defenses) if is_instance_valid(_keep) else null
+	var next: Building = null
+	if is_instance_valid(_keep):
+		var origin: Vector3 = _keep.global_position
+		# Continue toward the keep from the actual opening instead of
+		# reselecting the original frontal barrier behind the troops.
+		if _adaptive_assault and not _breach_site.is_empty():
+			origin = _breach_site["centre"]
+		next = CrownSiegePlanner.choose_breach(origin, enemy_keep.global_position, defenses)
 	var objective: Building = next if next != null else enemy_keep
 	var player := GameState.get_player(team) as Player
 	var site: Dictionary = _capture_breach_site(previous) if is_instance_valid(previous) else _breach_site
