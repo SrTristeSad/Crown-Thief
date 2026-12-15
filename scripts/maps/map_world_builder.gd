@@ -276,19 +276,9 @@ static func _register_players(map: Dictionary) -> void:
 		var team: int = int(p.get("team", 0))
 		var kind_name: StringName = StringName(String(p.get("kind", "human")))
 		var kind: int = GameState.HUMAN if kind_name == &"human" else GameState.AI
-		var faction: StringName = FactionDB.normalize_faction_id(StringName(String(p.get("faction", "dardanor"))))
+		var faction: StringName = _map_player_faction(p)
 		if multiplayer_active:
 			kind = MultiplayerState.player_kind_for_team(team)
-			var multiplayer_faction: StringName = MultiplayerState.faction_for_team(team)
-			if multiplayer_faction != &"":
-				faction = FactionDB.normalize_faction_id(multiplayer_faction)
-		else:
-			# If setup screens picked factions, override map defaults with the
-			# canonical human/AI selections.
-			if kind == GameState.HUMAN and MapSession.selected_faction_gameplay != &"":
-				faction = FactionDB.normalize_faction_id(MapSession.selected_faction_gameplay)
-			elif kind == GameState.AI and MapSession.selected_ai_faction_gameplay != &"":
-				faction = FactionDB.normalize_faction_id(MapSession.selected_ai_faction_gameplay)
 		var gold: int = int(p.get("starting_gold", 500))
 		GameState.register_player(team, kind, faction, gold)
 		if multiplayer_active:
@@ -382,18 +372,75 @@ static func _formation_offset(center: Vector3, idx: int, total: int) -> Vector3:
 
 
 static func _resolve_unit_id_for_team(unit_id: StringName, team: int) -> StringName:
-	var normalized: StringName = FactionDB.normalize_unit_id(unit_id)
-	var unit_data: Dictionary = FactionDB.unit(normalized)
-	if unit_data.is_empty():
-		return normalized
 	var p = GameState.get_player(team)
 	if p == null:
+		return FactionDB.normalize_unit_id(unit_id)
+	return _resolve_unit_id_for_faction(unit_id, FactionDB.normalize_faction_id(p.faction_id))
+
+
+static func _resolve_unit_id_for_faction(unit_id: StringName, player_faction: StringName) -> StringName:
+	var normalized: StringName = FactionDB.normalize_unit_id(unit_id)
+	var unit_data: Dictionary = FactionDB.unit(normalized)
+	if unit_data.is_empty() or player_faction == &"":
 		return normalized
-	var player_faction: StringName = FactionDB.normalize_faction_id(p.faction_id)
 	if unit_data.get("faction", &"") == player_faction:
 		return normalized
 	var replacement: StringName = _unit_for_archetype(player_faction, unit_data.get("archetype", &""))
 	return replacement if replacement != &"" else normalized
+
+
+static func _map_player_faction(player_data: Dictionary) -> StringName:
+	var faction: StringName = FactionDB.normalize_faction_id(StringName(String(player_data.get("faction", "dardanor"))))
+	if MultiplayerState.has_multiplayer_match():
+		var multiplayer_faction: StringName = MultiplayerState.faction_for_team(int(player_data.get("team", 0)))
+		if multiplayer_faction != &"":
+			return FactionDB.normalize_faction_id(multiplayer_faction)
+		return faction
+	if String(player_data.get("kind", "human")) == "human":
+		if MapSession.selected_faction_gameplay != &"":
+			return FactionDB.normalize_faction_id(MapSession.selected_faction_gameplay)
+	elif MapSession.selected_ai_faction_gameplay != &"":
+		return FactionDB.normalize_faction_id(MapSession.selected_ai_faction_gameplay)
+	return faction
+
+
+static func starting_art_paths(map: Dictionary) -> Array[String]:
+	# Plan only art used by the initial roster and structures. Never
+	# register players, consume map state, instantiate nodes or alter RNG.
+	var factions: Dictionary = {}
+	for player_data: Dictionary in map.get("players", []):
+		factions[int(player_data.get("team", 0))] = _map_player_faction(player_data)
+	var paths: Dictionary = {}
+	for obj: Dictionary in map.get("objects", []):
+		var faction: StringName = factions.get(int(obj.get("team", 0)), &"")
+		var id := StringName(String(obj.get("id", "")))
+		match String(obj.get("type", "")):
+			"unit":
+				var uid: StringName = _resolve_unit_id_for_faction(id, faction)
+				var data: Dictionary = FactionDB.unit(uid)
+				if data.is_empty() or data.get("archetype", &"") == FactionDB.ARCH_SIEGE:
+					continue
+				var mounted: bool = data.get("archetype", &"") == FactionDB.ARCH_CAVALRY or bool(data.get("mounted_visual", false))
+				var profile: Dictionary = CrownArtScript.unit_profile(uid, mounted)
+				if not profile.is_empty():
+					paths[CrownArtScript.ROOT + String(profile["model"])] = true
+					for gear: Dictionary in profile.get("gear", []):
+						paths[CrownArtScript.ROOT + String(gear["path"])] = true
+				var visual_faction: StringName = FactionDB.normalize_faction_id(data.get("faction", &""))
+				if visual_faction != &"":
+					paths["res://assets/factions/%s/units/%s.blend" % [visual_faction, uid]] = true
+			"building":
+				if faction == &"" or FactionDB.building(id).is_empty():
+					continue
+				var visual_id: StringName = FactionDB.base_producer_for(id)
+				var art_path: String = CrownArtScript.building_path(faction, visual_id)
+				if not art_path.is_empty():
+					paths[art_path] = true
+				paths["res://assets/factions/%s/buildings/%s.blend" % [faction, visual_id]] = true
+	var result: Array[String] = []
+	for path: String in paths:
+		result.append(path)
+	return result
 
 
 static func _unit_for_archetype(faction_id: StringName, archetype: StringName) -> StringName:
