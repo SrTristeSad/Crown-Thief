@@ -46,6 +46,7 @@ var _interior_enabled: bool = false
 var _interior_breach: Vector3 = Vector3.ZERO
 var _interior_target: Building = null
 var _siege_wave_units: Array[Unit] = []
+var _siege_escorts: Dictionary = {} # soldier ID -> escort, machine and flank
 var _crossing_pending: Array[Dictionary] = []
 var _crossing_assembled: Array[Dictionary] = []
 var _crossing_reform: bool = false
@@ -366,6 +367,7 @@ func _think() -> void:
 		_breach_site.clear()
 		_reset_interior_assault()
 		_siege_wave_units.clear()
+		_siege_escorts.clear()
 		_wave_members.clear()
 		_retreat_orders.clear()
 		_retreat_locks.clear()
@@ -400,6 +402,7 @@ func _think() -> void:
 	_tick_formation(enemy_keep)
 	_tick_crossing(enemy_keep)
 	_manage_wave_recovery(enemy_keep)
+	_manage_siege_escorts(enemy_keep)
 	_manage_wave_combat(enemy_keep)
 
 	# 4) Train hero from keep if we can afford and haven't yet.
@@ -1175,6 +1178,7 @@ func _send_attack_wave(enemy_keep: Building, defenses: Array[Building]) -> void:
 	_breach_site = _capture_breach_site(breach)
 	_breach_active = breach != null
 	_breach_units.clear()
+	_siege_escorts.clear()
 	_siege_wave_units.clear()
 	if breach != null or p.kind != GameState.AI or MultiplayerState.has_multiplayer_match():
 		_reset_interior_assault()
@@ -1420,6 +1424,104 @@ func _manage_reinforcements(p: Player, members: Array[Unit], home: Vector3, enem
 	_reinforce_next_at = GameState.match_time + CrownRecoveryPlanner.REINFORCE_INTERVAL
 
 
+func _escort_eligible(unit: Unit) -> bool:
+	return is_instance_valid(unit) and unit.team == team and CrownBattlePlanner.eligible(unit) and unit.get_archetype() == FactionDB.ARCH_MELEE and _wave_members.has(unit.get_instance_id()) and not _is_guard(unit) and not _is_retreating(unit) and not _in_formation(unit)
+
+
+func _escort_machine_available(machine: Unit) -> bool:
+	return is_instance_valid(machine) and not machine.dead and machine.team == team and machine.is_siege() and not _is_guard(machine) and not _is_retreating(machine) and not _in_formation(machine)
+
+
+func _release_siege_escort(entry: Dictionary, objective: Building) -> void:
+	var node: Variant = entry.get("escort")
+	if not is_instance_valid(node) or not node is Unit or not _escort_eligible(node):
+		return
+	if node.state == Unit.STATE_ATTACK and is_instance_valid(node.target) and node.target is Unit and not node.target.dead:
+		return
+	if is_instance_valid(objective) and not objective.dead:
+		_order_wave_unit(node, objective)
+
+
+func _manage_siege_escorts(enemy_keep: Building) -> void:
+	var p := GameState.get_player(team) as Player
+	if p == null or p.kind != GameState.AI or MultiplayerState.has_multiplayer_match() or not is_instance_valid(enemy_keep) or enemy_keep.dead:
+		_siege_escorts.clear()
+		return
+	var objective: Building = _current_wave_objective(enemy_keep)
+	var available: Array[Unit] = []
+	for node in p.units:
+		if is_instance_valid(node) and node is Unit and _escort_eligible(node):
+			available.append(node)
+	# Reserve at least half of the available infantry for the main assault.
+	var budget: int = mini(CrownSiegePlanner.MAX_ESCORTS, floori(float(available.size()) / 2.0))
+	var machines: Array[Unit] = []
+	for node in _siege_wave_units:
+		if is_instance_valid(node) and _escort_machine_available(node):
+			machines.append(node)
+	var enemy := GameState.get_player(GameState.enemy_team_of(team)) as Player
+	var foes: Array[Unit] = []
+	if budget > 0 and not machines.is_empty() and enemy != null:
+		for node in enemy.units:
+			if is_instance_valid(node) and node is Unit and not node.dead:
+				foes.append(node)
+	var enemy_index: Dictionary = CrownBattlePlanner.index_units(foes)
+	var next_orders: Dictionary = {}
+	var occupied: Array[Vector3] = []
+	# One escort per machine before considering a second. Keep assignments
+	# stable where possible and never recruit troops already fighting units.
+	for slot: int in range(2):
+		for machine: Unit in machines:
+			if next_orders.size() >= budget:
+				break
+			var threats: Array[Unit] = CrownBattlePlanner.nearby(enemy_index, machine.global_position, CrownSiegePlanner.ESCORT_THREAT_RADIUS)
+			if slot == 1 and threats.is_empty():
+				continue
+			var best: Unit = null
+			var best_score: float = INF
+			for unit: Unit in available:
+				var id: int = unit.get_instance_id()
+				if next_orders.has(id):
+					continue
+				var distance: float = unit.global_position.distance_to(machine.global_position)
+				if distance > CrownSiegePlanner.ESCORT_RADIUS:
+					continue
+				var previous: Dictionary = _siege_escorts.get(id, {})
+				var retained: bool = previous.get("machine") == machine
+				if unit.state == Unit.STATE_ATTACK and is_instance_valid(unit.target) and unit.target is Unit and not unit.target.dead:
+					if not retained or not threats.has(unit.target):
+						continue
+				var score: float = distance - (100.0 if retained else 0.0)
+				if score < best_score:
+					best_score = score
+					best = unit
+			if not is_instance_valid(best):
+				continue
+			var side: float = -1.0 if slot == 0 else 1.0
+			var target: Unit = CrownSiegePlanner.escort_threat(best, machine, threats)
+			if is_instance_valid(target):
+				if best.state != Unit.STATE_ATTACK or best.target != target:
+					best.attack_target(target)
+			else:
+				var post: Vector3 = CrownSiegePlanner.escort_post(best, machine, objective.global_position, side, occupied)
+				if not post.is_finite():
+					post = CrownSiegePlanner.escort_post(best, machine, objective.global_position, -side, occupied)
+				if not post.is_finite():
+					continue
+				occupied.append(post)
+				if best.global_position.distance_to(post) <= 1.8:
+					if best.state != Unit.STATE_IDLE:
+						best.stop()
+				elif best.state != Unit.STATE_ATTACK_MOVE or best.move_target.distance_to(post) > 2.0:
+					best.attack_move_to(post)
+			next_orders[best.get_instance_id()] = {"escort": best, "machine": machine, "side": side}
+	# Machine destroyed, unavailable, out of range or no reachable flank:
+	# return released troops to normal combat without canceling live fights.
+	for id: int in _siege_escorts.keys():
+		if not next_orders.has(id):
+			_release_siege_escort(_siege_escorts[id], objective)
+	_siege_escorts = next_orders
+
+
 func _manage_wave_combat(enemy_keep: Building) -> void:
 	var p := GameState.get_player(team) as Player
 	if p == null or p.kind != GameState.AI or not is_instance_valid(enemy_keep) or enemy_keep.dead:
@@ -1442,7 +1544,7 @@ func _manage_wave_combat(enemy_keep: Building) -> void:
 		if not _wave_members.has(id) or not CrownBattlePlanner.eligible(unit) or _is_guard(unit):
 			continue
 		live_members[id] = true
-		if _in_formation(unit) or _is_retreating(unit) or unit.state not in [Unit.STATE_IDLE, Unit.STATE_ATTACK, Unit.STATE_ATTACK_MOVE]:
+		if _siege_escorts.has(id) or _in_formation(unit) or _is_retreating(unit) or unit.state not in [Unit.STATE_IDLE, Unit.STATE_ATTACK, Unit.STATE_ATTACK_MOVE]:
 			continue
 		candidates.append(unit)
 	_wave_members = live_members
