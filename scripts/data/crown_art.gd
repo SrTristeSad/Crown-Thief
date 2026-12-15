@@ -47,9 +47,16 @@ static func building_model(faction_id: StringName, role: StringName, footprint: 
 		return null
 	var wrapper := Node3D.new()
 	wrapper.add_child(imported)
-	if not fit_building(wrapper, footprint):
+	var fit_footprint: Vector2 = footprint
+	var reserve_yard: bool = role in [&"farm", &"mine", &"barracks", &"archery"]
+	if reserve_yard:
+		fit_footprint.y *= 0.74
+	if not fit_building(wrapper, fit_footprint):
 		wrapper.free()
 		return null
+	if reserve_yard:
+		# Leave a front service strip inside the original foundation.
+		wrapper.position.z += footprint.y * 0.11
 	wrapper.set_meta("crown_art", true)
 	return wrapper
 

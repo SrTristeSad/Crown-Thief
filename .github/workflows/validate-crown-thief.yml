@@ -73,3 +73,9 @@ jobs:
           timeout 180 /tmp/godot/godot --headless --path . --scene res://scenes/tests/crown_landscape_probe.tscn 2>&1 | tee /tmp/crown-landscape.log
           grep -F '[Crown Landscape] PASS' /tmp/crown-landscape.log
           if grep -E 'SCRIPT ERROR:|Parse Error:|Shader compilation failed|Failed to load script' /tmp/crown-landscape.log; then exit 1; fi
+      - name: Test productive building props, clearances and construction visibility
+        run: |
+          set -euo pipefail
+          timeout 180 /tmp/godot/godot --headless --path . --scene res://scenes/tests/crown_workyard_probe.tscn 2>&1 | tee /tmp/crown-workyard.log
+          grep -F '[Crown Workyard] PASS' /tmp/crown-workyard.log
+          if grep -E 'SCRIPT ERROR:|Parse Error:|Failed to load script' /tmp/crown-workyard.log; then exit 1; fi

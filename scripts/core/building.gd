@@ -12,6 +12,7 @@ signal queue_changed
 
 const SquadScript: GDScript = preload("res://scripts/core/squad.gd")
 const CrownArtScript = preload("res://scripts/data/crown_art.gd")
+const CrownWorkyardScript = preload("res://scripts/maps/crown_workyard.gd")
 const BuildCompleteFxScript: Script = preload("res://scripts/scenes/build_complete_fx.gd")
 
 @export var building_id: StringName = &""
@@ -58,6 +59,7 @@ var rally_point: Vector3 = Vector3.ZERO
 var has_rally: bool = false
 
 var _visual_root: Node3D
+var _crown_workyard: Node3D = null
 var _visual_materials: Array[StandardMaterial3D] = []
 var _visual_base_colors: Array[Color] = []
 var _mesh: MeshInstance3D
@@ -230,6 +232,7 @@ func _setup_visuals() -> void:
 			_add_box_mesh(_visual_root, "UpgradeSpire", gold_color.darkened(0.10), Vector3(0, 3.78, -fp.y * 0.34), Vector3(0.18, 0.70, 0.10))
 			_add_faction_producer_marker(asset_profile, fp)
 		_add_box_mesh(_visual_root, "TeamTrim", base_color.lightened(0.18), Vector3(0, 0.82, -fp.y * 0.43), Vector3(fp.x * 0.68, 0.16, 0.12))
+		_setup_workyard(visual_id, fp)
 		if under_construction or upgrading_producer:
 			_apply_construction_look(true)
 		return
@@ -258,8 +261,15 @@ func _setup_visuals() -> void:
 		_add_faction_producer_marker(asset_profile, fp)
 	_add_box_mesh(_visual_root, "TeamTrim", base_color.lightened(0.18), Vector3(0, 0.82, -fp.y * 0.43), Vector3(fp.x * 0.68, 0.16, 0.12))
 	_add_team_overlay(fp)
+	_setup_workyard(visual_id, fp)
 	if under_construction or upgrading_producer:
 		_apply_construction_look(true)
+
+
+func _setup_workyard(role: StringName, footprint: Vector2) -> void:
+	_crown_workyard = CrownWorkyardScript.build(_visual_root, footprint, role)
+	if _crown_workyard != null:
+		_crown_workyard.visible = not (under_construction or upgrading_producer)
 
 
 func _add_faction_sigil_plate(profile: Dictionary, fp: Vector2, fallback_color: Color) -> void:
@@ -328,6 +338,8 @@ func _faction_asset_profile() -> Dictionary:
 
 
 func _apply_construction_look(active: bool) -> void:
+	if is_instance_valid(_crown_workyard):
+		_crown_workyard.visible = not active
 	for i in range(_visual_materials.size()):
 		var mat: StandardMaterial3D = _visual_materials[i]
 		if mat == null:
@@ -916,6 +928,7 @@ func _refresh_visuals_after_data_change() -> void:
 		_visual_root.queue_free()
 	_visual_materials.clear()
 	_visual_base_colors.clear()
+	_crown_workyard = null
 	_mesh = null
 	_setup_visuals()
 	_apply_construction_look(false)

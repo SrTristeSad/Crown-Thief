@@ -57,3 +57,13 @@ As manchas de solo recebem bordas suavizadas. Em quatro mapas, uma mancha existe
 A importação Kenney anterior falhou com HTTP 403. A automação agora tenta também o arquivo publicado pelo próprio Kenney no OpenGameArt (https://opengameart.org/content/survival-kit), sempre exigindo o SHA-256 exato do ZIP enviado. Se as duas fontes falharem, nenhuma arte divergente é incorporada. Os outros pacotes continuam no ZIP complementar.
 
 Novo teste: scenes/tests/crown_landscape_probe.tscn. A compilação e a validação headless não substituem a inspeção gráfica dos shaders e das paletas.
+
+## Pátios e suprimentos — 0.1.5
+
+A importação verificada do Kenney Survival Kit 2.0 foi efetivamente incorporada ao repositório (commit eada06e429bfa682c9e1042f7739732ea825f94f). Os 80 GLB, textura e licença estão disponíveis sem instalar o ZIP complementar.
+
+Sete papéis de edifício possuem perfis de decoração: fortaleza, fazenda, mina, quartel, campo de arqueiros, estábulo e torre. Cada edifício pode receber até dois detalhes proporcionais — caixas, baús, baldes, tábuas, bancadas e barris Kenney já incorporados; sacos, carrinho de mão, flechas e outros modelos KayKit quando o ZIP complementar estiver instalado. Não se trata de novos estoques, produção de comida, recursos ou mecânicas de cerco. Não existe nova rota de transporte.
+
+O algoritmo procura posições determinísticas dentro da fundação, rejeita cenas com colisores/scripts e evita interseção com as malhas existentes. Se não houver espaço, o detalhe é omitido. A arquitetura KayKit de quatro tipos produtivos reserva uma faixa frontal dentro da área original, sem alterar colisões. Os suprimentos ficam ocultos durante construção/upgrade e são recriados com a aparência do produtor. As oito facções continuam com seus IDs e regras originais.
+
+Novo teste scenes/tests/crown_workyard_probe.tscn; a composição estética ainda precisa ser revisada numa partida com câmera e renderizador reais.
