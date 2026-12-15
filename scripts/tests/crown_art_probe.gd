@@ -50,6 +50,36 @@ func _ready() -> void:
 			failures.append("missing model must use original fallback")
 	if real != null:
 		real.free()
+	# Identical animation catalogs reuse names, not playback state.
+	var first := AnimationPlayer.new()
+	var second := AnimationPlayer.new()
+	add_child(first)
+	add_child(second)
+	var library := AnimationLibrary.new()
+	for name: StringName in [&"idle_a", &"walking_a", &"use_item", &"Armature_walk", &"attack"]:
+		var clip := Animation.new()
+		clip.length = 1.0
+		library.add_animation(name, clip)
+	first.add_animation_library(&"", library)
+	second.add_animation_library(&"", library)
+	var first_clips: Dictionary = Art.resolve_unit_clips(first)
+	var second_clips: Dictionary = Art.resolve_unit_clips(second)
+	if not is_same(first_clips, second_clips) or not first_clips.is_read_only():
+		failures.append("matching animation catalogs share immutable mapping")
+	if first_clips.get("idle") != &"idle_a" or first_clips.get("walk") != &"walking_a" or first_clips.get("work") != &"use_item" or first_clips.has("attack"):
+		failures.append("original Crown animation aliases preserved")
+	var legacy: Dictionary = Art.resolve_unit_clips(first, false)
+	if legacy.get("walk") != &"Armature_walk" or legacy.get("attack") != &"attack":
+		failures.append("legacy animation policy remains separate")
+	first.play(&"walking_a")
+	second.play(&"idle_a")
+	first.advance(0.25)
+	if first.current_animation != "walking_a" or second.current_animation != "idle_a":
+		failures.append("independent playback despite shared clips")
+	first.free()
+	second.free()
+	if Art._clip_tables.size() > Art.CLIP_CACHE_LIMIT:
+		failures.append("bounded clip mapping cache")
 	for failure: String in failures:
 		push_error(failure)
 	print("[Crown Art] ", "PASS" if failures.is_empty() else "FAIL")
