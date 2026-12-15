@@ -97,6 +97,10 @@ func _ready() -> void:
 	await get_tree().physics_frame
 	await get_tree().physics_frame
 	var first: Unit = arena._units[0]
+	first._set_nav_resting(true)
+	_expect(first._agent.avoidance_enabled and first._agent.max_neighbors == 0, "resting unit remains registered for avoidance")
+	first._set_nav_resting(false)
+	_expect(first._agent.max_neighbors == Unit.NAV_AGENT_MAX_NEIGHBORS, "moving unit restores neighbour budget")
 	var origin: Vector3 = first.global_position
 	screen._begin_measurement()
 	_expect(first.state == Unit.STATE_MOVE and screen._phase == Screen.PHASE_MEASURE, "screen issues real movement orders")
