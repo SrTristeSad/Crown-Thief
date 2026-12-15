@@ -1598,11 +1598,18 @@ func _refresh_breach_orders(enemy_keep: Building, defenses: Array[Building]) -> 
 	var previous: Building = _active_breach if is_instance_valid(_active_breach) else null
 	var next: Building = CrownSiegePlanner.choose_breach(_keep.global_position, enemy_keep.global_position, defenses) if is_instance_valid(_keep) else null
 	var objective: Building = next if next != null else enemy_keep
+	# Reuse the march controller for a short crossing, not a rally back home.
+	var player := GameState.get_player(team) as Player
+	if player != null and player.kind == GameState.AI and not MultiplayerState.has_multiplayer_match() and is_instance_valid(previous):
+		_formation_orders = _plan_breach_crossing(previous, enemy_keep)
+		if not _formation_orders.is_empty():
+			_formation_objective = objective
+			_start_formation_phase(CrownFormationPlanner.PHASE_APPROACH)
 	for node in _breach_units:
 		if not is_instance_valid(node) or not node is Unit:
 			continue
 		var unit: Unit = node
-		if unit.dead or _is_guard(unit) or _is_retreating(unit):
+		if unit.dead or _is_guard(unit) or _is_retreating(unit) or _in_formation(unit):
 			continue
 		# Let escorts finish an ongoing fight with another troop.
 		if not unit.is_siege() and unit.state == Unit.STATE_ATTACK and is_instance_valid(unit.target) and unit.target != previous:
@@ -1612,6 +1619,57 @@ func _refresh_breach_orders(enemy_keep: Building, defenses: Array[Building]) -> 
 	_breach_active = next != null
 	if not _breach_active:
 		_breach_units.clear()
+
+
+func _plan_breach_crossing(previous: Building, enemy_keep: Building) -> Array[Dictionary]:
+	var result: Array[Dictionary] = []
+	if not NavSystem.is_ready_for_queries() or not is_instance_valid(_keep):
+		return result
+	var centre: Vector3 = previous.global_position
+	var forward: Vector3 = enemy_keep.global_position - centre
+	forward.y = 0.0
+	if forward.length_squared() < 1.0:
+		return result
+	forward = forward.normalized()
+	var footprint: Vector2 = previous.get_footprint()
+	var radius: float = maxf(footprint.x, footprint.y) * 0.5
+	var entrance: Vector3 = CrownFormationPlanner.point_at(centre, forward, Vector2(0, -radius - 2.0))
+	var exit_point: Vector3 = CrownFormationPlanner.point_at(centre, forward, Vector2(0, radius + 2.0))
+	if not NavSystem.has_line_of_sight(entrance, exit_point):
+		return result
+	var groups: Dictionary = {&"front": [], &"ranged": [], &"flank": []}
+	for node in _breach_units:
+		if not is_instance_valid(node) or not node is Unit:
+			continue
+		var unit: Unit = node
+		if unit.dead or unit.is_siege() or _is_guard(unit) or _is_retreating(unit):
+			continue
+		if unit.state == Unit.STATE_ATTACK and is_instance_valid(unit.target) and unit.target != previous:
+			continue
+		if unit.global_position.distance_to(centre) > 32.0 or (unit.global_position - centre).dot(forward) > radius:
+			continue
+		groups[CrownFormationPlanner.role(unit)].append(unit)
+	if groups[&"front"].is_empty():
+		return result
+	# Infantry gets the deepest slots, ranged and cavalry follow.
+	# Limit the crossing group and reject blocked or duplicate destinations.
+	var candidates: Array[Unit] = []
+	for kind: StringName in [&"front", &"ranged", &"flank"]:
+		for unit: Unit in groups[kind]:
+			if candidates.size() < 6:
+				candidates.append(unit)
+	for i: int in range(candidates.size()):
+		var unit: Unit = candidates[i]
+		var depth: float = radius + 3.0 + float(candidates.size() - 1 - i) * 2.4
+		var point: Vector3 = CrownFormationPlanner.point_at(centre, forward, Vector2(0, depth))
+		if not NavSystem.area_inside_grid(point, Vector2(2, 2)) or not NavSystem.has_line_of_sight(exit_point, point) or NavSystem.find_path(unit.global_position, point).is_empty():
+			return []
+		for entry: Dictionary in result:
+			var other: Vector3 = entry["approach"]
+			if point.distance_squared_to(other) < 2.25:
+				return []
+		result.append({"unit": unit, "role": CrownFormationPlanner.role(unit), "approach": point})
+	return result if result.size() >= 2 else []
 
 
 func _difficulty_id() -> StringName:
