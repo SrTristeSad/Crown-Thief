@@ -123,3 +123,22 @@ static func plan(actors: Array[Node], destination: Vector3, mode: StringName) ->
 		if reachable:
 			return result
 	return []
+
+
+static func march_speed(layout: Array[Dictionary]) -> float:
+	# Match the existing AI formation convention: sample the slowest
+	# mobile member at order time. Immobile/stunned members must not
+	# make every other member stop. Each actor still applies its own
+	# current speed modifiers and can react to combat independently.
+	var slowest: float = INF
+	var mobile: int = 0
+	for entry: Dictionary in layout:
+		var node: Variant = entry.get("unit")
+		if not is_instance_valid(node) or not node is Unit or node.dead:
+			continue
+		var speed: float = node.get_effective_move_speed()
+		if not is_finite(speed) or speed <= 0.1:
+			continue
+		mobile += 1
+		slowest = minf(slowest, speed)
+	return slowest if mobile >= 2 else 0.0
