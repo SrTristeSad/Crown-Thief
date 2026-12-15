@@ -97,6 +97,7 @@ func _ready() -> void:
 		_expect(unit.move_target == entry["point"], "actual movement uses planned destination")
 	_expect(foe.state == Unit.STATE_IDLE, "enemy actor rejected")
 	_test_formation_pace(actors, expected, rider, catapult, foe)
+	_test_dynamic_formation_pace()
 	Selection.command_formation = &"classic"
 	_expect(controller._formation_command_data().is_empty(), "classic commands remain unchanged")
 	controller.free()
@@ -186,3 +187,66 @@ func _test_formation_pace(actors: Array[Node], layout: Array[Dictionary], rider:
 	for actor: Node in actors:
 		var unit: Unit = actor as Unit
 		_expect(unit._formation_march_limit == 0.0 and is_equal_approx(unit.get_march_move_speed(), unit.get_effective_move_speed()), "classic mode restores independent speeds")
+
+
+func _test_dynamic_formation_pace() -> void:
+	var infantry: Unit = _unit(&"footguard", 1, Vector3(-22, 0, -18))
+	var rider: Unit = _unit(&"lance_knight", 1, Vector3(-20, 0, -18))
+	var siege: Unit = _unit(Catalog.siege_unit_id(&"dardanor", &"catapult"), 1, Vector3(-18, 0, -18))
+	var actors: Array[Node] = [infantry, rider, siege]
+	var destination := Vector3(8, 0, -18)
+	# A deliberately slowed siege unit gives an unambiguous limiting
+	# member regardless of future adjustments to faction attributes.
+	siege.add_status_effect(&"move_speed_mult", 0.25, 10.0)
+	var slow: float = siege.get_effective_move_speed()
+	var remaining_pace: float = minf(infantry.get_effective_move_speed(), rider.get_effective_move_speed())
+	_expect(slow > 0.1 and slow < remaining_pace, "dynamic pace fixture has slow siege member")
+	var result: Dictionary = CommandBus.submit_local_command(&"move", 1, actors, null, destination, {"formation": "column"})
+	var group: int = infantry._player_formation_id
+	_expect(bool(result.get("ok", false)) and int(result.get("applied", 0)) == 3 and group > 0 and rider._player_formation_id == group and siege._player_formation_id == group, "explicit order registers one temporary march group")
+	_expect(is_equal_approx(rider._formation_march_limit, slow), "initial dynamic pace respects slow member")
+	var infantry_slot: Vector3 = infantry.move_target
+	var rider_slot: Vector3 = rider.move_target
+	siege.add_status_effect(&"stun", 0.0, 1.0)
+	CommandBus._tick_player_marches(CommandBus.PLAYER_MARCH_REFRESH)
+	_expect(is_equal_approx(rider._formation_march_limit, remaining_pace) and siege._player_formation_id == group, "stunned member excluded from pace but remains enrolled")
+	siege._tick_status_effects(1.1)
+	CommandBus._tick_player_marches(CommandBus.PLAYER_MARCH_REFRESH)
+	_expect(is_equal_approx(rider._formation_march_limit, slow), "recovered member participates again")
+	siege.add_status_effect(&"root", 0.0, 1.0)
+	CommandBus._tick_player_marches(CommandBus.PLAYER_MARCH_REFRESH)
+	_expect(is_equal_approx(rider._formation_march_limit, remaining_pace), "rooted member does not throttle mobile troops")
+	siege._tick_status_effects(1.1)
+	CommandBus._tick_player_marches(CommandBus.PLAYER_MARCH_REFRESH)
+	_expect(is_equal_approx(rider._formation_march_limit, slow), "expired root restores shared pace")
+	# Model the waiting state without advancing physical movement.
+	siege._route_waiting = true
+	CommandBus._tick_player_marches(CommandBus.PLAYER_MARCH_REFRESH)
+	_expect(is_equal_approx(rider._formation_march_limit, remaining_pace), "unreachable route does not stall other group members")
+	siege._route_waiting = false
+	CommandBus._tick_player_marches(CommandBus.PLAYER_MARCH_REFRESH)
+	_expect(is_equal_approx(rider._formation_march_limit, slow), "available route rejoins group pace")
+	siege.apply_damage(siege.max_hp * 100)
+	_expect(siege.dead and siege._player_formation_id == 0, "death detaches march member immediately")
+	CommandBus._tick_player_marches(CommandBus.PLAYER_MARCH_REFRESH)
+	_expect(is_equal_approx(infantry._formation_march_limit, remaining_pace) and is_equal_approx(rider._formation_march_limit, remaining_pace), "survivors recompute pace after death")
+	_expect(infantry.move_target == infantry_slot and rider.move_target == rider_slot, "pace updates never replace destinations")
+	rider.move_to(Vector3(6, 0, -12))
+	_expect(rider._player_formation_id == 0 and infantry._player_formation_id == 0 and infantry._formation_march_limit == 0.0 and not CommandBus._player_marches.has(group), "new individual order dissolves last pair without stale cap")
+	var pair: Array[Node] = [infantry, rider]
+	var regroup: Dictionary = CommandBus.submit_local_command(&"attack_move", 1, pair, null, destination, {"formation": "line"})
+	_expect(bool(regroup.get("ok", false)) and infantry._player_formation_id > 0, "new formation gets fresh membership")
+	infantry.global_position = infantry.move_target
+	infantry._move_tick(0.0)
+	_expect(infantry.state == Unit.STATE_IDLE and infantry._player_formation_id == 0 and rider._player_formation_id == 0, "arrival releases the final pair")
+	var last_order: Dictionary = CommandBus.submit_local_command(&"move", 1, pair, null, Vector3(16, 0, -18), {"formation": "column"})
+	_expect(bool(last_order.get("ok", false)) and infantry._player_formation_id > 0, "active group before match cleanup")
+	CommandBus._clear_player_marches()
+	_expect(CommandBus._player_marches.is_empty() and infantry._formation_march_limit == 0.0 and rider._player_formation_id == 0, "match cleanup clears temporary groups and caps")
+	infantry.stop()
+	rider.stop()
+	var player := GameState.get_player(1) as Player
+	player.remove_unit(infantry)
+	player.remove_unit(rider)
+	infantry.free()
+	rider.free()
