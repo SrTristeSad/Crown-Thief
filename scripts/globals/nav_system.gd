@@ -43,6 +43,9 @@ var _direct_hits: int = 0
 var _cache_hits: int = 0
 var _astar_searches: int = 0
 var _metrics_epoch: int = 0
+var _benchmark_path_timing: bool = false
+var _timed_queries: int = 0
+var _timed_usec: int = 0
 
 
 func is_ready_for_queries() -> bool:
@@ -187,11 +190,17 @@ func reset_path_metrics() -> void:
 	_direct_hits = 0
 	_cache_hits = 0
 	_astar_searches = 0
+	_timed_queries = 0
+	_timed_usec = 0
+
+
+func set_benchmark_path_timing(enabled: bool) -> void:
+	_benchmark_path_timing = enabled
 
 
 func path_metrics() -> Dictionary:
 	return {"queries": _path_queries, "direct": _direct_hits, "cache_hits": _cache_hits,
-		"astar_searches": _astar_searches, "cached_routes": _path_cache.size(), "revision": _revision, "epoch": _metrics_epoch}
+		"astar_searches": _astar_searches, "timed_queries": _timed_queries, "timed_usec": _timed_usec, "cached_routes": _path_cache.size(), "revision": _revision, "epoch": _metrics_epoch}
 
 
 func _nearest_walkable_id(point: Vector3) -> int:
@@ -235,6 +244,16 @@ func find_walkable_path(from: Vector3, to: Vector3) -> Array[Vector3]:
 
 
 func _find_path(from: Vector3, to: Vector3, allow_blocked_endpoint: bool) -> Array[Vector3]:
+	if not _benchmark_path_timing:
+		return _find_path_impl(from, to, allow_blocked_endpoint)
+	var started: int = Time.get_ticks_usec()
+	var path: Array[Vector3] = _find_path_impl(from, to, allow_blocked_endpoint)
+	_timed_usec += Time.get_ticks_usec() - started
+	_timed_queries += 1
+	return path
+
+
+func _find_path_impl(from: Vector3, to: Vector3, allow_blocked_endpoint: bool) -> Array[Vector3]:
 	var result: Array[Vector3] = []
 	if not is_ready_for_queries() or not from.is_finite() or not to.is_finite():
 		return result
