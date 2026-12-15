@@ -47,6 +47,20 @@ func _ready() -> void:
 	controller._keep = home
 	var p := GameState.get_player(1) as Player
 	_expect(Economy.capacity(p) == 3, "one slot per finished economy site")
+	# The synchronous placement snapshot must preserve the original
+	# clearance rules and include buildings of both teams.
+	var footprint: Vector2 = FactionDB.building(&"farm").footprint
+	var half: Vector2 = footprint * 0.5
+	var blocked: Array[Vector4] = controller._placement_footprints()
+	_expect(not controller._spot_clear_with_footprints(home.global_position, half, blocked), "own keep blocks placement")
+	_expect(not controller._spot_clear_with_footprints(Vector3(35, 0, 0), half, blocked), "enemy keep blocks placement")
+	_expect(not controller._spot_clear_with_footprints(Vector3(1000, 0, 0), half, blocked), "outside grid rejected")
+	var open_point: Vector3 = controller._find_free_spot(footprint)
+	_expect(open_point.is_finite() and controller._spot_clear(open_point, half), "spiral finds legal site")
+	var obstacle: Building = _building(&"farm", 2, open_point)
+	_expect(not controller._spot_clear(open_point, half), "next snapshot sees new enemy construction")
+	obstacle.free()
+	_expect(controller._spot_clear(open_point, half), "next snapshot sees removed construction")
 	_expect(Economy.worker_target(3, &"normal") == 4, "three productive workers plus builder")
 	_expect(Economy.worker_target(10, &"easy") == 4 and Economy.worker_target(10, &"hard") == 8, "difficulty caps")
 	_expect(Economy.worker_target(0, &"normal") == 2, "minimum workforce")
@@ -93,6 +107,10 @@ func _ready() -> void:
 	controller._spending_floor = 0
 	_expect(controller._try_economy_recovery(), "replacement farm ordered")
 	_expect(controller._pending_build_count(&"farm") == 1 and Economy.capacity(p) == 2, "pending capacity counted")
+	_expect(int(controller._pending_build_counts().get(&"farm", 0)) == 1, "single scan counts pending farm")
+	for candidate: Unit in [worker, worker_two, worker_three, spare]:
+		if candidate.pending_structure_id() == &"farm":
+			_expect(not controller._spot_clear(candidate.pending_structure_position(), half), "pending structure blocks duplicate placement")
 	_expect(not controller._needs_economy_recovery() and p.gold == gold, "no duplicate order or double payment")
 	_expect(not Economy.recovery_needed(1, 1), "first-source opening preserved")
 	p.kind = GameState.HUMAN
