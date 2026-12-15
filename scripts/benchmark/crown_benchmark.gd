@@ -5,6 +5,7 @@ const Arena = preload("res://scripts/benchmark/crown_benchmark_arena.gd")
 const Metrics = preload("res://scripts/benchmark/crown_benchmark_metrics.gd")
 const PerformanceReport = preload("res://scripts/ui/crown_performance_report.gd")
 const Tokens = preload("res://scripts/ui/hud_theme.gd")
+const ReportExport = preload("res://scripts/benchmark/crown_benchmark_export.gd")
 const FxPool = preload("res://scripts/scenes/crown_fx_pool.gd")
 const VisualBudget = preload("res://scripts/ui/crown_visual_budget.gd")
 const POOLED_KINDS: Array[StringName] = [&"arrow", &"siege_stone", &"hit", &"wreck", &"damage_number"]
@@ -38,6 +39,7 @@ var _simulation_start: float = 0.0
 var _order_ms: float = 0.0
 var _sample_at: int = 0
 var _result: Dictionary = {}
+var _baseline: Dictionary = {}
 var _count_picker: OptionButton
 var _mode_picker: OptionButton
 var _duration_picker: OptionButton
@@ -45,6 +47,8 @@ var _start_button: Button
 var _abort_button: Button
 var _again_button: Button
 var _copy_button: Button
+var _export_button: Button
+var _baseline_button: Button
 var _status: Label
 var _progress: ProgressBar
 var _output: Label
@@ -60,6 +64,7 @@ func _ready() -> void:
 	camera.look_at(Vector3.ZERO, Vector3.UP)
 	camera.fov = 55.0
 	camera.current = true
+	_baseline = ReportExport.load_baseline()
 	_build_ui()
 
 
@@ -127,7 +132,7 @@ func _build_ui() -> void:
 	buttons.add_child(_again_button)
 	var back: Button = _button("Main menu", _back)
 	buttons.add_child(back)
-	_status = _label("Ready. The test does not change saved games.", 15)
+	_status = _label("Ready. The test does not change saved games." + (" Baseline available." if not _baseline.is_empty() else ""), 15)
 	_status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	box.add_child(_status)
 	_progress = ProgressBar.new()
@@ -144,9 +149,17 @@ func _build_ui() -> void:
 	_output.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_output.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	scroll.add_child(_output)
+	var report_buttons := HBoxContainer.new()
+	box.add_child(report_buttons)
 	_copy_button = _button("Copy report", _copy_report)
 	_copy_button.disabled = true
-	box.add_child(_copy_button)
+	report_buttons.add_child(_copy_button)
+	_export_button = _button("Export", _export_report)
+	_export_button.disabled = true
+	report_buttons.add_child(_export_button)
+	_baseline_button = _button("Set baseline", _set_baseline)
+	_baseline_button.disabled = true
+	report_buttons.add_child(_baseline_button)
 
 
 func _label(value: String, font_size: int, muted: bool = false) -> Label:
@@ -305,6 +318,8 @@ func _finish(status: String) -> void:
 	_abort_button.disabled = true
 	_again_button.disabled = false
 	_copy_button.disabled = false
+	_export_button.disabled = false
+	_baseline_button.disabled = not ReportExport.eligible(_result)
 	if status == "COMPLETE":
 		_progress.value = 100
 
@@ -346,6 +361,29 @@ func _copy_report() -> void:
 		DisplayServer.clipboard_set(_format_full_report())
 
 
+func _export_report() -> void:
+	if _result.is_empty():
+		return
+	var exported: Dictionary = ReportExport.export_report(_result, _format_full_report())
+	var error: int = int(exported["error"])
+	if error == OK:
+		_status.text = "Saved TXT + JSON to " + ProjectSettings.globalize_path(String(exported["json"]).get_base_dir())
+	elif exported.has("json"):
+		_status.text = "JSON saved; TXT failed: " + error_string(error)
+	else:
+		_status.text = "Export failed: " + error_string(error)
+
+
+func _set_baseline() -> void:
+	var error: int = ReportExport.save_baseline(_result)
+	if error == OK:
+		_baseline = ReportExport.snapshot(_result)["report"]
+		_status.text = "Baseline saved locally. Run the same workload with different graphics settings."
+		_output.text = _format_full_report()
+	else:
+		_status.text = "Baseline not saved: " + error_string(error)
+
+
 func _format_full_report() -> String:
 	var report: String = Metrics.format_report(_result)
 	for phase: String in ["start", "end"]:
@@ -354,4 +392,4 @@ func _format_full_report() -> String:
 			continue
 		var video: float = float(snapshot["video_mib"])
 		report += "\nMemory %s: static %.2f MiB | resources %d | nodes %d | video %s" % [phase, float(snapshot["static_mib"]), int(snapshot["resources"]), int(snapshot["nodes"]), "N/A" if video < 0.0 else "%.2f MiB" % video]
-	return report
+	return report + "\n\n" + ReportExport.format_comparison(_baseline, _result)
