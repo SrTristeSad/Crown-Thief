@@ -240,12 +240,38 @@ func _test_crossing_waves(ai: Node, gate: Building, enemy: Building, troops: Arr
 		ai._clear_formation()
 		ai._clear_crossing(null)
 		return
-	for entry: Dictionary in ai._formation_orders:
-		var unit: Unit = entry["unit"]
-		unit.global_position = entry["approach"]
-		unit.state = Unit.STATE_IDLE
-	ai._tick_formation(enemy)
-	_expect(ai._formation_orders.is_empty() and ai._crossing_pending.size() == 4, "completed batch releases before next batch")
+	_expect(ai._crossing_reform, "open interior supports reassembly")
+	var planned: Array[Dictionary] = ai._formation_orders.duplicate()
+	planned.append_array(ai._crossing_pending)
+	var interior: Dictionary = {}
+	var front_depth: float = -INF
+	var ranged_depth: float = -INF
+	var infantry_width: float = 0.0
+	var flank_width: float = INF
+	for entry: Dictionary in planned:
+		_expect(entry.has("interior"), "each crossing unit has a reserved interior position")
+		if not entry.has("interior"):
+			continue
+		var point: Vector3 = entry["interior"]
+		_expect(not interior.has(point), "interior positions remain unique between batches")
+		interior[point] = true
+		_expect(absf(point.z - gate.global_position.z) >= 4.0, "central passage remains free")
+		match entry["role"]:
+			&"front":
+				front_depth = maxf(front_depth, point.x)
+				infantry_width = maxf(infantry_width, absf(point.z))
+			&"ranged":
+				ranged_depth = maxf(ranged_depth, point.x)
+				infantry_width = maxf(infantry_width, absf(point.z))
+			&"flank":
+				flank_width = minf(flank_width, absf(point.z))
+	_expect(front_depth > ranged_depth and flank_width > infantry_width, "infantry leads, archers support and cavalry uses outer wings")
+	_arrive_crossing_batch(ai, enemy)
+	_expect(ai._crossing_deploying and ai._formation_orders.size() == 3, "first batch clears breach before deploying inside")
+	if ai._crossing_deploying:
+		_arrive_crossing_batch(ai, enemy)
+	_expect(ai._formation_orders.is_empty() and ai._crossing_pending.size() == 4, "deployed batch clears route before next batch")
+	_expect(ai._crossing_assembled.size() == 3 and ai._in_formation(troops[0]), "deployed infantry waits for remaining troops")
 	ai._tick_crossing(enemy)
 	_expect(ai._formation_orders.is_empty(), "interval prevents immediate release")
 	GameState.match_time = ai._crossing_next_at + 0.1
@@ -256,5 +282,35 @@ func _test_crossing_waves(ai: Node, gate: Building, enemy: Building, troops: Arr
 		ai._tick_formation(enemy)
 		_expect(not ai._crossing_in_progress and ai._crossing_pending.is_empty(), "failed crossing releases the waiting batch")
 		_expect(not ai._in_formation(troops[7]), "waiting member no longer reserved after timeout")
+		_expect(ai._crossing_assembled.is_empty() and not ai._in_formation(troops[0]), "timeout also releases deployed infantry")
 	ai._clear_formation()
 	ai._clear_crossing(null)
+
+	# A complete crossing must release the assembled formation, including
+	# a final batch with only one soldier.
+	for i: int in range(chosen.size()):
+		chosen[i].stop()
+		chosen[i].global_position = Vector3(15, 0, float(i) - 3.0)
+	ai._queue_breach_crossing(site, null, enemy, enemy)
+	for batch_index: int in range(3):
+		_expect(ai._formation_orders.size() == (1 if batch_index == 2 else 3), "correct batch size including final lone soldier")
+		_arrive_crossing_batch(ai, enemy)
+		if ai._crossing_deploying:
+			_arrive_crossing_batch(ai, enemy)
+		if ai._crossing_in_progress and not ai._crossing_pending.is_empty():
+			GameState.match_time = ai._crossing_next_at + 0.1
+			ai._tick_crossing(enemy)
+	_expect(not ai._crossing_in_progress and ai._crossing_assembled.is_empty() and ai._crossing_pending.is_empty(), "complete crossing releases the entire interior formation")
+	for unit: Unit in chosen:
+		_expect(not ai._in_formation(unit), "completed crossing leaves no reserved unit")
+		_expect(unit.get_march_move_speed() == unit.get_effective_move_speed(), "completed crossing removes march speed cap")
+	ai._clear_formation()
+	ai._clear_crossing(null)
+
+
+func _arrive_crossing_batch(ai: Node, enemy: Building) -> void:
+	for entry: Dictionary in ai._formation_orders:
+		var unit: Unit = entry["unit"]
+		unit.global_position = entry["approach"]
+		unit.state = Unit.STATE_IDLE
+	ai._tick_formation(enemy)
