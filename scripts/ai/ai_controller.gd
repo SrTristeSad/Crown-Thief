@@ -10,6 +10,7 @@ const CrownDefensePlanner = preload("res://scripts/ai/crown_defense_planner.gd")
 const CrownGuardPlanner = preload("res://scripts/ai/crown_guard_planner.gd")
 const CrownFormationPlanner = preload("res://scripts/ai/crown_formation_planner.gd")
 const CrownBattlePlanner = preload("res://scripts/ai/crown_battle_planner.gd")
+const CrownRecoveryPlanner = preload("res://scripts/ai/crown_recovery_planner.gd")
 const CrownBarrierScript = preload("res://scripts/maps/crown_barriers.gd")
 
 @export var team: int = 2
@@ -30,6 +31,11 @@ var _formation_deadline: float = 0.0
 var _formation_objective: Building = null
 var _wave_members: Dictionary = {}  # local IDs of ordinary offensive troops
 var _battle_cursor: int = 0
+var _retreat_orders: Dictionary = {} # instance id -> destination and deadlines
+var _retreat_locks: Dictionary = {} # no repeat retreat until naturally recovered
+var _retreat_cursor: int = 0
+var _wave_peak: int = 0
+var _reinforce_next_at: float = 0.0
 var _breach_active: bool = false
 var _active_breach: Building = null
 var _breach_units: Array[Unit] = []
@@ -334,6 +340,8 @@ func _think() -> void:
 	if _keep == null:
 		_clear_formation()
 		_wave_members.clear()
+		_retreat_orders.clear()
+		_retreat_locks.clear()
 		return
 
 	# Recompute reserves every think tick; builders spend only on arrival.
@@ -359,6 +367,7 @@ func _think() -> void:
 	_train_from_producers()
 	_refresh_breach_orders(enemy_keep, defenses)
 	_tick_formation(enemy_keep)
+	_manage_wave_recovery(enemy_keep)
 	_manage_wave_combat(enemy_keep)
 
 	# 4) Train hero from keep if we can afford and haven't yet.
@@ -823,7 +832,7 @@ func _maybe_send_wave() -> void:
 	# Count offensive troops only; defenders must not satisfy attack quotas.
 	var idle_by_arch: Dictionary = {}
 	for u in p.units:
-		if not is_instance_valid(u) or u.state == Unit.STATE_DEAD or _is_guard(u):
+		if not is_instance_valid(u) or u.state == Unit.STATE_DEAD or _is_guard(u) or _is_retreating(u):
 			continue
 		var udata: Dictionary = FactionDB.unit(u.unit_id)
 		if udata.is_empty():
@@ -1000,7 +1009,7 @@ func _manage_base_guards(enemy_keep: Building) -> void:
 			if not retain:
 				if unit.state != Unit.STATE_IDLE or unit.global_position.distance_to(home) > CrownGuardPlanner.POST_RADIUS:
 					continue
-				if _breach_units.has(unit) or _in_formation(unit) or _wave_members.has(unit.get_instance_id()):
+				if _breach_units.has(unit) or _in_formation(unit) or _wave_members.has(unit.get_instance_id()) or _is_retreating(unit):
 					continue
 			var arch: StringName = unit.get_archetype()
 			if not threatened and int(counts.get(arch, 0)) <= int(required.get(arch, 0)):
@@ -1133,7 +1142,7 @@ func _send_attack_wave(enemy_keep: Building, defenses: Array[Building]) -> void:
 		if not is_instance_valid(node) or not node is Unit:
 			continue
 		var unit: Unit = node
-		if unit.dead or unit.can_build() or not unit.can_attack() or _is_guard(unit):
+		if unit.dead or unit.can_build() or not unit.can_attack() or _is_guard(unit) or _is_retreating(unit):
 			continue
 		attackers.append(unit)
 		if p.kind == GameState.AI and CrownBattlePlanner.eligible(unit):
@@ -1142,6 +1151,8 @@ func _send_attack_wave(enemy_keep: Building, defenses: Array[Building]) -> void:
 			_breach_units.append(unit)
 		if local.size() < CrownFormationPlanner.MAX_MEMBERS and is_instance_valid(_keep) and CrownFormationPlanner.eligible(unit, _keep.global_position):
 			local.append(unit)
+	_wave_peak = _wave_members.size()
+	_reinforce_next_at = maxf(_reinforce_next_at, GameState.match_time + CrownRecoveryPlanner.REINFORCE_INTERVAL)
 	# Only mixed local reserves form up. Distant reinforcements and
 	# already engaged units keep ordinary combat behavior.
 	if p.kind == GameState.AI and is_instance_valid(_keep):
@@ -1156,6 +1167,180 @@ func _send_attack_wave(enemy_keep: Building, defenses: Array[Building]) -> void:
 		if unit.state == Unit.STATE_ATTACK and is_instance_valid(unit.target):
 			continue
 		_order_wave_unit(unit, objective)
+
+
+func _is_retreating(unit: Node) -> bool:
+	return is_instance_valid(unit) and _retreat_orders.has(unit.get_instance_id())
+
+
+func _current_wave_objective(enemy_keep: Building) -> Building:
+	if _breach_active and is_instance_valid(_active_breach) and CrownSiegePlanner.is_blocking_barrier(_active_breach):
+		return _active_breach
+	return enemy_keep
+
+
+func _finish_retreat(unit: Unit, objective: Building) -> void:
+	_retreat_orders.erase(unit.get_instance_id())
+	if not is_instance_valid(objective) or objective.dead or unit.dead:
+		return
+	if unit.state == Unit.STATE_ATTACK and is_instance_valid(unit.target):
+		return
+	_order_wave_unit(unit, objective)
+
+
+func _update_retreat(unit: Unit, order: Dictionary, objective: Building, home: Vector3, enemy_index: Dictionary, occupied: Array[Vector3]) -> void:
+	var now: float = GameState.match_time
+	var point: Vector3 = order["point"]
+	var at_post: bool = unit.global_position.distance_to(point) <= CrownRecoveryPlanner.ARRIVAL_RADIUS
+	var safe: bool = CrownRecoveryPlanner.is_safe(point, enemy_index) and NavSystem.has_line_of_sight(point, point)
+	if now >= float(order["deadline"]):
+		_finish_retreat(unit, objective)
+		return
+	if at_post and safe:
+		if float(order["arrived_at"]) < 0.0:
+			order["arrived_at"] = now
+			order["deadline"] = now + CrownRecoveryPlanner.MAX_REST
+		if unit.state == Unit.STATE_MOVE:
+			unit.stop()
+		var waited: float = now - float(order["arrived_at"])
+		if waited >= CrownRecoveryPlanner.REST_SECONDS:
+			_finish_retreat(unit, objective)
+			return
+		_retreat_orders[unit.get_instance_id()] = order
+		return
+	# An enemy approaching the rally point interrupts regrouping.
+	# Revalidate a blocked/consumed route at a bounded interval.
+	order["arrived_at"] = -1.0
+	if now >= float(order["retry_at"]) and (not safe or unit.state != Unit.STATE_MOVE):
+		var others: Array[Vector3] = occupied.duplicate()
+		others.erase(point)
+		var replacement: Vector3 = CrownRecoveryPlanner.safe_post(unit, home, enemy_index, others)
+		if not replacement.is_finite():
+			_finish_retreat(unit, objective)
+			return
+		occupied.erase(point)
+		occupied.append(replacement)
+		order["point"] = replacement
+		order["retry_at"] = now + CrownRecoveryPlanner.RETRY_SECONDS
+		unit.move_to(replacement)
+	_retreat_orders[unit.get_instance_id()] = order
+
+
+func _manage_wave_recovery(enemy_keep: Building) -> void:
+	var p := GameState.get_player(team) as Player
+	if p == null or p.kind != GameState.AI or not is_instance_valid(_keep) or not is_instance_valid(enemy_keep) or enemy_keep.dead:
+		_retreat_orders.clear()
+		_retreat_locks.clear()
+		_wave_peak = 0
+		return
+	var home: Vector3 = _keep.global_position
+	var objective: Building = _current_wave_objective(enemy_keep)
+	var enemy := GameState.get_player(GameState.enemy_team_of(team)) as Player
+	var foes: Array[Unit] = []
+	if enemy != null:
+		for node in enemy.units:
+			if is_instance_valid(node) and node is Unit and not node.dead and node.team == enemy.team:
+				foes.append(node)
+	var enemy_index: Dictionary = CrownBattlePlanner.index_units(foes)
+	var allies: Array[Unit] = []
+	var live: Dictionary = {}
+	var members: Array[Unit] = []
+	for node in p.units:
+		if not is_instance_valid(node) or not node is Unit or node.dead or node.team != team:
+			continue
+		var unit: Unit = node
+		var id: int = unit.get_instance_id()
+		live[id] = unit
+		if not _is_retreating(unit):
+			allies.append(unit)
+		if _wave_members.has(id) and CrownBattlePlanner.eligible(unit) and not _is_guard(unit):
+			members.append(unit)
+	for id: int in _retreat_locks.keys():
+		if not live.has(id) or CrownRecoveryPlanner.health_ratio(live[id]) >= CrownRecoveryPlanner.RECOVERED_HP:
+			_retreat_locks.erase(id)
+	for id: int in _retreat_orders.keys():
+		if not live.has(id) or not _wave_members.has(id) or _is_guard(live[id]):
+			_retreat_orders.erase(id)
+	var occupied: Array[Vector3] = []
+	for order: Dictionary in _retreat_orders.values():
+		occupied.append(order["point"])
+	for id: int in _retreat_orders.keys():
+		var unit: Unit = live[id]
+		_update_retreat(unit, _retreat_orders[id], objective, home, enemy_index, occupied)
+	var limit: int = int(CrownRecoveryPlanner.profile(_difficulty_id())["retreat"])
+	var ally_index: Dictionary = CrownBattlePlanner.index_units(allies)
+	var count: int = mini(members.size(), CrownRecoveryPlanner.MAX_SCAN)
+	for i: int in range(count):
+		if _retreat_orders.size() >= limit:
+			break
+		var unit: Unit = members[(_retreat_cursor + i) % members.size()]
+		var id: int = unit.get_instance_id()
+		if _is_retreating(unit) or _retreat_locks.has(id) or _in_formation(unit):
+			continue
+		var local_allies: Array[Unit] = CrownBattlePlanner.nearby(ally_index, unit.global_position, CrownBattlePlanner.PRESSURE_RADIUS)
+		var local_foes: Array[Unit] = CrownBattlePlanner.nearby(enemy_index, unit.global_position, CrownBattlePlanner.PRESSURE_RADIUS)
+		if not CrownRecoveryPlanner.should_retreat(unit, home, local_allies, local_foes):
+			continue
+		var point: Vector3 = CrownRecoveryPlanner.safe_post(unit, home, enemy_index, occupied)
+		if not point.is_finite():
+			continue
+		var now: float = GameState.match_time
+		_retreat_orders[id] = {"point": point, "arrived_at": -1.0, "deadline": now + CrownRecoveryPlanner.TRAVEL_LIMIT, "retry_at": now + CrownRecoveryPlanner.RETRY_SECONDS}
+		_retreat_locks[id] = true
+		occupied.append(point)
+		unit.move_to(point)
+	_retreat_cursor = (_retreat_cursor + count) % members.size() if not members.is_empty() else 0
+	_manage_reinforcements(p, members, home, objective, enemy_index)
+
+
+func _manage_reinforcements(p: Player, members: Array[Unit], home: Vector3, objective: Building, enemy_index: Dictionary) -> void:
+	if not _formation_orders.is_empty() or GameState.match_time < _reinforce_next_at:
+		return
+	var missing: int = maxi(0, _wave_peak - members.size())
+	if missing < 2 and _retreat_orders.is_empty():
+		return
+	# Do not feed a defeated army one unit at a time, or strip troops
+	# from a base currently being attacked. A new wave handles total loss.
+	if not CrownRecoveryPlanner.is_safe(home, enemy_index):
+		return
+	var anchor: Unit = null
+	var active: int = 0
+	var nearest: float = INF
+	for unit: Unit in members:
+		if not is_instance_valid(unit) or unit.dead or _is_retreating(unit) or _in_formation(unit):
+			continue
+		if unit.state not in [Unit.STATE_ATTACK, Unit.STATE_ATTACK_MOVE] or unit.global_position.distance_to(home) < 20.0:
+			continue
+		active += 1
+		var distance: float = unit.global_position.distance_squared_to(home)
+		if distance < nearest and NavSystem.has_line_of_sight(unit.global_position, unit.global_position):
+			nearest = distance
+			anchor = unit
+	if active < 2 or not is_instance_valid(anchor):
+		return
+	var profile: Dictionary = CrownRecoveryPlanner.profile(_difficulty_id())
+	var reserve: Array[Unit] = []
+	for node in p.units:
+		if not is_instance_valid(node) or not node is Unit or node.team != team:
+			continue
+		var unit: Unit = node
+		if _wave_members.has(unit.get_instance_id()) or _is_guard(unit) or _is_retreating(unit) or not CrownRecoveryPlanner.eligible_reserve(unit, home):
+			continue
+		if NavSystem.find_path(unit.global_position, anchor.global_position).is_empty():
+			continue
+		reserve.append(unit)
+		if reserve.size() >= int(profile["reinforce"]):
+			break
+	if reserve.size() < int(profile["minimum"]):
+		_reinforce_next_at = GameState.match_time + 3.0
+		return
+	for unit: Unit in reserve:
+		_wave_members[unit.get_instance_id()] = true
+		if _breach_active and not _breach_units.has(unit):
+			_breach_units.append(unit)
+		unit.attack_move_to(anchor.global_position)
+	_wave_peak = maxi(_wave_peak, members.size() + reserve.size())
+	_reinforce_next_at = GameState.match_time + CrownRecoveryPlanner.REINFORCE_INTERVAL
 
 
 func _manage_wave_combat(enemy_keep: Building) -> void:
@@ -1181,7 +1366,7 @@ func _manage_wave_combat(enemy_keep: Building) -> void:
 		if not _wave_members.has(id) or not CrownBattlePlanner.eligible(unit) or _is_guard(unit):
 			continue
 		live_members[id] = true
-		if _in_formation(unit) or unit.state not in [Unit.STATE_IDLE, Unit.STATE_ATTACK, Unit.STATE_ATTACK_MOVE]:
+		if _in_formation(unit) or _is_retreating(unit) or unit.state not in [Unit.STATE_IDLE, Unit.STATE_ATTACK, Unit.STATE_ATTACK_MOVE]:
 			continue
 		candidates.append(unit)
 	_wave_members = live_members
@@ -1348,6 +1533,8 @@ func _tick_formation(enemy_keep: Building) -> void:
 
 
 func _order_wave_unit(unit: Unit, objective: Building) -> void:
+	if _is_retreating(unit):
+		return
 	if unit.is_siege():
 		unit.attack_target(objective)
 	else:
@@ -1374,7 +1561,7 @@ func _refresh_breach_orders(enemy_keep: Building, defenses: Array[Building]) -> 
 		if not is_instance_valid(node) or not node is Unit:
 			continue
 		var unit: Unit = node
-		if unit.dead or _is_guard(unit):
+		if unit.dead or _is_guard(unit) or _is_retreating(unit):
 			continue
 		# Let escorts finish an ongoing fight with another troop.
 		if not unit.is_siege() and unit.state == Unit.STATE_ATTACK and is_instance_valid(unit.target) and unit.target != previous:
