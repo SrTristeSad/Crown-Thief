@@ -66,6 +66,13 @@ func _ready() -> void:
 	soldier.global_position -= Vector3(0.4, 0, 0)
 	view.refresh_now()
 	_expect(soldier._custom_path == saved_path and soldier._custom_path_index == saved_index, "visualization is read-only")
+	var rebuilds: int = view._mesh_rebuilds
+	for i: int in range(10):
+		view.refresh_now()
+	_expect(view._mesh_rebuilds == rebuilds, "unchanged orders reuse mesh")
+	soldier.global_position += Vector3(0.25, 0, 0)
+	view.refresh_now()
+	_expect(view._mesh_rebuilds == rebuilds + 1, "changed origin refreshes mesh")
 	soldier.attack_move_to(Vector3(6, 0, -6))
 	view.refresh_now()
 	_expect(view._last_orders[0]["kind"] == &"attack_move", "attack move distinct")
