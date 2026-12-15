@@ -1,6 +1,7 @@
 extends Node3D
 const AI = preload("res://scripts/ai/ai_controller.gd")
 const Planner = preload("res://scripts/ai/crown_formation_planner.gd")
+const Siege = preload("res://scripts/ai/crown_siege_planner.gd")
 const Catalog = preload("res://scripts/data/faction_catalog.gd")
 var failures: Array[String] = []
 
@@ -133,6 +134,7 @@ func _ready() -> void:
 	_test_crossing(ai, gate, enemy, troops, guard, worker)
 	_test_crossing_waves(ai, gate, enemy, troops)
 	_test_narrow_breach_fallback(troops[0], troops[1], troops[4], ram)
+	_test_interior_targets(ai, gate, enemy, troops[0], ram, catapult)
 	for failure: String in failures:
 		push_error(failure)
 	print("[Crown Formation AI] ", "PASS" if failures.is_empty() else "FAIL")
@@ -314,3 +316,58 @@ func _arrive_crossing_batch(ai: Node, enemy: Building) -> void:
 		unit.global_position = entry["approach"]
 		unit.state = Unit.STATE_IDLE
 	ai._tick_formation(enemy)
+
+
+func _test_interior_targets(ai: Node, gate: Building, enemy: Building, soldier: Unit, ram: Unit, catapult: Unit) -> void:
+	ai._clear_formation()
+	ai._clear_crossing(null)
+	ai._reset_interior_assault()
+	NavSystem.build_grid(75, 50)
+	var near_tower: Building = _building(&"tower", 2, Vector3(32, 0, 8))
+	var far_tower: Building = _building(&"tower", 2, Vector3(43, 0, -12))
+	var outside_tower: Building = _building(&"tower", 2, Vector3(20, 0, 0))
+	var unfinished: Building = _building(&"tower", 2, Vector3(29, 0, -5))
+	unfinished.under_construction = true
+	var friendly: Building = _building(&"tower", 1, Vector3(29, 0, 5))
+	var breach: Vector3 = gate.global_position
+	var opponent := GameState.get_player(2) as Player
+	_expect(not Siege.valid_interior_tower(outside_tower, enemy, breach), "outside tower excluded")
+	_expect(not Siege.valid_interior_tower(unfinished, enemy, breach), "unfinished tower excluded")
+	_expect(not Siege.valid_interior_tower(friendly, enemy, breach), "friendly tower excluded")
+	_expect(Siege.choose_interior_tower(opponent, enemy, breach) == near_tower, "nearest interior defense prioritized")
+	ai._breach_active = true
+	ai._active_breach = gate
+	ai._breach_site = ai._capture_breach_site(gate)
+	ai._breach_units.clear()
+	ai._siege_wave_units.clear()
+	ai._siege_wave_units.append(ram)
+	ai._siege_wave_units.append(catapult)
+	ram.stop()
+	catapult.stop()
+	ram.global_position = Vector3(16, 0, -3)
+	catapult.global_position = Vector3(16, 0, 3)
+	var defenses: Array[Building] = [gate]
+	ai._refresh_breach_orders(enemy, defenses)
+	_expect(ai._current_wave_objective(enemy) == gate, "closed barrier remains first objective")
+	gate.dead = true
+	ai._refresh_breach_orders(enemy, defenses)
+	ai._refresh_interior_orders(enemy)
+	_expect(ai._interior_enabled and ai._current_wave_objective(enemy) == near_tower, "last breach activates tower assault")
+	_expect(ram.target == near_tower and catapult.target == near_tower, "siege machines receive tower objective")
+	soldier.stop()
+	soldier.global_position = Vector3(29, 0, 0)
+	ai._wave_members.clear()
+	ai._wave_members[soldier.get_instance_id()] = true
+	ai._manage_wave_combat(enemy)
+	_expect(soldier.target == near_tower, "unengaged infantry attacks tower")
+	var defender: Unit = _unit(&"pit_reaver", 2, Vector3(30, 0, 0))
+	ai._manage_wave_combat(enemy)
+	_expect(soldier.target == defender, "nearby defender takes precedence over tower")
+	near_tower.dead = true
+	ai._refresh_interior_orders(enemy)
+	_expect(ai._current_wave_objective(enemy) == far_tower and ram.target == far_tower, "destroyed tower advances siege target")
+	_expect(soldier.target == defender, "siege retarget preserves infantry combat")
+	far_tower.dead = true
+	ai._refresh_interior_orders(enemy)
+	_expect(ai._current_wave_objective(enemy) == enemy and catapult.target == enemy, "keep becomes final objective")
+	ai._reset_interior_assault()
